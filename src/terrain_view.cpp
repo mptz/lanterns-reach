@@ -497,7 +497,7 @@ void TerrainView::syncFrontierProbes() {
         stack.pop_back();
         const TerrainNode& n = terrain_.node(id);
         if (!n.isLeaf()) {
-            for (TerrainNodeId c : terrain_.siblings(n.children).nodes) stack.push_back(c);
+            for (TerrainNodeId c : terrain_.siblings(n.children()).nodes) stack.push_back(c);
             continue;
         }
         if (!n.probeWanted || n.classified() || probeOf(id)) continue;
@@ -515,7 +515,7 @@ void TerrainView::addProbes(TerrainNodeId parent) {
     const TerrainNode& p = terrain_.node(parent);
     if (heldNodes_.count(parent) == 0 || p.isLeaf() || probeState_.value == 0) return;
     const std::array<TerrainNodeId, 8>& octants = *terrain_.octantsIfAny(parent);
-    const std::vector<TerrainNodeId>& kids = terrain_.siblings(p.children).nodes;
+    const std::vector<TerrainNodeId>& kids = terrain_.siblings(p.children()).nodes;
     for (std::size_t k = 0; k < kids.size() && k < 8; ++k) {
         const TerrainNodeId child = kids[k];
         FATAL_UNLESS(child == octants[k], "invariant 18: a held node's child not its octant node");
@@ -817,7 +817,7 @@ void TerrainView::syncWaterBoxes() {
         // (Water nodes now split by distance, v0.2.15 step i: a box only on
         // an unsplit one, waterBox's rule, and none left on one split since.)
         if (!n.isLeaf())
-            for (TerrainNodeId c : terrain_.siblings(n.children).nodes) stack.push_back(c);
+            for (TerrainNodeId c : terrain_.siblings(n.children()).nodes) stack.push_back(c);
         if (!n.uniform() || n.content() != cartographer::Content::Water) continue;
         const bool have = items_.count(id) > 0;
         if (n.waterBox() && !have) {
@@ -958,7 +958,7 @@ void TerrainView::countUncovered(const Installed& installed) {
         if (n.detail() == Detail::None) continue;
         const bool covered = drawnAbove || n.drawn();
         if (!n.isLeaf()) {
-            for (TerrainNodeId c : terrain_.siblings(n.children).nodes) stack.push_back({c, covered});
+            for (TerrainNodeId c : terrain_.siblings(n.children()).nodes) stack.push_back({c, covered});
             continue;
         }
         if (!n.atDrawSize() || covered || probeDrawn(id)) continue;
@@ -1054,7 +1054,7 @@ std::vector<std::pair<std::uint32_t, bool>> TerrainView::computeDrawFlags(const 
         const TerrainNode& n = terrain_.node(id);
         if (itemsOfNode(id)) set3(id, false);
         if (!n.isLeaf())
-            for (TerrainNodeId c : terrain_.siblings(n.children).nodes) self(c, self);
+            for (TerrainNodeId c : terrain_.siblings(n.children()).nodes) self(c, self);
     };
     // What a node's area has: `all`, covered or not waited for (as the swap
     // counts it); `real`, covered by drawn meshes or by having nothing to draw
@@ -1079,15 +1079,15 @@ std::vector<std::pair<std::uint32_t, bool>> TerrainView::computeDrawFlags(const 
             return {on || nothing || left, on || nothing};
         }
         bool retiringBelow = true;
-        for (TerrainNodeId c : terrain_.siblings(n.children).nodes) retiringBelow = retiringBelow && terrain_.node(c).detail() == Detail::None;
+        for (TerrainNodeId c : terrain_.siblings(n.children()).nodes) retiringBelow = retiringBelow && terrain_.node(c).detail() == Detail::None;
         const bool replacement = n.detail() != Detail::None && n.atRungSize() && retiringBelow;
         if (replacement && ready(id)) {  // a downgrade's replacement, drawn
-            for (TerrainNodeId c : terrain_.siblings(n.children).nodes) hide3(c, hide3);
+            for (TerrainNodeId c : terrain_.siblings(n.children()).nodes) hide3(c, hide3);
             set3(id, true);
             return {true, true};
         }
         const bool pending = replacementAbove || (replacement && !n.uniform());
-        const std::vector<TerrainNodeId>& kids = terrain_.siblings(n.children).nodes;
+        const std::vector<TerrainNodeId>& kids = terrain_.siblings(n.children()).nodes;
         std::array<Cover, 8> covers{};
         bool all = true, real = true;
         for (std::size_t k = 0; k < kids.size() && k < 8; ++k) {
@@ -1144,7 +1144,7 @@ std::vector<std::pair<std::uint32_t, bool>> TerrainView::computeDrawFlags(const 
         set(id, false);
         const TerrainNode& n = terrain_.node(id);
         if (!n.isLeaf())
-            for (TerrainNodeId c : terrain_.siblings(n.children).nodes) self(c, self);
+            for (TerrainNodeId c : terrain_.siblings(n.children()).nodes) self(c, self);
     };
     // Whether a column node's area is covered by drawn meshes: its
     // children's, if they all are; else its own, if ready (its descendants
@@ -1158,7 +1158,7 @@ std::vector<std::pair<std::uint32_t, bool>> TerrainView::computeDrawFlags(const 
         }
         if (!n.isLeaf()) {
             bool all = true;
-            for (TerrainNodeId c : terrain_.siblings(n.children).nodes) all = self(c, self) && all;
+            for (TerrainNodeId c : terrain_.siblings(n.children()).nodes) all = self(c, self) && all;
             if (all) {
                 set(id, false);
                 return true;

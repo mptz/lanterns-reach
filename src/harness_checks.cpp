@@ -142,7 +142,7 @@ int SeenCheck::result(int rc, const TerrainView* view) const {
             const TerrainNode& nd = t.node(stack.back());
             stack.pop_back();
             if (!nd.isLeaf()) {
-                for (TerrainNodeId c : t.siblings(nd.children).nodes) stack.push_back(c);
+                for (TerrainNodeId c : t.siblings(nd.children()).nodes) stack.push_back(c);
                 continue;
             }
             if (nd.classified() && (nd.atDrawSize() && !nd.uniform())) ++byRung[static_cast<std::size_t>(nd.detail())];

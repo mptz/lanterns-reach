@@ -206,7 +206,8 @@ transition that could break them; whole-tree walks run in tests only, after
 every update. Where a node's types can't hold the bad state, the invariant
 needs neither (proposals/surveyor-overhaul.md stage 2a): 1, the stage
 (meshed, installed, drawn) held inside the made state; 2, content and proof
-one value; 5, intent built only as wanted or retiring.
+one value; 5, intent built only as wanted or retiring; 18, a cube node's
+octant nodes and its children one set, split or not (stage 2b).
 
 **Flags**
 1. Meshed implies classified; installed implies meshed; drawn implies

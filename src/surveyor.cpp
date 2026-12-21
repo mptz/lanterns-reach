@@ -74,7 +74,7 @@ int Surveyor::markFrontierProbes() {
             // Split since it was flagged: a probe is for a leaf only (its children
             // are judged on their own).
             if (n.probeWanted) t_.setProbeWanted(id, false);
-            for (TerrainNodeId c : t_.siblings(n.children).nodes) stack.push_back(c);
+            for (TerrainNodeId c : t_.siblings(n.children()).nodes) stack.push_back(c);
             continue;
         }
         bool want = false;
@@ -186,7 +186,7 @@ std::vector<Surveyor::Tile> Surveyor::plan2D() const {
             stack.pop_back();
             if (n.isLeaf()) continue;
             was.insert({n.box.min.x, n.box.min.y, n.box.log2Size});
-            for (TerrainNodeId c : t_.siblings(n.children).nodes) stack.push_back(c);
+            for (TerrainNodeId c : t_.siblings(n.children()).nodes) stack.push_back(c);
         }
     }
     std::set<Tile> split;
@@ -353,7 +353,7 @@ void Surveyor::markCubes(const std::vector<NodeBox>& wantedRoots, PlanStats& sta
             t_.setIntent(c, Detail::None, false);
             const TerrainNode& n = t_.node(c);
             if (!n.isLeaf())
-                for (TerrainNodeId k : t_.siblings(n.children).nodes) stack.push_back(k);
+                for (TerrainNodeId k : t_.siblings(n.children()).nodes) stack.push_back(k);
         }
     };
     // A node no longer wanted: gone at once if no leaf under it is made (a
@@ -421,7 +421,7 @@ void Surveyor::markCubes(const std::vector<NodeBox>& wantedRoots, PlanStats& sta
                         t_.merge(id);
                         ++stats.merges;
                     } else {
-                        for (TerrainNodeId c : t_.siblings(n.children).nodes) retire(c);
+                        for (TerrainNodeId c : t_.siblings(n.children()).nodes) retire(c);
                     }
                 }
                 continue;
@@ -433,7 +433,7 @@ void Surveyor::markCubes(const std::vector<NodeBox>& wantedRoots, PlanStats& sta
                 (void)t_.addChildren(id);
                 ++stats.childrenAdded;
             }
-            for (TerrainNodeId c : t_.siblings(t_.node(id).children).nodes) stack.push_back({c, refining});
+            for (TerrainNodeId c : t_.siblings(t_.node(id).children()).nodes) stack.push_back({c, refining});
         }
     }
 }
@@ -456,7 +456,7 @@ void Surveyor::mark(const std::vector<TerrainNodeId>& roots, Wanted wanted, Plan
             (void)t_.addChildren(id);
             ++stats.childrenAdded;
         }
-        for (TerrainNodeId c : t_.siblings(t_.node(id).children).nodes) stack.push_back(c);
+        for (TerrainNodeId c : t_.siblings(t_.node(id).children()).nodes) stack.push_back(c);
     }
 }
 

@@ -658,6 +658,25 @@ measurements recorded, so the overhaul can pause between any two.
 - **Checked:** every terrain baseline's digest and capture identical to
   v0.2.22 a's on the HD 620; Release and Debug ctest 37/37.
 
+### Stage 2b, built (2026-12-21): octants as the children
+
+- A cube node's eight octant nodes and its children are one sibling set,
+  split or not: the node holds the set and whether the plan has split it;
+  `children()` gives the set only while split, so the plan's walks see
+  what they did, and `isLeaf()` is "not split". Gone: the octants side
+  map, the `octant` flag and `octantIndex` (`Terrain::isOctant`, from the
+  parent's set; `octantIndexOf`, from the box), and invariant 18's check.
+- A set records whether its nodes carry sub-cube state (`octants`: its
+  parent was meshed), a lifecycle bit, not a second home: it keeps
+  `octantsIfAny` and the digests as they were. A set of planned children
+  only is freed by a merge; a set of octants stays with its parent, its
+  generation moved on, so a request out for the planned children is
+  dropped (as a freed and reused set's was).
+- Sets are a deque and hold their ids in place (`ChildIds`, up to eight),
+  so `octantsIfAny`'s pointers are as stable as the map's were.
+- **Checked:** every terrain baseline's digest and capture identical to
+  v0.2.22 a's on the HD 620; Release and Debug ctest 37/37.
+
 Stages 1 and 2 fix what was seen and put the invariants into the trees'
 API before anything moves, so the later stages move code that already
 can't break them. Stages 3 to 5 are the restructuring; each is a refactor
