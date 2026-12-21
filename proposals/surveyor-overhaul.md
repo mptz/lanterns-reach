@@ -251,8 +251,9 @@ Grouped by direction; names are placeholders.
   meshes to install (node meshes, probe boxes, water boxes) with their
   versions; items to show and hide; items to retire. The output side
   applies them and reports back; it never reads the trees.
-- **Validation:** `validate()`, the system's overall validity (Tests,
-  below), for integration tests, Debug runs, the harness checks and tools.
+- **Validation:** `validate()`, the system's overall validity (see "What
+  it does to the tests", below), for integration tests, Debug runs, the
+  harness checks and tools.
 - **Reads** for tools, tests and the F1 tabs: point queries (`plannedAt`,
   `drawnAt`, ray walks), digests, counts, answered on the
   Surveyor's turn; or, for a reader on another thread (the dev overlays,
