@@ -260,6 +260,26 @@ every update.
     installed, is no longer wanted, or the held mesh it stands on leaves.
 18. A split cube node that has octant nodes has them as its children.
 
+**Coverage** (proposals/surveyor-overhaul.md, stage 1, 2026-12-21)
+
+19. Within the 3D's reach, a wanted draw leaf open to see-through space
+    (some neighbour across a face, anywhere on it, is made and not solid,
+    or known empty) is covered: drawn, under a drawn node, behind an
+    installed probe, or known to have nothing to draw. Structural, not
+    what one viewer sees: a leaf hidden from the viewer still counts. Not
+    yet held (stage 1's measurement, `TerrainView::Coverage`,
+    `--count-uncovered`): the frontier rule tests a leaf's face centres
+    only, so a leaf open through part of a face, its centre in rock, gets
+    no probe (every sky pixel traced to a leaf with no probe, frames 30
+    and 42 of `underground`); it excludes leaves not wholly below the
+    ground with a margin; and a probe reaches the GPU an update after what
+    it replaces is gone. Open: cover by the 2D. The invariant doesn't yet
+    count the 2D's surface as covering a leaf it draws over, so above the
+    ground the count overstates (the walk: at most 129 uncovered, 9 below
+    the ground; `jump.json`: 171, 4 below); "below the ground" (wholly
+    under its finest column node's lowest sample) is the part measured
+    true so far.
+
 ## Transitions
 
 Each row is a change of state, by who makes it.

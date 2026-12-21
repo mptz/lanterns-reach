@@ -2607,6 +2607,36 @@ void testUnseenProbes() {
 // lies wholly below its column's lowest sampled surface (less the margin), beside
 // a made node that isn't certain solid, and for no other; one retired once its
 // node is made and installed.
+// Invariant 19, coverage (proposals/surveyor-overhaul.md stage 1): in the
+// underground scenario's cave, with every install at once, no wanted draw
+// leaf within the 3D's reach that is open to see-through space stands with
+// nothing covering it, as the terrain fills in, settles and the viewpoint
+// moves. Known not to hold: the probe rule tests a leaf's face centres
+// only, and excludes leaves not wholly below the ground with a margin.
+void testCoverage() {
+    SurveyorRules rules;
+    TerrainView view("01MA16P7R3Z35V2EECHCB2WC8P", registry(), 1, rules);
+    Terrain& t = const_cast<Terrain&>(view.terrain());
+    view.setCountingUncovered(true);
+    const WorldPos cave{-871766501.5, -783496808.3, 4098.6};
+    auto frame = [&](const WorldPos& at) {
+        t.accrueSweepCredit(50.0);
+        (void)view.update(at);
+        (void)view.drawFlags([](std::uint32_t) { return std::numeric_limits<std::uint64_t>::max(); });
+    };
+    for (int i = 0; i < 80; ++i) {
+        frame(cave);
+        if (i > 3 && view.settled()) break;
+    }
+    const int settled = view.coverage().uncovered;
+    for (int step = 1; step <= 8; ++step)
+        for (int i = 0; i < 6; ++i) frame(WorldPos{cave.x + 40.0 * step, cave.y, cave.z});
+    const TerrainView::Coverage& c = view.coverage();
+    EXPECT_UNTIL("surveyor overhaul stage 2", c.max == 0);
+    std::printf("  coverage: %d leaves uncovered once settled, at most %d (%d below the ground) over %ld updates with any\n", settled, c.max,
+                c.maxBelow, c.updatesWith);
+}
+
 void testFrontierProbes() {
     SurveyorRules rules;
     TerrainView view("01MA16P7R3Z35V2EECHCB2WC8P", registry(), 1, rules);
@@ -4625,6 +4655,7 @@ void runTerrainTreeTests() {
     testSolidChunks();
     testUnseenProbes();
     testFrontierProbes();
+    testCoverage();
     testTwoDProbeKind();
 }
 

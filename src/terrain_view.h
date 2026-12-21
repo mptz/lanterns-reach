@@ -346,6 +346,25 @@ public:
         std::size_t keyRegions = 0, keyBytes = 0;
     };
     Memory memory(const std::function<std::uint64_t(std::uint32_t item)>& itemBytes) const;
+    // Holes (proposals/surveyor-overhaul.md stage 1; invariant 19,
+    // design/terrain-states.md): wanted draw leaves within the 3D's reach,
+    // exposed (some neighbour across a face, anywhere on it, lets the viewer
+    // see into them: made and not solid, or known empty), with nothing
+    // covering them (not drawn, no
+    // drawn ancestor, no installed probe, not known to have nothing to
+    // draw). Counted at each drawFlags while counting is on (it walks every
+    // leaf, as the probe mark does): now, split below the ground (wholly
+    // under its finest column node's lowest sample) and at Full detail
+    // (the chunk rung); and since counting began, the largest count, the sum
+    // over updates (leaf-updates), the updates with any, and the last one.
+    struct Coverage {
+        int uncovered = 0, below = 0, full = 0;
+        int max = 0, maxBelow = 0;
+        long leafUpdates = 0, leafUpdatesBelow = 0, updatesWith = 0;
+        std::uint64_t lastUpdate = 0;  // the update count at the last with any (0: none yet)
+    };
+    void setCountingUncovered(bool on) { countUncovered_ = on; }
+    const Coverage& coverage() const { return coverage_; }
     // A probe's item for an unmade child (none: nullopt).
     std::optional<std::uint32_t> probeOf(TerrainNodeId child) const {
         if (const auto it = frontierProbes_.find(child); it != frontierProbes_.end()) return it->second.item;
@@ -414,6 +433,9 @@ private:
     static constexpr std::uint64_t kItemReuseUpdates = 8;
     std::deque<std::pair<std::uint32_t, std::uint64_t>> freeItems_;
     std::uint64_t updates_ = 0;
+    bool countUncovered_ = false;
+    Coverage coverage_;
+    void countUncovered(const Installed& installed);
     std::map<std::uint32_t, std::uint64_t> versions_;  // each item's latest version
     std::map<TerrainNodeId, std::vector<std::uint32_t>> items_;  // a live node's render items
     std::map<Column, std::set<TerrainNodeId>> chunks_;  // chunks with items, by chunk column

@@ -928,8 +928,77 @@ std::vector<std::pair<std::uint32_t, bool>> TerrainView::drawFlags(const Install
             addProbes(id);
         }
     }
+    if (countUncovered_) countUncovered(installed);
     if (drawnNodes) *drawnNodes = drawnNodes_;
     return changed;
+}
+
+void TerrainView::countUncovered(const Installed& installed) {
+    using cartographer::Content;
+    const double reach = surveyor_.rules().handover;
+    // A face neighbour the viewer can see through (the frontier rule's,
+    // Surveyor::markFrontierProbes): known empty, or drawn and not solid.
+    auto seeThrough = [&](std::int64_t x, std::int64_t y, std::int64_t z) {
+        const PlannedAt at = terrain_.plannedAt(x, y, z);
+        return at.answer == PlannedAnswer::Empty ||
+               (at.answer == PlannedAnswer::Drawn && terrain_.node(at.node).content != Content::Solid);
+    };
+    auto probeDrawn = [&](TerrainNodeId id) {
+        const std::optional<std::uint32_t> item = probeOf(id);
+        return item && installed(*item) >= firstVersion_.at(*item);
+    };
+    int uncovered = 0, below = 0, full = 0;
+    std::vector<std::pair<TerrainNodeId, bool>> stack;  // and whether an ancestor is drawn
+    for (TerrainNodeId r : terrain_.cubeRoots()) stack.push_back({r, false});
+    while (!stack.empty()) {
+        const auto [id, drawnAbove] = stack.back();
+        stack.pop_back();
+        const TerrainNode& n = terrain_.node(id);
+        if (n.detail == Detail::None) continue;
+        const bool covered = drawnAbove || n.drawn;
+        if (!n.isLeaf()) {
+            for (TerrainNodeId c : terrain_.siblings(n.children).nodes) stack.push_back({c, covered});
+            continue;
+        }
+        if (!n.atDrawSize() || covered || probeDrawn(id)) continue;
+        // Known to have nothing to draw: made, with no items.
+        if (n.classified) {
+            const auto it = items_.find(id);
+            if (it == items_.end() || it->second.empty()) continue;
+        }
+        if (surveyor_.distanceTo(n.box) > reach) continue;
+        // Exposed through any part of a face, not only its centre: the
+        // face's 64-unit cells' centres (neighbours are at least a chunk; a
+        // leaf open to the viewer through part of a face, its centre in
+        // rock, is the commonest hole seen underground, stage 1).
+        const std::int64_t x = n.box.min.x, y = n.box.min.y, z = n.box.min.z, s = std::int64_t{1} << n.box.log2Size;
+        const std::int64_t cells = std::max<std::int64_t>(1, s >> cartographer::kChunkLog2), step = s / cells;
+        bool exposed = false;
+        for (std::int64_t i = 0; i < cells && !exposed; ++i)
+            for (std::int64_t j = 0; j < cells && !exposed; ++j) {
+                const std::int64_t u = i * step + step / 2, v = j * step + step / 2;
+                exposed = seeThrough(x - 1, y + u, z + v) || seeThrough(x + s, y + u, z + v) || seeThrough(x + u, y - 1, z + v) ||
+                          seeThrough(x + u, y + s, z + v) || seeThrough(x + u, y + v, z - 1) || seeThrough(x + u, y + v, z + s);
+            }
+        if (!exposed) continue;
+        ++uncovered;
+        if (n.detail == Detail::Full) ++full;
+        if (const TerrainNodeId col = terrain_.columnOver(n.box);
+            col != kNoTerrainNode && static_cast<double>(z + s) <= terrain_.node(col).surface.low)
+            ++below;
+    }
+    Coverage& c = coverage_;
+    c.uncovered = uncovered;
+    c.below = below;
+    c.full = full;
+    c.max = std::max(c.max, uncovered);
+    c.maxBelow = std::max(c.maxBelow, below);
+    c.leafUpdates += uncovered;
+    c.leafUpdatesBelow += below;
+    if (uncovered > 0) {
+        ++c.updatesWith;
+        c.lastUpdate = updates_;
+    }
 }
 
 std::vector<std::pair<std::uint32_t, bool>> TerrainView::drawFlagsFull(const Installed& installed,

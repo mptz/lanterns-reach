@@ -72,6 +72,7 @@ struct EngineMetrics {
     telemetry::CounterId rebuilds, allocs, growths;
     telemetry::GaugeId faces, poolRanges, poolBuffers, poolOccupancy, poolContiguity, memoryUsage, memoryBudget;
     telemetry::GaugeId wanted;                           // the terrain's wanted set
+    telemetry::GaugeId uncovered, uncoveredMax, uncoveredMaxBelow, uncoveredLeafUpdates, uncoveredUpdates;  // --count-uncovered
     std::array<telemetry::GaugeId, kWhyCount> madeBy;    // chunks made, by what wanted them
     // The sub-cubes and probes (octree step 5): drawn coarse, drawn fine,
     // probes standing, nodes' meshes held; switches to fine and probes seen
@@ -104,6 +105,11 @@ struct EngineMetrics {
                 .memoryUsage = r.gauge("render.memory.device_usage", "bytes"),
                 .memoryBudget = r.gauge("render.memory.device_budget", "bytes"),
                 .wanted = r.gauge("terrain.wanted", "chunks"),
+                .uncovered = r.gauge("terrain.uncovered.now", "leaves"),
+                .uncoveredMax = r.gauge("terrain.uncovered.max", "leaves"),
+                .uncoveredMaxBelow = r.gauge("terrain.uncovered.max_below", "leaves"),
+                .uncoveredLeafUpdates = r.gauge("terrain.uncovered.leaf_updates", "leaves"),
+                .uncoveredUpdates = r.gauge("terrain.uncovered.updates", "updates"),
                 .madeBy = {r.gauge("terrain.made_by.eager", "chunks"),
                            r.gauge("terrain.made_by.swap", "chunks"),
                            r.gauge("terrain.made_by.probe", "chunks"), r.gauge("terrain.made_by.sample2d", "chunks"),
@@ -293,6 +299,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
         SurveyorRules terrainRules;  // terrain.rungRadius, handover and reach3D, then the F3 Terrain tab
         std::deque<TerrainView::Upload> terrainQueue;
         bool terrainStaged = false;  // logged once, when the first whole plan's meshes are all staged
+        long uncoveredFirst = -1, uncoveredLast = -1;  // --count-uncovered: the first and last frames with holes
         TerrainView::Stats terrainTotals;  // 3D chunks meshed, over every pass
         std::vector<TerrainNodeId> terrainDrawn;  // the drawn nodes, for Right Alt+N
         // World time (one world per engine for now): seconds since the run
@@ -373,7 +380,8 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
             LOG_INFO(World, "terrain seed \"%s\"", seed.c_str());
             terrainView.emplace(seed, registry, 1, terrainRules);  // render item 0 is the chunk world's
             if (opt.fixedClock) terrainView->setFixedRequestMs(40.0);
-            if (opt.digestTerrain) terrainView->setDigesting(true);  // about a cube request's mean (31 to 48 ms on the HD 620)
+            if (opt.digestTerrain) terrainView->setDigesting(true);
+            if (opt.countUncovered) terrainView->setCountingUncovered(true);  // about a cube request's mean (31 to 48 ms on the HD 620)
             // Without camera.pos, a random start, standing on it, as ? does
             // (owner, 2026-12-05). Logged either way.
             if (!sc.cameraPosSet) {
@@ -398,7 +406,8 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                 // kTerrainWaitFrames past the scenario's frames.
                 constexpr long kTerrainWaitFrames = 3000;
                 const bool terrainWhole = !terrainView || (terrainView->settled() && terrainQueue.empty());
-                if (runFrames && frame >= *runFrames && !opt.capture.empty() && !terrainWhole && frame < *runFrames + kTerrainWaitFrames) {
+                if (runFrames && frame >= *runFrames && !opt.capture.empty() && !opt.captureNow && !terrainWhole &&
+                    frame < *runFrames + kTerrainWaitFrames) {
                     // drawing on
                 } else if (runFrames && frame >= *runFrames) {
                     if (opt.capture.empty()) break;
@@ -623,6 +632,16 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                     for (const auto& [item, kind] : terrainView->terrainKinds()) renderer.setTerrainKind(item, kind);
                     if (opt.checkSeen) seenCheck.frame(*terrainView, worldNow());
                     reg.set(metrics.wanted, static_cast<double>(terrainView->terrain().requestCount()));
+                    if (opt.countUncovered) {
+                        const TerrainView::Coverage& cov = terrainView->coverage();
+                        reg.set(metrics.uncovered, cov.uncovered);
+                        reg.set(metrics.uncoveredMax, cov.max);
+                        reg.set(metrics.uncoveredMaxBelow, cov.maxBelow);
+                        reg.set(metrics.uncoveredLeafUpdates, static_cast<double>(cov.leafUpdates));
+                        reg.set(metrics.uncoveredUpdates, static_cast<double>(cov.updatesWith));
+                        if (cov.uncovered > 0 && uncoveredFirst < 0) uncoveredFirst = frame;
+                        if (cov.uncovered > 0) uncoveredLast = frame;
+                    }
                     for (std::size_t w = 0; w < kWhyCount; ++w) reg.set(metrics.madeBy[w], terrainView->terrain().madeBy()[w]);
                     {
                         const TerrainView::SubCubeStats st = terrainView->subCubeStats();
@@ -780,6 +799,12 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
         }
         if (soak && !soak->report(renderer)) rc = 1;
         if (opt.checkSeen) seenRc = seenCheck.result(0, terrainView ? &*terrainView : nullptr);
+        if (opt.countUncovered && terrainView) {  // proposals/surveyor-overhaul.md stage 1
+            const TerrainView::Coverage& cov = terrainView->coverage();
+            LOG_INFO(Engine, "terrain holes: at most %d leaves uncovered (%d below the ground), %ld leaf-updates (%ld below), "
+                             "%ld updates with any, frames %ld to %ld",
+                     cov.max, cov.maxBelow, cov.leafUpdates, cov.leafUpdatesBelow, cov.updatesWith, uncoveredFirst, uncoveredLast);
+        }
         if (opt.digestTerrain && terrainView)  // at the run's end (v0.2.21 g)
             LOG_INFO(Engine, "terrain digest: mosaic %016llx meshes %016llx", static_cast<unsigned long long>(terrainView->mosaicDigest()),
                      static_cast<unsigned long long>(terrainView->meshDigest()));

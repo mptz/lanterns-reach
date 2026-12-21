@@ -593,6 +593,38 @@ measurements recorded, so the overhaul can pause between any two.
    Surveyor's turn; rules copied into goal actors. Claim: identical
    behaviour, and the Surveyor's step makes no call into the view.
 
+### Stage 1, measured (2026-12-21)
+
+- **Built:** invariant 19 (coverage) in `design/terrain-states.md`; the
+  count (`TerrainView::Coverage`, `--count-uncovered`: now, the maximum,
+  leaf-updates, updates with any, split below the ground and at Full),
+  logged at the end and as `terrain.uncovered.*` gauges; `--capture-now`
+  (a capture at the scenario's last frame, not waiting for the terrain);
+  `testCoverage`, an expected failure until stage 2 (in the cave, every
+  install at once: 12 leaves uncovered once settled, 3 below the ground).
+- **What the holes are** (`underground` on the HD 620, `--fixed-clock`,
+  every pixel ray of frames 30 and 42 walked to its first point neither
+  drawn nor known empty, joined with the capture's sky pixels):
+  - Every sky ray ending at a leaf with no probe (frame 30: all 50; frame
+    42: 162 of 244) ends at a wanted 128-unit draw leaf, within reach,
+    wholly below the ground, unflagged, which the face-centre test calls
+    closed and a 4 × 4 grid on its faces calls open: open to the viewer
+    through part of a face, its six face centres in rock. The probe rule
+    tests face centres only. The commonest hole.
+  - The rest of frame 42's (82 rays, at the bottom sky band's left end
+    and a small patch at the left) end at a leaf whose frontier probe is
+    installed, so a black box should be in front: a second mechanism, not
+    yet explained (the probe's draw flag, or the renderer's side).
+- **The count, with exposure anywhere on a face** (each face's 64-unit
+  cells): `underground` at most 40 uncovered (28 below the ground), 13 to
+  25 through frames 18 to 90, including leaves open to see-through space
+  but hidden from this viewer (a structural count, by design); the walk at
+  most 129 (9 below); `jump.json` 171 (4 below).
+- **Open for the invariant:** cover by the 2D. Above the ground the count
+  overstates, since the 2D's surface draws over leaves it doesn't yet
+  count as covered; "below the ground" (wholly under the finest column
+  node's lowest sample) is the part measured true so far.
+
 Stages 1 and 2 fix what was seen and put the invariants into the trees'
 API before anything moves, so the later stages move code that already
 can't break them. Stages 3 to 5 are the restructuring; each is a refactor

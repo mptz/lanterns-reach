@@ -23,6 +23,8 @@ struct RunOptions {
     std::string fault;            // --inject-fault NAME: drive a built-in check's mistake (tests only)
     std::string dumpTelemetry;    // --dump-telemetry FILE: every metric as JSON at exit
     bool digestTerrain = false;   // --digest-terrain: the terrain's mosaic and mesh digests logged at exit (v0.2.21 g)
+    bool countUncovered = false;  // --count-uncovered: the terrain's holes each frame (proposals/surveyor-overhaul.md stage 1)
+    bool captureNow = false;      // --capture-now: capture at the last frame without waiting for the terrain
 };
 
 // Runs the scenario; returns the exit code (non-zero on validation errors,

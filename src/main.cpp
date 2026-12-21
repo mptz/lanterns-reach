@@ -27,6 +27,11 @@
 //                        each request a fixed 40 ms of the build's budget:
 //                        the terrain made, and captures, repeat exactly
 //   --digest-terrain     the terrain's mosaic and mesh digests logged at the run's end (a check)
+//   --count-uncovered    count the terrain's holes at each frame (TerrainView::Coverage: wanted
+//                        leaves within the 3D's reach that the viewer can see into, with nothing
+//                        covering them), as terrain.uncovered.* gauges and logged at the end
+//   --capture-now        with --capture: capture at the scenario's last frame, not waiting
+//                        for the terrain to be whole (frames of it filling in)
 //   --check-seen         a terrain scenario: after it settles, the terrain
 //                        must go quiet within 22 s, every chunk made
 //                        with a reason, none twice (SeenCheck); exits
@@ -116,6 +121,8 @@ CommandLine parseCommandLine(int argc, char** argv) {
         else if (a == "--check-seen") c.run.checkSeen = true;
         else if (a == "--fixed-clock") c.run.fixedClock = true;
         else if (a == "--digest-terrain") c.run.digestTerrain = true;
+        else if (a == "--count-uncovered") c.run.countUncovered = true;
+        else if (a == "--capture-now") c.run.captureNow = true;
         else if (a == "--check-quads") c.run.checkQuads = true;
         else if (a == "--inject-fault") c.run.fault = value();
         else if (a == "--blocks") c.blocksDir = value();
