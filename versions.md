@@ -552,11 +552,22 @@ arc 3 or 4.
   `state()`; `withdraw(span)` with its cascade; cleanup actors after
   withdrawal, freeing at once (grace periods are v0.2.24); the fatal
   checks (a cleanup of a goal actor not withdrawn; a claim of a withdrawn
-  one). Owned by the app for now (System in v0.2.23). No mutex yet;
-  `done()` is a state query.
+  one; until v0.2.24, a cleanup of a Running one). Owned by the app for now
+  (System in v0.2.23). No mutex yet; `done()` is a state query.
+  - **Freeing until v0.2.24 is immediate:** a cleanup runs as it is made.
+    Safe while nothing overlaps: the inline executor runs goal actors to
+    their end within the build, and in v0.2.23's lockstep the worker ends
+    its share before the frame thread plans, so no goal actor is Running
+    while the plan withdraws. The GPU's readers already wait for their
+    timeline value; seen samples naming a retired item are caught by its
+    generation (e). The order and its checks are in place from here, so
+    v0.2.24 changes only when a cleanup runs (after a grace period).
 - **b. Requests as goal actors:** a root, a sibling set (its mask fixed at
-  registration) or a re-mesh; the target marked in flight, so the build
-  doesn't choose it twice. A chain's next link depends on the link above
+  registration) or a re-mesh, owned by the terrain (GoalSource's client) in
+  its slab. The target is marked in flight, so the build doesn't choose it
+  twice; the mark holds the goal actor's handle (slab slot and generation)
+  and is the client's index to it, not its owner. The goal actor names its
+  target by id and generation, never by pointer. A chain's next link depends on the link above
   it while that one is in flight, so coarse to fine is the dependencies'
   order; a link's goal actor is retired only once nothing Pending depends
   on it (withdrawing it otherwise abandons its dependents by the cascade).
@@ -568,7 +579,11 @@ arc 3 or 4.
   planning: each in-flight record whose goal actor is Completed has its
   target checked (generation, box, unclassified, still wanted) and is
   installed, or dropped with its surface extremes recorded; then unlinked,
-  withdrawn and cleaned up.
+  withdrawn and cleaned up. Install reaches only goal actors a mark links,
+  and GoalSource never completes a withdrawn one (completion and withdrawal
+  are ordered by GoalSource: withdrawn first, it ends Abandoned and
+  publishes nothing), so a withdrawn goal actor's result is never
+  installed; the target's generation is the last guard.
 - **e. Generations** on `TerrainNodeId`, `SiblingSetId` and render item
   ids, checked wherever a stored id is used (an in-flight record, a seen
   sample naming an item).
@@ -611,6 +626,15 @@ arc 3 or 4.
   wanted), before a request starts and between a chain's links (the
   cascade drops the rest of the chain); wants from signals expire as today
   and are then withdrawn (a probe still visible renews them).
+  - **A changed request replaces the old one without waiting:** in one
+    planning turn, the mark takes the new goal actor's handle (the old one
+    unlinked), the old one is withdrawn and handed to the turn's cleanup
+    actor, which alone frees it (its destructor private to cleanup actors),
+    and the new one is registered. The node isn't retired; only a merge or
+    removal retires a node. With workers (arc 4) a Running old one runs to
+    its end as Abandoned and its cleanup waits a grace period; where a due
+    cleanup runs (the worker's next pull or the frame thread's quiescent
+    point) is v0.2.24's to settle.
 - **c. Unwanted results dropped at install,** their surface extremes kept.
 - **d. A budget on installs a frame,** so a burst of results after a jump
   doesn't move the stall from generation to installation.
