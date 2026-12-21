@@ -1094,6 +1094,9 @@ bool Terrain::plan2D() {
             registerRoot(r, {}, Rank::k2D, nodes_[r].box);
             any = true;
         }
+    // The made nodes with children left to make, registered by box: an
+    // order no walk decides (overhaul stage 2d).
+    std::vector<std::pair<TerrainNodeId, std::uint32_t>> sets;
     std::vector<TerrainNodeId> stack(roots_.begin(), roots_.end());
     while (!stack.empty()) {
         const TerrainNodeId id = stack.back();
@@ -1101,15 +1104,18 @@ bool Terrain::plan2D() {
         const TerrainNode& n = nodes_[id];
         if (!n.classified() || n.isLeaf() || n.certain()) continue;
         if (n.childrenInFlight.valid()) continue;  // being made
-        const std::vector<TerrainNodeId>& kids = n.children();
+        const ChildIds& kids = n.children();
         std::uint32_t mask = 0;
         for (std::size_t k = 0; k < kids.size(); ++k)
             if (nodes_[kids[k]].detail() == Detail::None) continue;  // not wanted: not made
             else if (!nodes_[kids[k]].classified()) mask |= 1u << k;
             else stack.push_back(kids[k]);
-        if (!mask) continue;
-        const std::uint32_t all = (1u << kids.size()) - 1;
-        registerChildren(id, mask == all ? 0 : mask, {}, Rank::k2D, n.box);
+        if (mask) sets.push_back({id, mask});
+    }
+    std::sort(sets.begin(), sets.end(), [&](const auto& a, const auto& b) { return key(nodes_[a.first].box) < key(nodes_[b.first].box); });
+    for (const auto& [id, mask] : sets) {
+        const std::uint32_t all = (1u << nodes_[id].children().size()) - 1;
+        registerChildren(id, mask == all ? 0 : mask, {}, Rank::k2D, nodes_[id].box);
         any = true;
     }
     return any;
@@ -1198,9 +1204,12 @@ bool Terrain::plan3D(BuildStats& stats) {
         if (anyOther && sweepOnly(id)) continue;
         order.push_back({id, boxDistance(focus_, nodes_[id].box, false)});
     }
-    std::stable_sort(order.begin(), order.end(), [&](const auto& a, const auto& b) {
+    // Eager first, then the nearest, then by box: an order no walk decides
+    // (overhaul stage 2d: the build reads indexes, which have none).
+    std::sort(order.begin(), order.end(), [&](const auto& a, const auto& b) {
         if (nodes_[a.first].eager() != nodes_[b.first].eager()) return nodes_[a.first].eager();
-        return a.second < b.second;
+        if (a.second != b.second) return a.second < b.second;
+        return key(nodes_[a.first].box) < key(nodes_[b.first].box);
     });
     if (!anyOther) {
         if (sweepCredit_ < 0.0) return false;  // owing: nothing but the sweep's is wanted, and it waits
