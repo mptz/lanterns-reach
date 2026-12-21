@@ -5,7 +5,7 @@
 # --dump-telemetry, and prints frame time, the frame thread's time in the
 # terrain's update (planning, generation and meshing) and the Cartographer's
 # request times:
-#   walk         scenarios/terrain/walk.json (W held through every rung)
+#   walk         scenarios/terrain/walk.json (a fixed camera path through every rung)
 #   standing     scenarios/terrain/baseline/standing-far-field.json
 #                (standing still at the start: the 3D filling in; the 2D is
 #                made within the first 120 frames, before the run window)

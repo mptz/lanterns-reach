@@ -183,3 +183,26 @@ What still holds from them:
   timing on a real GPU), so the made-by counts are no exact check there
   and the digests are.
 
+- **h. A walk moved by frame:** `walk.json`'s held W replaced by camera
+  events every 10 frames from frame 120 to 720 along a fixed path (about
+  550 units, the old walk's distance on lavapipe), so it covers the same
+  ground on every machine. Two HD 620 runs give identical digests and
+  captures. Release and Debug ctest 37/37 after g and h, no warnings.
+- **Acceptance 4** (HD 620, Release, `tools/frame_baseline.sh`, one run
+  each; v0.2.20 is `build-ref` run on the new walk, so the rows compare
+  like for like; ms):
+
+  | Case | Version | Frame mean | Frame max | > 16.7 | > 33.3 | > 66.7 | > 100 | Terrain update mean / max | Cube requests: n, mean, max | Column requests: n, mean, max |
+  |---|---|---|---|---|---|---|---|---|---|---|
+  | walk | v0.2.20 | 21.3 | 172.3 | 322 | 110 | 23 | 10 | 12.0 / 170.3 | 199, 33.5, 158.7 | 6, 19.5, 35.2 |
+  | walk | v0.2.21 | 20.8 | 173.9 | 319 | 98 | 24 | 11 | 11.3 / 171.7 | 188, 32.9, 154.8 | 6, 18.1, 27.5 |
+  | standing | v0.2.20 | 16.9 | 215.3 | 492 | 28 | 9 | 3 | 1.8 / 213.8 | 35, 52.4, 205.0 | 0 |
+  | standing | v0.2.21 | 16.7 | 138.7 | 491 | 26 | 8 | 1 | 1.7 / 137.3 | 36, 45.4, 126.2 | 0 |
+  | jump | v0.2.20 | 18.4 | 180.4 | 531 | 44 | 22 | 9 | 4.1 / 178.8 | 61, 55.1, 171.1 | 39, 17.3, 22.5 |
+  | jump | v0.2.21 | 18.3 | 181.2 | 533 | 44 | 22 | 7 | 4.1 / 178.6 | 66, 50.3, 161.4 | 39, 17.7, 23.0 |
+
+  No worse than v0.2.20: means and counts within a few frames, the worst
+  frames still single requests on the frame thread. The walk now has
+  about 190 cube requests in 640 frames (13 under the old W-held walk on
+  the HD 620) and about 100 frames over 33.3 ms. The new walk replaces
+  v0.2.20's walk row as the reference.

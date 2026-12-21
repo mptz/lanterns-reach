@@ -33,9 +33,10 @@ worldwide noise field; viewpoints found with `.`), far from the origin
   goes quiet by this check's measure.
 - `ground-3d.json`: near terraced ground about 530 up, mountains behind,
   the 3D filling the foreground.
-- `walk.json` (v0.2.14 step g): `ground-3d.json` at 640×360, W held from
-  frame 120 to 720 (about 550 units on lavapipe), through every rung
-  boundary. Headless; run with `--dump-telemetry` for the chunks made by
+- `walk.json` (v0.2.14 step g; moved by frame since v0.2.21 h):
+  `ground-3d.json` at 640×360, the camera set every 10 frames from frame
+  120 to 720 along a fixed path (about 550 units, lavapipe's old W-held
+  walk), through every rung boundary, the same ground on every machine. Headless; run with `--dump-telemetry` for the chunks made by
   each source while walking (`terrain.made_by.*`), and in Debug for validation.
 - `jump.json` (v0.2.20 f): `far-field.json`, J at frame 300 (about 7,100
   units across the valley, into unmade terrain), to frame 1,200. With
