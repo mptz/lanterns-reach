@@ -209,7 +209,10 @@ Grouped by direction; names are placeholders.
   versions; items to show and hide; items to retire. The output side
   applies them and reports back; it never reads the trees.
 - **Reads** for tools, tests and the F1 tabs: point queries (`plannedAt`,
-  `drawnAt`, ray walks), digests, counts, `validate`.
+  `drawnAt`, ray walks), digests, counts, `validate`, answered on the
+  Surveyor's turn; or, for a reader on another thread (the dev overlays,
+  the F1 tabs once planning leaves the frame thread), a snapshot the
+  Surveyor publishes for that purpose.
 
 ### Concurrency inside the Surveyor
 
@@ -223,9 +226,17 @@ choice). What the boundary needs from the start:
   sample can arrive from the frame thread while a plan runs elsewhere.
 - **Outputs are published,** not read from shared state: the output side
   takes a batch of deltas, so it never sees a half-made change.
-- **The trees have one writer at a time:** the Surveyor's turn. Goal
-  actors' turns read only their inputs (as now: the pure half of meshing
-  reads nothing of the tree) and publish results the Surveyor installs.
+- **The trees and their indexes are private to the Surveyor** (owner,
+  2026-12-21): nothing outside its turn reads or writes them, so they have
+  one writer and one reader by construction and need no thread-safety of
+  their own. Goal actors' turns read only their inputs (as now: the pure
+  half of meshing reads nothing of the tree) and publish results the
+  Surveyor installs.
+- **What crosses a thread is built for its purpose:** the output deltas,
+  goal actors' inputs and results, a snapshot for tools. Each is designed
+  for its consumer (immutable once published and handed over by ownership
+  where it can be; shared under QSBR only where a consumer needs to read
+  it in place), never a view into the trees.
 - **Rules a goal turn reads** (today the mesher reads the Surveyor's
   rules through the view, unsynchronized) are copied into the goal actor
   at registration.
@@ -303,14 +314,12 @@ which can be dropped and rebuilt from the trees. Heuristics live there,
 and only there: they read the indexes and the time a node entered one
 (stored on the node), and decide.
 
-*Sharing under QSBR.* The indexes live in the trees, so reading one is
-reading the trees: a reader on another thread needs the same committed
-view or grace period as one walking them. What needs no grace period is
-a batch handed over by ownership with generation-checked ids. If anything
-off the Surveyor's thread needs to follow an index, each commit can
-publish a bounded feed of the nodes that entered and left it: owned by
-its consumer, never authoritative (a lost feed is rebuilt from the
-index). Whether anything needs that feed is open.
+*Sharing.* The indexes, like the trees, are private to the Surveyor, so
+they are plain single-threaded structures. Anything another thread needs
+from them is derived and published for that purpose (above): a batch
+handed over by ownership, with generation-checked ids, needs no grace
+period; a structure read in place by several threads is built QSBR-
+friendly, for its use, and only where one is needed.
 
 **Local invariants at once, neighbourhood invariants at commit.** An
 invariant of one node (drawn ⇒ installed ⇒ meshed ⇒ classified; a split
@@ -341,7 +350,8 @@ compile to what a hand-written check would, or to nothing.
 |---|---|---|
 | **An edit, the only way to mutate** (`TreeEdit`, made only from the Surveyor's turn; the trees' mutators are its members) | No mutation outside an edit; an edit always ends by committing (its destructor commits, so an early return or an exception can't leave a half-done change) | The dirty set (a few node ids per operation) and its walk at commit |
 | **One edit at a time** (the edit holds the trees exclusively: a move-only token, and in Debug an owner flag) | One writer by construction, before and after threads | None in Release (the token is an empty object passed by reference) |
-| **Readers take a committed view** (`TreesRead`, a const view made only between edits) | No reader sees a state mid-edit; with threads, readers get a published snapshot or a read lock, never the live edit | None single-threaded; a snapshot or lock with threads, which the Surveyor's design needs anyway |
+| **Readers take a committed view** (`TreesRead`, a const view made only between edits, on the Surveyor's turn) | No reader sees a state mid-edit | None |
+| **The trees and indexes private to the Surveyor** (constructed and held only by it; other threads get purpose-built published structures) | No cross-thread access to the trees, so no locks, atomics or grace periods inside them | None; the cost is in the published structures, sized for their consumers |
 | **Passkeys per owner** (as `GoalTurn` and `ClientTurn` are today): `ShapeKey` for the Surveyor's intent, `MakerKey` for installing results, `OutputKey` for the renderer's reports | "No field has two writers" by type: a field group's setters take its owner's key, and only that owner can make it | None (empty types) |
 | **Transitions as operations, not field setters** (`split`, `merge`, `install`, `reportDrawn`, `retire`; no public `setProbeWanted` or `meshed = false`) | Each operation checks its preconditions and completes its local postconditions; fields are read-only outside the trees | The checks that exist today as `FATAL_UNLESS`, moved into the operations |
 | **Strong, generation-checked ids** (`NodeRef`, `SetRef`, as v0.2.21 e made them; distinct types for column and cube nodes, and for items) | A stored id can't name a freed or reused node unnoticed; a column id can't be passed where a cube id is meant | A generation compare at use (already paid) |
@@ -354,12 +364,13 @@ invariants), and what the commit can't cheaply prove the backstop checks
 catch in tests and Debug.
 
 **Concurrency.** The edit is the unit of change and the committed view the
-unit of reading, so the threading questions become where edits run and how
-views are published, both the Surveyor's: in arc 3 an edit runs on the
-frame thread and readers read the live trees between edits; with workers,
-goal actors' turns never hold an edit (they publish results, and the
-Surveyor's next edit installs them), and readers on other threads take a
-published view.
+unit of reading, both on the Surveyor's turn, so the trees and indexes stay
+single-threaded whatever runs around them. The threading questions become
+where the Surveyor's turn runs and what it publishes: in arc 3 its turn is
+the frame thread's call; with workers, goal actors' turns never hold an
+edit (they publish results, and the Surveyor's next edit installs them),
+and everything another thread reads is a structure the Surveyor built and
+published for it.
 
 ### What moves where
 
@@ -465,8 +476,9 @@ worker then runs under a Surveyor that already owns the boundary.
   (refinement pending) adds to it or only time and movement do.
 - **Which indexes,** each with its predicate; whether "output out of date"
   is one index or one per kind of output.
-- **Whether anything needs a feed** of an index's changes across threads,
-  or every reader can take a committed view.
+- **Which published structures,** for whom: the output deltas, a
+  snapshot for tools and overlays, the item-to-node mapping the seen
+  samples need; which are handed over and which read in place (QSBR).
 - **How far typed handles go:** which state-dependent operations take a
   handle (`UnmadeLeaf`, `MadeNode`, `HeldParent`) and which only check
   their precondition, where handles would multiply types without catching
@@ -491,3 +503,7 @@ worker then runs under a Surveyor that already owns the boundary.
   timing, planning and organisation on top of the indexes (caches, never
   authoritative); budgets, timing, priority and heuristics stay in the
   Surveyor.
+- **2026-12-21 (owner): the trees and their indexes private to the
+  Surveyor.** Nothing outside its turn reads them; anything another
+  thread needs is derived and published for its purpose, QSBR-friendly
+  where it must be read in place.
