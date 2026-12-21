@@ -169,6 +169,15 @@ quads; the installed choice is time-dependent). Claims:
   samples and the plan on make history.
 - **Withdrawing everything** leaves the digest of what the tree keeps.
 
+**Decided** (owner, 2026-12-20): tried, not a commitment. The digests are
+a check run on demand (a test, a debug flag, the terrain baseline), never
+in play. Lockstep's determinism is worth keeping as the reference for
+replaying a bug. With real workers, execution isn't made deterministic
+(no ordered commit), and if keeping the converged state equal costs more
+than it's worth, the N-worker claim is narrowed or dropped rather than
+maintained: long term, maintaining determinism is likely more trouble than
+it's worth (owner).
+
 ### Smaller calls
 - **Height probes** (`heightAt`, synchronous in the plan): stay in the
   planning turn in arc 3 (the worker marker admits it); function actors
