@@ -544,9 +544,10 @@ Building any of it (v0.2.21 on); moving simulation-only machinery into
 arc 3 or 4.
 
 ## v0.2.21 — Goal actors for terrain, inline
-- Status: **SPECIFIED** (owner, 2026-12-20; from
-  `attic/goals-for-worldgen.md`, planned lean: expected to change in
-  contact with the code).
+- Status: **IN PROGRESS**: a (GoalSource), c (the mesher split) and e
+  (generations; item ids by a reuse delay) built; b, d, f, g, h to come.
+  From `attic/goals-for-worldgen.md`, planned lean: expected to change in
+  contact with the code.
 - **The aim:** today's terrain requests become goal actors with the
   terrain as their client, run by an inline executor on the frame thread,
   so the request, result, install and stale-target protocol arc 4's
@@ -620,8 +621,11 @@ arc 3 or 4.
 1. Build + `ctest` pass, Debug and Release, Clang, `-Werror`, zero
    warnings; `Terrain::validate` and `TerrainView::validate` after every
    update in the terrain tests.
-2. On `--fixed-clock`, the standing baselines and the walk give identical
-   digests under three random orders of runnable goal actors.
+2. GoalSource's order independence by its unit tests (random graphs run
+   in random orders, each goal actor after its dependencies). The build
+   registers one chain at a time (a target chosen only when nothing is
+   runnable, its links as dependencies), so today's order and pacing are
+   kept and the terrain's own order test is v0.2.22's (owner, 2026-12-20).
 3. The stored captures are identical to `baseline/captures-1` (the chunk
    world is untouched); the terrain baselines' changes (a node now lands a
    frame later) are listed and judged by the owner.
@@ -666,6 +670,9 @@ arc 3 or 4.
    id.
 3. Withdrawing every goal actor leaves the mosaic digest of what the tree
    keeps; replanning never remakes a node it kept (`Terrain::remade`).
+   On `--fixed-clock`, the standing baselines and the walk give identical
+   digests under three random orders of runnable goal actors (moved from
+   v0.2.21, owner 2026-12-20: only here are several runnable at once).
 4. The measurements (e) recorded; the owner judges the motion on the HD
    620.
 

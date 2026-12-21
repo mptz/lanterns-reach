@@ -52,135 +52,10 @@ TerrainView::TerrainView(const std::string& seed, const BlockRegistry& registry,
         installSubCubes(id, std::move(sc), meshes, which);
         return true;
     });
+    // A node's data installed: meshed by the pure half (terrain_node_mesh.h),
+    // then installed here (versions.md v0.2.21 c).
     terrain_.setVisitor([this](TerrainNodeId id, const cartographer::NodeData& d) {
-        if (const cartographer::ColumnTop* top = d.top()) {
-            // Roots aren't meshed: their grids are the roots' own (128² at
-            // 1,024 units), and within the view radius every root splits,
-            // so none is ever drawn.
-            if (d.box().log2Size == cartographer::kRootLog2) return;
-            const auto t0 = std::chrono::steady_clock::now();
-            // Blocks, then far surfaces from SurveyorRules::blockSpacingMax
-            // (v0.2.15; owner, 2026-12-05: from the handover, 1,024).
-            std::vector<WorldMesh> slabs;
-            // A far surface to its size's tolerance (step d).
-            const SurveyorRules& rules = surveyor_.rules();
-            if (top->top.spacing() > rules.blockSpacingMax)
-                slabs.push_back(meshColumnSurface(
-                    d.box(), *top, translation_, states_,
-                    far_tolerance::forNode(d.box().log2Size, rules.levelRule(), rules.farPixels, rules.blockSpacingMax), true));
-            else slabs = meshColumnNode(d.box(), *top, translation_, states_);
-            stats_.meshMs += std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
-            addItems(id, slabs);
-            return;
-        }
-        // A 3D chunk: its Brick translated and meshed as a chunk is.
-        // (v0.2.14 step b) A coarse leaf's Brick too, at its cell size; an
-        // inner node given a Brick by its sibling set's request isn't drawn.
-        const auto* brick = d.brick();
-        if (!brick || d.box().kind != cartographer::NodeKind::Cube) return;
-        const TerrainNode& node = terrain_.node(id);
-        if (d.box().log2Size != cartographer::kChunkLog2 && !node.atRungSize()) return;  // a draw node, or a downgrade's replacement
-        const auto t0 = std::chrono::steady_clock::now();
-        const MeshContext context{registry_, states_};
-        // The fine Brick's occupancy field (octree step 5b): the fine mesh's
-        // slope normals, and the coarse mesh's and the caps' from it too, so
-        // both sides of a seam light a slope alike.
-        std::optional<slope::Field> fineField;
-        auto meshBrick = [&](const Brick<cartographer::WorldgenMaterial>& from, int cellLog2, bool coarse) {
-            const std::unique_ptr<Brick<StateId>> states = translation_.translate(from.clone());
-            WorldMesh out;
-            out.origin = {static_cast<double>(d.box().min.x), static_cast<double>(d.box().min.y), static_cast<double>(d.box().min.z)};
-            out.cellLog2 = cellLog2;
-            if (const auto* uniform = dynamic_cast<const UniformBrick<StateId>*>(states.get())) {
-                if (uniform->state() != kAirState) bitmaskMeshUniform(uniform->state(), context, true, out);
-            } else if (const auto* palette = dynamic_cast<const PaletteBrick<StateId>*>(states.get())) {
-                // A coarse Brick's faces carry its slope normals (v0.2.15 step d2),
-                // a coarse mesh's from the fine Brick's field.
-                if (!coarse) fineField.emplace(*palette, states_);
-                std::vector<std::uint8_t> normals;
-                if (quad::slopeNormals(out.cellLog2))
-                    normals = !coarse ? slope::ofBrick(*fineField) : fineField ? slope::ofCoarse(*fineField, *palette, states_) : slope::ofBrick(*palette, states_);
-                // A coarse Brick's cells are its low 32³ (sub_cubes::downsample): the mesher reads that corner alone.
-                bitmaskMeshPalette(*palette, context, true, out, normals.empty() ? nullptr : normals.data(), coarse ? kChunkSize / 2 : kChunkSize);
-            }
-            return out;
-        };
-        WorldMesh m = meshBrick(*brick, d.box().log2Size - cartographer::kChunkLog2, false);
-        // A coarse mesh's bits 33–40 are slope normals: no frames in it.
-        if (quad::slopeNormals(m.cellLog2))
-            for (std::uint64_t raw : m.translucentQuads)
-                FATAL_UNLESS(quad::normalCode(quad::unpack(raw)) == 0, "a coarse mesh with connected frames (its bits are slope normals)");
-        stats_.chunkMeshMs += std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
-        ++stats_.chunks;
-        stats_.chunkQuads += m.quads.size() + m.translucentQuads.size() + m.cutoutQuads.size();
-        if (m.quads.empty() && m.translucentQuads.empty() && m.cutoutQuads.empty()) return;  // nothing to draw
-        // A uniform Brick (a water box): one item, no sub-cubes
-        // (design/terrain-states.md: water boxes stay one item). A certain solid
-        // chunk has sub-cubes like any node (octree step 6e), at probes.
-        if (node.content != cartographer::Content::Solid && dynamic_cast<const UniformBrick<cartographer::WorldgenMaterial>*>(brick)) {
-            terrain_.clearSeen(id);  // no sub-cubes for a sample to land on
-            eraseCubes(subCubes_, subCubeNodes_, id);
-            std::vector<WorldMesh> one;
-            one.push_back(std::move(m));
-            addItems(id, one);
-            chunks_[{d.box().min.x, d.box().min.y}].insert(id);
-            return;
-        }
-        // Its sub-cubes (design/terrain-states.md; octree steps 4 and 5):
-        // each octant's fine mesh (the node's, split at the octant
-        // boundaries) and coarse one (the Brick downsampled, at twice the
-        // cell size), each with its seam caps, made together and held; an item per
-        // octant with fine quads, installed coarse (fine for an always fine
-        // node, or where the coarse mesh is empty) until it is seen.
-        eraseCubes(held_, heldNodes_, id);  // meshed anew: nothing held supersedes it
-        const auto t1 = std::chrono::steady_clock::now();  // the sub-cubes' meshing (Stats::subCubeMs)
-        const std::vector<cartographer::WorldgenMaterial> coarseCells = sub_cubes::downsample(*brick);
-        const auto appearance = [&](cartographer::WorldgenMaterial mat, int face) {
-            return states_.appearance(translation_.state(mat), static_cast<orient::Face>(face));
-        };
-        sub_cubes::CapNormal fineNormal, coarseNormal;
-        if (fineField) {
-            if (quad::slopeNormals(m.cellLog2)) fineNormal = [&](glm::ivec3 c) { return fineField->code(c); };
-            coarseNormal = [&](glm::ivec3 c) { return fineField->blockCode(c); };
-        }
-        sub_cubes::addFineCaps(m, *brick, coarseCells, appearance, fineNormal);
-        std::array<WorldMesh, sub_cubes::kOctants> fine = sub_cubes::splitByOctant(m);
-        const std::unique_ptr<Brick<cartographer::WorldgenMaterial>> coarseBrick = cartographer::buildBrick(coarseCells, kChunkSize / 2);
-        WorldMesh coarseWhole = meshBrick(*coarseBrick, m.cellLog2 + 1, true);
-        sub_cubes::addCaps(coarseWhole, *brick, coarseCells, appearance, coarseNormal);
-        std::array<WorldMesh, sub_cubes::kOctants> coarse = sub_cubes::splitByOctant(coarseWhole, 16);
-        const bool fineNow = node.alwaysFine;
-        // A node made for no sighting (the sweep's) stands at probes until seen
-        // (octree step 6e), unless it is always fine (next to the viewpoint:
-        // installed fine at once), or something is drawn over it already (a held
-        // parent's mesh, in an upgrade): that area is on screen, and a probe would
-        // replace visible terrain.
-        const std::int64_t half = (std::int64_t{1} << d.box().log2Size) / 2;
-        const bool probe = node.unseen && !fineNow && probeState_.value != 0 &&
-                           terrain_.drawnAt(d.box().min.x + half, d.box().min.y + half, d.box().min.z + half) == kNoTerrainNode;
-        SubCubes sc;
-        std::vector<WorldMesh> meshes;
-        std::vector<int> which;
-        for (int o = 0; o < sub_cubes::kOctants; ++o) {
-            SubCube& c = sc[static_cast<std::size_t>(o)];
-            c = {};
-            WorldMesh& f = fine[static_cast<std::size_t>(o)];
-            c.quads = static_cast<int>(f.quads.size() + f.translucentQuads.size() + f.cutoutQuads.size());
-            c.coarse = std::move(coarse[static_cast<std::size_t>(o)]);
-            if (c.quads == 0) continue;
-            c.fine = f;
-            c.mesh = probe ? SubMesh::Probe : fineNow || c.coarse.empty() ? SubMesh::Fine : SubMesh::Coarse;
-            c.locked = !fineNow && subCubeDistance(node, o) > fineReach(node);  // step 5b
-            meshes.push_back(c.mesh == SubMesh::Fine ? std::move(f) : c.mesh == SubMesh::Probe ? probeMesh(id, c) : c.coarse);
-            which.push_back(o);
-        }
-        stats_.subCubeMs += std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t1).count();
-        // Meshed anew (merged back with no held meshes): what was seen of it
-        // stays seen where there is still something to draw.
-        std::uint8_t nonEmpty = 0;
-        for (int o : which) nonEmpty = static_cast<std::uint8_t>(nonEmpty | (1u << o));
-        terrain_.clearSeen(id, nonEmpty);
-        installSubCubes(id, std::move(sc), meshes, which);
+        installNodeMeshes(id, d.box(), meshTerrainNode(d, terrain_.node(id).atRungSize(), meshInputs()));
     });
     terrain_.setEvictVisitor([this](TerrainNodeId id) {
         eraseCubes(subCubes_, subCubeNodes_, id);
@@ -192,6 +67,64 @@ TerrainView::TerrainView(const std::string& seed, const BlockRegistry& registry,
         terrain_.reportDraw(id, false, false);
         reported_.erase(id);
     });
+}
+
+NodeMeshInputs TerrainView::meshInputs() const { return {registry_, states_, translation_, surveyor_.rules()}; }
+
+void TerrainView::installNodeMeshes(TerrainNodeId id, const cartographer::NodeBox& box, NodeMeshes&& m) {
+    stats_.meshMs += m.columnMs;
+    if (m.chunkMeshed) {
+        stats_.chunkMeshMs += m.chunkMs;
+        ++stats_.chunks;
+        stats_.chunkQuads += m.chunkQuads;
+    }
+    stats_.subCubeMs += m.subCubeMs;
+    switch (m.kind) {
+        case NodeMeshes::Kind::None: return;
+        case NodeMeshes::Kind::Slabs: addItems(id, m.slabs); return;
+        case NodeMeshes::Kind::WaterBox:
+            terrain_.clearSeen(id);  // no sub-cubes for a sample to land on
+            eraseCubes(subCubes_, subCubeNodes_, id);
+            addItems(id, m.slabs);
+            chunks_[{box.min.x, box.min.y}].insert(id);
+            return;
+        case NodeMeshes::Kind::SubCubes: break;
+    }
+    // Held, and each octant installed coarse (fine for an always fine
+    // node, or where the coarse mesh is empty) until it is seen.
+    const TerrainNode& node = terrain_.node(id);
+    eraseCubes(held_, heldNodes_, id);  // meshed anew: nothing held supersedes it
+    const bool fineNow = node.alwaysFine;
+    // A node made for no sighting (the sweep's) stands at probes until seen
+    // (octree step 6e), unless it is always fine (next to the viewpoint:
+    // installed fine at once), or something is drawn over it already (a held
+    // parent's mesh, in an upgrade): that area is on screen, and a probe would
+    // replace visible terrain.
+    const std::int64_t half = (std::int64_t{1} << box.log2Size) / 2;
+    const bool probe = node.unseen && !fineNow && probeState_.value != 0 &&
+                       terrain_.drawnAt(box.min.x + half, box.min.y + half, box.min.z + half) == kNoTerrainNode;
+    SubCubes sc;
+    std::vector<WorldMesh> meshes;
+    std::vector<int> which;
+    for (int o = 0; o < sub_cubes::kOctants; ++o) {
+        SubCube& c = sc[static_cast<std::size_t>(o)];
+        c = {};
+        WorldMesh& f = m.fine[static_cast<std::size_t>(o)];
+        c.quads = static_cast<int>(f.quads.size() + f.translucentQuads.size() + f.cutoutQuads.size());
+        c.coarse = std::move(m.coarse[static_cast<std::size_t>(o)]);
+        if (c.quads == 0) continue;
+        c.fine = f;
+        c.mesh = probe ? SubMesh::Probe : fineNow || c.coarse.empty() ? SubMesh::Fine : SubMesh::Coarse;
+        c.locked = !fineNow && subCubeDistance(node, o) > fineReach(node);  // step 5b
+        meshes.push_back(c.mesh == SubMesh::Fine ? std::move(f) : c.mesh == SubMesh::Probe ? probeMesh(id, c) : c.coarse);
+        which.push_back(o);
+    }
+    // Meshed anew (merged back with no held meshes): what was seen of it
+    // stays seen where there is still something to draw.
+    std::uint8_t nonEmpty = 0;
+    for (int o : which) nonEmpty = static_cast<std::uint8_t>(nonEmpty | (1u << o));
+    terrain_.clearSeen(id, nonEmpty);
+    installSubCubes(id, std::move(sc), meshes, which);
 }
 
 void TerrainView::installSubCubes(TerrainNodeId id, SubCubes&& sc, std::vector<WorldMesh>& meshes, const std::vector<int>& which) {
@@ -698,16 +631,16 @@ std::vector<std::string> TerrainView::validate() const {
 
 void TerrainView::retire(std::uint32_t item) {
     made_.push_back({item, ++versions_[item], WorldMesh{}});  // an empty mesh
-    freeItems_.push_back(item);
+    freeItems_.emplace_back(item, updates_);
     inFlight_.erase(item);  // hidden at once; its empty mesh needn't be watched
     drawDirty_ = true;
     ++stats_.retired;
 }
 
 std::uint32_t TerrainView::takeItem() {
-    if (!freeItems_.empty()) {
-        const std::uint32_t item = freeItems_.back();
-        freeItems_.pop_back();
+    if (!freeItems_.empty() && freeItems_.front().second + kItemReuseUpdates <= updates_) {
+        const std::uint32_t item = freeItems_.front().first;
+        freeItems_.pop_front();
         return item;
     }
     return nextItem_++;
@@ -722,6 +655,7 @@ double TerrainView::lowest2DTop() {
 std::vector<TerrainView::Upload> TerrainView::update(const WorldPos& viewpoint, double budgetMs, double budget3DMs,
                                                     std::optional<double> now) {
     ZoneScopedN("terrain.view.update");
+    ++updates_;
     const bool below = viewpoint.z < lowest2DTop();
     if (below != below2D_) drawDirty_ = true;
     below2D_ = below;
@@ -907,7 +841,7 @@ std::vector<std::pair<std::uint32_t, std::uint8_t>> TerrainView::chunkFlags() {
         const std::uint8_t flags = n.box.kind == cartographer::NodeKind::Cube ? 1 : 0;  // a 3D terrain chunk
         for (std::uint32_t item : items) out.emplace_back(item, flags);
     }
-    for (std::uint32_t item : freeItems_) out.emplace_back(item, std::uint8_t{0}), kindsChanged_.emplace_back(item, std::uint8_t{0});
+    for (const auto& [item, at] : freeItems_) out.emplace_back(item, std::uint8_t{0}), kindsChanged_.emplace_back(item, std::uint8_t{0});
     // A probe is no terrain chunk and no 2D: its item may have been another
     // node's, retired and taken again before this ran, so set, not assumed.
     for (const auto& [item, node] : probeChild_) out.emplace_back(item, std::uint8_t{0}), kindsChanged_.emplace_back(item, std::uint8_t{0});
@@ -1150,7 +1084,7 @@ std::vector<std::pair<std::uint32_t, bool>> TerrainView::computeDrawFlags(const 
         return r;
     };
     // Retired items are hidden at once, before their empty meshes install.
-    for (std::uint32_t item : freeItems_) out.emplace_back(item, false);
+    for (const auto& [item, at] : freeItems_) out.emplace_back(item, false);
     // Probes (octree step 5): drawn while they stand (a hidden 3D draws none).
     for (const auto& [item, node] : probeChild_) out.emplace_back(item, shown3D_);
     for (TerrainNodeId r : terrain_.roots()) (void)cover(r, cover);

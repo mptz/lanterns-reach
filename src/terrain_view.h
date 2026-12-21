@@ -38,6 +38,7 @@
 //     node is drawn, by that global bound alone (no test of the terrain at
 //     the viewpoint: a cave can look out at distant terrain).
 
+#include <deque>
 #include <algorithm>
 #include <array>
 #include <cstdint>
@@ -61,6 +62,7 @@
 #include "sub_cubes.h"
 #include "surveyor.h"
 #include "terrain_mesh.h"
+#include "terrain_node_mesh.h"
 #include "terrain_tree.h"
 #include "world_query.h"
 #include "worldgen_translation.h"
@@ -362,6 +364,10 @@ public:
 private:
     using Column = std::pair<std::int64_t, std::int64_t>;
     std::uint32_t takeItem();
+    // The install half of meshing a node (versions.md v0.2.21 c): its items,
+    // fine, coarse or probes, held and seen; the pure half is meshTerrainNode.
+    NodeMeshInputs meshInputs() const;
+    void installNodeMeshes(TerrainNodeId id, const cartographer::NodeBox& box, NodeMeshes&& m);
     void retire(std::uint32_t item);
     // Water boxes (TerrainNode::waterBox) meshed where the tree has them,
     // and released where it no longer does (after a plan or a build).
@@ -388,7 +394,14 @@ private:
     Terrain terrain_;
     Surveyor surveyor_;
     std::uint32_t nextItem_;
-    std::vector<std::uint32_t> freeItems_;
+    // Retired item ids, oldest first, each with the update it was retired
+    // in: reused only kItemReuseUpdates later, past the seen samples' lag
+    // (two or more frames), so a late sample names its item's owner or an
+    // id no node holds, never a new owner (versions.md v0.2.21 e: the GPU
+    // writes the bare id, so the wait stands in for a generation).
+    static constexpr std::uint64_t kItemReuseUpdates = 8;
+    std::deque<std::pair<std::uint32_t, std::uint64_t>> freeItems_;
+    std::uint64_t updates_ = 0;
     std::map<std::uint32_t, std::uint64_t> versions_;  // each item's latest version
     std::map<TerrainNodeId, std::vector<std::uint32_t>> items_;  // a live node's render items
     std::map<Column, std::set<TerrainNodeId>> chunks_;  // chunks with items, by chunk column

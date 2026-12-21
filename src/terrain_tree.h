@@ -62,6 +62,21 @@ inline constexpr TerrainNodeId kNoTerrainNode = std::numeric_limits<TerrainNodeI
 using SiblingSetId = std::uint32_t;
 inline constexpr SiblingSetId kNoSiblingSet = std::numeric_limits<SiblingSetId>::max();
 
+// A stored id with its slot's generation (design/world-trees.md,
+// "Decisions"; versions.md v0.2.21 e). Ids are reused at once, so an id kept
+// across updates (a goal actor's target, an in-flight mark) is kept as a
+// reference and checked with Terrain::alive before use.
+struct NodeRef {
+    TerrainNodeId id = kNoTerrainNode;
+    std::uint32_t generation = 0;
+    friend bool operator==(const NodeRef&, const NodeRef&) = default;
+};
+struct SetRef {
+    SiblingSetId id = kNoSiblingSet;
+    std::uint32_t generation = 0;
+    friend bool operator==(const SetRef&, const SetRef&) = default;
+};
+
 // The detail the Surveyor intends for a node (owner, 2026-12-04: the
 // intended level of detail is part of a node's state). A cube node: Full, a
 // chunk's 1-unit cells (and every node above the drawn ones); Coarse2/4/8, a coarse
@@ -155,6 +170,7 @@ struct TerrainNode {
         return box.kind == cartographer::NodeKind::Cube && uniform() && isLeaf() && content == cartographer::Content::Water &&
                detail == Detail::Full;
     }
+    std::uint32_t generation = 0;  // its slot's: kept across reuse, moved on at each
 };
 
 // A node's children, made by one request (or by several, masked, in 3D).
@@ -162,6 +178,7 @@ struct SiblingSet {
     TerrainNodeId parent = kNoTerrainNode;
     std::vector<TerrainNodeId> nodes;  // in the Cartographer's outputBoxes order
     bool live = false;
+    std::uint32_t generation = 0;  // its slot's: kept across reuse, moved on at each
 };
 
 // What the plan wants at a point (v0.2.16 b7, design/terrain-states.md):
@@ -419,6 +436,14 @@ public:
     // ---- Reading.
     const TerrainNode& node(TerrainNodeId id) const { return nodes_[id]; }
     const SiblingSet& siblings(SiblingSetId id) const { return sets_[id]; }
+    // References for ids kept across updates, and whether they still name
+    // the same live node or set (a freed, reused or reset slot fails).
+    NodeRef ref(TerrainNodeId id) const { return {id, nodes_[id].generation}; }
+    SetRef setRef(SiblingSetId id) const { return {id, sets_[id].generation}; }
+    bool alive(NodeRef r) const {
+        return r.id < nodes_.size() && nodes_[r.id].live && nodes_[r.id].generation == r.generation;
+    }
+    bool alive(SetRef r) const { return r.id < sets_.size() && sets_[r.id].live && sets_[r.id].generation == r.generation; }
     std::size_t liveNodes() const { return liveNodes_; }
     std::size_t nodeSlots() const { return nodes_.size(); }  // node ids are below this (tests' walks over every node)
     std::size_t liveSets() const { return liveSets_; }

@@ -1,0 +1,261 @@
+// Tests: GoalSource (goal_source.h, engine/goal-source; versions.md v0.2.21
+// a) and the slab with generations (slab.h). Registered through
+// beacon_tests.cpp.
+
+#include <map>
+
+#include "goal_source.h"
+#include "slab.h"
+#include "test_support.h"
+
+namespace {
+
+// A goal actor that records the order turns ran in.
+struct Step final : GoalActor {
+    Step(std::string n, std::vector<std::string>* log) : name(std::move(n)), log(log) {}
+    std::string describe() const override { return name; }
+    void runTurn(GoalTurn& t) override {
+        log->push_back(name);
+        if (fail) abandonTurn(t);
+    }
+    std::string name;
+    std::vector<std::string>* log;
+    bool fail = false;
+};
+
+struct Pool {
+    Slab<Step> slab;
+    std::map<const GoalActor*, SlabHandle> handles;
+    std::vector<std::string> log;
+    Step& make(const std::string& n) {
+        const SlabHandle h = slab.emplace(n, &log);
+        Step& s = slab.get(h);
+        handles[&s] = h;
+        return s;
+    }
+    std::function<void(GoalActor&)> freer() {
+        return [this](GoalActor& g) {
+            const SlabHandle h = handles.at(&g);
+            handles.erase(&g);
+            slab.free(h);
+        };
+    }
+};
+
+double noCost(const GoalActor&) { return 0.0; }
+
+void drain(GoalSource& src) {
+    while (GoalActor* g = src.pull(noCost)) src.run(*g);
+}
+
+// A chain runs coarse to fine by its dependencies alone, and each data is
+// readable (Completed) only after its turn.
+void testChainOrder() {
+    Pool p;
+    GoalSource src;
+    ClientTurn t;
+    Step& a = p.make("root");
+    Step& b = p.make("set");
+    Step& c = p.make("leaf");
+    src.registerGoal(t, a, {}, 0);
+    GoalActor* da[] = {&a};
+    src.registerGoal(t, b, da, 0);
+    GoalActor* db[] = {&b};
+    src.registerGoal(t, c, db, 0);
+    CHECK(a.state() == GoalState::Pending && src.runnable() == 1);
+    drain(src);
+    CHECK((p.log == std::vector<std::string>{"root", "set", "leaf"}));
+    CHECK(a.state() == GoalState::Completed && b.state() == GoalState::Completed && c.state() == GoalState::Completed);
+    // A dependency already Completed counts as met.
+    Step& d = p.make("late");
+    src.registerGoal(t, d, da, 0);
+    CHECK(d.state() == GoalState::Pending && src.runnable() == 1);
+    drain(src);
+    GoalCleanup cl(src, p.freer());
+    GoalActor* all[] = {&a, &b, &c, &d};
+    src.withdraw(t, all);
+    for (GoalActor* g : all) cl.add(*g);
+    cl.run();
+    CHECK(p.slab.live() == 0 && src.registered() == 0);
+}
+
+// Withdrawing abandons every Pending dependent, recursively; a dependent
+// registered on a withdrawn goal actor is abandoned at once; a Completed
+// goal actor withdrawn stays Completed.
+void testCascade() {
+    Pool p;
+    GoalSource src;
+    ClientTurn t;
+    Step& a = p.make("a");
+    Step& b = p.make("b");
+    Step& c = p.make("c");
+    Step& x = p.make("x");  // independent
+    src.registerGoal(t, a, {}, 0);
+    GoalActor* da[] = {&a};
+    src.registerGoal(t, b, da, 0);
+    GoalActor* db[] = {&b};
+    src.registerGoal(t, c, db, 0);
+    src.registerGoal(t, x, {}, 0);
+    src.withdraw(t, a);
+    CHECK(a.state() == GoalState::Abandoned && b.state() == GoalState::Abandoned && c.state() == GoalState::Abandoned);
+    CHECK(!b.withdrawn() && src.runnable() == 1);
+    Step& late = p.make("late");
+    src.registerGoal(t, late, da, 0);
+    CHECK(late.state() == GoalState::Abandoned);
+    drain(src);
+    CHECK((p.log == std::vector<std::string>{"x"}));
+    // Completed, then withdrawn: still Completed, and its Pending dependents go.
+    Step& y = p.make("y");
+    GoalActor* dx[] = {&x};
+    src.registerGoal(t, y, dx, 0);
+    src.withdraw(t, x);
+    CHECK(x.state() == GoalState::Completed && x.withdrawn() && y.state() == GoalState::Abandoned);
+    // Every registered goal actor is withdrawn once before its cleanup.
+    GoalCleanup cl(src, p.freer());
+    GoalActor* rest[] = {&b, &c, &late, &y};
+    src.withdraw(t, rest);
+    for (GoalActor* g : {static_cast<GoalActor*>(&a), static_cast<GoalActor*>(&b), static_cast<GoalActor*>(&c),
+                         static_cast<GoalActor*>(&late), static_cast<GoalActor*>(&x), static_cast<GoalActor*>(&y)})
+        cl.add(*g);
+    cl.run();
+    CHECK(p.slab.live() == 0 && src.registered() == 0);
+}
+
+// A dependency ranks with its Pending dependents (no inversion); among
+// equals the client's cost decides; a turn that abandons itself ends
+// Abandoned with its dependents.
+void testPriorityAndFailure() {
+    Pool p;
+    GoalSource src;
+    ClientTurn t;
+    Step& low = p.make("low");
+    Step& lowDep = p.make("needed-by-high");
+    Step& high = p.make("high");
+    src.registerGoal(t, low, {}, 1);
+    src.registerGoal(t, lowDep, {}, 0);
+    GoalActor* d[] = {&lowDep};
+    src.registerGoal(t, high, d, 5);
+    GoalActor* first = src.pull(noCost);
+    CHECK(first == &lowDep);
+    src.run(*first);
+    drain(src);
+    CHECK((p.log == std::vector<std::string>{"needed-by-high", "high", "low"}));
+    Step& near = p.make("near");
+    Step& far = p.make("far");
+    src.registerGoal(t, far, {}, 0);
+    src.registerGoal(t, near, {}, 0);
+    GoalActor* g = src.pull([&](const GoalActor& a) { return &a == &near ? 1.0 : 9.0; });
+    CHECK(g == &near);
+    src.run(*g);
+    Step& bad = p.make("bad");
+    Step& after = p.make("after");
+    bad.fail = true;
+    src.registerGoal(t, bad, {}, 9);
+    GoalActor* db[] = {&bad};
+    src.registerGoal(t, after, db, 0);
+    drain(src);
+    CHECK(bad.state() == GoalState::Abandoned && after.state() == GoalState::Abandoned);
+    GoalCleanup cl(src, p.freer());
+    std::vector<GoalActor*> all{&low, &lowDep, &high, &near, &far, &bad, &after};
+    src.withdraw(t, all);
+    for (GoalActor* a : all) cl.add(*a);
+}
+
+// The checks fire: registering twice or before a dependency, withdrawing
+// twice or unregistered, a cleanup of one not withdrawn or running, a stale
+// slab handle.
+void testGoalChecks() {
+    const FatalHandler saved = fatalHandler();
+    fatalHandler() = throwingFatalHandler;
+    auto fires = [](auto f) {
+        try {
+            f();
+        } catch (const FatalError&) {
+            return true;
+        }
+        return false;
+    };
+    Pool p;
+    GoalSource src;
+    ClientTurn t;
+    Step& a = p.make("a");
+    Step& b = p.make("b");
+    GoalActor* db[] = {&b};
+    CHECK(fires([&] { src.registerGoal(t, a, db, 0); }));  // b isn't registered
+    CHECK(fires([&] { src.withdraw(t, b); }));
+    src.registerGoal(t, b, {}, 0);
+    CHECK(fires([&] { src.registerGoal(t, b, {}, 0); }));
+    {
+        GoalCleanup cl(src, p.freer());
+        CHECK(fires([&] { cl.add(b); }));  // not withdrawn
+    }
+    GoalActor* g = src.pull(noCost);
+    CHECK(g == &b);
+    src.withdraw(t, b);
+    CHECK(fires([&] { src.withdraw(t, b); }));
+    {
+        GoalCleanup cl(src, p.freer());
+        CHECK(fires([&] { cl.add(b); }));  // running, before reclamation
+    }
+    src.run(b);
+    CHECK(b.state() == GoalState::Abandoned);  // withdrawn while running: publishes nothing
+    GoalCleanup cl(src, p.freer());
+    cl.add(b);
+    cl.add(a);  // never registered: no withdrawal needed
+    const SlabHandle h = p.handles.at(&a);
+    cl.run();
+    CHECK(fires([&] { (void)p.slab.get(h); }));
+    CHECK(!p.slab.alive(h) && p.slab.live() == 0);
+    const SlabHandle reused = p.slab.emplace("again", &p.log);
+    CHECK(reused.index == h.index && reused.generation != h.generation && !p.slab.alive(h));
+    fatalHandler() = saved;
+}
+
+// Whatever order runnable goal actors run in, each runs after its
+// dependencies, and every one completes (v0.2.21's claim, on GoalSource
+// alone).
+void testRandomOrder() {
+    for (std::uint64_t seed = 1; seed <= 20; ++seed) {
+        Pool p;
+        GoalSource src;
+        ClientTurn t;
+        std::mt19937_64 rng(seed);
+        std::vector<Step*> gs;
+        std::map<std::string, std::vector<std::string>> deps;
+        for (int i = 0; i < 40; ++i) {
+            Step& s = p.make("g" + std::to_string(i));
+            std::vector<GoalActor*> d;
+            for (int k = 0; k < 2 && !gs.empty(); ++k)
+                if (rng() % 2) {
+                    Step* dep = gs[rng() % gs.size()];
+                    if (std::find(d.begin(), d.end(), dep) == d.end()) {
+                        d.push_back(dep);
+                        deps[s.name].push_back(dep->name);
+                    }
+                }
+            src.registerGoal(t, s, d, static_cast<GoalPriority>(rng() % 3));
+            gs.push_back(&s);
+        }
+        while (GoalActor* g = src.pullRandom(rng)) src.run(*g);
+        std::map<std::string, std::size_t> at;
+        for (std::size_t i = 0; i < p.log.size(); ++i) at[p.log[i]] = i;
+        bool ordered = p.log.size() == gs.size();
+        for (const auto& [n, ds] : deps)
+            for (const auto& d : ds) ordered = ordered && at.at(d) < at.at(n);
+        CHECK(ordered);
+        GoalCleanup cl(src, p.freer());
+        std::vector<GoalActor*> all(gs.begin(), gs.end());
+        src.withdraw(t, all);
+        for (GoalActor* g : all) cl.add(*g);
+    }
+}
+
+}  // namespace
+
+void runGoalSourceTests() {
+    testChainOrder();
+    testCascade();
+    testPriorityAndFailure();
+    testGoalChecks();
+    testRandomOrder();
+}

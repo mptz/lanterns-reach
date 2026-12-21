@@ -149,7 +149,9 @@ TerrainNodeId Terrain::allocNode() {
     if (!freeNodes_.empty()) {
         id = freeNodes_.back();
         freeNodes_.pop_back();
+        const std::uint32_t generation = nodes_[id].generation + 1;
         nodes_[id] = TerrainNode{};
+        nodes_[id].generation = generation;
     } else {
         id = static_cast<TerrainNodeId>(nodes_.size());
         nodes_.emplace_back();
@@ -164,7 +166,9 @@ SiblingSetId Terrain::allocSet() {
     if (!freeSets_.empty()) {
         id = freeSets_.back();
         freeSets_.pop_back();
+        const std::uint32_t generation = sets_[id].generation + 1;
         sets_[id] = SiblingSet{};
+        sets_[id].generation = generation;
     } else {
         id = static_cast<SiblingSetId>(sets_.size());
         sets_.emplace_back();
@@ -234,7 +238,9 @@ void Terrain::resetOctantNode(TerrainNodeId id) {
     const TerrainNodeId parent = n.parent;
     const std::uint8_t index = n.octantIndex;
     const bool seen = n.seen;
+    const std::uint32_t generation = n.generation + 1;  // its data gone: references to it are stale
     n = TerrainNode{};
+    n.generation = generation;
     n.live = true;
     n.box = box;
     n.parent = parent;

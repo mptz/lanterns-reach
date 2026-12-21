@@ -1,0 +1,147 @@
+#pragma once
+// GoalSource (engine/goal-source; versions.md v0.2.21 a): goal actors owned
+// and registered by their client, each with the goal actors it depends on;
+// a goal actor runs once its dependencies have completed, and its data is
+// readable once it has. Withdrawing one abandons every dependent not yet
+// started, recursively (the cascade). Freeing goes only through a cleanup,
+// after the withdrawal.
+//
+// As built in v0.2.21: single-threaded, run by an inline executor on the
+// frame thread (pull, then run); no mutex yet (v0.2.31), `done()` is the
+// state, cleanups free at once (grace periods are v0.2.24's). The states
+// are atomics with the design's orderings already, so nothing reads them
+// differently when threads come.
+//
+// Built-in checks (fatal in every build): a goal actor is registered once,
+// after its dependencies; withdrawn exactly once, and only if registered; a
+// withdrawn goal actor is never pulled; a cleanup takes only goal actors
+// withdrawn (or never registered) and, until v0.2.24, not running; a
+// registered goal actor is destroyed only by a cleanup.
+
+#include <atomic>
+#include <cstdint>
+#include <functional>
+#include <random>
+#include <span>
+#include <string>
+#include <vector>
+
+enum class GoalState : std::uint8_t { Unregistered, Pending, Running, Completed, Abandoned };
+const char* goalStateName(GoalState s);
+
+// Higher runs first. A dependency ranks at least as high as its Pending
+// dependents (no priority inversion).
+using GoalPriority = int;
+
+class GoalSource;
+class GoalCleanup;
+
+// Passkeys. A goal actor's turn is given a GoalTurn, which only GoalSource
+// makes; a client's turn (in arc 3 the terrain's update on the frame
+// thread) makes its own ClientTurn.
+class GoalTurn {
+    GoalTurn() = default;
+    friend class GoalSource;
+};
+class ClientTurn {
+public:
+    ClientTurn() = default;
+};
+
+class GoalActor {
+public:
+    GoalActor(const GoalActor&) = delete;
+    GoalActor& operator=(const GoalActor&) = delete;
+    // Acquire: Completed means its data is readable.
+    GoalState state() const { return state_.load(std::memory_order_acquire); }
+    bool withdrawn() const { return withdrawn_.load(std::memory_order_acquire); }
+    GoalPriority priority() const { return priority_; }
+    virtual std::string describe() const = 0;  // logs, telemetry, replay
+
+protected:
+    GoalActor() = default;
+    // A registered goal actor may be destroyed only by its cleanup.
+    virtual ~GoalActor();
+    // Reads its inputs, writes its own data; runs once.
+    virtual void runTurn(GoalTurn&) = 0;
+    // For a long turn's yield points (relaxed: missing it costs only work).
+    bool withdrawn(GoalTurn&) const { return withdrawn_.load(std::memory_order_relaxed); }
+    // Ends the turn Abandoned (a failure), whether or not it was withdrawn.
+    void abandonTurn(GoalTurn&) { abandonedInTurn_ = true; }
+
+private:
+    friend class GoalSource;
+    friend class GoalCleanup;
+    std::atomic<GoalState> state_{GoalState::Unregistered};
+    std::atomic<bool> withdrawn_{false};
+    std::uint32_t unmet_ = 0;                  // dependencies not yet completed
+    std::vector<GoalActor*> dependencies_;     // until it is terminal
+    std::vector<GoalActor*> dependents_;       // those not yet terminal
+    GoalPriority priority_ = 0;
+    bool abandonedInTurn_ = false;
+    bool released_ = false;                    // set by its cleanup
+};
+
+class GoalSource {
+public:
+    // Registers `g` with its dependencies, each already registered. It is
+    // Pending until they complete, then runnable; Abandoned at once if any
+    // is abandoned or withdrawn.
+    void registerGoal(ClientTurn&, GoalActor& g, std::span<GoalActor* const> deps, GoalPriority priority);
+    // Marks each withdrawn; a Pending one is abandoned, and every Pending
+    // dependent of each, recursively. A Running one runs to its end and is
+    // then abandoned; a Completed one stays Completed (its data readable
+    // until freed). After the client's unlink, before its cleanup.
+    void withdraw(ClientTurn&, std::span<GoalActor* const> gs);
+    void withdraw(ClientTurn& t, GoalActor& g) {
+        GoalActor* one[] = {&g};
+        withdraw(t, one);
+    }
+
+    // The inline executor's side (the Dispenser's pull from v0.2.23):
+    // claims the best runnable goal actor (the highest effective priority,
+    // then the lowest `cost`, the client's ranking against current state)
+    // and marks it Running; nullptr if none is runnable.
+    GoalActor* pull(const std::function<double(const GoalActor&)>& cost);
+    // Claims a runnable goal actor chosen at random (for tests of order
+    // independence).
+    GoalActor* pullRandom(std::mt19937_64& rng);
+    // Runs a pulled goal actor's turn, then ends it: Completed (its
+    // dependents' counts drop, those at 0 becoming runnable), or Abandoned if
+    // it was withdrawn or abandoned itself.
+    void run(GoalActor& g);
+
+    std::size_t runnable() const { return runnable_.size(); }
+    std::size_t registered() const { return registered_; }
+
+private:
+    void abandon(GoalActor& g);   // Pending → Abandoned, with the cascade
+    void cascade(GoalActor& g);   // abandons g's Pending dependents
+    void detach(GoalActor& g);    // a terminal goal actor leaves its dependencies' lists
+    void makeRunnable(GoalActor& g);
+    void unrun(GoalActor& g);     // leaves the runnable set
+    GoalPriority effective(const GoalActor& g) const;
+    std::vector<GoalActor*> runnable_;
+    std::size_t registered_ = 0;  // registered and not yet freed
+    friend class GoalCleanup;
+};
+
+// Frees goal actors once withdrawn: the only way a registered goal actor is
+// destroyed. One per client turn carries everything that turn withdrew.
+// `free` destroys the object (the client's slab); until v0.2.24 run() frees
+// at once, after which it runs after a grace period.
+class GoalCleanup {
+public:
+    GoalCleanup(GoalSource& source, std::function<void(GoalActor&)> free) : source_(&source), free_(std::move(free)) {}
+    GoalCleanup(const GoalCleanup&) = delete;
+    GoalCleanup& operator=(const GoalCleanup&) = delete;
+    ~GoalCleanup() { run(); }
+    void add(GoalActor& g);
+    void run();
+    std::size_t size() const { return actors_.size(); }
+
+private:
+    GoalSource* source_;
+    std::function<void(GoalActor&)> free_;
+    std::vector<GoalActor*> actors_;
+};

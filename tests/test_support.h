@@ -134,6 +134,7 @@ void runInputTests();
 void runTranslucencyTests();
 void runCutoutTests();
 void runReleaseQueueTests();
+void runGoalSourceTests();
 void runLogTests();
 void runTelemetryTests();
 void runStagingTests();

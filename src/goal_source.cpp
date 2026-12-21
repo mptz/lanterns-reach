@@ -1,0 +1,157 @@
+#include "goal_source.h"
+
+#include <algorithm>
+#include <limits>
+
+#include "fatal.h"
+
+const char* goalStateName(GoalState s) {
+    switch (s) {
+        case GoalState::Unregistered: return "unregistered";
+        case GoalState::Pending: return "pending";
+        case GoalState::Running: return "running";
+        case GoalState::Completed: return "completed";
+        case GoalState::Abandoned: return "abandoned";
+    }
+    return "?";
+}
+
+GoalActor::~GoalActor() {
+    if (state_.load(std::memory_order_relaxed) != GoalState::Unregistered && !released_)
+        fatal("goal source: a registered goal actor destroyed other than by its cleanup");
+}
+
+void GoalSource::registerGoal(ClientTurn&, GoalActor& g, std::span<GoalActor* const> deps, GoalPriority priority) {
+    FATAL_UNLESS(g.state() == GoalState::Unregistered, "goal source: a goal actor registered twice");
+    bool dead = false;
+    for (GoalActor* d : deps) {
+        FATAL_UNLESS(d && d->state() != GoalState::Unregistered, "goal source: a dependency registered after its dependent");
+        if (d->state() == GoalState::Abandoned || d->withdrawn()) dead = true;
+    }
+    g.priority_ = priority;
+    ++registered_;
+    if (dead) {
+        g.state_.store(GoalState::Abandoned, std::memory_order_release);
+        return;
+    }
+    g.state_.store(GoalState::Pending, std::memory_order_release);
+    for (GoalActor* d : deps) {
+        // Listed even when already Completed (met): its turn reads that
+        // data, so withdrawing the dependency must still reach it.
+        if (d->state() != GoalState::Completed) ++g.unmet_;
+        g.dependencies_.push_back(d);
+        d->dependents_.push_back(&g);
+    }
+    if (g.unmet_ == 0) makeRunnable(g);
+}
+
+void GoalSource::withdraw(ClientTurn&, std::span<GoalActor* const> gs) {
+    for (GoalActor* g : gs) {
+        FATAL_UNLESS(g->state() != GoalState::Unregistered, "goal source: withdrawing a goal actor never registered");
+        FATAL_UNLESS(!g->withdrawn(), "goal source: a goal actor withdrawn twice");
+        g->withdrawn_.store(true, std::memory_order_release);
+        switch (g->state()) {
+            case GoalState::Pending: abandon(*g); break;
+            case GoalState::Running: cascade(*g); break;    // it ends Abandoned; its Pending dependents go now
+            case GoalState::Completed: cascade(*g); break;  // stays Completed
+            case GoalState::Abandoned: break;               // its Pending dependents went with it
+            case GoalState::Unregistered: break;
+        }
+    }
+}
+
+GoalPriority GoalSource::effective(const GoalActor& g) const {
+    GoalPriority p = g.priority_;
+    for (const GoalActor* d : g.dependents_)
+        if (d->state() == GoalState::Pending) p = std::max(p, effective(*d));
+    return p;
+}
+
+GoalActor* GoalSource::pull(const std::function<double(const GoalActor&)>& cost) {
+    GoalActor* best = nullptr;
+    GoalPriority bestP = std::numeric_limits<GoalPriority>::min();
+    double bestC = 0.0;
+    for (GoalActor* g : runnable_) {
+        const GoalPriority p = effective(*g);
+        const double c = cost(*g);
+        if (!best || p > bestP || (p == bestP && c < bestC)) best = g, bestP = p, bestC = c;
+    }
+    if (!best) return nullptr;
+    FATAL_UNLESS(!best->withdrawn(), "goal source: a withdrawn goal actor pulled");
+    unrun(*best);
+    best->state_.store(GoalState::Running, std::memory_order_release);
+    return best;
+}
+
+GoalActor* GoalSource::pullRandom(std::mt19937_64& rng) {
+    if (runnable_.empty()) return nullptr;
+    GoalActor* g = runnable_[std::uniform_int_distribution<std::size_t>(0, runnable_.size() - 1)(rng)];
+    FATAL_UNLESS(!g->withdrawn(), "goal source: a withdrawn goal actor pulled");
+    unrun(*g);
+    g->state_.store(GoalState::Running, std::memory_order_release);
+    return g;
+}
+
+void GoalSource::run(GoalActor& g) {
+    FATAL_UNLESS(g.state() == GoalState::Running, "goal source: running a goal actor not pulled");
+    GoalTurn turn;
+    g.runTurn(turn);
+    if (g.withdrawn() || g.abandonedInTurn_) {
+        g.state_.store(GoalState::Abandoned, std::memory_order_release);  // publishes nothing
+        cascade(g);
+        detach(g);
+        return;
+    }
+    g.state_.store(GoalState::Completed, std::memory_order_release);  // publishes its data
+    for (GoalActor* d : g.dependents_) {
+        if (d->state() != GoalState::Pending) continue;
+        FATAL_UNLESS(d->unmet_ > 0, "goal source: a dependent's count underflowed");
+        if (--d->unmet_ == 0) makeRunnable(*d);
+    }
+    detach(g);
+}
+
+void GoalSource::abandon(GoalActor& g) {
+    unrun(g);
+    g.state_.store(GoalState::Abandoned, std::memory_order_release);
+    cascade(g);
+    detach(g);
+}
+
+void GoalSource::cascade(GoalActor& g) {
+    // A copy: abandoning a dependent detaches it from g's list.
+    const std::vector<GoalActor*> ds = g.dependents_;
+    for (GoalActor* d : ds)
+        if (d->state() == GoalState::Pending) abandon(*d);
+}
+
+void GoalSource::detach(GoalActor& g) {
+    for (GoalActor* d : g.dependencies_) std::erase(d->dependents_, &g);
+    g.dependencies_.clear();
+}
+
+void GoalSource::makeRunnable(GoalActor& g) { runnable_.push_back(&g); }
+
+void GoalSource::unrun(GoalActor& g) { std::erase(runnable_, &g); }
+
+void GoalCleanup::add(GoalActor& g) {
+    const GoalState s = g.state();
+    FATAL_UNLESS(s == GoalState::Unregistered || g.withdrawn(), "goal cleanup: a goal actor not withdrawn");
+    // Until reclamation (v0.2.24) a cleanup frees at once, so nothing may
+    // still be running it.
+    FATAL_UNLESS(s != GoalState::Running, "goal cleanup: a running goal actor (before reclamation)");
+    actors_.push_back(&g);
+}
+
+void GoalCleanup::run() {
+    for (GoalActor* g : actors_) {
+        // Dependents still listed would be Running (the withdrawal's cascade
+        // took the Pending ones; the terminal ones have left the list); until
+        // reclamation none may be, since the free is at once.
+        FATAL_UNLESS(g->dependents_.empty(), "goal cleanup: a goal actor with dependents still running");
+        if (g->state() != GoalState::Unregistered) --source_->registered_;
+        g->released_ = true;
+        free_(*g);
+    }
+    actors_.clear();
+}

@@ -171,6 +171,7 @@ int main(int argc, char** argv) {
         runTranslucencyTests();
         runCutoutTests();
         runReleaseQueueTests();
+        runGoalSourceTests();
         runLogTests();
         runTelemetryTests();
         runStagingTests();

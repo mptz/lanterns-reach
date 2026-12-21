@@ -308,8 +308,10 @@ add_library(beacon_core STATIC
   src/occupancy.cpp
   src/far_tolerance.cpp
   src/sun.cpp
+  src/goal_source.cpp
   src/slope_normal.cpp
   src/terrain_view.cpp
+  src/terrain_node_mesh.cpp
   src/sub_cubes.cpp
   src/blocks.cpp
   src/cube.cpp
@@ -413,6 +415,7 @@ add_executable(beacon_tests
   tests/tests_translucency.cpp
   tests/tests_cutout.cpp
   tests/tests_release_queue.cpp
+  tests/tests_goal_source.cpp
   tests/tests_log.cpp
   tests/tests_telemetry.cpp
   src/alloc_count.cpp  # the allocation counter (the logger's test)
