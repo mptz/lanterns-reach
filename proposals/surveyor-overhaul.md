@@ -251,8 +251,10 @@ Grouped by direction; names are placeholders.
   meshes to install (node meshes, probe boxes, water boxes) with their
   versions; items to show and hide; items to retire. The output side
   applies them and reports back; it never reads the trees.
+- **Validation:** `validate()`, the system's overall validity (Tests,
+  below), for integration tests, Debug runs, the harness checks and tools.
 - **Reads** for tools, tests and the F1 tabs: point queries (`plannedAt`,
-  `drawnAt`, ray walks), digests, counts, `validate`, answered on the
+  `drawnAt`, ray walks), digests, counts, answered on the
   Surveyor's turn; or, for a reader on another thread (the dev overlays,
   the F1 tabs once planning leaves the frame thread), a snapshot the
   Surveyor publishes for that purpose.
@@ -475,8 +477,33 @@ optional payloads otherwise.
 **What it does to the tests.** Those that show a bad state can't arise go
 with the states: `testFatalChecks`' cases for invariants 1, 4, 5 and 15,
 and `Terrain::validate`'s flag, seen-octant and octant checks. What stays
-tests behaviour: the plan's choices, the draw rule, the swap's claim, and
-each index's predicate. No new invariant adds a test.
+tests behaviour, in two kinds (owner, 2026-12-21):
+
+- **Tree unit tests:** the trees in isolation, with no Surveyor,
+  Cartographer or GPU. Each operation rejects the transitions it must
+  (a split of a chunk, a merge of a root, a want under a retiring
+  parent), and holds its postconditions; each secondary index equals its
+  predicate after every operation, over hand-built cases and random
+  sequences of operations; the terrain tree's leaves partition each root.
+  States that can't be represented need no test; transitions that are
+  refused do.
+- **Integration tests through the Surveyor:** the system driven by the
+  Surveyor's inputs (viewpoints, samples, installs and drawn reports, the
+  clock), each turn followed by a request to the Surveyor to validate
+  (`Surveyor::validate`, below), and the behaviour read through the
+  Surveyor's queries and its published outputs: the plan's choices, the
+  draw rule, the swap's claim, coverage. No integration test reaches into
+  the trees.
+
+`Surveyor::validate` is the one way to ask for the system's overall
+validity: the trees' own checks (every predicate over every node), the
+coverage invariant, the Surveyor's own state against the trees (marks
+and goal actors, wants), and what it has published against what it
+holds. RenderItems checks its side against the deltas it applied. The
+same call serves the tests, Debug runs, the harness checks
+(`harness_checks.cpp`) and the dev tools; with the Surveyor's turn off
+the frame thread, it is an input like any other, answered on its turn.
+No new invariant adds a test.
 
 **Complete transitions** hold the rest: each tree operation leaves every
 invariant and index right before it returns, so there is no valid-state
@@ -543,12 +570,16 @@ measurements recorded, so the overhaul can pause between any two.
    listed.
 3. **One front door.** Signals, budgets, the clock and the renderer's
    feedback go through the Surveyor; the view stops calling `Terrain`'s
-   mutators; the view's replan cadence moves in as the replan score. The Surveyor owns the
+   mutators; the view's replan cadence moves in as the replan score.
+   Integration tests drive the Surveyor's inputs and call
+   `Surveyor::validate` in place of reaching into `Terrain`. The Surveyor owns the
    tree (`TerrainView` holds the Surveyor only). Claim: identical
    behaviour (digests and captures) on `--fixed-clock`.
 4. **The trees private.** Building, goal actor bookkeeping and installs
    move from `Terrain` into the Surveyor; `Terrain` becomes
-   the terrain tree and the octree, with tree operations only; the callbacks go. Claim:
+   the terrain tree and the octree, with tree operations only; the callbacks go.
+   The tests that exercise tree operations become the trees' unit tests;
+   the rest go through the Surveyor. Claim:
    identical behaviour; the trees' header includes nothing of the
    Cartographer, GoalSource or the view.
 5. **Outputs as deltas, inputs as messages.** The output side consumes a
@@ -651,6 +682,11 @@ worker then runs under a Surveyor that already owns the boundary.
   and non-transactional, which is safe because only the Surveyor calls
   the trees. Publishing to RenderItems is per Surveyor turn. (Replaces an
   earlier draft's edit objects, commits and dirty set.)
+- **2026-12-21 (owner): two kinds of test.** Tree unit tests exercise the
+  trees in isolation (refused transitions, postconditions, indexes equal
+  to their predicates); integration tests check the system's overall
+  validity through the Surveyor's API, which performs the validation when
+  asked, and never reach into the trees.
 - **2026-12-21 (owner): unrepresentable over permitted.** The type-system
   work aims at making invalid tree states unrepresentable, measured by
   tests removed or not added; ownership enforcement matters less, the
