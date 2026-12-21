@@ -201,8 +201,10 @@ What still holds from them:
   | jump | v0.2.20 | 18.4 | 180.4 | 531 | 44 | 22 | 9 | 4.1 / 178.8 | 61, 55.1, 171.1 | 39, 17.3, 22.5 |
   | jump | v0.2.21 | 18.3 | 181.2 | 533 | 44 | 22 | 7 | 4.1 / 178.6 | 66, 50.3, 161.4 | 39, 17.7, 23.0 |
 
-  No worse than v0.2.20: means and counts within a few frames, the worst
-  frames still single requests on the frame thread. The walk now has
-  about 190 cube requests in 640 frames (13 under the old W-held walk on
-  the HD 620) and about 100 frames over 33.3 ms. The new walk replaces
-  v0.2.20's walk row as the reference.
+  No worse than v0.2.20: on the same walk v0.2.21 is a little lighter
+  (98 frames over 33.3 ms against 110, within run-to-run noise), the worst
+  frames still single requests on the frame thread. Against the old W-held
+  walk (13 cube requests, 11 frames over 33.3 ms on the HD 620) the new
+  walk covers its full distance, so it is the heavier case and replaces
+  v0.2.20's walk row as the reference. The motion judged by the owner on
+  the HD 620: fine, no obvious regression (2026-12-20).

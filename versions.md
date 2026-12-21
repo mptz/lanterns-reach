@@ -548,8 +548,8 @@ arc 3 or 4.
   actors, one chain at a time; the mesher split; install from the
   in-flight list; generations, item ids by a reuse delay; the inline
   executor), g (digests on demand), h (the walk by frame); acceptance
-  1, 2 and 4 measured, awaiting the owner's judgement of the motion and
-  the terrain baselines' changes (acceptance 3's stored captures are the
+  1, 2 and 4 met (the motion judged fine by the owner), awaiting the
+  owner's judgement of the terrain baselines' changes (acceptance 3's stored captures are the
   arc's headless check).
   From `attic/goals-for-worldgen.md`, planned lean: expected to change in
   contact with the code.
