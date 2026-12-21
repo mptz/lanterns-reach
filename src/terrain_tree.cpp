@@ -195,23 +195,6 @@ TerrainNodeId Terrain::allocNode() {
     return id;
 }
 
-SiblingSetId Terrain::allocSet() {
-    SiblingSetId id;
-    if (!freeSets_.empty()) {
-        id = freeSets_.back();
-        freeSets_.pop_back();
-        const std::uint32_t generation = sets_[id].generation + 1;
-        sets_[id] = SiblingSet{};
-        sets_[id].generation = generation;
-    } else {
-        id = static_cast<SiblingSetId>(sets_.size());
-        sets_.emplace_back();
-    }
-    sets_[id].live = true;
-    ++liveSets_;
-    return id;
-}
-
 const std::array<TerrainNodeId, 8>& Terrain::octantsOf(TerrainNodeId id) {
     TerrainNode& n = nodes_[id];
     FATAL_UNLESS(n.live && n.box.kind == NodeKind::Cube && n.box.log2Size >= kChunkLog2,
@@ -224,33 +207,28 @@ const std::array<TerrainNodeId, 8>& Terrain::octantsOf(TerrainNodeId id) {
                         parentBox.min.z + ((k & 4) != 0 ? half : 0)},
                        parentBox.log2Size - 1};
     };
-    if (n.kids_ != kNoSiblingSet) {
-        // Its children's set (split, or its octants already): they are its
+    if (!n.kids_.empty()) {
+        // Its children (split, or its octants already): they are its
         // octants (a node covering each octant is one node).
-        SiblingSet& set = sets_[n.kids_];
-        if (!set.octants) {
-            FATAL_UNLESS(set.nodes.size() == 8, "a split cube node without 8 children");
-            for (int k = 0; k < 8; ++k) FATAL_UNLESS(nodes_[set.nodes[static_cast<std::size_t>(k)]].box == octantBox(k), "a child not in octant order");
-            set.octants = true;
+        if (!n.octants_) {
+            FATAL_UNLESS(n.kids_.size() == 8, "a split cube node without 8 children");
+            for (int k = 0; k < 8; ++k) FATAL_UNLESS(nodes_[n.kids_[static_cast<std::size_t>(k)]].box == octantBox(k), "a child not in octant order");
+            n.octants_ = true;
         }
-        return set.nodes.octants();
+        return n.kids_.octants();
     }
-    // Unsplit: its octant nodes made, in a set of their own that isn't a
-    // planned one (liveNodes and liveSets count those).
-    const SiblingSetId set = allocSet();
-    --liveSets_;
-    sets_[set].parent = id;
-    sets_[set].octants = true;
+    // Unsplit: its octant nodes made, not planned ones (liveNodes counts
+    // those). (nodes_ is a deque: `n` holds as nodes are made.)
     for (int k = 0; k < 8; ++k) {
         const TerrainNodeId o = allocNode();
         --liveNodes_;
         nodes_[o].box = octantBox(k);
         nodes_[o].parent = id;
         nodes_[o].intent_ = Intent::retiring();
-        sets_[set].nodes.push_back(o);
+        n.kids_.push_back(o);
     }
-    nodes_[id].kids_ = set;  // (allocNode may move nothing: nodes_ is a deque)
-    return sets_[set].nodes.octants();
+    n.octants_ = true;
+    return n.kids_.octants();
 }
 
 void Terrain::freeOctants(TerrainNodeId id) {
@@ -258,25 +236,20 @@ void Terrain::freeOctants(TerrainNodeId id) {
     // unadopt only leaves).
     TerrainNode& n = nodes_[id];
     FATAL_UNLESS(n.isLeaf(), "freeing the octants of a split node");
-    if (n.kids_ == kNoSiblingSet) return;
-    SiblingSet& set = sets_[n.kids_];
-    for (TerrainNodeId o : set.nodes) {
-        FATAL_UNLESS(nodes_[o].kids_ == kNoSiblingSet, "an unsplit node's octant with octants of its own");
+    for (TerrainNodeId o : n.kids_) {
+        FATAL_UNLESS(nodes_[o].kids_.empty(), "an unsplit node's octant with octants of its own");
         nodes_[o].live = false;
         freeNodes_.push_back(o);
     }
-    set.live = false;
-    set.nodes.clear();
-    set.octants = false;
-    freeSets_.push_back(n.kids_);
-    n.kids_ = kNoSiblingSet;
+    n.kids_.clear();
+    n.octants_ = false;
 }
 
 void Terrain::resetOctantNode(TerrainNodeId id) {
     // Fresh but for its place, and what the view reported of it (seen);
     // it stays its parent's octant node by where it is (its parent's set).
     TerrainNode& n = nodes_[id];
-    FATAL_UNLESS(n.kids_ == kNoSiblingSet, "resetting an octant node that has children or octants");
+    FATAL_UNLESS(n.kids_.empty(), "resetting an octant node that has children or octants");
     const NodeBox box = n.box;
     const TerrainNodeId parent = n.parent;
     const bool seen = n.seen;
@@ -362,7 +335,7 @@ TerrainNodeId Terrain::columnOver(const NodeBox& b) const {
         best = id;
         if (nodes_[id].isLeaf()) break;
         TerrainNodeId next = kNoTerrainNode;
-        for (TerrainNodeId c : sets_[nodes_[id].children()].nodes)
+        for (TerrainNodeId c : nodes_[id].children())
             if (footprintContains(nodes_[c].box, b)) next = c;
         id = next;
     }
@@ -383,7 +356,7 @@ void Terrain::removeRoot(TerrainNodeId root) {
     freeNode(root);
 }
 
-SiblingSetId Terrain::addChildren(TerrainNodeId id) {
+const ChildIds& Terrain::addChildren(TerrainNodeId id) {
     const TerrainNode& n = nodes_[id];
     FATAL_UNLESS(n.live && n.isLeaf(), "adding children to a node that has them");
     FATAL_UNLESS(n.box.log2Size > kChunkLog2 && !n.certain(), "adding children to a certain node or a chunk-sized leaf");
@@ -391,82 +364,80 @@ SiblingSetId Terrain::addChildren(TerrainNodeId id) {
     const NodeBox box = n.box;
     // Its meshes stay (v0.2.16 b4: held): the view draws it until its
     // children cover its area, then drops them (reportUnmeshed).
-    // Its octant nodes, if it was meshed, become the children: their set
-    // becomes a planned one (a fresh generation, as a new set has).
-    const SiblingSetId octants = n.kids_;
-    if (octants != kNoSiblingSet) {
-        SiblingSet& set = sets_[octants];
-        ++set.generation;
-        ++liveSets_;
+    // Its octant nodes, if it was meshed, become the children (a fresh
+    // split: splitGen moves on).
+    TerrainNode& p = nodes_[id];
+    if (p.octants_) {
         std::size_t k = 0;
         for (const NodeBox& b : outputBoxes({Dimension::Terra, box, Produce::Children})) {
-            const TerrainNodeId c = set.nodes[k++];
+            const TerrainNodeId c = p.kids_[k++];
             FATAL_UNLESS(nodes_[c].box == b, "a child not in octant order");
             resetOctantNode(c);  // a fresh child but for its place and what the view reported of it
             ++liveNodes_;
         }
-        nodes_[id].split_ = true;
-        idle_ = false;
-        requestsStale_ = true;
-        return octants;
+    } else {
+        for (const NodeBox& b : outputBoxes({Dimension::Terra, box, Produce::Children})) {
+            const TerrainNodeId c = allocNode();
+            nodes_[c].box = b;
+            nodes_[c].parent = id;
+            p.kids_.push_back(c);
+        }
     }
-    const SiblingSetId set = allocSet();
-    sets_[set].parent = id;
-    for (const NodeBox& b : outputBoxes({Dimension::Terra, box, Produce::Children})) {
-        const TerrainNodeId c = allocNode();
-        nodes_[c].box = b;
-        nodes_[c].parent = id;
-        sets_[set].nodes.push_back(c);
-    }
-    nodes_[id].kids_ = set;
-    nodes_[id].split_ = true;
+    p.split_ = true;
+    ++p.splitGen_;
+    ++splitNodes_;
     idle_ = false;
     requestsStale_ = true;
-    return set;
+    return p.kids_;
 }
 
 void Terrain::merge(TerrainNodeId id) {
-    const SiblingSetId set = nodes_[id].children();
-    if (set == kNoSiblingSet) return;
+    if (nodes_[id].isLeaf()) return;
     requestsStale_ = true;
-    const bool octants = sets_[set].octants;
-    const ChildIds kids = sets_[set].nodes;
+    const bool octants = nodes_[id].octants_;
+    const ChildIds kids = nodes_[id].kids_;
     for (TerrainNodeId c : kids) {
         merge(c);
         if (octants) unadopt(c);
         else freeNode(c);
     }
-    sets_[set].inFlight = {};  // unlinked: its goal actor's result is dropped at install
-    --liveSets_;
-    nodes_[id].split_ = false;
-    if (octants) {
-        // Its octant nodes stay, as its octants (the view's sub-cube state):
-        // the set is no longer a planned one, so a reference to it as the
-        // planned children goes stale (a result for them is dropped).
-        ++sets_[set].generation;
-    } else {
-        sets_[set].live = false;
-        sets_[set].nodes.clear();
-        freeSets_.push_back(set);
-        nodes_[id].kids_ = kNoSiblingSet;
-    }
+    TerrainNode& n = nodes_[id];
+    n.childrenInFlight = {};  // unlinked: its goal actor's result is dropped at install
+    n.split_ = false;
+    ++n.splitGen_;  // a request out for these children is dropped
+    --splitNodes_;
+    // Its octant nodes stay, as its octants (the view's sub-cube state);
+    // planned children only are gone.
+    if (!octants) n.kids_.clear();
     // A draw node again: it keeps its classification (v0.2.16 b4); if it
     // has no meshes, the build meshes it (makeMesh). A certain-water node is
     // a water box again.
     meshAsWaterBox(nodes_[id]);
 }
 
-void Terrain::setIntent(TerrainNodeId id, Detail detail, bool eager, bool alwaysFine) {
+void Terrain::want(TerrainNodeId id, Detail detail, bool eager, bool alwaysFine) {
     TerrainNode& n = nodes_[id];
-    FATAL_UNLESS(n.box.kind == NodeKind::Cube || detail != Detail::None,
-                 "a column node retired (the Surveyor merges column nodes at once; release walks only the cube trees)");
-    FATAL_UNLESS(!eager || detail != Detail::None, "invariant 5: eager but not wanted");
-    FATAL_UNLESS(!alwaysFine || detail != Detail::None, "invariant 5: always fine but not wanted");
-    FATAL_UNLESS(detail == Detail::None || n.isRoot() || nodes_[n.parent].detail() != Detail::None,
-                 "invariant 4: a wanted node under one not wanted");
-    if (detail == Detail::None && n.detail() != Detail::None) retiring_ = true;
+    FATAL_UNLESS(n.isRoot() || nodes_[n.parent].detail() != Detail::None, "invariant 4: a wanted node under one not wanted");
+    const Intent intent = Intent::wanted(detail, eager, alwaysFine);  // invariant 5: no None here
     if (n.detail() != detail) requestsStale_ = true;
-    n.intent_ = detail == Detail::None ? Intent::retiring() : Intent::wanted(detail, eager, alwaysFine);
+    n.intent_ = intent;
+}
+
+void Terrain::retire(TerrainNodeId id) {
+    FATAL_UNLESS(nodes_[id].box.kind == NodeKind::Cube,
+                 "a column node retired (the Surveyor merges column nodes at once; release walks only the cube trees)");
+    // The node and its subtree (invariant 4: under None, only None).
+    std::vector<TerrainNodeId> stack{id};
+    while (!stack.empty()) {
+        TerrainNode& n = nodes_[stack.back()];
+        stack.pop_back();
+        if (n.detail() != Detail::None) {
+            retiring_ = true;
+            requestsStale_ = true;
+        }
+        n.intent_ = Intent::retiring();
+        for (TerrainNodeId c : n.children()) stack.push_back(c);
+    }
 }
 
 std::vector<std::string> Terrain::validate() const {
@@ -486,8 +457,9 @@ std::vector<std::string> Terrain::validate() const {
             listed.insert({h.index, h.generation});
             if (g.withdrawn() || g.state() == GoalState::Unregistered) out.emplace_back("in flight: an entry withdrawn or unregistered");
             if (g.kind == TerrainRequest::Kind::Children) {
-                if (alive(g.set) && !(sets_[g.set.id].inFlight == h) && g.state() != GoalState::Completed && g.state() != GoalState::Abandoned)
-                    out.emplace_back("in flight: a sibling set's entry not its mark");
+                if (splitAlive(g) && !(nodes_[g.target.id].childrenInFlight == h) && g.state() != GoalState::Completed &&
+                    g.state() != GoalState::Abandoned)
+                    out.emplace_back("in flight: a children request's entry not its parent's mark");
             } else if (alive(g.target) && !(nodes_[g.target.id].inFlight == h) && g.state() != GoalState::Completed &&
                        g.state() != GoalState::Abandoned) {
                 out.emplace_back("in flight: a node's entry not its mark");
@@ -500,15 +472,17 @@ std::vector<std::string> Terrain::validate() const {
                 return;
             }
             const TerrainRequest& g = requestGoals_.get(h);
-            if (set ? !(g.kind == TerrainRequest::Kind::Children && g.set.id == id) : (g.kind == TerrainRequest::Kind::Children || g.target.id != id))
+            if ((g.kind == TerrainRequest::Kind::Children) != set || g.target.id != id)
                 out.emplace_back("in flight: a mark naming another target's goal actor");
         };
         for (std::uint32_t i = 0; i < nodes_.size(); ++i)
-            if (nodes_[i].live) marked(nodes_[i].inFlight, false, i);
-            else if (nodes_[i].inFlight.valid()) out.emplace_back("in flight: a freed node with a mark");
-        for (std::uint32_t i = 0; i < sets_.size(); ++i)
-            if (sets_[i].live) marked(sets_[i].inFlight, true, i);
-            else if (sets_[i].inFlight.valid()) out.emplace_back("in flight: a freed set with a mark");
+            if (nodes_[i].live) {
+                marked(nodes_[i].inFlight, false, i);
+                marked(nodes_[i].childrenInFlight, true, i);
+                if (nodes_[i].childrenInFlight.valid() && nodes_[i].isLeaf()) out.emplace_back("in flight: an unsplit node with a children mark");
+            } else if (nodes_[i].inFlight.valid() || nodes_[i].childrenInFlight.valid()) {
+                out.emplace_back("in flight: a freed node with a mark");
+            }
     }
     auto fail = [&](const char* what, const TerrainNode& n) {
         char line[160];
@@ -543,7 +517,7 @@ std::vector<std::string> Terrain::validate() const {
                         const TerrainNode& p = nodes_[a];
                         bool allNone = !p.isLeaf();
                         if (!p.isLeaf())
-                            for (TerrainNodeId c : sets_[p.children()].nodes) allNone = allNone && nodes_[c].detail() == Detail::None;
+                            for (TerrainNodeId c : p.children()) allNone = allNone && nodes_[c].detail() == Detail::None;
                         replacement = p.detail() != Detail::None && p.atRungSize() && allNone && !p.drawn();
                     }
                     if (!replacement) fail("6: drawn, neither wanted nor held", n);
@@ -565,7 +539,7 @@ std::vector<std::string> Terrain::validate() const {
                 fail("15: octants on a column node", n);
             }
             if (!n.isLeaf())
-                for (TerrainNodeId c : sets_[n.children()].nodes) stack.push_back({c, noneAbove || n.detail() == Detail::None});
+                for (TerrainNodeId c : n.children()) stack.push_back({c, noneAbove || n.detail() == Detail::None});
         }
     };
     for (TerrainNodeId r : roots_) walk(r);
@@ -592,7 +566,7 @@ bool Terrain::anyLeafMade(TerrainNodeId id) const {
         if (n.classified() && n.box.kind == NodeKind::Cube && (n.box.log2Size == kChunkLog2 || (n.isLeaf() && isCoarse(n.detail()))))
             return true;
         if (!n.isLeaf())
-            for (TerrainNodeId c : sets_[n.children()].nodes) stack.push_back(c);
+            for (TerrainNodeId c : n.children()) stack.push_back(c);
     }
     return false;
 }
@@ -618,11 +592,11 @@ int Terrain::release(const std::function<bool(TerrainNodeId)>& held) {
             const TerrainNode& n = nodes_[c];
             if (n.eager() || held(c)) return true;
             if (!n.isLeaf())
-                for (TerrainNodeId k : sets_[n.children()].nodes) stack.push_back(k);
+                for (TerrainNodeId k : n.children()) stack.push_back(k);
         }
         return false;
     };
-    // Column nodes never retire (setIntent): only the cube trees are walked.
+    // Column nodes never retire (Terrain::retire): only the cube trees are walked.
     const std::vector<TerrainNodeId> roots = cubeRoots_;
     std::vector<TerrainNodeId> downgraded;  // coarse nodes whose retiring children were released
     for (TerrainNodeId r : roots) {
@@ -633,7 +607,7 @@ int Terrain::release(const std::function<bool(TerrainNodeId)>& held) {
             const TerrainNode& n = nodes_[id];
             if (n.detail() != Detail::None) {
                 if (!n.isLeaf())
-                    for (TerrainNodeId c : sets_[n.children()].nodes) stack.push_back(c);
+                    for (TerrainNodeId c : n.children()) stack.push_back(c);
                 continue;
             }
             // The topmost retiring node of its branch.
@@ -664,7 +638,7 @@ int Terrain::release(const std::function<bool(TerrainNodeId)>& held) {
         const TerrainNode& n = nodes_[p];
         if (!n.live || n.isLeaf() || !isCoarse(n.detail())) continue;
         bool all = true;
-        for (TerrainNodeId k : sets_[n.children()].nodes) all = all && nodes_[k].detail() == Detail::None && !holds(k);
+        for (TerrainNodeId k : n.children()) all = all && nodes_[k].detail() == Detail::None && !holds(k);
         if (all) merge(p);
     }
     retiring_ = pending;
@@ -700,7 +674,7 @@ PlannedAt Terrain::plannedAt(std::int64_t x, std::int64_t y, std::int64_t z) con
                 return guess ? *guess : PlannedAt{PlannedAnswer::NotRepresented, n.box, id};  // not split, not drawn
             }
             TerrainNodeId next = kNoTerrainNode;
-            for (TerrainNodeId c : sets_[n.children()].nodes)
+            for (TerrainNodeId c : n.children())
                 if (cubeContains(nodes_[c].box, at)) next = c;
             FATAL_UNLESS(next != kNoTerrainNode, "plannedAt: no child holds a point inside its parent");
             if (!nodes_[next].classified() && guess) return *guess;
@@ -719,7 +693,7 @@ TerrainNodeId Terrain::drawnAt(std::int64_t x, std::int64_t y, std::int64_t z) c
             if (n.drawn()) return id;
             TerrainNodeId next = kNoTerrainNode;
             if (!n.isLeaf())
-                for (TerrainNodeId c : sets_[n.children()].nodes)
+                for (TerrainNodeId c : n.children())
                     if (cubeContains(nodes_[c].box, at)) next = c;
             id = next;
         }
@@ -848,14 +822,19 @@ void Terrain::expireRequests(double now) {
         it = now - it->second.seen > kRequestExpiry ? requests_.erase(it) : std::next(it);
 }
 
+bool Terrain::splitAlive(const TerrainRequest& g) const {
+    // The parent alive, still split by the split the request was made for.
+    return alive(g.target) && !nodes_[g.target.id].isLeaf() && nodes_[g.target.id].splitGen_ == g.split;
+}
+
 SlabHandle Terrain::makerOf(TerrainNodeId id) const {
     if (nodes_[id].inFlight.valid()) return nodes_[id].inFlight;
     if (nodes_[id].isRoot() || isOctant(id)) return {};
-    const SiblingSet& set = sets_[nodes_[nodes_[id].parent].children()];
-    if (!set.inFlight.valid()) return {};
-    const TerrainRequest& g = requestGoals_.get(set.inFlight);
-    for (std::size_t k = 0; k < set.nodes.size(); ++k)
-        if (set.nodes[k] == id && (!g.mask || (g.mask & (1u << k)))) return set.inFlight;
+    const TerrainNode& p = nodes_[nodes_[id].parent];
+    if (!p.childrenInFlight.valid()) return {};
+    const TerrainRequest& g = requestGoals_.get(p.childrenInFlight);
+    for (std::size_t k = 0; k < p.children().size(); ++k)
+        if (p.children()[k] == id && (!g.mask || (g.mask & (1u << k)))) return p.childrenInFlight;
     return {};
 }
 
@@ -911,25 +890,25 @@ SlabHandle Terrain::registerChildren(TerrainNodeId id, std::uint32_t mask, SlabH
     const TerrainNode& n = nodes_[id];
     FATAL_UNLESS((n.classified() ? !n.certain() : dep.valid()) && !n.isLeaf(),
                  "making the children of a node not made (or being made), certain or without them");
-    FATAL_UNLESS(!sets_[n.children()].inFlight.valid(), "a sibling set registered twice");
+    FATAL_UNLESS(!n.childrenInFlight.valid(), "a node's children registered twice");
     if (n.box.kind == NodeKind::Column) rank = Rank::k2D;
     const SlabHandle h = registerRequest(TerrainRequest::Kind::Children, id, dep, rank, rankBox);
     TerrainRequest& g = requestGoals_.get(h);
     g.q = Request{Dimension::Terra, n.box, Produce::Children};
     g.q.childMask = mask;
     g.mask = mask;
-    g.set = setRef(n.children());
+    g.split = n.splitGen_;
     // Coarse Bricks when a child being made is a coarse leaf (v0.2.14 step
     // b). The request then builds them for every child above chunk size it
     // makes, so an inner sibling may get one it doesn't need.
-    const std::vector<TerrainNodeId>& kids = sets_[n.children()].nodes;
+    const ChildIds& kids = n.children();
     for (std::size_t k = 0; k < kids.size(); ++k) {
         if (mask && !(mask & (1u << k))) continue;
         const TerrainNode& c = nodes_[kids[k]];
         if (c.isLeaf() && isCoarse(c.detail())) g.q.coarseBricks = true;
         g.atRung.push_back(c.atRungSize());
     }
-    sets_[n.children()].inFlight = h;
+    nodes_[id].childrenInFlight = h;
     return h;
 }
 
@@ -957,7 +936,7 @@ bool Terrain::runOne(BuildStats& stats, bool cube) {
 
 void Terrain::unmark(const TerrainRequest& g) {
     if (g.kind == TerrainRequest::Kind::Children) {
-        if (g.set.id < sets_.size() && sets_[g.set.id].inFlight == g.self) sets_[g.set.id].inFlight = {};
+        if (g.target.id < nodes_.size() && nodes_[g.target.id].childrenInFlight == g.self) nodes_[g.target.id].childrenInFlight = {};
     } else if (g.target.id < nodes_.size() && nodes_[g.target.id].inFlight == g.self) {
         nodes_[g.target.id].inFlight = {};
     }
@@ -1030,8 +1009,8 @@ void Terrain::installResult(TerrainRequest& g, BuildStats& stats) {
             install(id, g.data[0], std::move(g.meshes[0]), g.occupancy[0], stats);
             return;
         case TerrainRequest::Kind::Children: {
-            if (!alive(g.set) || !n.classified() || n.certain() || n.isLeaf() || n.children() != g.set.id) return dropResult(g, stats);
-            const std::vector<TerrainNodeId> kids = sets_[n.children()].nodes;  // install may move the slab
+            if (!splitAlive(g) || !n.classified() || n.certain()) return dropResult(g, stats);
+            const std::vector<TerrainNodeId> kids = n.children();  // install may move the slab
             bool coarse = false;
             std::size_t next = 0;
             for (std::size_t k = 0; k < kids.size(); ++k) {
@@ -1121,8 +1100,8 @@ bool Terrain::plan2D() {
         stack.pop_back();
         const TerrainNode& n = nodes_[id];
         if (!n.classified() || n.isLeaf() || n.certain()) continue;
-        if (sets_[n.children()].inFlight.valid()) continue;  // being made
-        const std::vector<TerrainNodeId>& kids = sets_[n.children()].nodes;
+        if (n.childrenInFlight.valid()) continue;  // being made
+        const std::vector<TerrainNodeId>& kids = n.children();
         std::uint32_t mask = 0;
         for (std::size_t k = 0; k < kids.size(); ++k)
             if (nodes_[kids[k]].detail() == Detail::None) continue;  // not wanted: not made
@@ -1173,18 +1152,18 @@ bool Terrain::plan3D(BuildStats& stats) {
             // so they are held until it is drawn.
             if (n.atRungSize() && n.classified() && !n.meshed() && !n.uniform()) {
                 bool retiring = true, drawnBelow = false;
-                std::vector<TerrainNodeId> below(sets_[n.children()].nodes.begin(), sets_[n.children()].nodes.end());
-                for (TerrainNodeId c : sets_[n.children()].nodes) retiring = retiring && nodes_[c].detail() == Detail::None;
+                std::vector<TerrainNodeId> below(n.children().begin(), n.children().end());
+                for (TerrainNodeId c : n.children()) retiring = retiring && nodes_[c].detail() == Detail::None;
                 while (retiring && !drawnBelow && !below.empty()) {
                     const TerrainNode& b = nodes_[below.back()];
                     below.pop_back();
                     drawnBelow = b.drawn();
                     if (!b.isLeaf())
-                        for (TerrainNodeId c : sets_[b.children()].nodes) below.push_back(c);
+                        for (TerrainNodeId c : b.children()) below.push_back(c);
                 }
                 if (retiring && drawnBelow) wanted.push_back(id);
             }
-            for (TerrainNodeId c : sets_[n.children()].nodes) stack.push_back({c, heldAbove || n.meshed()});
+            for (TerrainNodeId c : n.children()) stack.push_back({c, heldAbove || n.meshed()});
             continue;
         }
         if (!(n.atDrawSize() && !n.uniform())) continue;
@@ -1300,8 +1279,8 @@ bool Terrain::makeToward(TerrainNodeId leaf, const std::vector<TerrainNodeId>& w
         const TerrainNodeId p = nodes_[a].parent;
         // Its set already being made without it: this chain waits for that
         // one's install (a replacement is v0.2.22 b's).
-        if (sets_[nodes_[p].children()].inFlight.valid()) return any;
-        const std::vector<TerrainNodeId>& kids = sets_[nodes_[p].children()].nodes;
+        if (nodes_[p].childrenInFlight.valid()) return any;
+        const std::vector<TerrainNodeId>& kids = nodes_[p].children();
         std::uint32_t mask = 0;
         for (std::size_t k = 0; k < kids.size(); ++k) {
             if (nodes_[kids[k]].classified()) continue;
@@ -1385,8 +1364,8 @@ BuildStats Terrain::build(double budgetMs, double budget3DMs) {
 }
 
 std::size_t Terrain::bytes() const {
-    // A set's ids are in place (ChildIds), so the slabs are the whole of it.
-    return nodes_.size() * sizeof(TerrainNode) + sets_.size() * sizeof(SiblingSet);
+    // A node's children's ids are in place (ChildIds), so the slab is the whole of it.
+    return nodes_.size() * sizeof(TerrainNode);
 }
 
 

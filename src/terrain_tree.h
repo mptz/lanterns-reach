@@ -26,8 +26,9 @@
 //     owner, 2026-12-11: nothing read a root's kept fields since each
 //     request samples its own, v0.2.15 step f). No request needs another
 //     node's data.
-//   - Nodes and sibling sets (a node's children) live in slabs. A node is
-//     never evicted while it has children: merging evicts the deepest first.
+//   - Nodes live in a slab, each holding its children's ids (overhaul stage
+//     2c: no sibling-set object). A node is never evicted while it has
+//     children: merging evicts the deepest first.
 //
 //   - Each request is a goal actor (versions.md v0.2.21; engine/goal-source),
 //     the tree GoalSource's client: registered by the build with the goal
@@ -72,8 +73,6 @@ struct Grid;
 
 using TerrainNodeId = std::uint32_t;
 inline constexpr TerrainNodeId kNoTerrainNode = std::numeric_limits<TerrainNodeId>::max();
-using SiblingSetId = std::uint32_t;
-inline constexpr SiblingSetId kNoSiblingSet = std::numeric_limits<SiblingSetId>::max();
 
 // A stored id with its slot's generation (design/world-trees.md,
 // "Decisions"; versions.md v0.2.21 e). Ids are reused at once, so an id kept
@@ -83,11 +82,6 @@ struct NodeRef {
     TerrainNodeId id = kNoTerrainNode;
     std::uint32_t generation = 0;
     friend bool operator==(const NodeRef&, const NodeRef&) = default;
-};
-struct SetRef {
-    SiblingSetId id = kNoSiblingSet;
-    std::uint32_t generation = 0;
-    friend bool operator==(const SetRef&, const SetRef&) = default;
 };
 
 // The detail the Surveyor intends for a node (owner, 2026-12-04: the
@@ -100,6 +94,35 @@ struct SetRef {
 // Brick it is sampled at (16-unit cells), until its children's detail is wanted.
 enum class Detail : std::uint8_t { None, Full, Coarse2, Coarse4, Coarse8, Coarse16 };
 inline bool isCoarse(Detail d) { return d == Detail::Coarse2 || d == Detail::Coarse4 || d == Detail::Coarse8 || d == Detail::Coarse16; }
+
+// A node's children's ids: up to eight, in place (a cube node's octants, a
+// column node's four), in the Cartographer's outputBoxes order (a cube's:
+// octant order, x + 2y + 4z).
+class ChildIds {
+public:
+    using value_type = TerrainNodeId;
+    std::size_t size() const { return n_; }
+    bool empty() const { return n_ == 0; }
+    TerrainNodeId operator[](std::size_t k) const { return ids_[k]; }
+    const TerrainNodeId* begin() const { return ids_.data(); }
+    const TerrainNodeId* end() const { return ids_.data() + n_; }
+    TerrainNodeId front() const { return ids_[0]; }
+    TerrainNodeId back() const { return ids_[n_ - 1]; }
+    void push_back(TerrainNodeId id) {
+        FATAL_UNLESS(n_ < ids_.size(), "more than eight children");
+        ids_[n_++] = id;
+    }
+    void clear() { n_ = 0; }
+    const std::array<TerrainNodeId, 8>& octants() const {
+        FATAL_UNLESS(n_ == 8, "octants of a set not of eight");
+        return ids_;
+    }
+    operator std::vector<TerrainNodeId>() const { return {begin(), end()}; }
+
+private:
+    std::array<TerrainNodeId, 8> ids_{};
+    std::uint8_t n_ = 0;
+};
 
 // The Surveyor's intent for a node (proposals/surveyor-overhaul.md stage
 // 2a): wanted at a detail, perhaps eager and always fine, or retiring. Built
@@ -219,8 +242,16 @@ private:
     }
     std::optional<Made> made_;
     Intent intent_ = Intent::wanted(Detail::Full);
-    SiblingSetId kids_ = kNoSiblingSet;  // its children's set, split or not
+    // Its children, held whether or not it is split (stage 2c: in the node,
+    // no sibling-set object): planned while `split_`; octants (carrying
+    // sub-cube state: it was meshed) while `octants_`, live while it is
+    // unsplit too. `splitGen_` moves on at each split and merge, so a request
+    // out for one split's children is dropped after another.
+    ChildIds kids_;
     bool split_ = false;
+    bool octants_ = false;
+    std::uint32_t splitGen_ = 0;
+    inline static const ChildIds kNoChildren{};
 
 public:
     // Made for no sighting (octree step 6e): only the sweep asked for it, so
@@ -242,15 +273,17 @@ public:
     bool live = false;  // in the slab's use
 
     bool isRoot() const { return parent == kNoTerrainNode; }
-    // Its children (half-size nodes of its kind), held in one sibling set
-    // whether or not the plan has split it (proposals/surveyor-overhaul.md
-    // stage 2b, finishing the octree's unified nodes): a cube node's eight
+    // Its children (half-size nodes of its kind), held in the node whether
+    // or not the plan has split it (proposals/surveyor-overhaul.md stages 2b
+    // and 2c, finishing the octree's unified nodes): a cube node's eight
     // octant nodes are made when it is meshed (Terrain::octantsOf) and are
     // its children when it splits; a column node's four exist only split.
     // "Split" is the plan's state of the node: the plan's walks see its
     // children only then.
     bool isLeaf() const { return !split_; }
-    SiblingSetId children() const { return split_ ? kids_ : kNoSiblingSet; }
+    const ChildIds& children() const { return split_ ? kids_ : kNoChildren; }
+    // The goal actor making some of its children, if one is in flight (v0.2.21).
+    SlabHandle childrenInFlight;
     // Classified and uniform (air, water or solid) at its level: nothing to
     // draw there, but it still splits by distance.
     bool uniform() const { return classified() && content() != cartographer::Content::Mixed; }
@@ -281,46 +314,6 @@ public:
 };
 
 // A node's children, made by one request (or by several, masked, in 3D).
-// A set's node ids: up to eight, in place (a cube node's octants, a column
-// node's four), so a set's address and its ids' stay put while it lives.
-class ChildIds {
-public:
-    using value_type = TerrainNodeId;
-    std::size_t size() const { return n_; }
-    bool empty() const { return n_ == 0; }
-    TerrainNodeId operator[](std::size_t k) const { return ids_[k]; }
-    const TerrainNodeId* begin() const { return ids_.data(); }
-    const TerrainNodeId* end() const { return ids_.data() + n_; }
-    TerrainNodeId front() const { return ids_[0]; }
-    TerrainNodeId back() const { return ids_[n_ - 1]; }
-    void push_back(TerrainNodeId id) {
-        FATAL_UNLESS(n_ < ids_.size(), "a sibling set of more than eight");
-        ids_[n_++] = id;
-    }
-    void clear() { n_ = 0; }
-    const std::array<TerrainNodeId, 8>& octants() const {
-        FATAL_UNLESS(n_ == 8, "octants of a set not of eight");
-        return ids_;
-    }
-    operator std::vector<TerrainNodeId>() const { return {begin(), end()}; }
-
-private:
-    std::array<TerrainNodeId, 8> ids_{};
-    std::uint8_t n_ = 0;
-};
-
-struct SiblingSet {
-    TerrainNodeId parent = kNoTerrainNode;
-    ChildIds nodes;  // in the Cartographer's outputBoxes order (a cube's: octant order, x + 2y + 4z)
-    // Its nodes carry sub-cube state (Terrain::octantsOf: its parent was
-    // meshed), so they are octant nodes, live while the parent is unsplit
-    // too. A set of planned children only (made by a split of a node never
-    // meshed) is freed by a merge; one of octants stays with its parent.
-    bool octants = false;
-    bool live = false;
-    SlabHandle inFlight;  // the goal actor making some of its nodes, if any (v0.2.21)
-    std::uint32_t generation = 0;  // its slot's: kept across reuse, moved on at each
-};
 
 // What the plan wants at a point (v0.2.16 b7, design/terrain-states.md):
 // the node the current plan means to draw there and its state, by intent
@@ -378,7 +371,7 @@ struct TerrainRequest final : GoalActor {
     enum class Kind : std::uint8_t { Root, Mesh, Children };
     Kind kind = Kind::Root;
     NodeRef target;  // the root, the re-meshed node, or the children's parent
-    SetRef set;      // Children: the set made
+    std::uint32_t split = 0;  // Children: the parent's split they belong to (TerrainNode::splitGen_)
     std::uint32_t mask = 0;  // Children: which of the set's nodes (0: all)
     cartographer::Request q;
     std::vector<bool> atRung;  // per node made, in order: meshed as a draw node (TerrainNode::atRungSize)
@@ -423,7 +416,7 @@ public:
     // Adds all the node's children as boxes (unmade); fatal if it has
     // children, is chunk-sized or is certain. The node's meshes stay held
     // (v0.2.16 b4); the view drops them later (reportUnmeshed).
-    SiblingSetId addChildren(TerrainNodeId id);  // a meshed node's octant nodes become its children (octantsOf)
+    const ChildIds& addChildren(TerrainNodeId id);  // a meshed node's octant nodes become its children (octantsOf)
     // Evicts the node's descendants, deepest first. The node is a draw node
     // again, keeping its classification (v0.2.16 b4).
     void merge(TerrainNodeId id);
@@ -431,8 +424,12 @@ public:
     // surface's exact extremes, where they cover its footprint (the
     // Surveyor asks before deciding whether it splits).
     void certify(TerrainNodeId id);
-    // The Surveyor's intent for a cube node (TerrainNode::detail, eager).
-    void setIntent(TerrainNodeId id, Detail detail, bool eager, bool alwaysFine = false);
+    // The Surveyor's intent (TerrainNode::intent; overhaul stage 2c): a node
+    // wanted at a detail, perhaps eager and always fine, its parent wanted
+    // (invariant 4); or a cube node retired with its whole subtree (column
+    // nodes don't retire: the Surveyor merges them at once).
+    void want(TerrainNodeId id, Detail detail, bool eager = false, bool alwaysFine = false);
+    void retire(TerrainNodeId id);
     // The view dropped a node's meshes (an upgrade done: its children
     // cover it; v0.2.16 b4): no longer meshed, still classified.
     void reportUnmeshed(TerrainNodeId id) {
@@ -529,14 +526,13 @@ public:
     const std::array<TerrainNodeId, 8>& octantsOf(TerrainNodeId id);
     // The same, or null if none were made.
     const std::array<TerrainNodeId, 8>* octantsIfAny(TerrainNodeId id) const {
-        const SiblingSetId k = nodes_[id].kids_;
-        return k != kNoSiblingSet && sets_[k].octants ? &sets_[k].nodes.octants() : nullptr;
+        return nodes_[id].octants_ ? &nodes_[id].kids_.octants() : nullptr;
     }
     // Whether a node is its parent's octant node (its parent's children carry
     // sub-cube state), and which (x + 2y + 4z, from its box).
     bool isOctant(TerrainNodeId id) const {
         const TerrainNode& n = nodes_[id];
-        return !n.isRoot() && n.box.kind == cartographer::NodeKind::Cube && sets_[nodes_[n.parent].kids_].octants;
+        return !n.isRoot() && n.box.kind == cartographer::NodeKind::Cube && nodes_[n.parent].octants_;
     }
     int octantIndexOf(TerrainNodeId id) const {
         const cartographer::NodeBox& b = nodes_[id].box;
@@ -641,18 +637,15 @@ public:
 
     // ---- Reading.
     const TerrainNode& node(TerrainNodeId id) const { return nodes_[id]; }
-    const SiblingSet& siblings(SiblingSetId id) const { return sets_[id]; }
     // References for ids kept across updates, and whether they still name
     // the same live node or set (a freed, reused or reset slot fails).
     NodeRef ref(TerrainNodeId id) const { return {id, nodes_[id].generation}; }
-    SetRef setRef(SiblingSetId id) const { return {id, sets_[id].generation}; }
     bool alive(NodeRef r) const {
         return r.id < nodes_.size() && nodes_[r.id].live && nodes_[r.id].generation == r.generation;
     }
-    bool alive(SetRef r) const { return r.id < sets_.size() && sets_[r.id].live && sets_[r.id].generation == r.generation; }
     std::size_t liveNodes() const { return liveNodes_; }
     std::size_t nodeSlots() const { return nodes_.size(); }  // node ids are below this (tests' walks over every node)
-    std::size_t liveSets() const { return liveSets_; }
+    std::size_t splitNodes() const { return splitNodes_; }  // nodes split by the plan (each with its children)
     // The tree's own memory: its slabs.
     std::size_t bytes() const;
     // The Cartographer it asks (the F1 terrain tab: its key cache).
@@ -663,7 +656,6 @@ private:
     using Key = std::tuple<std::int64_t, std::int64_t, std::int64_t, int>;
     static Key key(const cartographer::NodeBox& b) { return {b.min.x, b.min.y, b.min.z, b.log2Size}; }
     TerrainNodeId allocNode();
-    SiblingSetId allocSet();
     void freeNode(TerrainNodeId id);
     void unadopt(TerrainNodeId id);  // a leaf octant node, evicted and reset, not freed (merge)
     void freeOctants(TerrainNodeId id);      // a leaf's octant nodes freed (freeNode, unadopt)
@@ -711,6 +703,8 @@ private:
         static constexpr GoalPriority kSweep = 0;
     };
     double rankCost(const TerrainRequest& g) const;
+    // Whether a children request's parent is still split by its split.
+    bool splitAlive(const TerrainRequest& g) const;
     // The goal actor making a node, if one is in flight.
     SlabHandle makerOf(TerrainNodeId id) const;
     // Runs the best runnable goal actor (the inline executor), a cube
@@ -804,10 +798,8 @@ private:
     // A deque: a node's address holds when others are made (an octant's, while
     // a build holds a reference to the node it is making).
     std::deque<TerrainNode> nodes_;
-    std::deque<SiblingSet> sets_;  // a deque: a set's address holds (octantsIfAny's pointers)
     std::vector<TerrainNodeId> freeNodes_;
-    std::vector<SiblingSetId> freeSets_;
-    std::size_t liveNodes_ = 0, liveSets_ = 0;
+    std::size_t liveNodes_ = 0, splitNodes_ = 0;
     std::vector<TerrainNodeId> roots_, cubeRoots_;
 };
 

@@ -74,7 +74,7 @@ int Surveyor::markFrontierProbes() {
             // Split since it was flagged: a probe is for a leaf only (its children
             // are judged on their own).
             if (n.probeWanted) t_.setProbeWanted(id, false);
-            for (TerrainNodeId c : t_.siblings(n.children()).nodes) stack.push_back(c);
+            for (TerrainNodeId c : n.children()) stack.push_back(c);
             continue;
         }
         bool want = false;
@@ -186,7 +186,7 @@ std::vector<Surveyor::Tile> Surveyor::plan2D() const {
             stack.pop_back();
             if (n.isLeaf()) continue;
             was.insert({n.box.min.x, n.box.min.y, n.box.log2Size});
-            for (TerrainNodeId c : t_.siblings(n.children()).nodes) stack.push_back(c);
+            for (TerrainNodeId c : n.children()) stack.push_back(c);
         }
     }
     std::set<Tile> split;
@@ -344,18 +344,8 @@ void Surveyor::markCubes(const std::vector<NodeBox>& wantedRoots, PlanStats& sta
         return b.min.x < ex + 2 * kChunk && b.min.x + s > ex - kChunk && b.min.y < ey + 2 * kChunk && b.min.y + s > ey - kChunk &&
                b.min.z < ez + 2 * kChunk && b.min.z + s > ez - kChunk;
     };
-    // Marks a subtree retiring.
-    auto retire = [&](TerrainNodeId id) {
-        std::vector<TerrainNodeId> stack{id};
-        while (!stack.empty()) {
-            const TerrainNodeId c = stack.back();
-            stack.pop_back();
-            t_.setIntent(c, Detail::None, false);
-            const TerrainNode& n = t_.node(c);
-            if (!n.isLeaf())
-                for (TerrainNodeId k : t_.siblings(n.children()).nodes) stack.push_back(k);
-        }
-    };
+    // Marks a subtree retiring (Terrain::retire takes the subtree).
+    auto retire = [&](TerrainNodeId id) { t_.retire(id); };
     // A node no longer wanted: gone at once if no leaf under it is made (a
     // root removed), else retiring.
     auto unwant = [&](TerrainNodeId id) {
@@ -371,7 +361,7 @@ void Surveyor::markCubes(const std::vector<NodeBox>& wantedRoots, PlanStats& sta
             t_.merge(id);
             ++stats.merges;
         }
-        t_.setIntent(id, Detail::None, false);
+        t_.retire(id);
     };
     // Refinement one rung at a time (v0.2.16 b6; owner, 2026-12-09): a
     // drawn node split by distance goes one level this plan, its new
@@ -415,25 +405,25 @@ void Surveyor::markCubes(const std::vector<NodeBox>& wantedRoots, PlanStats& sta
                 // open sea at full detail is drawn), not its size's.
                 // Always fine (octree): today the eager chunks, kept apart
                 // from eager, which is a priority (owner, 2026-12-12).
-                t_.setIntent(id, n.certain() ? rungAt(d) : leafDetail(n.box.log2Size), eager, eager);
+                t_.want(id, n.certain() ? rungAt(d) : leafDetail(n.box.log2Size), eager, eager);
                 if (!n.isLeaf()) {  // its children are no longer wanted
                     if (!t_.anyLeafMade(id)) {
                         t_.merge(id);
                         ++stats.merges;
                     } else {
-                        for (TerrainNodeId c : t_.siblings(n.children()).nodes) retire(c);
+                        for (TerrainNodeId c : n.children()) retire(c);
                     }
                 }
                 continue;
             }
-            t_.setIntent(id, Detail::Full, false);
+            t_.want(id, Detail::Full);
             bool refining = false;
             if (n.isLeaf()) {
                 refining = n.meshed() && !eagerHere;  // a drawn node refined
                 (void)t_.addChildren(id);
                 ++stats.childrenAdded;
             }
-            for (TerrainNodeId c : t_.siblings(t_.node(id).children()).nodes) stack.push_back({c, refining});
+            for (TerrainNodeId c : t_.node(id).children()) stack.push_back({c, refining});
         }
     }
 }
@@ -456,7 +446,7 @@ void Surveyor::mark(const std::vector<TerrainNodeId>& roots, Wanted wanted, Plan
             (void)t_.addChildren(id);
             ++stats.childrenAdded;
         }
-        for (TerrainNodeId c : t_.siblings(t_.node(id).children()).nodes) stack.push_back(c);
+        for (TerrainNodeId c : t_.node(id).children()) stack.push_back(c);
     }
 }
 

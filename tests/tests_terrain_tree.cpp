@@ -124,7 +124,7 @@ TerrainNodeId columnLeafAt(const Terrain& t, double x, double y) {
         TerrainNodeId n = r;
         while (!t.node(n).isLeaf()) {
             TerrainNodeId next = kNoTerrainNode;
-            for (TerrainNodeId c : t.siblings(t.node(n).children()).nodes) {
+            for (TerrainNodeId c : t.node(n).children()) {
                 const auto& cb = t.node(c).box;
                 const double cs = sizeOf(t.node(c));
                 if (x >= static_cast<double>(cb.min.x) && x < static_cast<double>(cb.min.x) + cs && y >= static_cast<double>(cb.min.y) &&
@@ -226,7 +226,7 @@ std::set<std::tuple<int, std::int64_t, std::int64_t, std::int64_t, int>> shapeOf
         const TerrainNode& n = t.node(id);
         out.insert({static_cast<int>(n.box.kind), n.box.min.x, n.box.min.y, n.box.min.z, n.box.log2Size});
         if (!n.isLeaf())
-            for (TerrainNodeId c : t.siblings(n.children()).nodes) stack.push_back(c);
+            for (TerrainNodeId c : n.children()) stack.push_back(c);
     }
     return out;
 }
@@ -244,7 +244,7 @@ std::set<std::tuple<int, std::int64_t, std::int64_t, std::int64_t, int>> intende
         if (n.box.kind == NodeKind::Cube && n.detail() == Detail::None) continue;
         out.insert({static_cast<int>(n.box.kind), n.box.min.x, n.box.min.y, n.box.min.z, n.box.log2Size});
         if (!n.isLeaf())
-            for (TerrainNodeId c : t.siblings(n.children()).nodes) stack.push_back(c);
+            for (TerrainNodeId c : n.children()) stack.push_back(c);
     }
     return out;
 }
@@ -275,7 +275,7 @@ std::vector<std::pair<TerrainNodeId, bool>> chunkLeaves(const Terrain& t) {
         const TerrainNode& n = t.node(id);
         const bool certainHere = under || n.certain();
         if (!n.isLeaf()) {
-            for (TerrainNodeId c : t.siblings(n.children()).nodes) stack.push_back({c, certainHere});
+            for (TerrainNodeId c : n.children()) stack.push_back({c, certainHere});
             continue;
         }
         if (n.box.log2Size == cartographer::kChunkLog2) out.push_back({id, under});
@@ -315,20 +315,20 @@ void testTree() {
     CHECK(t.node(r).classified() && t.idle() && b.requests == 1 && b.columnRequests == 1);
     CHECK(rootFields && t.node(r).surface().high >= t.node(r).surface().low);
     // Children as boxes, then built by one request.
-    const SiblingSetId s = t.addChildren(r);
+    const ChildIds& s = t.addChildren(r);
     CHECK(fires([&] { (void)t.addChildren(r); }));  // already has them
-    CHECK(t.siblings(s).nodes.size() == 4 && !t.idle());
-    for (TerrainNodeId c : t.siblings(s).nodes) CHECK(!t.node(c).classified() && t.node(c).box.log2Size == cartographer::kRootLog2 - 1);
+    CHECK(s.size() == 4 && !t.idle());
+    for (TerrainNodeId c : s) CHECK(!t.node(c).classified() && t.node(c).box.log2Size == cartographer::kRootLog2 - 1);
     b = t.build();
     CHECK(b.requests == 1 && b.nodesMade == 4 && t.idle());
-    for (TerrainNodeId c : t.siblings(s).nodes) {
+    for (TerrainNodeId c : s) {
         const TerrainNode& n = t.node(c);
         CHECK(n.classified() && n.surface().low >= t.node(r).surface().low - 1e-6 && n.surface().high <= t.node(r).surface().high + 1e-6);
     }
     // Two levels marked out at once: built coarse to fine, a level per request.
-    const TerrainNodeId c0 = t.siblings(s).nodes.front();
-    const SiblingSetId s1 = t.addChildren(c0);
-    (void)t.addChildren(t.siblings(s1).nodes.front());
+    const TerrainNodeId c0 = s.front();
+    const ChildIds& s1 = t.addChildren(c0);
+    (void)t.addChildren(s1.front());
     b = t.build();
     CHECK(b.requests == 2 && b.nodesMade == 8 && t.idle());
     // A cube root over it: made only for chunks it may show (none wanted
@@ -342,21 +342,21 @@ void testTree() {
         TerrainNodeId c = cr;
         while (t.node(c).box.log2Size > cartographer::kChunkLog2) {
             if (t.node(c).isLeaf()) (void)t.addChildren(c);
-            c = t.siblings(t.node(c).children()).nodes.front();
+            c = t.node(c).children().front();
         }
         CHECK(fires([&] { (void)t.addChildren(c); }));  // a chunk
         // A sibling of the chunk's parent: a leaf of 128.
-        const TerrainNodeId leaf = t.siblings(t.node(t.node(t.node(c).parent).parent).children()).nodes.back();
+        const TerrainNodeId leaf = t.node(t.node(t.node(c).parent).parent).children().back();
         CHECK(t.node(leaf).isLeaf() && t.node(leaf).box.log2Size > cartographer::kChunkLog2);
-        t.setIntent(leaf, Detail::None, false);
+        t.retire(leaf);
         CHECK(fires([&] { (void)t.addChildren(leaf); }));  // not wanted (invariant 4)
     }
     CHECK(fires([&] { t.removeRoot(r); }));  // a cube root still over it
     t.removeRoot(cr);
     t.merge(r);
-    CHECK(t.liveNodes() == 1 && t.liveSets() == 0 && t.node(r).isLeaf());
+    CHECK(t.liveNodes() == 1 && t.splitNodes() == 0 && t.node(r).isLeaf());
     t.removeRoot(r);
-    CHECK(t.roots().empty() && t.liveNodes() == 0 && t.liveSets() == 0);
+    CHECK(t.roots().empty() && t.liveNodes() == 0 && t.splitNodes() == 0);
 }
 
 // The fatal checks at the transitions (the transition audit, v0.2.16 j): each
@@ -368,23 +368,22 @@ void testFatalChecks() {
     const TerrainNodeId col = t.addColumnRoot(0, 0);
     (void)t.build();
     const TerrainNodeId cr = t.addCubeRoot({NodeKind::Cube, {0, 0, 1 << 13}, 10});
-    const SiblingSetId kids = t.addChildren(cr);
-    const TerrainNodeId c = t.siblings(kids).nodes.front();
+    const ChildIds& kids = t.addChildren(cr);
+    const TerrainNodeId c = kids.front();
     // 1, at reportDraw: drawn but not installed; installed but not meshed.
     CHECK(fires([&] { t.reportDraw(c, false, true); }));
     CHECK(fires([&] { t.reportDraw(c, true, false); }));
-    // 5, at setIntent: eager, or always fine, but not wanted.
-    CHECK(fires([&] { t.setIntent(c, Detail::None, true); }));
-    CHECK(fires([&] { t.setIntent(c, Detail::None, false, true); }));
-    // 4, at setIntent: a wanted node under one not wanted.
-    t.setIntent(cr, Detail::None, false);
-    CHECK(fires([&] { t.setIntent(c, Detail::Full, false); }));
+    // (5, eager or always fine but not wanted, can't be expressed: Intent;
+    // overhaul stage 2c.)
+    // 4, at want: a wanted node under one not wanted.
+    t.retire(cr);
+    CHECK(fires([&] { t.want(c, Detail::Full); }));
     // A column node retired (release walks only the cube trees).
-    CHECK(fires([&] { t.setIntent(col, Detail::None, false); }));
+    CHECK(fires([&] { t.retire(col); }));
     // 15, at reportSeen: a seen octant on a node not meshed.
     const std::array<TerrainNodeId, 8> octants = t.octantsOf(c);
     CHECK(fires([&] { t.reportSeen(octants[0]); }));
-    std::printf("  fatal checks: invariants 1, 4, 5 and 15 and a column node retired, each fired on its bad state\n");
+    std::printf("  fatal checks: invariants 1, 4 and 15 and a column node retired, each fired on its bad state\n");
 }
 
 // The quadtree: every root covered exactly once by column leaves, none
@@ -403,7 +402,7 @@ void checkQuadtree(const Terrain& t, const Surveyor& s) {
         fine = fine && (n.isLeaf() || static_cast<double>(sizeOf(n)) / cartographer::kGridSamples > s.capSpacing());
         if (n.isLeaf()) leaves.push_back(id);
         else
-            for (TerrainNodeId c : t.siblings(n.children()).nodes) stack.push_back(c);
+            for (TerrainNodeId c : n.children()) stack.push_back(c);
     }
     CHECK(kinds && links && fine);
     double area = 0;
@@ -1218,7 +1217,7 @@ void testView() {
         auto drawnBelow = [&](TerrainNodeId id, auto&& self) -> bool {
             const TerrainNode& n = t.node(id);
             if (n.isLeaf()) return false;
-            for (TerrainNodeId c : t.siblings(n.children()).nodes)
+            for (TerrainNodeId c : n.children())
                 if (on.count(c) || self(c, self)) return true;
             return false;
         };
@@ -1250,7 +1249,7 @@ void testView() {
                     ++beyondLeaves;
                 }
                 if (!n.isLeaf())
-                    for (TerrainNodeId c : t.siblings(n.children()).nodes) stack.push_back({c, under || d});
+                    for (TerrainNodeId c : n.children()) stack.push_back({c, under || d});
             }
             if (t.node(r).classified() && area != static_cast<double>(kRoot) * static_cast<double>(kRoot)) gaps = true;
         }
@@ -1263,7 +1262,7 @@ void testView() {
                 stack.pop_back();
                 const TerrainNode& n = t.node(id);
                 if (!n.isLeaf()) {
-                    for (TerrainNodeId c : t.siblings(n.children()).nodes) stack.push_back(c);
+                    for (TerrainNodeId c : n.children()) stack.push_back(c);
                     continue;
                 }
                 // Retiring and drawn only while held (v0.2.16 b4): a
@@ -1275,7 +1274,7 @@ void testView() {
                         const TerrainNode& a = t.node(p);
                         bool allNone = !a.isLeaf();
                         if (!a.isLeaf())
-                            for (TerrainNodeId c : t.siblings(a.children()).nodes) allNone = allNone && t.node(c).detail() == Detail::None;
+                            for (TerrainNodeId c : a.children()) allNone = allNone && t.node(c).detail() == Detail::None;
                         replacement = a.detail() != Detail::None && a.atRungSize() && allNone && !on.count(p);
                     }
                     if (!replacement) ++retiringDrawn;
@@ -1371,7 +1370,7 @@ void testView() {
             if (const auto probe = view.probeOf(id)) live.insert(*probe);  // a probe's item (an upgrade's, or a frontier one)
             const TerrainNode& n = t.node(id);
             if (!n.isLeaf())
-                for (TerrainNodeId c : t.siblings(n.children()).nodes) stack.push_back(c);
+                for (TerrainNodeId c : n.children()) stack.push_back(c);
         }
     }
     bool onlyLive = true;
@@ -1513,7 +1512,7 @@ void testSignals() {
             stack.pop_back();
             const TerrainNode& n = t.node(id);
             if (!n.isLeaf()) {
-                for (TerrainNodeId c : t.siblings(n.children()).nodes) stack.push_back(c);
+                for (TerrainNodeId c : n.children()) stack.push_back(c);
             } else if (n.box.kind == NodeKind::Cube) {
                 for (std::uint32_t item : view.itemsOf(id)) {
                     CHECK(flags.count(item) && flags[item] == 1);
@@ -1551,7 +1550,7 @@ void testRegisteredAtOnce() {
             };
             if (!holds(n)) continue;
             while (!t.node(n).isLeaf())
-                for (TerrainNodeId c : t.siblings(t.node(n).children()).nodes)
+                for (TerrainNodeId c : t.node(n).children())
                     if (holds(c)) {
                         n = c;
                         break;
@@ -1616,7 +1615,7 @@ void testRequestCap() {
         stack.pop_back();
         const TerrainNode& n = t.node(id);
         if (!n.isLeaf()) {
-            for (TerrainNodeId c : t.siblings(n.children()).nodes) stack.push_back(c);
+            for (TerrainNodeId c : n.children()) stack.push_back(c);
         } else if (n.atDrawSize() && !n.classified()) {
             ++candidates;
             const std::int64_t h = (std::int64_t{1} << n.box.log2Size) / 2;
@@ -1643,16 +1642,16 @@ void testProbes() {
     TerrainNodeId id = t.addColumnRoot(0, 0);
     (void)t.build();
     while (t.node(id).box.log2Size > 9) {
-        const SiblingSetId set = t.addChildren(id);
+        const ChildIds& set = t.addChildren(id);
         (void)t.build();
         // Toward lowland: the lowest child wholly above sea level (at sea
         // the tops are the water's, v0.2.14 step f), else the highest.
         id = kNoTerrainNode;
-        for (TerrainNodeId c : t.siblings(set).nodes)
+        for (TerrainNodeId c : set)
             if (t.node(c).surface().low > 5.0 && (id == kNoTerrainNode || t.node(c).surface().low < t.node(id).surface().low)) id = c;
         if (id == kNoTerrainNode) {
-            id = t.siblings(set).nodes[0];
-            for (TerrainNodeId c : t.siblings(set).nodes)
+            id = set[0];
+            for (TerrainNodeId c : set)
                 if (t.node(c).surface().low > t.node(id).surface().low) id = c;
         }
     }
@@ -1728,7 +1727,7 @@ void testRungs() {
             const bool within = centreDistance(n.box, vp) < radius(n.box.log2Size);
             if (!n.isLeaf()) {
                 splitsRight = splitsRight && (within || n.box.log2Size <= 7);  // split: within (or toward eager chunks)
-                for (TerrainNodeId c : t.siblings(n.children()).nodes) stack.push_back(c);
+                for (TerrainNodeId c : n.children()) stack.push_back(c);
                 continue;
             }
             const int rung = n.box.log2Size - 6;
@@ -1788,7 +1787,7 @@ std::array<std::vector<TerrainNodeId>, 3> coarseLeaves(const Terrain& t, const W
             const TerrainNode& n = t.node(id);
             if (n.certain() || n.detail() == Detail::None) continue;
             if (!n.isLeaf()) {
-                for (TerrainNodeId c : t.siblings(n.children()).nodes) stack.push_back(c);
+                for (TerrainNodeId c : n.children()) stack.push_back(c);
                 continue;
             }
             const int rung = n.detail() == Detail::Coarse2 ? 0 : n.detail() == Detail::Coarse4 ? 1 : n.detail() == Detail::Coarse8 ? 2 : -1;
@@ -2019,7 +2018,7 @@ void testMotion() {
                 const TerrainNode& n = t.node(id);
                 if (n.certain() || n.detail() == Detail::None) continue;
                 if (!n.isLeaf()) {
-                    for (TerrainNodeId c : t.siblings(n.children()).nodes) stack.push_back(c);
+                    for (TerrainNodeId c : n.children()) stack.push_back(c);
                     continue;
                 }
                 if ((n.atDrawSize() && !n.uniform()) && !n.classified()) by[n.box.log2Size].push_back({centreDistance(n.box, p), id});
@@ -2061,7 +2060,7 @@ void testMotion() {
                 stack.pop_back();
                 const TerrainNode& n = t.node(id);
                 if (!n.isLeaf())
-                    for (TerrainNodeId c : t.siblings(n.children()).nodes) stack.push_back(c);
+                    for (TerrainNodeId c : n.children()) stack.push_back(c);
                 else if ((n.atDrawSize() && !n.uniform()) && n.classified() && !n.certain())
                     out.insert({n.box.min.x, n.box.min.y, n.box.min.z, n.box.log2Size});
             }
@@ -2093,7 +2092,7 @@ void testMotion() {
                 if (n.isLeaf()) continue;
                 if (!view.itemsOf(id).empty()) splitHolds = true;
                 bool allNone = true;
-                for (TerrainNodeId c : t.siblings(n.children()).nodes) {
+                for (TerrainNodeId c : n.children()) {
                     allNone = allNone && t.node(c).detail() == Detail::None;
                     stack.push_back(c);
                 }
@@ -2184,7 +2183,7 @@ void testWaterBoxes() {
                 continue;
             }
             if (!n.isLeaf())
-                for (TerrainNodeId c : t.siblings(n.children()).nodes) stack.push_back(c);
+                for (TerrainNodeId c : n.children()) stack.push_back(c);
         }
     };
     scan();
@@ -2242,7 +2241,7 @@ void testSeaDive() {
             bigBoxes += n.box.log2Size > cartographer::kChunkLog2 ? 1 : 0;
         }
         if (!n.isLeaf())
-            for (TerrainNodeId c : t.siblings(n.children()).nodes) stack.push_back(c);
+            for (TerrainNodeId c : n.children()) stack.push_back(c);
     }
     CHECK(unmeshed == 0 && boxes > 0);
     // The sequence found live, made direct: a classified uniform-water node
@@ -2257,7 +2256,7 @@ void testSeaDive() {
         stack.pop_back();
         const TerrainNode& n = t.node(id);
         if (!n.isLeaf()) {
-            for (TerrainNodeId c : t.siblings(n.children()).nodes) stack.push_back(c);
+            for (TerrainNodeId c : n.children()) stack.push_back(c);
         } else if (n.waterBox() && n.box.log2Size > cartographer::kChunkLog2) {
             bigBoxLeaves.push_back(id);
         }
@@ -2312,7 +2311,7 @@ void testMeshExtent() {
             stack.pop_back();
             const TerrainNode& n = t.node(id);
             if (!n.isLeaf()) {
-                for (TerrainNodeId c : t.siblings(n.children()).nodes) stack.push_back(c);
+                for (TerrainNodeId c : n.children()) stack.push_back(c);
                 continue;
             }
             const double half = static_cast<double>(std::int64_t{1} << n.box.log2Size) / 2;
@@ -2400,7 +2399,7 @@ void testUnderground() {
             const TerrainNode& n = t.node(id);
             if (n.detail() == Detail::None) continue;
             if (!n.isLeaf()) {
-                for (TerrainNodeId c : t.siblings(n.children()).nodes) stack.push_back(c);
+                for (TerrainNodeId c : n.children()) stack.push_back(c);
                 continue;
             }
             if (!n.eager() && centreDistance(n.box, at) > rules.handover) ++count;
@@ -2442,7 +2441,7 @@ void testUnderground() {
                 stack.pop_back();
                 if (n.detail() == Detail::None) continue;
                 if (!n.isLeaf()) {
-                    for (TerrainNodeId c : t.siblings(n.children()).nodes) stack.push_back(c);
+                    for (TerrainNodeId c : n.children()) stack.push_back(c);
                     continue;
                 }
                 const double half = static_cast<double>(std::int64_t{1} << n.box.log2Size) / 2.0;
@@ -2516,7 +2515,7 @@ void testSolidChunks() {
                 continue;
             }
             if (!n.isLeaf())
-                for (TerrainNodeId c : t.siblings(n.children()).nodes) stack.push_back(c);
+                for (TerrainNodeId c : n.children()) stack.push_back(c);
         }
     }
     CHECK(onlyChunks);
@@ -2560,7 +2559,7 @@ void testUnseenProbes() {
         const TerrainNode& n = t.node(id);
         stack.pop_back();
         if (!n.isLeaf()) {
-            for (TerrainNodeId c : t.siblings(n.children()).nodes) stack.push_back(c);
+            for (TerrainNodeId c : n.children()) stack.push_back(c);
             continue;
         }
         const auto sc = view.subCubes(id);
@@ -2682,7 +2681,7 @@ void testFrontierProbes() {
             stack.pop_back();
             const TerrainNode& n = t.node(id);
             if (!n.isLeaf()) {
-                for (TerrainNodeId c : t.siblings(n.children()).nodes) stack.push_back(c);
+                for (TerrainNodeId c : n.children()) stack.push_back(c);
                 continue;
             }
             const double size = static_cast<double>(std::int64_t{1} << n.box.log2Size);
@@ -2745,7 +2744,7 @@ void testFrontierProbes() {
             stack.pop_back();
             const TerrainNode& n = t.node(id);
             if (!n.isLeaf()) {
-                for (TerrainNodeId c : t.siblings(n.children()).nodes) stack.push_back(c);
+                for (TerrainNodeId c : n.children()) stack.push_back(c);
             } else if (n.probeWanted && view.probeOf(id) && n.box.log2Size > cartographer::kChunkLog2) {
                 big = id;
             }
@@ -2790,7 +2789,7 @@ void testTwoDProbeKind() {
         stack.pop_back();
         const TerrainNode& n = t.node(id);
         if (!n.isLeaf())
-            for (TerrainNodeId c : t.siblings(n.children()).nodes) stack.push_back(c);
+            for (TerrainNodeId c : n.children()) stack.push_back(c);
         const std::uint8_t kind = view.terrainKind(id);
         const bool inReach = (kind & TerrainView::kTerrainInReach) != 0, probe = (kind & TerrainView::kTerrain2DProbe) != 0;
         const bool finest = static_cast<double>(std::int64_t{1} << n.box.log2Size) / cartographer::kGridSamples <= cap;
@@ -2809,7 +2808,7 @@ void testTwoDProbeKind() {
         st.pop_back();
         const TerrainNode& n = flat.terrain().node(id);
         if (!n.isLeaf())
-            for (TerrainNodeId c : flat.terrain().siblings(n.children()).nodes) st.push_back(c);
+            for (TerrainNodeId c : n.children()) st.push_back(c);
         none = none && (flat.terrainKind(id) & TerrainView::kTerrain2DProbe) == 0;
     }
     CHECK(none);
@@ -3284,7 +3283,7 @@ std::optional<Upgrade> upgradeBySwapAlone(Rig& rig, const WorldPos& vp, WorldPos
     rig.now += 1.0 / 60.0;
     const TerrainNode& n = rig.view.terrain().node(u.parent);
     if (n.isLeaf()) return std::nullopt;
-    const std::vector<TerrainNodeId>& kids = rig.view.terrain().siblings(n.children()).nodes;
+    const std::vector<TerrainNodeId>& kids = n.children();
     for (std::size_t k = 0; k < kids.size(); ++k) {
         const TerrainNodeId c = kids[k];
         u.children.push_back(c);
@@ -3516,8 +3515,8 @@ void testStatesOctantNodes() {
     t.reportSeen(octants[5]);
     const bool seen = t.seenOctants(id) == (1u << 5);
     // Split: the same nodes, in order, the seen flag kept.
-    const SiblingSetId set = t.addChildren(id);
-    const std::vector<TerrainNodeId>& kids = t.siblings(set).nodes;
+    const ChildIds& set = t.addChildren(id);
+    const ChildIds& kids = set;
     const bool adopted = kids.size() == 8 && std::equal(kids.begin(), kids.end(), octants.begin()) && t.liveNodes() == live + 8 &&
                          t.node(octants[5]).seen && !t.node(octants[4]).seen && t.seenOctants(id) == (1u << 5);
     // A child's own octant nodes, then merged: the children back beside the
@@ -3552,7 +3551,7 @@ void testStatesOneRung() {
     const Terrain& t = rig.view.terrain();
     CHECK(!t.node(*coarse).isLeaf());
     int splitByDistance = 0;
-    for (TerrainNodeId c : t.siblings(t.node(*coarse).children()).nodes) {
+    for (TerrainNodeId c : t.node(*coarse).children()) {
         const TerrainNode& n = t.node(c);
         bool eagerBelow = false;
         std::vector<TerrainNodeId> stack{c};
@@ -3561,14 +3560,14 @@ void testStatesOneRung() {
             stack.pop_back();
             eagerBelow = eagerBelow || m.eager();
             if (!m.isLeaf())
-                for (TerrainNodeId k : t.siblings(m.children()).nodes) stack.push_back(k);
+                for (TerrainNodeId k : m.children()) stack.push_back(k);
         }
         splitByDistance += !n.isLeaf() && !eagerBelow ? 1 : 0;
     }
     const bool left = rig.view.surveyor().refinementLeft();
     rig.update(over);  // the next plan (no time given: at once)
     int splitNext = 0;
-    for (TerrainNodeId c : t.siblings(t.node(*coarse).children()).nodes) splitNext += t.node(c).isLeaf() ? 0 : 1;
+    for (TerrainNodeId c : t.node(*coarse).children()) splitNext += t.node(c).isLeaf() ? 0 : 1;
     CHECK(splitByDistance == 0 && left);
     CHECK(splitNext > 0);
     std::printf("  states, one rung: %d children split by distance in the first plan, %d after the next\n", splitByDistance, splitNext);
@@ -3601,7 +3600,7 @@ void testStatesMergeBack() {
             const TerrainNode& n = rig.view.terrain().node(id);
             if (n.box == box) again = id;
             if (!n.isLeaf())
-                for (TerrainNodeId c : rig.view.terrain().siblings(n.children()).nodes) stack.push_back(c);
+                for (TerrainNodeId c : n.children()) stack.push_back(c);
         }
     }
     CHECK(again.has_value());
@@ -3741,7 +3740,7 @@ void testStatesIntent() {
                 // (owner, 2026-12-12), set today on the eager chunks alone.
                 if (n.alwaysFine() != n.eager()) ++bad;
                 if (!n.isLeaf())
-                    for (TerrainNodeId c : t.siblings(n.children()).nodes) stack.push_back({c, noneAbove || n.detail() == Detail::None});
+                    for (TerrainNodeId c : n.children()) stack.push_back({c, noneAbove || n.detail() == Detail::None});
             }
         }
     };
@@ -3789,7 +3788,7 @@ void testStatesSeenOctants() {
                 itemsRight += ok && withQuads == items.size() ? 1 : 0;
             }
             if (!n.isLeaf())
-                for (TerrainNodeId c : t.siblings(n.children()).nodes) stack.push_back(c);
+                for (TerrainNodeId c : n.children()) stack.push_back(c);
         }
     }
     for (std::size_t k = 0; k < nodes.size() && tried < 6; ++k) {
@@ -3847,7 +3846,7 @@ void testStatesCoarseFirst() {
                     }
                 }
             if (!n.isLeaf())
-                for (TerrainNodeId c : t.siblings(n.children()).nodes) stack.push_back(c);
+                for (TerrainNodeId c : n.children()) stack.push_back(c);
         }
     }
     CHECK(coarse > 0 && wrongFine == 0 && alwaysFineCoarse == 0);
@@ -3981,7 +3980,7 @@ void testStatesCoarsen() {
                     alwaysFineCoarse += c.mesh == TerrainView::SubMesh::Coarse ? 1 : 0;
                 }
             if (!node.isLeaf())
-                for (TerrainNodeId c : t.siblings(node.children()).nodes) stack.push_back(c);
+                for (TerrainNodeId c : node.children()) stack.push_back(c);
         }
     }
     rig.update(vp);
@@ -4338,7 +4337,7 @@ void testSweepWalk() {
             const TerrainNode& n = tr.node(stack.back());
             stack.pop_back();
             if (!n.isLeaf()) {
-                for (TerrainNodeId c : tr.siblings(n.children()).nodes) stack.push_back(c);
+                for (TerrainNodeId c : n.children()) stack.push_back(c);
             } else if (n.classified() && n.meshed() && n.box.kind == NodeKind::Cube) {
                 (n.occupancy() ? drawnWith : drawnWithout) += 1;
             }
@@ -4391,11 +4390,11 @@ void testSweepWalk() {
         CHECK(tr.request(x, y, z, Why::Sample3D, 0.0) && tr.requestCount() == 1);
         // The plan splits it (a rung nearer): the node an inner one (Full), each
         // child's detail its size's.
-        const SiblingSetId set = tr.addChildren(before.node);
-        tr.setIntent(before.node, Detail::Full, false);
-        for (TerrainNodeId c : tr.siblings(set).nodes) {
+        const ChildIds& set = tr.addChildren(before.node);
+        tr.want(before.node, Detail::Full);
+        for (TerrainNodeId c : set) {
             const int l2 = tr.node(c).box.log2Size;
-            tr.setIntent(c, l2 == cartographer::kChunkLog2 ? Detail::Full : l2 == 7 ? Detail::Coarse2 : l2 == 8 ? Detail::Coarse4 : Detail::Coarse8, false);
+            tr.want(c, l2 == cartographer::kChunkLog2 ? Detail::Full : l2 == 7 ? Detail::Coarse2 : l2 == 8 ? Detail::Coarse4 : Detail::Coarse8);
         }
         const PlannedAt after = tr.plannedAt(x, y, z);
         CHECK(after.answer == PlannedAnswer::Pending && after.box.log2Size == before.box.log2Size - 1);
@@ -4494,7 +4493,7 @@ void testStatesAirAbove() {
             byBox[{n.box.min.x, n.box.min.y, n.box.min.z, n.box.log2Size}] = stack.back();
             stack.pop_back();
             if (!n.isLeaf())
-                for (TerrainNodeId c : t.siblings(n.children()).nodes) stack.push_back(c);
+                for (TerrainNodeId c : n.children()) stack.push_back(c);
         }
     }
     // The node above each Certain Air node asked for (most of the octree
@@ -4516,7 +4515,7 @@ void testStatesAirAbove() {
                 byBox[{n.box.min.x, n.box.min.y, n.box.min.z, n.box.log2Size}] = stack.back();
                 stack.pop_back();
                 if (!n.isLeaf())
-                    for (TerrainNodeId c : t.siblings(n.children()).nodes) stack.push_back(c);
+                    for (TerrainNodeId c : n.children()) stack.push_back(c);
             }
         }
     }
@@ -5134,9 +5133,9 @@ void assessOnDemand() {
         const TerrainNode& node = t.node(id);
         if (!node.isLeaf() || !node.live || node.isRoot()) continue;
         const TerrainNode& parent = t.node(node.parent);
-        if (t.siblings(parent.children()).nodes.front() != id) continue;  // once a set
+        if (parent.children().front() != id) continue;  // once a set
         bool all = true;
-        for (TerrainNodeId c : t.siblings(parent.children()).nodes) all = all && t.node(c).isLeaf() && tops.count(c) != 0;
+        for (TerrainNodeId c : parent.children()) all = all && t.node(c).isLeaf() && tops.count(c) != 0;
         if (all) ++rows[node.box.log2Size].leafSets;
     }
 
@@ -5382,7 +5381,7 @@ void timeHeld() {
                 if (on.count(id)) t.drawn += b;
                 if (n.box.kind == NodeKind::Cube && ((!n.isLeaf() && b > 0) || (n.detail() == Detail::None && on.count(id)))) t.swapping += b;
                 if (!n.isLeaf())
-                    for (TerrainNodeId c : tr.siblings(n.children()).nodes) stack.push_back(c);
+                    for (TerrainNodeId c : n.children()) stack.push_back(c);
             }
         };
         walk(tr.roots());

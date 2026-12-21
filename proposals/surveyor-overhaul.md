@@ -677,6 +677,28 @@ measurements recorded, so the overhaul can pause between any two.
 - **Checked:** every terrain baseline's digest and capture identical to
   v0.2.22 a's on the HD 620; Release and Debug ctest 37/37.
 
+### Stage 2c, built (2026-12-21): children in the node; want and retire
+
+- **No sibling-set object** (owner, 2026-12-21: "children" is what they
+  are): a node holds its children's ids in place (`ChildIds`, up to
+  eight), whether it is split, whether they are octants (carrying
+  sub-cube state), the children request's in-flight mark, and a split
+  generation that moves on at each split and merge. A children request
+  names its parent and that generation (`Terrain::splitAlive`), in place
+  of a set reference. Gone: the set slab, `SiblingSetId`, `SetRef`,
+  `siblings()`, `allocSet`; `liveSets()` is `splitNodes()`;
+  `addChildren` returns the children; `n.children()` is the planned
+  children themselves (empty unsplit).
+- **Intent by operation:** `Terrain::want(id, detail, eager, alwaysFine)`
+  (its parent wanted: invariant 4) and `Terrain::retire(id)` (the node and
+  its subtree, as the Surveyor's walk did) in place of `setIntent`.
+  Invariant 5's fatal-check cases removed: "retiring but eager" can't be
+  said.
+- The reports were transitions already (2a); `setProbeWanted` stays until
+  2e makes the probe owed derived state.
+- **Checked:** every terrain baseline's digest and capture identical to
+  v0.2.22 a's on the HD 620; Release and Debug ctest 37/37.
+
 Stages 1 and 2 fix what was seen and put the invariants into the trees'
 API before anything moves, so the later stages move code that already
 can't break them. Stages 3 to 5 are the restructuring; each is a refactor
