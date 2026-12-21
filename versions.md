@@ -348,7 +348,10 @@ single-threaded, then turns in lockstep:
 step by step:
 - **v0.2.30 Preparation for concurrency:** contents decided when it starts;
   whether the Surveyor's planning moves to a worker is decided here
-  (`proposals/goals-for-worldgen.md`, b).
+  (`proposals/goals-for-worldgen.md`, b), and with it who maintains the
+  terrain's bookkeeping for goal actors (registration, the in-flight marks
+  and list): the tree, as from v0.2.21, or the Surveyor (owner,
+  2026-12-20: expected to be the Surveyor's job).
   - **Hi-Z pyramid timing and refinement** (owner, 2026-12-11; placed here
     2026-12-20): the pyramid is 1.51 ms of the 10.16 ms perf-1080p baseline
     on the HD 620, and almost nothing is occluded at ground views; decide
@@ -567,7 +570,16 @@ arc 3 or 4.
   its slab. The target is marked in flight, so the build doesn't choose it
   twice; the mark holds the goal actor's handle (slab slot and generation)
   and is the client's index to it, not its owner. The goal actor names its
-  target by id and generation, never by pointer. A chain's next link depends on the link above
+  target by id and generation, never by pointer. Beside the marks, a list
+  of the goal actors in flight (tens), which install scans; the marks answer
+  "is this target requested?", the list "what is out?". Both are written
+  only by the terrain on the frame thread: set at registration, cleared at
+  install, cleared by the planning turn before it withdraws (the unlink),
+  and cleared before a merge or removal frees the target.
+  - **Invariants** (to `design/terrain-states.md` and `Terrain::validate`):
+    every mark and list entry names a registered goal actor not withdrawn; a
+    target has at most one mark, and every list entry is the mark on its
+    target; a node or set being freed has no mark. A chain's next link depends on the link above
   it while that one is in flight, so coarse to fine is the dependencies'
   order; a link's goal actor is retired only once nothing Pending depends
   on it (withdrawing it otherwise abandons its dependents by the cascade).
