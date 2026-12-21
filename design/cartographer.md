@@ -238,8 +238,10 @@ These mechanisms check the invariants below; each invariant's
   concern (keep, cache or discard).
   - **Enforced:** type: the build boundary (the API has no cancellation
     parameter).
-  - **Why:** each LoD stage is its own request, giving natural yield
-    points.
+  - **Why:** a request is one call (20 to 500 ms) and needn't stop part
+    way: the caller cancels around it, withdrawing it before it starts or
+    between a chain's links, or dropping its result
+    (`attic/goals-for-worldgen.md`, c).
 
 ## Features that cross chunks
 Ordinary trees are stamped, not continued (`worldgen/tree-generation`):

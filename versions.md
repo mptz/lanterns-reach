@@ -216,7 +216,8 @@ display-required) · Measurements.
   (v0.2.42). **The simulation distance as a constant** of 256 blocks:
   until the Vicinity.
 - **Generation called directly by the planner** on the frame thread,
-  within a per-frame budget: until v0.2.21, when the Surveyor states goals.
+  within a per-frame budget: until v0.2.21, when its requests become goal
+  actors.
   Height probes (`Terrain::heightAt`) are synchronous on the frame thread
   too, cached at tile centres (`world/trees`), until planning moves off it.
 - **Goals run on an inline executor** (on the frame thread, within a
@@ -297,9 +298,9 @@ single-threaded, then turns in lockstep:
   threads and parallelises more, step by step. Mechanisms usable without
   simulation are taken as they help; what is purely for simulation goes
   to arc 5. The entries below are planned from
-  `proposals/goals-for-worldgen.md` (owner, 2026-12-20: enough to plan
+  `attic/goals-for-worldgen.md` (owner, 2026-12-20: enough to plan
   the arcs, expected to change in contact with the code).
-- **v0.2.20 Preparation for goals** (detailed below): design and
+- **v0.2.20 Preparation for goals** (**CLOSED 2026-12-20**; detailed below): design and
   specification only, and a baseline: arcs 3 and 4 re-aimed at worldgen,
   where the Surveyor runs, what cancelling intended work means, terrain's
   retirement and reclamation, determinism under concurrency, v0.2.21 and
@@ -348,7 +349,7 @@ single-threaded, then turns in lockstep:
 step by step:
 - **v0.2.30 Preparation for concurrency:** contents decided when it starts;
   whether the Surveyor's planning moves to a worker is decided here
-  (`proposals/goals-for-worldgen.md`, b), and with it who maintains the
+  (`attic/goals-for-worldgen.md`, b), and with it who maintains the
   terrain's bookkeeping for goal actors (registration, the in-flight marks
   and list): the tree, as from v0.2.21, or the Surveyor (owner,
   2026-12-20: expected to be the Surveyor's job).
@@ -463,7 +464,10 @@ mobs; multiple dimensions; multiplayer; height-field ray-marching
 ---
 
 ## v0.2.20 — Preparation for goals
-- Status: **SPECIFIED** (owner, 2026-12-20).
+- Status: **CLOSED 2026-12-20** (criteria 1–4 pass: arcs 3 and 4
+  rewritten, the HD 620 baseline recorded, v0.2.21 and v0.2.22 agreed by
+  the owner, code only for the baseline). The choices and measurements are
+  in `releases.md`.
 - **The aim** (owner, 2026-12-20): concurrency built for worldgen first,
   a much easier case than simulation (which doesn't exist yet): a
   Cartographer request is pure, owns its result and never waits. The
@@ -473,7 +477,7 @@ mobs; multiple dimensions; multiplayer; height-field ray-marching
   2, plus a baseline.
 
 ### Scope
-- **Working document:** `proposals/goals-for-worldgen.md` (a to e, g).
+- **Working document:** `attic/goals-for-worldgen.md` (a to e, g).
 - **a. Arcs 3 and 4 re-aimed** (owner, 2026-12-20). Arc 3: the baton
   and the actor model between today's planning and the Cartographer only,
   single-threaded (lockstep); the World and the rest don't become actors
@@ -541,7 +545,7 @@ arc 3 or 4.
 
 ## v0.2.21 — Goal actors for terrain, inline
 - Status: **SPECIFIED** (owner, 2026-12-20; from
-  `proposals/goals-for-worldgen.md`, planned lean: expected to change in
+  `attic/goals-for-worldgen.md`, planned lean: expected to change in
   contact with the code).
 - **The aim:** today's terrain requests become goal actors with the
   terrain as their client, run by an inline executor on the frame thread,
@@ -609,7 +613,7 @@ arc 3 or 4.
   `tools/terrain_baseline.sh`'s output; never computed in play.
 - **h. A walk moved by frame:** `walk.json`'s held W replaced by camera
   events along a fixed path, so it covers the same ground on every machine
-  (`proposals/goals-for-worldgen.md`, section 2); the HD 620's baseline row
+  (`attic/goals-for-worldgen.md`, section 2); the HD 620's baseline row
   for it re-run.
 
 ### Acceptance criteria

@@ -21,7 +21,4 @@ here.
 **Not authoritative** once a decision has moved to `design/` or `versions.md`:
 those win. Current behaviour is in the code and `releases.md`.
 
-Today:
-- `goals-for-worldgen.md`: arcs 3 and 4 against today's terrain code: where
-  the Surveyor runs, the goal actor's unit, cancelling, retirement,
-  determinism, the designs' mechanisms sorted by arc (v0.2.20).
+Today: none.

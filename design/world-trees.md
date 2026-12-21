@@ -190,6 +190,11 @@ given skirts, so neighbours' borders leave no crack. The view radius is 2¹⁷.
 
 Settled, so they aren't reopened by accident.
 
+- **Stored ids carry generations** (owner, 2026-12-20; v0.2.21): node,
+  sibling set and render item ids, checked wherever a stored id is used (a
+  goal actor's target, an in-flight mark, a seen sample naming an item),
+  since ids are reused at once and work or samples can outlive them.
+
 - **Only seen children are made on an upgrade**; the rest get probes.
 - **Each node keeps its own coarse mesh**, rather than falling back to its
   parent's fine mesh: going coarse stays per sub-cube.

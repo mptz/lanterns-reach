@@ -24,7 +24,9 @@ as it closed (`octree-overhaul.md`), and what `design/terrain-states.md` was
 before its cut-down (`terrain-states-history.md`), and v0.2.18's two
 proposals: the 64³ test scene and its captures (`test-scene.md`) and
 lightweight statistics in place of histograms (`stats.md`), and the proposal for one
-worldwide noise field, decided and built in v0.2.16 d (`global-noise-field.md`).
+worldwide noise field, decided and built in v0.2.16 d (`global-noise-field.md`),
+and v0.2.20's plan of arcs 3 and 4 against arc 2's terrain code
+(`goals-for-worldgen.md`).
 
 **Not authoritative.** Current design decisions live in `DESIGN.md` and
 `design/`; the roadmap in `versions.md`; current behaviour in the code and

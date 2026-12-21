@@ -275,8 +275,13 @@ contracts, invariants and open questions.
   allocates each sibling set in the World's turn, links it into the tree
   at once, and registers it with the World's `GoalSource` with the sibling
   set holding the parent as its dependency; its turn computes its nodes'
-  grids by a chain request from the root (`worldgen/cartographer`), and tree
-  readers use a node only once its sibling set has completed. **Shape
+  grids (each request samples its own: no node keeps fields since v0.2.16,
+  `worldgen/cartographer`), and tree readers use a node only once its
+  sibling set has completed. *[arc 3 (v0.2.21): a goal actor per request,
+  owned by the terrain as GoalSource's client, there being no World actor
+  yet; whether the Surveyor or the tree keeps that bookkeeping is decided
+  with planning's thread, v0.2.30 (owner, 2026-12-20: expected the
+  Surveyor's)]* **Shape
   refinement makes all of a node's children at once** (four or eight), by one sibling set per parent
   in the quadtree (`world/octave-pyramid`); for the octree all eight children
   exist as nodes, but only the seen ones are made on an upgrade (owner,
@@ -467,7 +472,8 @@ contracts, invariants and open questions.
   item's priority class (occupied, soon visible, near; the frame thread
   raises visible through `visibleUntil`), and when an item leaves the plan
   it pushes a retire descriptor to the frame thread ("Meshes and the GPU" in
-  `design/concurrency.md`). Render items are chunk meshes near the player,
+  `design/concurrency.md`) *[current: the view retires an item by an empty
+  mesh with a newer version, through the same uploads]*. Render items are chunk meshes near the player,
   terrain nodes further out, each drawn at its level (a cube node as eight
   sub-cubes, each fine or coarse); what each is drawn as, band by band, is `render/terrain`.
 

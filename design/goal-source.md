@@ -383,6 +383,17 @@ private:
 | saves | a chunk-blob write per changed chunk, owning that chunk's captured data, built by the halted Vicinity's turn and sent to the Registrar, which registers, withdraws and frees them; then the commit | the commit depends on every chunk-blob write |
 | structures | the plan of a stronghold, made once and shared, owned by the World | its region's keys |
 
+*[arc 3, the first client (v0.2.21; `attic/goals-for-worldgen.md`): a goal
+actor per Cartographer request (a root, a sibling set with its mask fixed
+at registration, a re-mesh), its meshing inside its turn (a separate mesh
+goal actor would keep the Brick between turns for no gain yet); a chain's
+links are its dependencies, so a link is retired only once nothing Pending
+depends on it (withdrawing it abandons them). Owned by the terrain, not yet
+a World actor, with System owning GoalSource from v0.2.23; the terrain
+indexes them by in-flight marks on their targets and a list, installs
+completed ones at the start of each frame's update, and until v0.2.24 frees
+at once.]*
+
 The World owns every terrain-side goal actor, seed-key regions and
 stronghold plans included, so terrain has one client; the only
 cross-client dependencies are joining's (a Vicinity's join depending on

@@ -1,6 +1,9 @@
 # Goals for worldgen: arcs 3 and 4 against today's terrain (proposal)
 
-Status: **decided** (owner, 2026-12-20: the recommendations hold well
+Status: **decided and closed with v0.2.20** (its decisions are in
+`versions.md`'s arc 3 and 4 entries and specs, `design/goal-source.md`
+("Clients"), `design/concurrency.md` ("Determinism and verification") and
+`design/world-trees.md` ("Decisions")). Decided (owner, 2026-12-20: the recommendations hold well
 enough to plan arcs 3 and 4; changes are expected in contact with the
 code, and not over-planned). Step: v0.2.20 (`versions.md`), steps
 a to e and g. When decided, the arc 3 and 4 entries are rewritten from it,

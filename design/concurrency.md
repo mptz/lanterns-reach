@@ -754,7 +754,12 @@ lost one is a nuisance, not a duplication route.
   - Not to be confused with lockstep networking (`net/lockstep`, out of
     scope): this is two threads in one process.
 - **Generation stays pure,** so lockstep versus N-worker equivalence holds
-  exactly for generation alone (no simulation running).
+  exactly for generation alone (no simulation running): each node's
+  generated data. For the terrain's whole state (which nodes exist, what is
+  drawn) it is tried, not committed (owner, 2026-12-20): digests on demand,
+  never in play; lockstep kept as the replay reference; with workers the
+  converged state's equality narrowed or dropped if keeping it doesn't pay,
+  since maintaining determinism is likely more trouble than it's worth.
 - **ThreadSanitizer** stress scenarios (streaming, edits while streaming,
   simulation with edits), and debug checks: no write to a chunk outside its
   own turn; at most one turn per chunk; every read validated.
@@ -1226,7 +1231,9 @@ pooled meshes, GPU culling, indirect draws) and `engine/reference-hardware`.
   check. Safe because **a turn neither migrates between threads nor
   re-enters** (it runs to completion on one thread, never suspends, never
   nests).
-- **Output is append-only, written straight into staging.** Each merged quad
+- **Output is append-only, written straight into staging** *[not reached:
+  a mesh is built as a `WorldMesh` and copied into staging (`stageMesh`);
+  written straight in from v0.2.32]*. Each merged quad
   is written once, in order, never read back (per-vertex AO is computed from
   voxel data at emission), so write-combined memory is fine: no cached
   host-visible memory type is required, and there is no intermediate copy.

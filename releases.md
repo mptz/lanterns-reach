@@ -79,7 +79,7 @@ What still holds from them:
 - **The octree overhaul's branch** is the tag `archive/octree`; its record
   is in `attic/octree-overhaul.md` and `attic/octree-overhaul-history.md`.
 
-## v0.2.20: preparation for goals (in progress)
+## v0.2.20: preparation for goals (closed 2026-12-20)
 - **f. The baseline** (owner, 2026-12-20; HD 620, Release,
   `tools/frame_baseline.sh`; each stat from frame 120; ms):
 
@@ -93,7 +93,37 @@ What still holds from them:
   thread). The mean sits at the 60 Hz frame, so the stalls are the frames
   over 33.3 ms and more. `walk.json` moves by wall time, so on the HD 620 it
   covers about a tenth of lavapipe's distance; a walk moved by frame is
-  proposed (`proposals/goals-for-worldgen.md`, section 2).
+  proposed (`attic/goals-for-worldgen.md`, section 2).
   - Tooling: `engine.frame_us` limits at 66.7 and 100 ms too,
     `terrain.update_us` (the frame thread's time in the terrain's update),
     `scenarios/terrain/jump.json`, `tools/frame_baseline.sh`.
+- **The plan** (`attic/goals-for-worldgen.md`, owner 2026-12-20: enough to
+  plan the arcs, expected to change in contact with the code): arc 3 makes
+  each Cartographer request a goal actor with the terrain as its client,
+  run inline (v0.2.21), then cancelled by replanning (v0.2.22), then on
+  one worker in lockstep under System (v0.2.23), with QSBR (v0.2.24); arc
+  4 brings real workers, meshes straight into staging and priorities.
+  Planning stays on the frame thread through arc 3; whether it moves, and
+  who keeps the goal actors' bookkeeping, is v0.2.30's.
+- **Found in today's code** (for arc 3): the 4 ms build budget is one
+  request (and its meshing) a frame, requests taking 15 to 70 ms on
+  average; choosing, generating, installing and meshing are one call, so
+  nothing is ever in flight; a first chunk under a root is a chain of up
+  to 5 requests; node, sibling set and render item ids are reused at once
+  with no generation (seen samples arrive two or more frames later and can
+  name a reused item, benign today); no digest of the trees or meshes
+  exists.
+- **Decided:** a goal actor per request, meshing inside its turn, a
+  chain's links as dependencies; install at the start of each frame's
+  update from in-flight marks and a list, targets checked by generation;
+  generations on stored ids; determinism tried, not committed (digests on
+  demand; lockstep as the replay reference).
+- **Batching** isn't needed for terrain requests: the cheapest seen took
+  5.5 ms on lavapipe, against microseconds to dispatch a goal actor; if
+  anything requests are too coarse (up to 200 ms uncancellable), which
+  v0.2.22 measures.
+- **Acceptance 1–4:** the arcs rewritten; the baseline above; v0.2.21 and
+  v0.2.22 agreed by the owner (2026-12-20); the only code is the
+  baseline's (two frame-time limits, `terrain.update_us`,
+  `scenarios/terrain/jump.json`, `tools/frame_baseline.sh`), Release
+  ctest 37/37.
