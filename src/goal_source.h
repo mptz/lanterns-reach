@@ -56,6 +56,9 @@ public:
     GoalState state() const { return state_.load(std::memory_order_acquire); }
     bool withdrawn() const { return withdrawn_.load(std::memory_order_acquire); }
     GoalPriority priority() const { return priority_; }
+    // Whether a goal actor not yet terminal depends on it (its client retires
+    // it only once none does: withdrawing it would abandon them).
+    bool hasDependents() const { return !dependents_.empty(); }
     virtual std::string describe() const = 0;  // logs, telemetry, replay
 
 protected:

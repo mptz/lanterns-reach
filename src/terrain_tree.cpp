@@ -43,8 +43,7 @@ double boxDistance(const WorldPos& p, const NodeBox& b, bool flat) {
 
 // One request's cost, by its node's kind and size: the time it took, or a
 // fixed cost (a run on a fixed clock, Terrain::setFixedRequestMs).
-void countRequest(BuildStats& stats, const NodeBox& box, std::chrono::steady_clock::time_point t0, std::optional<double> fixedMs) {
-    const double ms = fixedMs ? *fixedMs : std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+void countRequest(BuildStats& stats, const NodeBox& box, double ms) {
     stats.milliseconds += ms;
     stats.bySize[box.log2Size].requests++;
     stats.bySize[box.log2Size].milliseconds += ms;
@@ -63,6 +62,41 @@ WorldSeed seedOf(const std::string& seed) {
 
 Terrain::Terrain(const std::string& seed) : deriver_(seedOf(seed), Dimension::Terra) {
     cart_.setRegenerationInterval(0);  // the tree's own checks are its tests; timings stay clean
+}
+
+Terrain::~Terrain() {
+    // The goal actors still out, withdrawn and freed (each exactly once).
+    ClientTurn turn;
+    std::vector<GoalActor*> all;
+    for (SlabHandle h : inFlight_) all.push_back(&requestGoals_.get(h));
+    for (SlabHandle h : settled_) all.push_back(&requestGoals_.get(h));
+    for (GoalActor* g : all)
+        if (!g->withdrawn()) goals_.withdraw(turn, *g);
+    GoalCleanup cleanup(goals_, [this](GoalActor& g) { requestGoals_.free(static_cast<TerrainRequest&>(g).self); });
+    for (GoalActor* g : all) cleanup.add(*g);
+}
+
+std::string TerrainRequest::describe() const {
+    const char* k = kind == Kind::Root ? "root" : kind == Kind::Mesh ? "mesh" : "children";
+    return std::string("terrain ") + k + " " + std::to_string(q.box.min.x) + " " + std::to_string(q.box.min.y) + " " +
+           std::to_string(q.box.min.z) + " 2^" + std::to_string(q.box.log2Size);
+}
+
+void TerrainRequest::runTurn(GoalTurn&) {
+    // Generation and the pure half of meshing: nothing of the tree is read.
+    const auto t0 = std::chrono::steady_clock::now();
+    data = terrain->generate(q).release();
+    FATAL_UNLESS(data.size() == atRung.size(), "a request's result not the nodes it was registered for");
+    for (std::size_t k = 0; k < data.size(); ++k) {
+        const NodeData& d = data[k];
+        meshes.push_back(terrain->mesher_ ? terrain->mesher_(d, atRung[k]) : NodeMeshes{});
+        // A draw node's occupancy, for the sweep (octree step 6d).
+        occupancy.push_back(d.box().kind == NodeKind::Cube && atRung[k] && d.brick()
+                                ? std::make_shared<const occupancy::Grid>(occupancy::build(*d.brick()))
+                                : nullptr);
+    }
+    ms = terrain->fixedRequestMs_ ? *terrain->fixedRequestMs_
+                                  : std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
 }
 
 Result Terrain::generate(const Request& q) {
@@ -265,6 +299,7 @@ void Terrain::freeNode(TerrainNodeId id) {
     FATAL_UNLESS(nodes_[id].live && nodes_[id].isLeaf(), "evicting a node that has children");
     if (evicted_) evicted_(id);
     freeOctants(id);
+    nodes_[id].inFlight = {};  // unlinked: its goal actor's result is dropped at install
     nodes_[id].live = false;
     freeNodes_.push_back(id);
     --liveNodes_;
@@ -373,6 +408,7 @@ void Terrain::merge(TerrainNodeId id) {
         if (nodes_[c].octant) unadopt(c);
         else freeNode(c);
     }
+    sets_[set].inFlight = {};  // unlinked: its goal actor's result is dropped at install
     sets_[set].live = false;
     sets_[set].nodes.clear();
     freeSets_.push_back(set);
@@ -401,6 +437,45 @@ void Terrain::setIntent(TerrainNodeId id, Detail detail, bool eager, bool always
 
 std::vector<std::string> Terrain::validate() const {
     std::vector<std::string> out;
+    // The goal actors' marks and list (v0.2.21 b): every list entry is a
+    // registered goal actor not withdrawn, and the mark on its target if
+    // the target is alive; every mark names an entry of the list for its
+    // target; at most one mark per target (by construction: one field).
+    {
+        std::set<std::pair<std::uint32_t, std::uint32_t>> listed;
+        for (SlabHandle h : inFlight_) {
+            if (!requestGoals_.alive(h)) {
+                out.emplace_back("in flight: an entry naming a freed goal actor");
+                continue;
+            }
+            const TerrainRequest& g = requestGoals_.get(h);
+            listed.insert({h.index, h.generation});
+            if (g.withdrawn() || g.state() == GoalState::Unregistered) out.emplace_back("in flight: an entry withdrawn or unregistered");
+            if (g.kind == TerrainRequest::Kind::Children) {
+                if (alive(g.set) && !(sets_[g.set.id].inFlight == h) && g.state() != GoalState::Completed && g.state() != GoalState::Abandoned)
+                    out.emplace_back("in flight: a sibling set's entry not its mark");
+            } else if (alive(g.target) && !(nodes_[g.target.id].inFlight == h) && g.state() != GoalState::Completed &&
+                       g.state() != GoalState::Abandoned) {
+                out.emplace_back("in flight: a node's entry not its mark");
+            }
+        }
+        auto marked = [&](SlabHandle h, bool set, std::uint32_t id) {
+            if (!h.valid()) return;
+            if (!listed.count({h.index, h.generation})) {
+                out.emplace_back("in flight: a mark not in the list");
+                return;
+            }
+            const TerrainRequest& g = requestGoals_.get(h);
+            if (set ? !(g.kind == TerrainRequest::Kind::Children && g.set.id == id) : (g.kind == TerrainRequest::Kind::Children || g.target.id != id))
+                out.emplace_back("in flight: a mark naming another target's goal actor");
+        };
+        for (std::uint32_t i = 0; i < nodes_.size(); ++i)
+            if (nodes_[i].live) marked(nodes_[i].inFlight, false, i);
+            else if (nodes_[i].inFlight.valid()) out.emplace_back("in flight: a freed node with a mark");
+        for (std::uint32_t i = 0; i < sets_.size(); ++i)
+            if (sets_[i].live) marked(sets_[i].inFlight, true, i);
+            else if (sets_[i].inFlight.valid()) out.emplace_back("in flight: a freed set with a mark");
+    }
     auto fail = [&](const char* what, const TerrainNode& n) {
         char line[160];
         std::snprintf(line, sizeof line, "%s (node log2 %d at %lld %lld %lld)", what, n.box.log2Size, static_cast<long long>(n.box.min.x),
@@ -750,70 +825,198 @@ void Terrain::expireRequests(double now) {
         it = now - it->second.seen > kRequestExpiry ? requests_.erase(it) : std::next(it);
 }
 
-void Terrain::makeRoot(TerrainNodeId id, BuildStats& stats) {
-    ZoneScopedN("terrain.makeRoot");
-    const auto t0 = std::chrono::steady_clock::now();
-    const NodeBox box = nodes_[id].box;
-    if (box.kind == NodeKind::Column) {
-        Result data = generate({Dimension::Terra, box});
-        TerrainNode& n = nodes_[id];
-        n.classified = true;
-        n.surface = data.nodes()[0].surface();
-        if (visitor_) visitor_(id, data.nodes()[0]);
-    } else {
-        // A root drawn whole (unsplit, at its rung's size: octree, unified nodes) is
-        // meshed from its own Brick, so the request builds one.
-        Request q{Dimension::Terra, box};
-        q.coarseBricks = nodes_[id].isLeaf() && isCoarse(nodes_[id].detail);
-        std::vector<NodeData> data = generate(q).release();
-        install(id, data[0], stats);
-    }
-    countRequest(stats, box, t0, fixedRequestMs_);
+SlabHandle Terrain::makerOf(TerrainNodeId id) const {
+    if (nodes_[id].inFlight.valid()) return nodes_[id].inFlight;
+    if (nodes_[id].isRoot() || nodes_[id].octant) return {};
+    const SiblingSet& set = sets_[nodes_[nodes_[id].parent].children];
+    if (!set.inFlight.valid()) return {};
+    const TerrainRequest& g = requestGoals_.get(set.inFlight);
+    for (std::size_t k = 0; k < set.nodes.size(); ++k)
+        if (set.nodes[k] == id && (!g.mask || (g.mask & (1u << k)))) return set.inFlight;
+    return {};
 }
 
-void Terrain::makeMesh(TerrainNodeId id, BuildStats& stats) {
-    ZoneScopedN("terrain.makeMesh");
-    const auto t0 = std::chrono::steady_clock::now();
-    const NodeBox box = nodes_[id].box;
-    FATAL_UNLESS(nodes_[id].classified && nodes_[id].atRungSize() && !nodes_[id].meshed, "meshing a node not classified at its rung's size, or meshed");
-    Request q{Dimension::Terra, box, Produce::Node};
-    q.coarseBricks = isCoarse(nodes_[id].detail);
-    std::vector<NodeData> data = generate(q).release();
-    install(id, data[0], stats);
-    countRequest(stats, box, t0, fixedRequestMs_);
+SlabHandle Terrain::registerRequest(TerrainRequest::Kind kind, TerrainNodeId target, SlabHandle dep) {
+    const SlabHandle h = requestGoals_.emplace();
+    TerrainRequest& g = requestGoals_.get(h);
+    g.self = h;
+    g.terrain = this;
+    g.kind = kind;
+    g.target = ref(target);
+    g.sweep = sweepStep_;
+    ClientTurn turn;
+    GoalActor* deps[] = {dep.valid() ? &requestGoals_.get(dep) : nullptr};
+    goals_.registerGoal(turn, g, std::span<GoalActor* const>(deps, dep.valid() ? 1 : 0), 0);
+    inFlight_.push_back(h);
+    return h;
 }
 
-void Terrain::makeChildren(TerrainNodeId id, std::uint32_t mask, BuildStats& stats) {
-    ZoneScopedN("terrain.makeChildren");
-    const auto t0 = std::chrono::steady_clock::now();
-    const NodeBox box = nodes_[id].box;
-    FATAL_UNLESS(nodes_[id].classified && !nodes_[id].certain() && !nodes_[id].isLeaf(), "making the children of a node not made, certain or without them");
-    Request q{Dimension::Terra, box, Produce::Children};
-    q.childMask = mask;
+SlabHandle Terrain::registerRoot(TerrainNodeId id, SlabHandle dep) {
+    TerrainNode& n = nodes_[id];
+    FATAL_UNLESS(n.isRoot() && !n.classified && !n.inFlight.valid(), "a root registered made, or twice");
+    const SlabHandle h = registerRequest(TerrainRequest::Kind::Root, id, dep);
+    TerrainRequest& g = requestGoals_.get(h);
+    g.q = Request{Dimension::Terra, n.box};
+    // A root drawn whole (unsplit, at its rung's size: octree, unified nodes) is
+    // meshed from its own Brick, so the request builds one.
+    if (n.box.kind == NodeKind::Cube) g.q.coarseBricks = n.isLeaf() && isCoarse(n.detail);
+    g.atRung = {n.atRungSize()};
+    nodes_[id].inFlight = h;
+    return h;
+}
+
+SlabHandle Terrain::registerMesh(TerrainNodeId id) {
+    TerrainNode& n = nodes_[id];
+    FATAL_UNLESS(n.classified && n.atRungSize() && !n.meshed && !n.inFlight.valid(),
+                 "meshing a node not classified at its rung's size, meshed, or already in flight");
+    const SlabHandle h = registerRequest(TerrainRequest::Kind::Mesh, id, {});
+    TerrainRequest& g = requestGoals_.get(h);
+    g.q = Request{Dimension::Terra, n.box, Produce::Node};
+    g.q.coarseBricks = isCoarse(n.detail);
+    g.atRung = {true};
+    nodes_[id].inFlight = h;
+    return h;
+}
+
+SlabHandle Terrain::registerChildren(TerrainNodeId id, std::uint32_t mask, SlabHandle dep) {
+    const TerrainNode& n = nodes_[id];
+    FATAL_UNLESS((n.classified ? !n.certain() : dep.valid()) && !n.isLeaf(),
+                 "making the children of a node not made (or being made), certain or without them");
+    FATAL_UNLESS(!sets_[n.children].inFlight.valid(), "a sibling set registered twice");
+    const SlabHandle h = registerRequest(TerrainRequest::Kind::Children, id, dep);
+    TerrainRequest& g = requestGoals_.get(h);
+    g.q = Request{Dimension::Terra, n.box, Produce::Children};
+    g.q.childMask = mask;
+    g.mask = mask;
+    g.set = setRef(n.children);
     // Coarse Bricks when a child being made is a coarse leaf (v0.2.14 step
     // b). The request then builds them for every child above chunk size it
     // makes, so an inner sibling may get one it doesn't need.
-    {
-        const std::vector<TerrainNodeId>& kids = sets_[nodes_[id].children].nodes;
-        for (std::size_t k = 0; k < kids.size(); ++k) {
-            if (mask && !(mask & (1u << k))) continue;
-            const TerrainNode& c = nodes_[kids[k]];
-            if (c.isLeaf() && isCoarse(c.detail)) q.coarseBricks = true;
-        }
-    }
-    std::vector<NodeData> data = generate(q).release();
-    const std::vector<TerrainNodeId> kids = sets_[nodes_[id].children].nodes;  // install may move the slab
-    std::size_t next = 0;
+    const std::vector<TerrainNodeId>& kids = sets_[n.children].nodes;
     for (std::size_t k = 0; k < kids.size(); ++k) {
         if (mask && !(mask & (1u << k))) continue;
-        FATAL_UNLESS(!nodes_[kids[k]].classified && next < data.size() && data[next].box() == nodes_[kids[k]].box,
-                     "a request's data not in its children's order, or a child made twice");
-        install(kids[k], data[next++], stats);
+        const TerrainNode& c = nodes_[kids[k]];
+        if (c.isLeaf() && isCoarse(c.detail)) g.q.coarseBricks = true;
+        g.atRung.push_back(c.atRungSize());
     }
-    countRequest(stats, box, t0, fixedRequestMs_);
+    sets_[n.children].inFlight = h;
+    return h;
 }
 
-void Terrain::install(TerrainNodeId c, NodeData& d, BuildStats& stats) {
+bool Terrain::runOne(BuildStats& stats) {
+    // One chain at a time (v0.2.21): at most one runnable, so no ranking.
+    GoalActor* a = goals_.pull([](const GoalActor&) { return 0.0; });
+    lastRunSweep_ = false;
+    if (!a) return false;
+    TerrainRequest& g = static_cast<TerrainRequest&>(*a);
+    goals_.run(g);
+    countRequest(stats, g.q.box, g.ms);
+    if (g.sweep) sweepCredit_ -= g.ms;  // the sweep's, charged to its credit
+    lastRunSweep_ = g.sweep;
+    return true;
+}
+
+void Terrain::unmark(const TerrainRequest& g) {
+    if (g.kind == TerrainRequest::Kind::Children) {
+        if (g.set.id < sets_.size() && sets_[g.set.id].inFlight == g.self) sets_[g.set.id].inFlight = {};
+    } else if (g.target.id < nodes_.size() && nodes_[g.target.id].inFlight == g.self) {
+        nodes_[g.target.id].inFlight = {};
+    }
+}
+
+void Terrain::installCompleted(BuildStats& stats) {
+    // In registration order, so a parent's result lands before its children's.
+    for (std::size_t i = 0; i < inFlight_.size();) {
+        const SlabHandle h = inFlight_[i];
+        TerrainRequest& g = requestGoals_.get(h);
+        const GoalState st = g.state();
+        if (st == GoalState::Pending || st == GoalState::Running) {
+            ++i;
+            continue;
+        }
+        unmark(g);
+        if (st == GoalState::Completed) installResult(g, stats);
+        inFlight_.erase(inFlight_.begin() + static_cast<std::ptrdiff_t>(i));
+        settled_.push_back(h);
+    }
+    retireSettled();
+}
+
+void Terrain::retireSettled() {
+    // A goal actor is retired once nothing Pending depends on it: withdrawing
+    // it sooner would abandon its dependents by the cascade.
+    ClientTurn turn;
+    GoalCleanup cleanup(goals_, [this](GoalActor& g) { requestGoals_.free(static_cast<TerrainRequest&>(g).self); });
+    for (std::size_t i = 0; i < settled_.size();) {
+        TerrainRequest& g = requestGoals_.get(settled_[i]);
+        if (g.hasDependents()) {
+            ++i;
+            continue;
+        }
+        goals_.withdraw(turn, g);
+        cleanup.add(g);
+        settled_.erase(settled_.begin() + static_cast<std::ptrdiff_t>(i));
+    }
+}
+
+void Terrain::dropResult(TerrainRequest& g, BuildStats& stats) {
+    // Its target changed or went while it was out: nothing installed, but
+    // what it found of the surface is still true.
+    for (const NodeData& d : g.data) recordExtremes(d.box(), d.surface());
+    ++stats.dropped;
+}
+
+void Terrain::deliver(TerrainNodeId id, NodeData& d, NodeMeshes&& m) {
+    if (meshVisitor_) meshVisitor_(id, d, std::move(m));
+    else if (visitor_) visitor_(id, d);
+}
+
+void Terrain::installResult(TerrainRequest& g, BuildStats& stats) {
+    if (!alive(g.target)) return dropResult(g, stats);
+    const TerrainNodeId id = g.target.id;
+    TerrainNode& n = nodes_[id];
+    switch (g.kind) {
+        case TerrainRequest::Kind::Root:
+            if (n.classified) return dropResult(g, stats);
+            if (n.box.kind == NodeKind::Column) {
+                n.classified = true;
+                n.surface = g.data[0].surface();
+                deliver(id, g.data[0], std::move(g.meshes[0]));
+                return;
+            }
+            if (n.atRungSize() != g.atRung[0] || (n.isLeaf() && isCoarse(n.detail)) != g.q.coarseBricks) return dropResult(g, stats);
+            install(id, g.data[0], std::move(g.meshes[0]), g.occupancy[0], stats);
+            return;
+        case TerrainRequest::Kind::Mesh:
+            if (!n.classified || !n.atRungSize() || n.meshed || isCoarse(n.detail) != g.q.coarseBricks) return dropResult(g, stats);
+            install(id, g.data[0], std::move(g.meshes[0]), g.occupancy[0], stats);
+            return;
+        case TerrainRequest::Kind::Children: {
+            if (!alive(g.set) || !n.classified || n.certain() || n.isLeaf() || n.children != g.set.id) return dropResult(g, stats);
+            const std::vector<TerrainNodeId> kids = sets_[n.children].nodes;  // install may move the slab
+            bool coarse = false;
+            std::size_t next = 0;
+            for (std::size_t k = 0; k < kids.size(); ++k) {
+                if (g.mask && !(g.mask & (1u << k))) continue;
+                const TerrainNode& c = nodes_[kids[k]];
+                FATAL_UNLESS(next < g.data.size() && g.data[next].box() == c.box, "a request's data not in its children's order");
+                if (c.classified || c.atRungSize() != g.atRung[next]) return dropResult(g, stats);
+                coarse = coarse || (c.isLeaf() && isCoarse(c.detail));
+                ++next;
+            }
+            if (coarse != g.q.coarseBricks) return dropResult(g, stats);
+            next = 0;
+            for (std::size_t k = 0; k < kids.size(); ++k) {
+                if (g.mask && !(g.mask & (1u << k))) continue;
+                install(kids[k], g.data[next], std::move(g.meshes[next]), g.occupancy[next], stats);
+                ++next;
+            }
+            return;
+        }
+    }
+}
+
+void Terrain::install(TerrainNodeId c, NodeData& d, NodeMeshes&& m, std::shared_ptr<const occupancy::Grid> occ, BuildStats& stats) {
     TerrainNode& n = nodes_[c];
     const bool remesh = n.classified;  // meshed again (makeMesh): not a second making
     n.classified = true;
@@ -827,7 +1030,8 @@ void Terrain::install(TerrainNodeId c, NodeData& d, BuildStats& stats) {
     n.surface = d.surface();
     // Its occupancy, for the sweep (octree step 6d): a draw node's Brick, as a
     // node's cells at its own size.
-    if (n.box.kind == NodeKind::Cube && n.atRungSize() && d.brick()) n.occupancy = std::make_shared<const occupancy::Grid>(occupancy::build(*d.brick()));
+    if (n.box.kind == NodeKind::Cube && n.atRungSize() && d.brick())
+        n.occupancy = occ ? std::move(occ) : std::make_shared<const occupancy::Grid>(occupancy::build(*d.brick()));
     // Invariant 7 (v0.2.16 b8): nothing solid above the surface, so a cube
     // node wholly above its footprint's surface (as its own samples have
     // it) is air or water.
@@ -864,21 +1068,21 @@ void Terrain::install(TerrainNodeId c, NodeData& d, BuildStats& stats) {
             requests_.erase(w);
         }
     }
-    if (visitor_) visitor_(c, d);
+    deliver(c, d, std::move(m));
 }
 
-bool Terrain::step2D(BuildStats& stats) {
+bool Terrain::step2D(BuildStats&) {
     // A column root first (nearest), then the nearest made node with
-    // children left to make.
+    // children left to make; each registered, not made here (v0.2.21).
     TerrainNodeId best = kNoTerrainNode;
     double bestD = std::numeric_limits<double>::infinity();
     for (TerrainNodeId r : roots_)
-        if (!nodes_[r].classified) {
+        if (!nodes_[r].classified && !nodes_[r].inFlight.valid()) {
             const double d = boxDistance(focus_, nodes_[r].box, true);
             if (d < bestD) best = r, bestD = d;
         }
     if (best != kNoTerrainNode) {
-        makeRoot(best, stats);
+        registerRoot(best, {});
         return true;
     }
     std::uint32_t bestMask = 0;
@@ -888,6 +1092,7 @@ bool Terrain::step2D(BuildStats& stats) {
         stack.pop_back();
         const TerrainNode& n = nodes_[id];
         if (!n.classified || n.isLeaf() || n.certain()) continue;
+        if (sets_[n.children].inFlight.valid()) continue;  // being made
         const std::vector<TerrainNodeId>& kids = sets_[n.children].nodes;
         std::uint32_t mask = 0;
         for (std::size_t k = 0; k < kids.size(); ++k)
@@ -900,7 +1105,7 @@ bool Terrain::step2D(BuildStats& stats) {
     }
     if (best == kNoTerrainNode) return false;
     const std::uint32_t all = (1u << sets_[nodes_[best].children].nodes.size()) - 1;
-    makeChildren(best, bestMask == all ? 0 : bestMask, stats);
+    registerChildren(best, bestMask == all ? 0 : bestMask, {});
     return true;
 }
 
@@ -1005,40 +1210,57 @@ bool Terrain::step3D(BuildStats& stats) {
             return true;
         }
         nodes_[best].meshed = false;
-        makeMesh(best, stats);
+        registerMesh(best);
     }
     else makeToward(best, swapOnly ? std::vector<TerrainNodeId>{} : wanted, stats);
     return true;
 }
 
-void Terrain::makeToward(TerrainNodeId leaf, const std::vector<TerrainNodeId>& wanted, BuildStats& stats) {
+void Terrain::makeToward(TerrainNodeId leaf, const std::vector<TerrainNodeId>& wanted, BuildStats&) {
     // The column root under it first (the cube work waits for the 2D's
     // root: its surface bounds).
     if (const TerrainNodeId col = columnRootOver(nodes_[leaf].box); col != kNoTerrainNode && !nodes_[col].classified) {
-        makeRoot(col, stats);
+        if (!makerOf(col).valid()) registerRoot(col, {});
         return;
     }
-    // Its topmost unmade ancestor (coarse to fine), made with the siblings
-    // that lead to wanted leaves too.
-    TerrainNodeId a = leaf;
-    while (!nodes_[a].isRoot() && !nodes_[nodes_[a].parent].classified) a = nodes_[a].parent;
-    if (nodes_[a].isRoot()) {
-        makeRoot(a, stats);
-        return;
+    // The chain from its topmost unmade ancestor down to it, registered at
+    // once: each link makes the next node down with the siblings that lead
+    // to wanted leaves too, and depends on the link above (coarse to fine by
+    // the dependencies; v0.2.21 b).
+    std::vector<TerrainNodeId> path;  // the leaf, up to its root
+    for (TerrainNodeId a = leaf;; a = nodes_[a].parent) {
+        path.push_back(a);
+        if (nodes_[a].isRoot()) break;
     }
-    const TerrainNodeId p = nodes_[a].parent;
-    const std::vector<TerrainNodeId>& kids = sets_[nodes_[p].children].nodes;
-    std::uint32_t mask = 0;
-    for (std::size_t k = 0; k < kids.size(); ++k) {
-        if (nodes_[kids[k]].classified) continue;
-        if (kids[k] == a) mask |= 1u << k;
-        for (TerrainNodeId w : wanted)
-            if (cubeContains(nodes_[kids[k]].box, nodes_[w].box)) {
-                mask |= 1u << k;
-                break;
-            }
+    SlabHandle above;  // the goal actor making the node above (none: it is classified)
+    for (auto it = path.rbegin(); it != path.rend(); ++it) {
+        const TerrainNodeId a = *it;
+        if (nodes_[a].classified) {
+            above = {};
+            continue;
+        }
+        if (const SlabHandle m = makerOf(a); m.valid()) {
+            above = m;
+            continue;
+        }
+        if (nodes_[a].isRoot()) {
+            above = registerRoot(a, {});
+            continue;
+        }
+        const TerrainNodeId p = nodes_[a].parent;
+        const std::vector<TerrainNodeId>& kids = sets_[nodes_[p].children].nodes;
+        std::uint32_t mask = 0;
+        for (std::size_t k = 0; k < kids.size(); ++k) {
+            if (nodes_[kids[k]].classified) continue;
+            if (kids[k] == a) mask |= 1u << k;
+            for (TerrainNodeId w : wanted)
+                if (cubeContains(nodes_[kids[k]].box, nodes_[w].box)) {
+                    mask |= 1u << k;
+                    break;
+                }
+        }
+        above = registerChildren(p, mask, above);
     }
-    makeChildren(p, mask, stats);
 }
 
 bool Terrain::makeLeaf(TerrainNodeId leaf, BuildStats& stats) {
@@ -1049,6 +1271,10 @@ bool Terrain::makeLeaf(TerrainNodeId leaf, BuildStats& stats) {
             if (nodes_[a].certain()) return false;
         }
         makeToward(leaf, {}, stats);
+        // Run inline to the end, then installed (parents first).
+        while (runOne(stats)) {
+        }
+        installCompleted(stats);
     }
     return nodes_[leaf].classified;
 }
@@ -1057,31 +1283,34 @@ BuildStats Terrain::build(double budgetMs, double budget3DMs) {
     ZoneScopedN("terrain.build");
     if (requestsStale_) resolveRequests();
     BuildStats stats;
-    bool more2D = true, more3D = true;
+    // The inline executor (v0.2.21 f): what has completed is installed
+    // before anything more is chosen; a runnable goal actor runs within the
+    // budget; a target is chosen (and its chain registered) only when
+    // nothing is runnable, so one chain is out at a time, at today's pace.
+    double start3D = -1.0;  // the 3D's share starts once the 2D has nothing left
+    bool more3D = true;
     for (;;) {
+        installCompleted(stats);
         if (stats.milliseconds >= budgetMs) break;
-        if (!step2D(stats)) {
-            more2D = false;
+        if (start3D >= 0.0 && stats.milliseconds - start3D >= budget3DMs) break;
+        if (goals_.runnable() > 0) {
+            (void)runOne(stats);
+            if (lastRunSweep_) break;  // the sweep's one request this call, charged to its credit
+            continue;
+        }
+        sweepStep_ = false;
+        if (start3D < 0.0) {
+            if (step2D(stats)) continue;
+            start3D = stats.milliseconds;
+            continue;
+        }
+        if (!step3D(stats)) {
+            more3D = false;
             break;
         }
     }
-    if (!more2D) {
-        const double start3D = stats.milliseconds;
-        for (;;) {
-            if (stats.milliseconds >= budgetMs || stats.milliseconds - start3D >= budget3DMs) break;
-            sweepStep_ = false;
-            const double before = stats.milliseconds;
-            if (!step3D(stats)) {
-                more3D = false;
-                break;
-            }
-            if (sweepStep_) {  // the sweep's one request this call, charged to its credit
-                sweepCredit_ -= stats.milliseconds - before;
-                break;
-            }
-        }
-    }
-    idle_ = !more2D && !more3D;
+    sweepStep_ = false;
+    idle_ = start3D >= 0.0 && !more3D && inFlight_.empty();
     stats.idle = idle_;
     return stats;
 }

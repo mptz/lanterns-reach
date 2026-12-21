@@ -52,11 +52,12 @@ TerrainView::TerrainView(const std::string& seed, const BlockRegistry& registry,
         installSubCubes(id, std::move(sc), meshes, which);
         return true;
     });
-    // A node's data installed: meshed by the pure half (terrain_node_mesh.h),
-    // then installed here (versions.md v0.2.21 c).
-    terrain_.setVisitor([this](TerrainNodeId id, const cartographer::NodeData& d) {
-        installNodeMeshes(id, d.box(), meshTerrainNode(d, terrain_.node(id).atRungSize(), meshInputs()));
-    });
+    // A node's data meshed by the pure half (terrain_node_mesh.h) in its
+    // goal actor's turn, and installed here (versions.md v0.2.21 c).
+    terrain_.setMesher([this](const cartographer::NodeData& d, bool atRung) { return meshTerrainNode(d, atRung, meshInputs()); },
+                       [this](TerrainNodeId id, const cartographer::NodeData& d, NodeMeshes&& m) {
+                           installNodeMeshes(id, d.box(), std::move(m));
+                       });
     terrain_.setEvictVisitor([this](TerrainNodeId id) {
         eraseCubes(subCubes_, subCubeNodes_, id);
         eraseCubes(held_, heldNodes_, id);
@@ -666,6 +667,10 @@ std::vector<TerrainView::Upload> TerrainView::update(const WorldPos& viewpoint, 
     for (Upload& u : pending_) made_.push_back(std::move(u));  // switches and probes since the last
     pending_.clear();
     stats_ = {};
+    // Results that have landed, first (v0.2.21 d): before release and the
+    // plan, so both see what is made.
+    BuildStats landed;
+    terrain_.installCompleted(landed);
     // Retiring nodes go first, except those still drawn (v0.2.16 b4: held
     // until what replaces them is drawn; the view's report).
     stats_.released = terrain_.release([this](TerrainNodeId id) { return terrain_.node(id).drawn; });
@@ -697,6 +702,9 @@ std::vector<TerrainView::Upload> TerrainView::update(const WorldPos& viewpoint, 
     } else {
         stats_.build.idle = true;
     }
+    stats_.build.nodesMade += landed.nodesMade;
+    stats_.build.chunksMade += landed.chunksMade;
+    stats_.build.dropped += landed.dropped;
     // The frontier probes (octree step 6e): the Surveyor's intent after a plan or
     // after nodes are made (the frontier moves), the view's items from it.
     if (stats_.planned || stats_.build.nodesMade > 0) {

@@ -29,9 +29,18 @@
 //   - Nodes and sibling sets (a node's children) live in slabs. A node is
 //     never evicted while it has children: merging evicts the deepest first.
 //
-// Stand-ins (versions.md, Stand-ins in v0.2): built on the frame thread
-// within a budget until the Dispenser's workers; the tree derives the keys
-// the Cartographer asks for, as the server would.
+//   - Each request is a goal actor (versions.md v0.2.21; engine/goal-source),
+//     the tree GoalSource's client: registered by the build with the goal
+//     actor making its parent as its dependency, so a chain toward a leaf
+//     runs coarse to fine by its dependencies; meshed in its turn (the pure
+//     half, terrain_node_mesh.h); installed from the in-flight list at the
+//     start of the next update, its target checked by generation, or
+//     dropped. One chain at a time: a target is chosen only when nothing is
+//     runnable.
+//
+// Stand-ins (versions.md, Stand-ins in v0.2): goal actors run inline on the
+// frame thread within a budget until the Dispenser (v0.2.23); the tree
+// derives the keys the Cartographer asks for, as the server would.
 
 #include <array>
 #include <chrono>
@@ -52,6 +61,10 @@
 #include "cartographer/cartographer.h"
 #include "coords.h"
 #include "fatal.h"
+#include "goal_source.h"
+#include "node_meshes.h"
+#include "occupancy.h"
+#include "slab.h"
 
 namespace occupancy {
 struct Grid;
@@ -171,6 +184,9 @@ struct TerrainNode {
                detail == Detail::Full;
     }
     std::uint32_t generation = 0;  // its slot's: kept across reuse, moved on at each
+    // The goal actor making it, if one is in flight (a root's, or a re-mesh's;
+    // a child's is its set's): the tree's index to it, not its owner (v0.2.21).
+    SlabHandle inFlight;
 };
 
 // A node's children, made by one request (or by several, masked, in 3D).
@@ -178,6 +194,7 @@ struct SiblingSet {
     TerrainNodeId parent = kNoTerrainNode;
     std::vector<TerrainNodeId> nodes;  // in the Cartographer's outputBoxes order
     bool live = false;
+    SlabHandle inFlight;  // the goal actor making some of its nodes, if any (v0.2.21)
     std::uint32_t generation = 0;  // its slot's: kept across reuse, moved on at each
 };
 
@@ -222,8 +239,37 @@ struct BuildStats {
     int requests = 0, columnRequests = 0, cubeRequests = 0;
     int nodesMade = 0, chunksMade = 0;
     int reinstalled = 0;        // meshed again from the view's held meshes (octree step 5), no request
+    int dropped = 0;            // results whose target had changed or gone by their install (v0.2.21 d)
     double milliseconds = 0;    // in requests
     bool idle = false;          // nothing marked out is left to make
+};
+
+class Terrain;
+
+// A Cartographer request as a goal actor (versions.md v0.2.21 b): a root by
+// itself, a classified node meshed again, or `mask` of a node's children.
+// Its turn generates and meshes (the pure half), reading nothing of the
+// tree; the tree installs the result from its in-flight list.
+struct TerrainRequest final : GoalActor {
+    enum class Kind : std::uint8_t { Root, Mesh, Children };
+    Kind kind = Kind::Root;
+    NodeRef target;  // the root, the re-meshed node, or the children's parent
+    SetRef set;      // Children: the set made
+    std::uint32_t mask = 0;  // Children: which of the set's nodes (0: all)
+    cartographer::Request q;
+    std::vector<bool> atRung;  // per node made, in order: meshed as a draw node (TerrainNode::atRungSize)
+    bool sweep = false;        // made toward only the sweep's wanted (charged to its credit)
+    // Its data, readable once Completed.
+    std::vector<cartographer::NodeData> data;
+    std::vector<NodeMeshes> meshes;
+    std::vector<std::shared_ptr<const occupancy::Grid>> occupancy;
+    double ms = 0.0;  // the turn's time (or the fixed clock's cost)
+    Terrain* terrain = nullptr;
+    SlabHandle self;
+    std::string describe() const override;
+
+private:
+    void runTurn(GoalTurn&) override;
 };
 
 class Terrain {
@@ -231,6 +277,7 @@ public:
     // `seed` is the world seed's string (ASCII); the tree holds the server's
     // key provider for it.
     explicit Terrain(const std::string& seed);
+    ~Terrain();  // withdraws and frees the goal actors still out
     Terrain(const Terrain&) = delete;
     Terrain& operator=(const Terrain&) = delete;
 
@@ -428,6 +475,23 @@ public:
     // ---- Visitors.
     using Visitor = std::function<void(TerrainNodeId, const cartographer::NodeData&)>;
     void setVisitor(Visitor v) { visitor_ = std::move(v); }
+    // The view's pair (v0.2.21 c): the pure half, run in a goal actor's turn
+    // for each node made (`atRung`: meshed as a draw node), and the install
+    // half, given those meshes at install. With them set, `visitor_` isn't
+    // called.
+    using Mesher = std::function<NodeMeshes(const cartographer::NodeData&, bool atRung)>;
+    using MeshVisitor = std::function<void(TerrainNodeId, const cartographer::NodeData&, NodeMeshes&&)>;
+    void setMesher(Mesher m, MeshVisitor v) {
+        mesher_ = std::move(m);
+        meshVisitor_ = std::move(v);
+    }
+    // Installs the goal actors' results that have completed, in the order
+    // they were registered (parents first), or drops those whose target has
+    // changed or gone; then frees the goal actors nothing Pending depends on
+    // (v0.2.21 d). The view calls it at the start of each update; the build
+    // before each choice.
+    void installCompleted(BuildStats& stats);
+    std::size_t requestsInFlight() const { return inFlight_.size(); }
     // Called for each node as it is evicted (merged away, or with its root),
     // before its id is freed for reuse.
     using EvictVisitor = std::function<void(TerrainNodeId)>;
@@ -470,15 +534,31 @@ public:
     TerrainNodeId columnOver(const cartographer::NodeBox& b) const;
     void setProbeWanted(TerrainNodeId id, bool wanted) { nodes_[id].probeWanted = wanted; }
 private:
+    friend struct TerrainRequest;
     cartographer::Result generate(const cartographer::Request& q);
-    // One request: a root by itself, or `mask` of a made node's children.
-    void makeRoot(TerrainNodeId id, BuildStats& stats);
-    // A classified node at its rung's size meshed again (a Node request for
-    // its Brick; v0.2.16 b4): merged back to its draw size, or a
-    // downgrade's replacement while its children retire.
-    void makeMesh(TerrainNodeId id, BuildStats& stats);
-    void makeChildren(TerrainNodeId id, std::uint32_t mask, BuildStats& stats);
-    void install(TerrainNodeId c, cartographer::NodeData& d, BuildStats& stats);
+    // Registering a request's goal actor (v0.2.21 b), its target marked in
+    // flight, its dependency (if any) the goal actor making the target's
+    // parent: a root by itself; a classified node at its rung's size meshed
+    // again (a Node request for its Brick; v0.2.16 b4: merged back to its
+    // draw size, or a downgrade's replacement while its children retire);
+    // `mask` of a node's children (the node made, or being made).
+    SlabHandle registerRoot(TerrainNodeId id, SlabHandle dep);
+    SlabHandle registerMesh(TerrainNodeId id);
+    SlabHandle registerChildren(TerrainNodeId id, std::uint32_t mask, SlabHandle dep);
+    SlabHandle registerRequest(TerrainRequest::Kind kind, TerrainNodeId target, SlabHandle dep);
+    // The goal actor making a node, if one is in flight.
+    SlabHandle makerOf(TerrainNodeId id) const;
+    // Runs one runnable goal actor (the inline executor); false if none.
+    bool runOne(BuildStats& stats);
+    // A completed result installed, or dropped if its target changed or went.
+    void installResult(TerrainRequest& g, BuildStats& stats);
+    void dropResult(TerrainRequest& g, BuildStats& stats);
+    void unmark(const TerrainRequest& g);
+    void deliver(TerrainNodeId id, cartographer::NodeData& d, NodeMeshes&& m);  // to the view (or the visitor)
+    bool lastRunSweep_ = false;  // the last goal actor run was the sweep's
+    void retireSettled();
+    void install(TerrainNodeId c, cartographer::NodeData& d, NodeMeshes&& m, std::shared_ptr<const occupancy::Grid> occ,
+                 BuildStats& stats);
     void discard(TerrainNodeId chunk);  // a retiring chunk back to a box
     // One step of each kind; false if there was nothing to do.
     bool step2D(BuildStats& stats);
@@ -513,7 +593,17 @@ private:
     cartographer::Cartographer cart_;
     cartographer::KeyDeriver deriver_;
     Visitor visitor_;
+    Mesher mesher_;
+    MeshVisitor meshVisitor_;
     EvictVisitor evicted_;
+    // The goal actors (v0.2.21): the source, their slab (the tree owns
+    // them), those in flight in registration order (install scans it), and
+    // those installed or dropped but still a dependency of one not yet run.
+    GoalSource goals_;
+    Slab<TerrainRequest> requestGoals_;
+    std::vector<SlabHandle> inFlight_;
+    std::vector<SlabHandle> settled_;
+    BuildStats landed_;  // installs between builds, counted into the next
     WorldPos focus_{};
     bool idle_ = false;
     bool retiring_ = false;  // something may be retiring (release has work)

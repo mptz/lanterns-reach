@@ -127,3 +127,47 @@ What still holds from them:
   baseline's (two frame-time limits, `terrain.update_us`,
   `scenarios/terrain/jump.json`, `tools/frame_baseline.sh`), Release
   ctest 37/37.
+
+## v0.2.21: goal actors for terrain, inline (in progress)
+- **a. GoalSource** (`src/goal_source.*`), single-threaded, to the design's
+  draft: the four states and the withdrawn flag, registration with
+  dependencies (a dependent of a Completed goal actor is listed too, so
+  withdrawing it still reaches the dependent), the cascade, cleanups after
+  withdrawal (a Running goal actor in a cleanup fatal until v0.2.24), pull
+  ranked by effective priority then the client's cost, and `pullRandom` for
+  tests. `src/slab.h`: a slab with generations. Tests: chain order, the
+  cascade, priority without inversion, the fatal checks, 20 random graphs
+  in random orders.
+- **b, d, f. Requests as goal actors, inline:** `TerrainRequest` (a root, a
+  re-mesh, or a set's masked children) owned by the tree in its slab; the
+  target marked in flight (a node's or a set's `inFlight`) and listed; a
+  chain registered at once, each link depending on the one above. The
+  build installs what has completed before each choice, runs a runnable
+  goal actor within the budget, and chooses a target only when nothing is
+  runnable (one chain at a time, today's pace and order; owner,
+  2026-12-20). The view installs at the start of its update, before
+  release and the plan. A result whose target changed or went is dropped
+  (`BuildStats::dropped`), its surface extremes kept. A goal actor is
+  retired once nothing Pending depends on it. `Terrain::validate` checks
+  the marks and the list; freeing a node or set clears its mark.
+- **c. The mesher split:** `meshTerrainNode` (`src/terrain_node_mesh.*`,
+  `src/node_meshes.h`), the pure half, run in the goal actor's turn with
+  the draw node's occupancy; `TerrainView::installNodeMeshes`, the install
+  half.
+- **e. Generations** on node and set slots (`NodeRef`, `SetRef`,
+  `Terrain::alive`; a reset octant node's moves on too). Item ids: the GPU
+  writes the bare id into the seen samples, so in place of a generation a
+  retired id is reused only 8 updates later, past the samples' lag.
+- **Checked on the HD 620** (`tools/terrain_baseline.sh`, `--fixed-clock`,
+  against `v0.2.20`): after a, c and e every capture identical; one
+  deterministic change, `underground` making one more node for a probe (63
+  against 62) and drawing 384 3D items against 379, which the reuse delay
+  causes (a delay of 0 restores 62 and 379): a late sample no longer
+  credits a reused item. After b, d and f, every capture still identical;
+  made-by counts shift where results now land a frame after their request
+  runs (`standing-ground-3d` sweep 102 against 114, `standing-mountains`
+  sample3d 21 against 20 and sweep 98 against 101). A first run of
+  `standing-far-field` differed by a turned camera (the mouse over the
+  window on the owner's screen); run again, identical.
+- Release and Debug ctest 37/37, no warnings.
+
