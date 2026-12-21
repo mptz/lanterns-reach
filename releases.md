@@ -128,7 +128,7 @@ What still holds from them:
   `scenarios/terrain/jump.json`, `tools/frame_baseline.sh`), Release
   ctest 37/37.
 
-## v0.2.21: goal actors for terrain, inline (in progress)
+## v0.2.21: goal actors for terrain, inline (closed 2026-12-20)
 - **a. GoalSource** (`src/goal_source.*`), single-threaded, to the design's
   draft: the four states and the withdrawn flag, registration with
   dependencies (a dependent of a Completed goal actor is listed too, so
@@ -208,3 +208,7 @@ What still holds from them:
   walk covers its full distance, so it is the heavier case and replaces
   v0.2.20's walk row as the reference. The motion judged by the owner on
   the HD 620: fine, no obvious regression (2026-12-20).
+- **Closed** (owner, 2026-12-20): the terrain baselines' changes
+  (`underground`'s 63 nodes and 384 items, the made-by shifts) accepted as
+  sequencing changes at rough parity; the stored captures against
+  `baseline/captures-1` go to the arc's headless check.

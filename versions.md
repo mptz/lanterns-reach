@@ -544,13 +544,13 @@ Building any of it (v0.2.21 on); moving simulation-only machinery into
 arc 3 or 4.
 
 ## v0.2.21 — Goal actors for terrain, inline
-- Status: **IN PROGRESS**: a to f built (GoalSource; requests as goal
-  actors, one chain at a time; the mesher split; install from the
+- Status: **CLOSED 2026-12-20** (a to h built: GoalSource; requests as
+  goal actors, one chain at a time; the mesher split; install from the
   in-flight list; generations, item ids by a reuse delay; the inline
-  executor), g (digests on demand), h (the walk by frame); acceptance
-  1, 2 and 4 met (the motion judged fine by the owner), awaiting the
-  owner's judgement of the terrain baselines' changes (acceptance 3's stored captures are the
-  arc's headless check).
+  executor; digests on demand; the walk by frame. Criteria 1, 2 and 4
+  pass, the motion judged fine by the owner; the terrain baselines'
+  changes accepted by the owner as sequencing, rough parity; criterion
+  3's stored captures go to the arc's headless check).
   From `attic/goals-for-worldgen.md`, planned lean: expected to change in
   contact with the code.
 - **The aim:** today's terrain requests become goal actors with the

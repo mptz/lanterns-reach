@@ -1220,8 +1220,8 @@ ends with Operations and Cleanup.
 ### Stand-ins still live (with stated expiry)
 Frame-thread application of edits (until v0.2.41); the toy generator (until
 v0.3); the Cartographer's entry guard and sampled regeneration single-threaded
-(v0.2.23); Terra's 3D extent |z| ≤ 2¹⁶; generation called directly by the
-planner within a frame budget (v0.2.21); no Bricks kept and no edits in
+(v0.2.23); Terra's 3D extent |z| ≤ 2¹⁶; terrain goal actors run inline on the
+frame thread within a frame budget (until the worker, v0.2.23); no Bricks kept and no edits in
 terrain, simulation distance a constant 256 (arc 5); edited chunks held at
 full detail and never coarsened (until override grids); a tool user standing
 in for the body; edit latency of 2–4 frames accepted from v0.2.31.
