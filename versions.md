@@ -359,6 +359,22 @@ step by step:
     before arc 4 builds on GPU culling: a coarser level 0 (`kHiZDivisor`),
     building it every other frame, or dropping occlusion where it doesn't
     pay.
+  - **The terrain as a client, before workers overlap it** (owner,
+    2026-12-20; placed here to shape the arc's prep):
+    `model/GoalSource.tla` checks GoalSource against any client ordering
+    (withdrawing a goal actor read as Pending that has since been claimed,
+    run or completed; registering against one just completed or withdrawn),
+    but not the client's own state. Whether to model the terrain as a
+    client (the marks, the in-flight list, generations, a replacement, the
+    install checks, with workers ending turns at any point) is decided
+    here; until then the install protocol rests on C++ checks and tests,
+    enough while nothing overlaps.
+  - **GoalSource's queries outside the mutex** (v0.2.21): `hasDependents()`
+    (the terrain's retirement) and `runnable()` (the build) read
+    GoalSource's lists unlocked, harmless single-threaded but a data race
+    once workers end turns concurrently, and unlike the model, which keeps
+    all bookkeeping under the mutex (`GOALSOURCE-BRIEF.md`, H). They become
+    queries under the mutex with v0.2.31's.
 - **v0.2.31 Worker threads:** N workers, the eventcount, wake-one and
   chain wake (their TLA+ model first), GoalSource's mutex and batched
   `withdraw`, `done()` as a condition, TSan. *Claim: generation no longer
@@ -638,7 +654,8 @@ arc 3 or 4.
    baseline beyond run-to-run noise; the owner judges the motion.
 
 ## v0.2.22 — Replanning and cancelling
-- Status: **SPECIFIED** (owner, 2026-12-20; lean, as v0.2.21).
+- Status: **SPECIFIED** (owner, 2026-12-20; lean, as v0.2.21; decisions
+  on ranking, races and the install budget added 2026-12-20).
 - **The aim:** the plan registers what it wants and withdraws what it no
   longer does, so cancelling intended work is exercised while there is
   still one thread.
@@ -646,7 +663,16 @@ arc 3 or 4.
 ### Scope
 - **a. Registration from the plan:** what the plan and the signals want is
   registered and waits Pending, ranked when pulled against the current
-  viewpoint, in place of choosing at call time.
+  viewpoint, in place of choosing at call time. One pass a build call finds
+  the wanted targets (`step2D`'s and `step3D`'s today) and registers the
+  missing links of each one's chain, attaching to goal actors already out
+  (`makerOf`). Ranking (owner, 2026-12-20): a fixed priority class (2D,
+  then eager, then signals and swaps, then the sweep), distance to the
+  viewpoint as the pull's cost within a class, dependencies ranking as
+  their dependents (no inversion); the 3D share keeps `budget3DMs`. The
+  sweep is unchanged: one chain registered a build call, only when nothing
+  else is wanted and its credit isn't negative; its other wants wait in the
+  table, renewed or expiring as today.
 - **b. Withdrawal:** by the plan (a merge, a retire, a leaf no longer
   wanted), before a request starts and between a chain's links (the
   cascade drops the rest of the chain); wants from signals expire as today
@@ -660,9 +686,25 @@ arc 3 or 4.
     its end as Abandoned and its cleanup waits a grace period; where a due
     cleanup runs (the worker's next pull or the frame thread's quiescent
     point) is v0.2.24's to settle.
+  - **Correct whichever way a race goes** (owner, 2026-12-20): no decision
+    assumes a state read as Pending still holds. A replacement unlinks the
+    old goal actor, withdraws it, registers the new one and registers fresh
+    dependents against it; nothing rewires dependents between goal actors.
+    Claimed or completed in the meantime, the old one's results and its
+    dependents' fail the install checks (wasted work, never a wrong
+    install). A GoalSource unit test claims and runs a goal actor between
+    the client's read and its withdrawal, for each outcome. A withdrawal
+    exact on Pending (checked under the mutex) waits until wasted work is
+    measured with workers.
 - **c. Unwanted results dropped at install,** their surface extremes kept.
 - **d. A budget on installs a frame,** so a burst of results after a jump
-  doesn't move the stall from generation to installation.
+  doesn't move the stall from generation to installation: a time (ms), at
+  least one install a frame, set by a PI controller on the frame thread's
+  time against a set point (owner, 2026-12-20: closed loop, not a fixed
+  budget; no derivative term, frame times being noisy). Frozen at a fixed
+  value under `--fixed-clock`, so runs repeat. What installs cost is
+  measured first. The 4 ms build budget stays fixed until workers make the
+  frame thread's share controllable.
 - **e. Measured:** how wide masks are, and one 8-child request against
   eight 1-child ones, to decide whether requests split (v0.2.33); goal
   actors registered, pulled, withdrawn before running, and run then
@@ -677,7 +719,11 @@ arc 3 or 4.
    keeps; replanning never remakes a node it kept (`Terrain::remade`).
    On `--fixed-clock`, the standing baselines and the walk give identical
    digests under three random orders of runnable goal actors (moved from
-   v0.2.21, owner 2026-12-20: only here are several runnable at once).
+   v0.2.21, owner 2026-12-20: only here are several runnable at once),
+   each run building until idle before its digest (owner, 2026-12-20). The
+   order of making changes throughout (several chains ranked at pull), so
+   the terrain baselines' changes are listed and judged by the owner, as
+   in v0.2.21.
 4. The measurements (e) recorded; the owner judges the motion on the HD
    620.
 
