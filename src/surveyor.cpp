@@ -79,14 +79,14 @@ int Surveyor::markFrontierProbes() {
         }
         bool want = false;
         const double size = static_cast<double>(std::int64_t{1} << n.box.log2Size);
-        if (n.detail != Detail::None && n.atDrawSize() && !n.classified && !n.eager && distanceTo(n.box) <= reach) {
+        if (n.detail() != Detail::None && n.atDrawSize() && !n.classified() && !n.eager() && distanceTo(n.box) <= reach) {
             // Wholly below the ground its column's samples show, with a margin
             // for what they miss (above it the 2D shows through a hole).
             const TerrainNodeId col = t_.columnOver(n.box);
             if (col != kNoTerrainNode) {
                 const TerrainNode& c = t_.node(col);
                 const double spacing = static_cast<double>(std::int64_t{1} << c.box.log2Size) / cartographer::kGridSamples;
-                want = static_cast<double>(n.box.min.z) + size <= c.surface.low - kProbeMarginSpacings * spacing;
+                want = static_cast<double>(n.box.min.z) + size <= c.surface().low - kProbeMarginSpacings * spacing;
             }
             // Nothing drawn there already: a leaf under a held parent (an upgrade
             // in progress) lies over the parent's drawn mesh, which a whole-leaf
@@ -105,7 +105,7 @@ int Surveyor::markFrontierProbes() {
                 for (const auto& p : sides) {
                     const PlannedAt at = t_.plannedAt(p[0], p[1], p[2]);
                     const bool made = at.answer == PlannedAnswer::Empty ||
-                                      (at.answer == PlannedAnswer::Drawn && t_.node(at.node).content != Content::Solid);
+                                      (at.answer == PlannedAnswer::Drawn && t_.node(at.node).content() != Content::Solid);
                     if (made) {
                         want = true;
                         break;
@@ -260,7 +260,7 @@ std::vector<NodeBox> Surveyor::cubeRootsWanted() const {
     std::set<std::tuple<std::int64_t, std::int64_t, std::int64_t>> loaded;
     for (TerrainNodeId id : t_.cubeRoots()) {
         const NodeBox& b = t_.node(id).box;
-        if (t_.node(id).detail != Detail::None && centreDistance(b) < kept) out.push_back(b), loaded.insert({b.min.x, b.min.y, b.min.z});
+        if (t_.node(id).detail() != Detail::None && centreDistance(b) < kept) out.push_back(b), loaded.insert({b.min.x, b.min.y, b.min.z});
     }
     for (std::int64_t z = floorTo(viewpoint_.z - r, c); z <= floorTo(viewpoint_.z + r, c); z += c)
         for (std::int64_t y = floorTo(viewpoint_.y - r, c); y <= floorTo(viewpoint_.y + r, c); y += c)
@@ -429,7 +429,7 @@ void Surveyor::markCubes(const std::vector<NodeBox>& wantedRoots, PlanStats& sta
             t_.setIntent(id, Detail::Full, false);
             bool refining = false;
             if (n.isLeaf()) {
-                refining = n.meshed && !eagerHere;  // a drawn node refined
+                refining = n.meshed() && !eagerHere;  // a drawn node refined
                 (void)t_.addChildren(id);
                 ++stats.childrenAdded;
             }

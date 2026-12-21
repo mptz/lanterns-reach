@@ -633,6 +633,31 @@ measurements recorded, so the overhaul can pause between any two.
   by more than the padding. Surface is where cover by the 2D is decided,
   left for the design (owner), as is the second mechanism.
 
+### Stage 2a, built (2026-12-21): node state as types
+
+- `TerrainNode`'s state behind const accessors (`classified()`,
+  `meshed()`, `content()`, `detail()` and so on), written only through
+  transitions the tree calls (`classify`, `certifyAs`, `setMeshed`,
+  `report`, `unclassify`, `setOccupancy`).
+- **Made state:** an optional `Made` holding content and proof as one
+  value (so proven mixed can't be stored: invariant 2, refused where the
+  Cartographer's data enters, in `classify`), the surface, the occupancy,
+  and the stage past Classified (Meshed, Installed, Drawn; invariant 1).
+  Unmade, the readers give today's defaults. A column root is classified
+  and not meshed, a valid state the encoding keeps.
+- **Intent:** a value type built only as `Intent::retiring()` or
+  `Intent::wanted(detail, eager, alwaysFine)` (invariant 5).
+  `Terrain::setIntent` keeps its signature and checks until 2c.
+- **Removed:** `Terrain::validate`'s checks of invariants 1, 2 and 5 (they
+  can't fail). The fatal-check test's cases for 1 and 5 stay: they show a
+  refused transition (a bad report; `setIntent` with None and eager), which
+  2c turns into operations.
+- **Kept, named:** `testSeaDive` sets up a valid state the API reaches only
+  live (classified water, unproven, split and unmeshed) through
+  `TerrainNodeTestAccess`, a test-only friend, in place of writing fields.
+- **Checked:** every terrain baseline's digest and capture identical to
+  v0.2.22 a's on the HD 620; Release and Debug ctest 37/37.
+
 Stages 1 and 2 fix what was seen and put the invariants into the trees'
 API before anything moves, so the later stages move code that already
 can't break them. Stages 3 to 5 are the restructuring; each is a refactor

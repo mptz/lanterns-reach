@@ -145,7 +145,7 @@ int SeenCheck::result(int rc, const TerrainView* view) const {
                 for (TerrainNodeId c : t.siblings(nd.children).nodes) stack.push_back(c);
                 continue;
             }
-            if (nd.classified && (nd.atDrawSize() && !nd.uniform())) ++byRung[static_cast<std::size_t>(nd.detail)];
+            if (nd.classified() && (nd.atDrawSize() && !nd.uniform())) ++byRung[static_cast<std::size_t>(nd.detail())];
         }
         LOG_INFO(World, "seen check: drawable leaves made by rung: %d full, %d 2-unit, %d 4-unit, %d 8-unit, %d 16-unit",
                  byRung[static_cast<std::size_t>(Detail::Full)], byRung[static_cast<std::size_t>(Detail::Coarse2)],

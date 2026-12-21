@@ -203,7 +203,10 @@ answer.
 State combinations that must never exist (owner, 2026-12-09: invalid states,
 not the trees' structure). Cheap ones are fatal checks in every build at the
 transition that could break them; whole-tree walks run in tests only, after
-every update.
+every update. Where a node's types can't hold the bad state, the invariant
+needs neither (proposals/surveyor-overhaul.md stage 2a): 1, the stage
+(meshed, installed, drawn) held inside the made state; 2, content and proof
+one value; 5, intent built only as wanted or retiring.
 
 **Flags**
 1. Meshed implies classified; installed implies meshed; drawn implies

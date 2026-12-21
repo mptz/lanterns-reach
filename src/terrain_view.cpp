@@ -111,7 +111,7 @@ void TerrainView::installNodeMeshes(TerrainNodeId id, const cartographer::NodeBo
     // node, or where the coarse mesh is empty) until it is seen.
     const TerrainNode& node = terrain_.node(id);
     eraseCubes(held_, heldNodes_, id);  // meshed anew: nothing held supersedes it
-    const bool fineNow = node.alwaysFine;
+    const bool fineNow = node.alwaysFine();
     // A node made for no sighting (the sweep's) stands at probes until seen
     // (octree step 6e), unless it is always fine (next to the viewpoint:
     // installed fine at once), or something is drawn over it already (a held
@@ -237,12 +237,12 @@ void TerrainView::noteSamples(const std::vector<seen::Sample>& samples, double n
             if (!seen) seen = true, ++probesSeen_;
             const TerrainNode& c = terrain_.node(p->second);
             const std::int64_t h = (std::int64_t{1} << c.box.log2Size) / 2;
-            if (c.live && !c.classified) (void)terrain_.request(c.box.min.x + h, c.box.min.y + h, c.box.min.z + h, Why::Probe, now);
+            if (c.live && !c.classified()) (void)terrain_.request(c.box.min.x + h, c.box.min.y + h, c.box.min.z + h, Why::Probe, now);
             continue;
         }
         const TerrainNodeId octant = octantOfItem(item);
         if (octant == kNoTerrainNode) continue;  // not a sub-cube's (a column node's, a water box's), or retired since
-        if (!terrain_.node(terrain_.node(octant).parent).meshed) continue;
+        if (!terrain_.node(terrain_.node(octant).parent).meshed()) continue;
         subCubes_.at(octant).seenAt = now;
         if (!terrain_.node(octant).seen) terrain_.reportSeen(octant);
     }
@@ -325,7 +325,7 @@ void TerrainView::dropUnseenFine() {
     // not at the next readback, and it counts as no timeout.
     for (TerrainNodeId id : subCubeNodes_) {
         const TerrainNode& n = terrain_.node(id);
-        if (n.alwaysFine || !n.meshed) continue;
+        if (n.alwaysFine() || !n.meshed()) continue;
         for (TerrainNodeId octant : *terrain_.octantsIfAny(id)) {
             SubCube& c = subCubes_.at(octant);
             if (c.mesh == SubMesh::Fine && !c.coarse.empty() && !std::isfinite(c.seenAt)) switchMesh(c, SubMesh::Coarse);
@@ -337,7 +337,7 @@ void TerrainView::refreshSubCubes(double now) {
     const SurveyorRules& rules = surveyor_.rules();
     for (TerrainNodeId id : subCubeNodes_) {
         const TerrainNode& n = terrain_.node(id);
-        if (!n.meshed) continue;
+        if (!n.meshed()) continue;
         const std::array<TerrainNodeId, 8>& octants = *terrain_.octantsIfAny(id);
         const double reach = fineReach(n);  // (an always fine node's sub-cubes go fine below, before it is read)
         for (int o = 0; o < sub_cubes::kOctants; ++o) {
@@ -347,7 +347,7 @@ void TerrainView::refreshSubCubes(double now) {
                 continue;
             }
             if (c.mesh == SubMesh::None || c.coarse.empty()) continue;  // nothing, or fine for want of a coarse mesh
-            if (n.alwaysFine) {
+            if (n.alwaysFine()) {
                 c.locked = false;
                 if (c.mesh == SubMesh::Coarse) switchMesh(c, SubMesh::Fine);
                 continue;
@@ -390,7 +390,7 @@ TerrainView::Memory TerrainView::memory(const std::function<std::uint64_t(std::u
         MemoryRow& r = row(n.box);
         ++r.nodes;
         r.recordBytes += sizeof(TerrainNode);
-        if (n.occupancy) r.occupancyBytes += sizeof(occupancy::Grid);
+        if (n.occupancy()) r.occupancyBytes += sizeof(occupancy::Grid);
     }
     auto meshBytes = [](const WorldMesh& m) { return 8 * (m.quads.size() + m.translucentQuads.size() + m.cutoutQuads.size()); };
     // Sub-cubes are keyed by their octant nodes; they draw their parent.
@@ -486,7 +486,7 @@ void TerrainView::syncFrontierProbes() {
     std::vector<TerrainNodeId> drop;
     for (const auto& [child, p] : frontierProbes_) {
         const TerrainNode& n = terrain_.node(child);
-        if (!n.live || !n.isLeaf() || (!n.probeWanted && !n.classified)) drop.push_back(child);  // a made node's stands until installed; a split one's goes
+        if (!n.live || !n.isLeaf() || (!n.probeWanted && !n.classified())) drop.push_back(child);  // a made node's stands until installed; a split one's goes
     }
     for (TerrainNodeId child : drop) retireProbe(child);
     // Made where it does, over the node's whole box.
@@ -500,7 +500,7 @@ void TerrainView::syncFrontierProbes() {
             for (TerrainNodeId c : terrain_.siblings(n.children).nodes) stack.push_back(c);
             continue;
         }
-        if (!n.probeWanted || n.classified || probeOf(id)) continue;
+        if (!n.probeWanted || n.classified() || probeOf(id)) continue;
         const std::uint32_t item = takeItem();
         frontierProbes_[id] = {item, n.parent, false};
         probeChild_[item] = id;
@@ -521,7 +521,7 @@ void TerrainView::addProbes(TerrainNodeId parent) {
         FATAL_UNLESS(child == octants[k], "invariant 18: a held node's child not its octant node");
         const TerrainNode& c = terrain_.node(child);
         SubCube& sc = held_.at(child);
-        if (c.classified || c.detail == Detail::None || sc.quads == 0 || probeOf(child)) continue;
+        if (c.classified() || c.detail() == Detail::None || sc.quads == 0 || probeOf(child)) continue;
         WorldMesh mesh = probeMesh(parent, sc);
         if (mesh.empty()) continue;
         const std::uint32_t item = takeItem();
@@ -560,8 +560,8 @@ void TerrainView::sweepProbes(const Installed& installed) {
         if (sc.probeItem != 0) standing.emplace_back(octant, terrain_.node(octant).parent);
     for (const auto& [child, parent] : standing) {
         const TerrainNode& c = terrain_.node(child);
-        bool gone = !c.live || c.detail == Detail::None || c.parent != parent;
-        if (!gone && c.classified) {
+        bool gone = !c.live || c.detail() == Detail::None || c.parent != parent;
+        if (!gone && c.classified()) {
             // Made: retired once its meshes are installed, or at once if it
             // has none (air, or meshed empty).
             const auto it = items_.find(child);
@@ -591,14 +591,14 @@ std::vector<std::string> TerrainView::validate() const {
         for (int o = 0; o < sub_cubes::kOctants; ++o) {
             const SubCube& c = subCubes_.at(octants[static_cast<std::size_t>(o)]);
             // 14. a sub-cube holds a mesh only if its node is meshed.
-            if (c.mesh != SubMesh::None && !n.meshed) fail("14: a sub-cube with a mesh on a node not meshed", id);
+            if (c.mesh != SubMesh::None && !n.meshed()) fail("14: a sub-cube with a mesh on a node not meshed", id);
             if (c.quads > 0) nonEmpty = static_cast<std::uint8_t>(nonEmpty | (1u << o));
         }
         // 16. fine only if seen, or its node always fine, or for want of a
         // coarse mesh (how recently is refreshSubCubes's, by the clock).
         for (int o = 0; o < sub_cubes::kOctants; ++o) {
             const SubCube& c = subCubes_.at(octants[static_cast<std::size_t>(o)]);
-            if (c.mesh == SubMesh::Fine && !n.alwaysFine && !c.coarse.empty() && !std::isfinite(c.seenAt)) fail("16: fine, never seen, not always fine", id);
+            if (c.mesh == SubMesh::Fine && !n.alwaysFine() && !c.coarse.empty() && !std::isfinite(c.seenAt)) fail("16: fine, never seen, not always fine", id);
         }
         // 15. seen octants among its non-empty sub-cubes.
         if ((terrain_.seenOctants(id) & ~nonEmpty) != 0) fail("15: a seen octant with nothing to draw", id);
@@ -610,7 +610,7 @@ std::vector<std::string> TerrainView::validate() const {
     for (const auto& [child, p] : frontierProbes_) {
         const TerrainNode& c = terrain_.node(child);
         if (!(c.live && c.parent == p.parent && c.isLeaf())) fail("17: a frontier probe for no leaf", child);
-        else if (c.detail == Detail::None || c.installed) fail("17: a frontier probe for a node not wanted, or installed", child);
+        else if (c.detail() == Detail::None || c.installed()) fail("17: a frontier probe for a node not wanted, or installed", child);
     }
     for (const auto& [octant, sc] : held_) {
         if (sc.probeItem == 0) continue;
@@ -618,7 +618,7 @@ std::vector<std::string> TerrainView::validate() const {
         const bool ok = c.live && heldNodes_.count(c.parent) != 0 && !terrain_.node(c.parent).isLeaf() && sc.quads > 0 &&
                         probeChild_.count(sc.probeItem) != 0 && probeChild_.at(sc.probeItem) == octant;
         if (!ok) fail("17: a held octant's probe for no live child of a held node, or with no quads", octant);
-        else if (c.detail == Detail::None || c.installed) fail("17: a held octant's probe for a node not wanted, or installed", octant);
+        else if (c.detail() == Detail::None || c.installed()) fail("17: a held octant's probe for a node not wanted, or installed", octant);
     }
     // The view's own bookkeeping: what it holds is for live nodes, each record
     // in one place (eviction leaves nothing behind).
@@ -689,7 +689,7 @@ std::vector<TerrainView::Upload> TerrainView::update(const WorldPos& viewpoint, 
     terrain_.installCompleted(landed);
     // Retiring nodes go first, except those still drawn (v0.2.16 b4: held
     // until what replaces them is drawn; the view's report).
-    stats_.released = terrain_.release([this](TerrainNodeId id) { return terrain_.node(id).drawn; });
+    stats_.released = terrain_.release([this](TerrainNodeId id) { return terrain_.node(id).drawn(); });
     bool moved = !planViewpoint_;
     if (planViewpoint_) {
         const glm::dvec3 d = viewpoint - *planViewpoint_;
@@ -818,7 +818,7 @@ void TerrainView::syncWaterBoxes() {
         // an unsplit one, waterBox's rule, and none left on one split since.)
         if (!n.isLeaf())
             for (TerrainNodeId c : terrain_.siblings(n.children).nodes) stack.push_back(c);
-        if (!n.uniform() || n.content != cartographer::Content::Water) continue;
+        if (!n.uniform() || n.content() != cartographer::Content::Water) continue;
         const bool have = items_.count(id) > 0;
         if (n.waterBox() && !have) {
             WorldMesh m;
@@ -941,7 +941,7 @@ void TerrainView::countUncovered(const Installed& installed) {
     auto seeThrough = [&](std::int64_t x, std::int64_t y, std::int64_t z) {
         const PlannedAt at = terrain_.plannedAt(x, y, z);
         return at.answer == PlannedAnswer::Empty ||
-               (at.answer == PlannedAnswer::Drawn && terrain_.node(at.node).content != Content::Solid);
+               (at.answer == PlannedAnswer::Drawn && terrain_.node(at.node).content() != Content::Solid);
     };
     auto probeDrawn = [&](TerrainNodeId id) {
         const std::optional<std::uint32_t> item = probeOf(id);
@@ -955,15 +955,15 @@ void TerrainView::countUncovered(const Installed& installed) {
         const auto [id, drawnAbove] = stack.back();
         stack.pop_back();
         const TerrainNode& n = terrain_.node(id);
-        if (n.detail == Detail::None) continue;
-        const bool covered = drawnAbove || n.drawn;
+        if (n.detail() == Detail::None) continue;
+        const bool covered = drawnAbove || n.drawn();
         if (!n.isLeaf()) {
             for (TerrainNodeId c : terrain_.siblings(n.children).nodes) stack.push_back({c, covered});
             continue;
         }
         if (!n.atDrawSize() || covered || probeDrawn(id)) continue;
         // Known to have nothing to draw: made, with no items.
-        if (n.classified) {
+        if (n.classified()) {
             const auto it = items_.find(id);
             if (it == items_.end() || it->second.empty()) continue;
         }
@@ -983,7 +983,7 @@ void TerrainView::countUncovered(const Installed& installed) {
             }
         if (!exposed) continue;
         ++uncovered;
-        if (n.detail == Detail::Full) ++full;
+        if (n.detail() == Detail::Full) ++full;
         ++strata[static_cast<std::size_t>(terrain_.stratumOf(n.box))];
     }
     Coverage& c = coverage_;
@@ -1069,18 +1069,18 @@ std::vector<std::pair<std::uint32_t, bool>> TerrainView::computeDrawFlags(const 
         const auto* items = itemsOfNode(id);
         const bool has = items && !items->empty();
         if (n.isLeaf()) {
-            const bool on = n.detail == Detail::None ? replacementAbove && ready(id) : ready(id) && (n.atDrawSize() || n.waterBox());
+            const bool on = n.detail() == Detail::None ? replacementAbove && ready(id) : ready(id) && (n.atDrawSize() || n.waterBox());
             if (items) set3(id, on);
-            const bool nothing = n.detail != Detail::None && n.classified && (n.uniform() || (n.meshed && !has));
+            const bool nothing = n.detail() != Detail::None && n.classified() && (n.uniform() || (n.meshed() && !has));
             // Under a held node, an unmade draw node the swap doesn't wait
             // for (neither eager nor a seen child, Terrain::swapWants) is left
             // out: it doesn't keep the held node drawn.
-            const bool left = heldAbove && !n.classified && n.detail != Detail::None && n.atDrawSize() && !terrain_.swapWants(id);
+            const bool left = heldAbove && !n.classified() && n.detail() != Detail::None && n.atDrawSize() && !terrain_.swapWants(id);
             return {on || nothing || left, on || nothing};
         }
         bool retiringBelow = true;
-        for (TerrainNodeId c : terrain_.siblings(n.children).nodes) retiringBelow = retiringBelow && terrain_.node(c).detail == Detail::None;
-        const bool replacement = n.detail != Detail::None && n.atRungSize() && retiringBelow;
+        for (TerrainNodeId c : terrain_.siblings(n.children).nodes) retiringBelow = retiringBelow && terrain_.node(c).detail() == Detail::None;
+        const bool replacement = n.detail() != Detail::None && n.atRungSize() && retiringBelow;
         if (replacement && ready(id)) {  // a downgrade's replacement, drawn
             for (TerrainNodeId c : terrain_.siblings(n.children).nodes) hide3(c, hide3);
             set3(id, true);
@@ -1091,7 +1091,7 @@ std::vector<std::pair<std::uint32_t, bool>> TerrainView::computeDrawFlags(const 
         std::array<Cover, 8> covers{};
         bool all = true, real = true;
         for (std::size_t k = 0; k < kids.size() && k < 8; ++k) {
-            covers[k] = self(kids[k], pending, heldAbove || n.meshed, self);
+            covers[k] = self(kids[k], pending, heldAbove || n.meshed(), self);
             all = all && covers[k].all;
             real = real && covers[k].real;
         }
@@ -1104,7 +1104,7 @@ std::vector<std::pair<std::uint32_t, bool>> TerrainView::computeDrawFlags(const 
         // as a retiring leaf is, under a replacement still to come (owner,
         // 2026-12-11: else, with nothing above to replace it, as after a
         // teleport, it stayed drawn and release never freed it).
-        if (ready(id) && !replacement && (n.detail != Detail::None || replacementAbove)) {
+        if (ready(id) && !replacement && (n.detail() != Detail::None || replacementAbove)) {
             // The swap per octant (unified nodes stage 3): a child that covers its
             // octant by drawing is shown and the held node's mesh for that octant
             // is not; a child that doesn't is hidden and the held node's mesh shows.
@@ -1152,7 +1152,7 @@ std::vector<std::pair<std::uint32_t, bool>> TerrainView::computeDrawFlags(const 
     auto cover = [&](TerrainNodeId id, auto&& self) -> bool {
         const TerrainNode& n = terrain_.node(id);
         // Not wanted: never drawn.
-        if (n.detail == Detail::None) {
+        if (n.detail() == Detail::None) {
             set(id, false);
             return true;
         }

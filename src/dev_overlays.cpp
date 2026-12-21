@@ -857,8 +857,8 @@ void terrainNodesOverlay(const TerrainView& view, const std::vector<TerrainNodeI
         // A box from the surface's lowest to its highest over the footprint
         // (as sampled), up to sea level where any of it is under the sea
         // (the 2D draws the water's top there).
-        const double bottom = n.surface.low;
-        const double top = bottom < cartographer::terra::kSeaLevel ? std::max(n.surface.high, cartographer::terra::kSeaLevel) : n.surface.high;
+        const double bottom = n.surface().low;
+        const double top = bottom < cartographer::terra::kSeaLevel ? std::max(n.surface().high, cartographer::terra::kSeaLevel) : n.surface().high;
         boxEdges({lo.x, lo.y, bottom}, {size, size, top - bottom}, {0.2f, 0.9f, 1.0f}, lines);
     }
 }

@@ -101,21 +101,126 @@ struct SetRef {
 enum class Detail : std::uint8_t { None, Full, Coarse2, Coarse4, Coarse8, Coarse16 };
 inline bool isCoarse(Detail d) { return d == Detail::Coarse2 || d == Detail::Coarse4 || d == Detail::Coarse8 || d == Detail::Coarse16; }
 
+// The Surveyor's intent for a node (proposals/surveyor-overhaul.md stage
+// 2a): wanted at a detail, perhaps eager and always fine, or retiring. Built
+// only as one of the two, so a retiring node can't be eager or always fine
+// (invariant 5: unrepresentable).
+class Intent {
+public:
+    static Intent retiring() { return Intent(Detail::None, false, false); }
+    static Intent wanted(Detail d, bool eager = false, bool alwaysFine = false) {
+        FATAL_UNLESS(d != Detail::None, "invariant 5: wanted at detail None");
+        return Intent(d, eager, alwaysFine);
+    }
+    Detail detail() const { return detail_; }
+    bool eager() const { return eager_; }
+    bool alwaysFine() const { return alwaysFine_; }
+
+private:
+    Intent(Detail d, bool eager, bool alwaysFine) : detail_(d), eager_(eager), alwaysFine_(alwaysFine) {}
+    Detail detail_;
+    bool eager_, alwaysFine_;
+};
+
+class Terrain;
+
 struct TerrainNode {
     cartographer::NodeBox box;
-    // Its classification (design/terrain-states.md): `classified` once its
-    // maker's request has run and the result is installed; then its
-    // content, uniform by its own samples, relative to its level (cube
-    // nodes, v0.2.15 step i), and `proven` where that holds at full detail
-    // (the Cartographer's exact cases, or Terrain's exact surface extremes
-    // under it); and the surface's range over its footprint as sampled.
-    bool classified = false;
-    cartographer::Content content = cartographer::Content::Mixed;
-    bool proven = false;
-    cartographer::SurfaceBounds surface;
-    // Its data went to the view's visitor at its draw size, so the view may
-    // hold meshes for it (v0.2.14 step d).
-    bool meshed = false;
+    // Its classification (design/terrain-states.md), held only once made
+    // (stage 2a: what a node knows of its content exists only while it is
+    // classified): its content, uniform by its own samples, relative to its
+    // level (cube nodes, v0.2.15 step i), and proven where that holds at full
+    // detail (the Cartographer's exact cases, or Terrain's exact surface
+    // extremes under it), as one value, so a proven mixed node can't be
+    // stored (invariant 2); the surface's range over its footprint as
+    // sampled; a draw node's occupancy (octree step 6d: one bit per 2x2x2
+    // block of its Brick, the sweep's line-of-sight; none for a node with no
+    // Brick); and how far it has gone towards the screen: meshed (its data
+    // went to the view at its draw size, so the view may hold meshes for
+    // it), installed (the view's report: its meshes all installed at their
+    // latest version), drawn. One ordered stage, held inside the made state,
+    // so drawn => installed => meshed => classified can't be broken
+    // (invariant 1). Unmade, the readers give the defaults (Mixed, unproven,
+    // an empty surface, no occupancy).
+    enum class Stage : std::uint8_t { Classified, Meshed, Installed, Drawn };
+    bool classified() const { return made_.has_value(); }
+    bool meshed() const { return made_ && made_->stage >= Stage::Meshed; }
+    bool installed() const { return made_ && made_->stage >= Stage::Installed; }
+    bool drawn() const { return made_ && made_->stage >= Stage::Drawn; }
+    cartographer::Content content() const { return made_ ? contentOf(made_->cls) : cartographer::Content::Mixed; }
+    bool proven() const { return made_ && made_->cls >= Cls::ProvenAir; }
+    const cartographer::SurfaceBounds& surface() const { return made_ ? made_->surface : kNoSurface; }
+    const std::shared_ptr<const occupancy::Grid>& occupancy() const { return made_ ? made_->occupancy : kNoOccupancy; }
+    // The Surveyor's intent (cube nodes; a column node is Full, or None when
+    // no longer wanted): its detail, whether it is eager (a priority: make it
+    // first; today the chunks around the viewpoint's) and always fine
+    // (octree; owner, 2026-12-12: its sub-cubes drawn fine at once, never
+    // coarse first nor waiting to be seen; today the eager chunks).
+    const Intent& intent() const { return intent_; }
+    Detail detail() const { return intent_.detail(); }
+    bool eager() const { return intent_.eager(); }
+    bool alwaysFine() const { return intent_.alwaysFine(); }
+
+private:
+    friend class Terrain;
+    friend struct TerrainNodeTestAccess;  // tests that set up a valid state the API reaches only live (tests/)
+    enum class Cls : std::uint8_t { Mixed, Air, Water, Solid, ProvenAir, ProvenWater, ProvenSolid };
+    static cartographer::Content contentOf(Cls c) {
+        switch (c) {
+            case Cls::Mixed: return cartographer::Content::Mixed;
+            case Cls::Air: case Cls::ProvenAir: return cartographer::Content::Air;
+            case Cls::Water: case Cls::ProvenWater: return cartographer::Content::Water;
+            case Cls::Solid: case Cls::ProvenSolid: return cartographer::Content::Solid;
+        }
+        return cartographer::Content::Mixed;
+    }
+    // The one place content and proof meet (the Cartographer's result or
+    // certify): a proven mixed node is refused here, where the data enters.
+    static Cls clsOf(cartographer::Content c, bool proven) {
+        FATAL_UNLESS(!proven || c != cartographer::Content::Mixed, "invariant 2: a proven node that isn't uniform");
+        const auto base = static_cast<std::uint8_t>(c);  // Air 1, Water 2, Solid 3
+        return proven ? static_cast<Cls>(base + 3) : static_cast<Cls>(base);
+    }
+    struct Made {
+        Cls cls = Cls::Mixed;
+        cartographer::SurfaceBounds surface;
+        std::shared_ptr<const occupancy::Grid> occupancy;
+        Stage stage = Stage::Classified;
+    };
+    inline static const cartographer::SurfaceBounds kNoSurface{};
+    inline static const std::shared_ptr<const occupancy::Grid> kNoOccupancy{};
+    // Transitions, the tree's (Terrain) only.
+    void classify(cartographer::Content c, bool proven, const cartographer::SurfaceBounds& s) {
+        const Stage keep = made_ ? made_->stage : Stage::Classified;  // made again (a re-mesh): what it reached stays
+        std::shared_ptr<const occupancy::Grid> occ = made_ ? std::move(made_->occupancy) : nullptr;
+        made_ = Made{clsOf(c, proven), s, std::move(occ), keep};
+    }
+    void certifyAs(cartographer::Content c) { made_->cls = clsOf(c, true); }
+    void setOccupancy(std::shared_ptr<const occupancy::Grid> o) { made_->occupancy = std::move(o); }
+    void setMeshed(bool meshed) {
+        if (!meshed && !made_) return;  // not made: not meshed already
+        FATAL_UNLESS(made_, "invariant 1: meshing a node not classified");
+        if (meshed) made_->stage = std::max(made_->stage, Stage::Meshed);
+        else {
+            FATAL_UNLESS(made_->stage < Stage::Installed, "invariant 1: unmeshing a node still installed");
+            made_->stage = Stage::Classified;
+        }
+    }
+    void report(bool installed, bool drawn) {
+        // Invariant 1 (v0.2.16 b8): drawn => installed => meshed => classified.
+        FATAL_UNLESS(!drawn || installed, "invariant 1: drawn but not installed");
+        FATAL_UNLESS(!installed || meshed(), "invariant 1: installed but not meshed");
+        if (!made_ || made_->stage < Stage::Meshed) return;  // nothing installed or drawn: nothing to record
+        made_->stage = drawn ? Stage::Drawn : installed ? Stage::Installed : Stage::Meshed;
+    }
+    void unclassify() {
+        FATAL_UNLESS(!installed() && !drawn(), "invariant 1: a discarded node still reported installed or drawn (the view's evict visitor reports neither)");
+        made_.reset();
+    }
+    std::optional<Made> made_;
+    Intent intent_ = Intent::wanted(Detail::Full);
+
+public:
     // Made for no sighting (octree step 6e): only the sweep asked for it, so
     // no pixel has shown it. Its sub-cubes stand at probes until a seen sample
     // lands on them; a node made for a sample, a probe or a swap, or meshed
@@ -127,19 +232,6 @@ struct TerrainNode {
     // it is made (Surveyor::markFrontierProbes). Recomputed after a plan and
     // after nodes are made.
     bool probeWanted = false;
-    // The Surveyor's intent (cube nodes): its detail, and whether it is
-    // eager (a priority: make it first; today the chunks around the
-    // viewpoint's).
-    Detail detail = Detail::Full;
-    bool eager = false;
-    // Always fine (octree; design/terrain-states.md; owner, 2026-12-12:
-    // apart from eager, a priority): its sub-cubes are drawn fine at once,
-    // never coarse first nor waiting to be seen. Today the eager chunks.
-    bool alwaysFine = false;
-    // The view's reports (v0.2.16 step b3, the back channel): its meshes
-    // all installed at their latest version, and whether it is drawn.
-    bool installed = false;
-    bool drawn = false;
     // (Octree, unified nodes stage 1) An octant node: one of a meshed cube node's 8
     // octants (Terrain::octantsOf), the node its sub-cube's state belongs to.
     // It is in no sibling set and no plan walk (a node's `children` are the
@@ -150,10 +242,6 @@ struct TerrainNode {
     bool octant = false;
     bool seen = false;
     std::uint8_t octantIndex = 0;
-    // (Octree step 6d) a draw node's occupancy, one bit per 2×2×2 block of
-    // its Brick (occupancy.h), made with its Brick: the sweep's line-of-sight.
-    // None for a node with no Brick (a uniform node, an inner one).
-    std::shared_ptr<const occupancy::Grid> occupancy;
     TerrainNodeId parent = kNoTerrainNode;
     SiblingSetId children = kNoSiblingSet;  // half-size nodes of its kind
     bool live = false;                      // in the slab's use
@@ -162,9 +250,9 @@ struct TerrainNode {
     bool isLeaf() const { return children == kNoSiblingSet; }
     // Classified and uniform (air, water or solid) at its level: nothing to
     // draw there, but it still splits by distance.
-    bool uniform() const { return classified && content != cartographer::Content::Mixed; }
+    bool uniform() const { return classified() && content() != cartographer::Content::Mixed; }
     // Uniform at full detail too: nothing below it to make.
-    bool certain() const { return uniform() && proven; }
+    bool certain() const { return uniform() && proven(); }
     // At its rung's size: a cube node whose size is the one its detail draws
     // as one mesh, a chunk at Full or a coarse node at its coarse detail
     // (the Surveyor sets a coarse detail only on a node of that size). A
@@ -173,15 +261,15 @@ struct TerrainNode {
     // retire (v0.2.16 b4).
     bool atRungSize() const {
         return box.kind == cartographer::NodeKind::Cube &&
-               ((detail == Detail::Full && box.log2Size == cartographer::kChunkLog2) || isCoarse(detail));
+               ((detail() == Detail::Full && box.log2Size == cartographer::kChunkLog2) || isCoarse(detail()));
     }
     bool atDrawSize() const { return isLeaf() && atRungSize(); }
     // Open sea at full detail (v0.2.14 step f; owner, 2026-12-05): an
     // unsplit cube node of water, drawn as a box of water so a ray through
     // deep sea absorbs down to the floor.
     bool waterBox() const {
-        return box.kind == cartographer::NodeKind::Cube && uniform() && isLeaf() && content == cartographer::Content::Water &&
-               detail == Detail::Full;
+        return box.kind == cartographer::NodeKind::Cube && uniform() && isLeaf() && content() == cartographer::Content::Water &&
+               detail() == Detail::Full;
     }
     std::uint32_t generation = 0;  // its slot's: kept across reuse, moved on at each
     // The goal actor making it, if one is in flight (a root's, or a re-mesh's;
@@ -313,7 +401,7 @@ public:
     // cover it; v0.2.16 b4): no longer meshed, still classified.
     void reportUnmeshed(TerrainNodeId id) {
         // Its seen octants stay: what was seen of it still was.
-        if (id < nodes_.size() && nodes_[id].live) nodes_[id].meshed = false;
+        if (id < nodes_.size() && nodes_[id].live) nodes_[id].setMeshed(false);
     }
     // Whether a made drawable leaf (anything meshed) lies in the node's
     // subtree (the node included).
@@ -330,7 +418,7 @@ public:
     bool seenChild(TerrainNodeId child) const;
     // What a held node's swap waits for: an unmade draw node under it that
     // is eager or seen.
-    bool swapWants(TerrainNodeId child) const { return nodes_[child].eager || seenChild(child); }
+    bool swapWants(TerrainNodeId child) const { return nodes_[child].eager() || seenChild(child); }
     // (Octree step 5) Meshes kept off the GPU: before meshing a classified
     // node again (merged back, a downgrade's replacement), the build asks
     // this whether the view can reinstall what it holds; if so the node is
@@ -396,11 +484,7 @@ public:
     // installed, and whether it is drawn (TerrainNode::installed, drawn).
     void reportDraw(TerrainNodeId id, bool installed, bool drawn) {
         if (id >= nodes_.size() || !nodes_[id].live) return;
-        // Invariant 1 (v0.2.16 b8): drawn ⇒ installed ⇒ meshed ⇒ classified.
-        FATAL_UNLESS(!drawn || installed, "invariant 1: drawn but not installed");
-        FATAL_UNLESS(!installed || (nodes_[id].meshed && nodes_[id].classified), "invariant 1: installed but not meshed");
-        nodes_[id].installed = installed;
-        nodes_[id].drawn = drawn;
+        nodes_[id].report(installed, drawn);  // invariant 1, checked there
     }
     // (Octree, unified nodes stage 1) A meshed cube node's 8 octant nodes,
     // made on the first call (box and index set, the node's own box halved), in
@@ -423,7 +507,7 @@ public:
     // (invariant 15: only on a meshed cube node: at its rung's size, or held).
     void reportSeen(TerrainNodeId octant) {
         if (octant >= nodes_.size() || !nodes_[octant].live) return;
-        FATAL_UNLESS(nodes_[octant].octant && nodes_[nodes_[octant].parent].meshed &&
+        FATAL_UNLESS(nodes_[octant].octant && nodes_[nodes_[octant].parent].meshed() &&
                          nodes_[nodes_[octant].parent].box.kind == cartographer::NodeKind::Cube,
                      "invariant 15: a seen octant on a node not a meshed cube node");
         nodes_[octant].seen = true;
@@ -596,6 +680,7 @@ private:
     void install(TerrainNodeId c, cartographer::NodeData& d, NodeMeshes&& m, std::shared_ptr<const occupancy::Grid> occ,
                  BuildStats& stats);
     void discard(TerrainNodeId chunk);  // a retiring chunk back to a box
+    static void meshAsWaterBox(TerrainNode& n);  // a certain-water leaf counts as meshed (invariant 1)
     // The registration pass (v0.2.22 a): everything the plan and the
     // signals want that has no goal actor yet is registered, the 2D's and
     // then the 3D's. True if it registered (or reinstalled) anything.
