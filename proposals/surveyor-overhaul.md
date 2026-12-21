@@ -332,7 +332,8 @@ never cumulative. Candidates:
 - **Retiring and releasable.**
 
 Each index is a **predicate**, defined once over a node and its face
-neighbours, and the commit updates membership for the edit's dirty nodes.
+neighbours, and each tree operation updates membership for the nodes it
+touched and their neighbours before it returns.
 The backstop check is then exact: evaluate the predicate over every node
 and compare with the index.
 
@@ -364,14 +365,19 @@ handed over by ownership, with generation-checked ids, needs no grace
 period; a structure read in place by several threads is built QSBR-
 friendly, for its use, and only where one is needed.
 
-**Local invariants at once, neighbourhood invariants at commit.** An
-invariant of one node (drawn ⇒ installed ⇒ meshed ⇒ classified; a split
-node isn't chunk-sized; eager ⇒ wanted) is checked and completed inside
-the operation. One that spans neighbours (coverage, the probe owed, a
-held parent's octants) is completed when the edit it belongs to commits,
-over the nodes the edit touched and their face neighbours (the dirty
-set). Between the operations of one edit those may lag; no reader outside
-the edit can see that state (below).
+**Every invariant holds when a tree operation returns** (owner,
+2026-12-21). The trees' API is semantic updates (`split`, `merge`,
+`retire`, `want`, installing a result, a report that a node is drawn, a
+swap), not changes to single fields. Inside a call the trees may pass
+through intermediate states, in several steps, without transactions: no
+one else can observe them, since only the Surveyor calls the trees. By
+the time the call returns, every invariant holds, of one node and of a
+neighbourhood alike (coverage, the probe owed, a held parent's octants),
+and every secondary index is up to date. A logical change needing several
+steps is one operation, not a composition of primitives that passes
+through an invalid state between calls. What the Surveyor publishes (the
+deltas for RenderItems) is gathered during its turn and published once at
+the turn's end.
 
 **The rules widened where they leave holes,** each measured first: a
 probe judged against the column surface under the leaf's own footprint,
@@ -379,7 +385,7 @@ not the coarsest node containing it; held probes kept in step with their
 children's wants; a probe for an eager leaf not yet made.
 
 **Checked as a backstop.** The full `validate` and a coverage walk run
-after every edit in the terrain tests and in Debug builds; a telemetry
+after every tree operation in the terrain tests and in Debug builds; a telemetry
 count of uncovered leaves per frame makes holes measurable without
 capturing frames (and without the GPU). These check that the construction
 works; they aren't what keeps the invariants.
@@ -460,7 +466,8 @@ it checks its precondition there; the API offers no other way):
 **Where to stop.** Compile-time typestate on nodes doesn't fit: a node's
 state changes at runtime in a slab. A typed handle (`UnmadeLeaf`) proves
 a state only when made, so it is used for the few operations that need
-one, its lifetime tied to the edit so it can't outlive a change. Types
+one, valid only until the next tree operation, so it can't outlive a
+change. Types
 indexed by size or shape are where complication would start. A
 `std::variant` payload is fine where visitation is rare; a tag enum with
 optional payloads otherwise.
@@ -471,12 +478,10 @@ and `Terrain::validate`'s flag, seen-octant and octant checks. What stays
 tests behaviour: the plan's choices, the draw rule, the swap's claim, and
 each index's predicate. No new invariant adds a test.
 
-**The edit and its commit** hold the rest: mutation only through an edit
-(`TreeEdit`, whose destructor commits), so a change can't be left half
-done; invariants of one node completed inside each operation; those
-spanning neighbours (coverage, the probe owed, a held parent's octants)
-completed at commit over the dirty set; readers (on the Surveyor's turn)
-see committed states only. Backstop checks in tests and Debug confirm the
+**Complete transitions** hold the rest: each tree operation leaves every
+invariant and index right before it returns, so there is no valid-state
+boundary other than the API's own. Backstop checks in tests and Debug
+(every predicate over every node, after every operation) confirm the
 construction; they don't keep the invariants.
 
 | Mechanism | Cost |
@@ -485,18 +490,18 @@ construction; they don't keep the invariants.
 | One child array holding the octant nodes before and after a split | Less: a map, adoption and two fields go; walks read the planned state for "split" |
 | Distinct column and cube id types | None |
 | Operations in place of field setters, preconditions checked once | Today's `FATAL_UNLESS` checks, moved |
-| The edit and its commit over the dirty set | The dirty set, against today's full walks |
+| Neighbourhood invariants and indexes completed in each operation | A constant per operation (the node, its face neighbours, parent and children), against today's full walks; a bulk operation may batch inside itself |
 | Secondary indexes with their predicates | O(1) per membership change, about 4 bytes per node per index |
 | Typed handles, for a few operations | A reference and an id |
 
-**Concurrency.** The edit is the unit of change and the committed view the
-unit of reading, both on the Surveyor's turn, so the trees and indexes stay
-single-threaded whatever runs around them. The threading questions become
-where the Surveyor's turn runs and what it publishes: in arc 3 its turn is
-the frame thread's call; with workers, goal actors' turns never hold an
-edit (they publish results, and the Surveyor's next edit installs them),
+**Concurrency.** A tree operation is the unit of change, and only the
+Surveyor's turn calls them, so the trees and indexes stay single-threaded
+whatever runs around them. The threading questions become where the
+Surveyor's turn runs and what it publishes: in arc 3 its turn is the
+frame thread's call; with workers, goal actors' turns never call the
+trees (they publish results, and the Surveyor's next turn installs them),
 and everything another thread reads is a structure the Surveyor built and
-published for it.
+published for it, once per turn.
 
 ### What moves where
 
@@ -507,7 +512,7 @@ published for it.
 | `Terrain::build`, `registerWanted`, `plan2D`, `plan3D`, `makeToward`, goal actor bookkeeping (`inFlight_`, `settled_`, the marks), `installCompleted`, `release`, `setFocus`, the sweep's credit | The Surveyor's step; marks stay node fields it owns |
 | `reportDraw`, `reportUnmeshed`, `reportSeen`, `clearSeen` | Surveyor inputs, by item |
 | `setMesher`, `setReinstall`, `setEvictVisitor` callbacks | Gone: outputs are deltas; meshing's pure half is a goal actor's turn with its rules copied in |
-| `markFrontierProbes`, `syncFrontierProbes`, `addProbes`, `sweepProbes` | One probe rule in the Surveyor, run on the dirty set; probe boxes as outputs |
+| `markFrontierProbes`, `syncFrontierProbes`, `addProbes`, `sweepProbes` | The "owes a probe" index, kept by the trees' operations; probe boxes published by the Surveyor |
 | The view's replan cadence (`kReplanDistance`, `kRefineWait`) | The Surveyor's replan score |
 | The build's walks for work (`plan2D`, `plan3D`), the probe mark's, the draw rule's | The trees' secondary indexes, read by the Surveyor |
 | The wants table (`requests_`, with times) | Wants recorded on the nodes, through the Surveyor's transitions |
@@ -524,18 +529,18 @@ measurements recorded, so the overhaul can pause between any two.
    `underground`, the walk and `jump.json`. The coverage invariant written
    into `design/terrain-states.md` and checked in the terrain tests.
    Expected to fail where holes are seen; failures listed.
-2. **The edit and the transitions,** around today's `Terrain`: mutation
-   only through an edit that commits; the node's state as the stage,
-   made-state and intent types, and the octants as the children, so the
-   flag invariants can't be represented; operations in place of field
-   setters; the probe owed and the held parent as derived state, completed
-   at commit; make before break as a transition rule; the secondary
-   indexes, kept by the operations, with the build and the probe mark
-   reading them in place of their walks. Claim: the uncovered count falls
-   to zero after the first frames on all three scenarios (or each
-   remaining case explained); `validate` and the coverage walk pass after
-   every edit in the terrain tests; the tests for unrepresentable states
-   removed, and listed.
+2. **Complete transitions,** around today's `Terrain`: semantic
+   operations in place of field setters, each leaving every invariant and
+   index right when it returns; the node's state as the stage, made-state
+   and intent types, and the octants as the children, so the flag
+   invariants can't be represented; the probe owed and the held parent as
+   derived state; make before break as a transition rule; the secondary
+   indexes, with the build and the probe mark reading them in place of
+   their walks. Claim: the uncovered count falls to zero after the first
+   frames on all three scenarios (or each remaining case explained);
+   `validate` and the coverage walk pass after every tree operation in
+   the terrain tests; the tests for unrepresentable states removed, and
+   listed.
 3. **One front door.** Signals, budgets, the clock and the renderer's
    feedback go through the Surveyor; the view stops calling `Terrain`'s
    mutators; the view's replan cadence moves in as the replan score. The Surveyor owns the
@@ -593,8 +598,8 @@ worker then runs under a Surveyor that already owns the boundary.
   overhaul covers its terrain part; the rest stays as designed.
 - **Synchronous heights** (`heightAt` in planning): a goal actor's work,
   or kept synchronous inside the Surveyor's turn while it is on one thread.
-- **What the dirty set costs** against today's full walks, measured in
-  stage 2.
+- **What complete transitions cost** in a large plan, against today's
+  full walks, measured in stage 2.
 - **The replan score's terms and scales,** and whether planned work left
   (refinement pending) adds to it or only time and movement do.
 - **Which indexes,** each with its predicate; whether "output out of date"
@@ -640,6 +645,12 @@ worker then runs under a Surveyor that already owns the boundary.
   The frame and GPU side is `RenderItems` (the design docs' term for what
   it holds; render residency stays the Surveyor's decision), replacing
   "the view".
+- **2026-12-21 (owner): complete transitions, no edit objects.** The trees'
+  API is semantic updates. Every invariant, and every secondary index,
+  holds when a call returns; inside a call the mutation may be multi-step
+  and non-transactional, which is safe because only the Surveyor calls
+  the trees. Publishing to RenderItems is per Surveyor turn. (Replaces an
+  earlier draft's edit objects, commits and dirty set.)
 - **2026-12-21 (owner): unrepresentable over permitted.** The type-system
   work aims at making invalid tree states unrepresentable, measured by
   tests removed or not added; ownership enforcement matters less, the
