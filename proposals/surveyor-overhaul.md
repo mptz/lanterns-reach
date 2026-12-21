@@ -163,7 +163,7 @@ coverage exists at runtime in any form.
 
 | Layer | Owns | Doesn't |
 |---|---|---|
-| **The trees** (`Terrain` today, renamed: `TerrainTrees`?) | The quadtree and octree: nodes, sibling sets, octant nodes, generations; per-node state grouped by owner (shape and intent; made state; output state); **the invariants**: every mutation is a transition from one valid state to another, and what an invariant implies (a probe owed, a parent held) is derived state the trees keep; **secondary indexes** of the states the Surveyor acts on, kept by the transitions (below) | Plan, build, keep wants, call the Cartographer, call back into anything; decide budgets, timing or priority |
+| **The trees** (`Terrain` today; the terrain tree and the octree, names below) | The quadtree (the terrain tree) and the octree: nodes, sibling sets, octant nodes, generations; per-node state grouped by owner (shape and intent; made state; output state); **the invariants**: every mutation is a transition from one valid state to another, and what an invariant implies (a probe owed, a parent held) is derived state the trees keep; **secondary indexes** of the states the Surveyor acts on, kept by the transitions (below) | Plan, build, keep wants, call the Cartographer, call back into anything; decide budgets, timing or priority |
 | **The Surveyor** | The trees; intent (the plan: what is wanted, at what detail, how eagerly); when to plan (the replan score, below); acting on the trees' indexes under budgets, timing, priority and heuristics: goal actors' registration and withdrawal, installs, the outputs; the sweep's credit; its own threading | Meshes' GPU side, items, uploads; keeping invariants by hand; walking the trees to find work |
 | **The view** (`TerrainView` today; the output side) | Render items, versions, uploads, held meshes off the GPU, the draw flags as they reach the renderer | Change the trees or the wants; decide what is made or drawn |
 
@@ -173,6 +173,49 @@ state, the output side owns meshes. What changes is that every write goes
 through the Surveyor's turn, and every write to the trees is a transition
 the trees check and complete: the Surveyor says what it wants, the trees
 make the consequences hold.
+
+**Names** (owner, 2026-12-21). The quadtree is the **terrain tree**: it
+holds worldgen's surface state. The cube tree is the **octree**, not a
+terrain structure: it will hold spatial subdivisions for worldgen,
+player-altered chunks and simulation.
+
+**Why the Surveyor and the view are separate layers.**
+
+- *GPU state is the frame thread's.* Item ids, mesh versions, upload
+  batches, held meshes off the GPU, the renderer's installed feedback and
+  the item ids in the seen samples are tied to Vulkan and the renderer's
+  frame. The Surveyor may plan on another thread, and its goal actors run
+  on workers from v0.2.23; the boundary keeps it from touching anything
+  the renderer owns, and is where the published deltas cross.
+- *A Surveyor with no view.* `design/surveyor.md` has a server Surveyor
+  planning for every viewpoint and rendering nothing, beside each client's
+  own; headless tools and tests plan without a GPU.
+- *Intent against presentation.* What should exist, at what detail, and
+  what covers each point is a fact about the world and its viewers; which
+  item, at which version, in which pool range is a fact about one
+  renderer. Today they mix, which is how the view comes to write wants and
+  run builds.
+
+The weak point is the draw decision. Coverage, the invariant behind the
+holes, is a property of what is drawn, which needs the trees' state and
+the renderer's installs. Options:
+
+- **A (proposed). The Surveyor decides what is drawn;** the view applies
+  it and reports installs by item. Coverage lives wholly in the Surveyor,
+  where it can be held by construction; the view is mechanical. The cost:
+  a loop (publish a mesh, the view installs it and reports, the Surveyor
+  shows it), the frame of latency the renderer's install already has, and
+  an item-to-node map.
+- **B. The view keeps the draw rule** over a snapshot of the mosaic the
+  Surveyor publishes: a shorter loop, but coverage spans both layers and
+  make before break is the view's, which is today's split and how the
+  holes arose.
+- **C. One layer:** the view's GPU bookkeeping a thin adapter inside the
+  Surveyor's output side. Simpler, but it pulls frame-thread GPU state
+  into the Surveyor, weakening the first two reasons.
+
+*Recommendation: A,* with the view as the GPU adapter: items, versions,
+uploads, held meshes, and translating samples from items to nodes.
 
 ### The Surveyor's API
 
@@ -468,7 +511,7 @@ published for it.
 | The view's replan cadence (`kReplanDistance`, `kRefineWait`) | The Surveyor's replan score |
 | The build's walks for work (`plan2D`, `plan3D`), the probe mark's, the draw rule's | The trees' secondary indexes, read by the Surveyor |
 | The wants table (`requests_`, with times) | Wants recorded on the nodes, through the Surveyor's transitions |
-| `Terrain` node and tree operations | `TerrainTrees`, private to the Surveyor |
+| `Terrain` node and tree operations | The terrain tree (the quadtree) and the octree, private to the Surveyor |
 | The draw rule (`computeDrawFlags`, `cover`, `cover3`) | The Surveyor decides what is drawn; the output side applies it |
 
 ## Stages
@@ -500,7 +543,7 @@ measurements recorded, so the overhaul can pause between any two.
    behaviour (digests and captures) on `--fixed-clock`.
 4. **The trees private.** Building, goal actor bookkeeping and installs
    move from `Terrain` into the Surveyor; `Terrain` becomes
-   `TerrainTrees` with tree operations only; the callbacks go. Claim:
+   the terrain tree and the octree, with tree operations only; the callbacks go. Claim:
    identical behaviour; the trees' header includes nothing of the
    Cartographer, GoalSource or the view.
 5. **Outputs as deltas, inputs as messages.** The output side consumes a
@@ -539,13 +582,9 @@ worker then runs under a Surveyor that already owns the boundary.
 ## Open questions
 
 - **Placement** (above).
-- **Names:** `TerrainTrees` for the data structure; whether `TerrainView`
-  keeps its name for the output side.
-- **Who decides what is drawn:** the draw rule needs the renderer's
-  installs and the trees' state. Proposed: the Surveyor decides, from
-  installs the output side reports, and publishes show and hide; the
-  output side only applies. Alternative: the output side keeps the draw
-  rule over a published snapshot of the mosaic.
+- **The output side's name:** whether `TerrainView` keeps it, given the
+  octree isn't terrain only.
+- **Who decides what is drawn:** A, B or C (Three layers, above).
 - **Item ids:** the GPU writes bare item ids into the seen samples
   (v0.2.21 e's reuse delay). Whether the Surveyor maps items to nodes, or
   the output side translates samples to nodes before passing them in.
@@ -592,6 +631,14 @@ worker then runs under a Surveyor that already owns the boundary.
   Surveyor.** Nothing outside its turn reads them; anything another
   thread needs is derived and published for its purpose, QSBR-friendly
   where it must be read in place.
+- **2026-12-21 (owner): finish the octree's unified nodes.** Leaving the
+  octant nodes in a side map before a split was an error: by the octree's
+  tenet, the tree's structure isn't significant for planning decisions,
+  and two ways of representing a node's eight children in one structure
+  is one too many. A cube node's octant nodes are its children whether or
+  not the plan has split it (stage 2).
+- **2026-12-21 (owner): names.** The quadtree is the terrain tree; the
+  cube tree is the octree (worldgen, player-altered chunks, simulation).
 - **2026-12-21 (owner): unrepresentable over permitted.** The type-system
   work aims at making invalid tree states unrepresentable, measured by
   tests removed or not added; ownership enforcement matters less, the
