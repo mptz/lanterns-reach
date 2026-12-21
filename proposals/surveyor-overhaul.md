@@ -582,8 +582,15 @@ worker then runs under a Surveyor that already owns the boundary.
 ## Open questions
 
 - **Placement** (above).
-- **The output side's name:** whether `TerrainView` keeps it, given the
-  octree isn't terrain only.
+- **The output side's name** (owner, 2026-12-21: the frame and GPU side
+  against the Surveyor is the split; "the view" is too generic).
+  Suggested: `RenderItems`, the design docs' own term for what it holds
+  ("render items ... with their retire descriptors", `design/surveyor.md`),
+  not terrain-specific, and making no claim to the decision (render
+  residency is the Surveyor's, `design/concurrency.md`). Others weighed:
+  `RenderResidency` (reads as the decision), `MeshStore` (it also applies
+  show and hide and translates samples), `GpuMirror` (vague),
+  `MosaicPresenter` (confused with the present pass).
 - **Who decides what is drawn:** A, B or C (Three layers, above).
 - **Item ids:** the GPU writes bare item ids into the seen samples
   (v0.2.21 e's reuse delay). Whether the Surveyor maps items to nodes, or
