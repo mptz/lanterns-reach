@@ -367,10 +367,20 @@ several fields with fewer):
   "None and eager" can't be built.
 - **15 (seen octants only on a node with its data):** the seen mask held
   in the meshed state, gone when it is.
-- **18 (a split node's octant nodes are its children):** a cube node has
-  one array of eight children, which are its octants. Today's octants map
-  beside the sibling set, and the `octant` and `octantIndex` fields, go
-  (an octant's index is its place in its parent's array).
+- **18 (a split node's octant nodes are its children):** the octree's
+  unified nodes (`attic/octree-unified-nodes.md`, stages 1 and 2) made
+  octants real nodes and a split node's children its octant nodes. What
+  stage 1 left is where they live before a split: an unsplit meshed node's
+  octant nodes sit in a side map (`octants_`), in no sibling set, flagged
+  `octant`, so that no walk saw them; a split adopts them into the
+  sibling set and a merge unadopts them. Finishing that: a cube node's
+  eight octant nodes kept in one place, its child array, whether or not
+  the plan has split it, "split" becoming a planned state of the node
+  rather than where its children live. The side map, adoption and
+  unadoption, the `octant` flag, `octantIndex` (an octant's place in its
+  parent's array) and invariant 18 go. The cost: walks that read "has
+  children" as "split" (`isLeaf()` and its callers) read the planned
+  state instead.
 - **Column and cube nodes as distinct id types,** so neither can stand for
   the other (and invariant 8's link is typed).
 - **The in-flight mark** part of the unmade (or re-meshing) state, so a
@@ -429,7 +439,7 @@ construction; they don't keep the invariants.
 | Mechanism | Cost |
 |---|---|
 | Stage, content and intent as enums and small value types | None; smaller nodes (four bools and a content and proven pair become two enums) |
-| One child array as the octants | Less: a map and three fields go |
+| One child array holding the octant nodes before and after a split | Less: a map, adoption and two fields go; walks read the planned state for "split" |
 | Distinct column and cube id types | None |
 | Operations in place of field setters, preconditions checked once | Today's `FATAL_UNLESS` checks, moved |
 | The edit and its commit over the dirty set | The dirty set, against today's full walks |
