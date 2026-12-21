@@ -214,7 +214,7 @@ What still holds from them:
   `baseline/captures-1` go to the arc's headless check.
 
 ## v0.2.22: replanning and cancelling (in progress)
-- **a. Registration from the plan:** `step2D` and `step3D`'s pick-one
+- **a. Registration from the plan** (complete, owner 2026-12-21): `step2D` and `step3D`'s pick-one
   replaced by a registration pass (`Terrain::registerWanted`: `plan2D`,
   `plan3D`), at the start of each build call and again whenever nothing
   allowed is runnable (installs lead to more). Every wanted 2D root and set

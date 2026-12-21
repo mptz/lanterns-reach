@@ -21,4 +21,7 @@ here.
 **Not authoritative** once a decision has moved to `design/` or `versions.md`:
 those win. Current behaviour is in the code and `releases.md`.
 
-Today: none.
+Today:
+- `surveyor-overhaul.md`: the trees private to the Surveyor, one front door
+  for signals, planning and outputs, and the terrain's invariants held on
+  every change (for review, 2026-12-21).
