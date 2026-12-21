@@ -654,11 +654,11 @@ arc 3 or 4.
    baseline beyond run-to-run noise; the owner judges the motion.
 
 ## v0.2.22 — Replanning and cancelling
-- Status: **IN PROGRESS**: a complete (registration from the plan; owner,
-  2026-12-21). b to e wait on `proposals/surveyor-overhaul.md`, for review:
-  its recommendation is to pause here, measure and fix the holes the
-  owner saw underground, and move the build and goal actor bookkeeping
-  into the Surveyor before b to e are built. Specified by the owner
+- Status: **PAUSED after a** (registration from the plan, complete; owner,
+  2026-12-21). Work is driven from `proposals/surveyor-overhaul.md`'s
+  stages (decided 2026-12-21), departing from this sequence: the trees
+  private to the Surveyor, one front door, invariants held by complete
+  transitions. b to e resume against the Surveyor's API once it is done. Specified by the owner
   2026-12-20 (lean, as v0.2.21; decisions on ranking, races and the
   install budget added 2026-12-20).
 - **The aim:** the plan registers what it wants and withdraws what it no

@@ -1,9 +1,12 @@
 # The Surveyor overhaul: the trees private, one front door, invariants held on every change
 
-Status: **for review** (drafted 2026-12-21 at the owner's request, after
-v0.2.22 a). Not yet placed in `versions.md`; placement is the first open
-question below. Authoritative design stays in `design/surveyor.md` and
-`design/terrain-states.md` until decisions here move there.
+Status: **decided, being built** (drafted 2026-12-21 at the owner's
+request, after v0.2.22 a; reviewed and agreed by the owner the same day).
+Work is driven from this proposal's stages, departing from `versions.md`'s
+sequence: v0.2.22 is paused after a, and b to e resume against the
+Surveyor's API once the overhaul is done. Authoritative design stays in
+`design/surveyor.md` and `design/terrain-states.md` until decisions here
+move there, stage by stage.
 
 ## Why now
 
@@ -214,8 +217,10 @@ the renderer's installs. Options:
   Surveyor's output side. Simpler, but it pulls frame-thread GPU state
   into the Surveyor, weakening the first two reasons.
 
-*Recommendation: A,* with the view as the GPU adapter: items, versions,
-uploads, held meshes, and translating samples from items to nodes.
+*Decided: A* (owner, 2026-12-21: one component decides, surrounded by
+passive ones, which simplifies the architecture), with RenderItems as the
+GPU adapter: items, versions, uploads, held meshes, and translating
+samples from items to nodes.
 
 ### The Surveyor's API
 
@@ -609,7 +614,7 @@ bookkeeping and build control, which stage 4 moves. Options:
   under the terrain. b–e built in `Terrain` first and moved in stage 4.
 - **C. Finish v0.2.22, then the overhaul before v0.2.23.**
 
-*Recommendation: A.* b–e add exactly the state that stage 4 moves (the
+*Decided: A* (owner, 2026-12-21). b–e add exactly the state that stage 4 moves (the
 replacement protocol, the install budget's controller), and the
 withdrawal rule ("withdraw what no current want needs") is the
 Surveyor's decision by (a) and (b). Stages 1–2 come first in any case, so
@@ -618,32 +623,26 @@ worker then runs under a Surveyor that already owns the boundary.
 
 ## Open questions
 
-- **Placement** (above).
-- **Who decides what is drawn:** A, B or C (Three layers, above).
-- **Item ids:** the GPU writes bare item ids into the seen samples
-  (v0.2.21 e's reuse delay). Whether the Surveyor maps items to nodes, or
-  the output side translates samples to nodes before passing them in.
-- **The 2D:** whether the quadtree moves with the octree in every stage,
-  or after it (it has no probes and fewer reactive paths).
-- **The Surveyor in `design/surveyor.md`** is the World's component for
-  the whole residency plan (chunks, Vicinities, membership). This
-  overhaul covers its terrain part; the rest stays as designed.
-- **Synchronous heights** (`heightAt` in planning): a goal actor's work,
-  or kept synchronous inside the Surveyor's turn while it is on one thread.
-- **What complete transitions cost** in a large plan, against today's
-  full walks, measured in stage 2.
-- **The replan score's terms and scales,** and whether planned work left
-  (refinement pending) adds to it or only time and movement do.
-- **Which indexes,** each with its predicate; whether "output out of date"
-  is one index or one per kind of output.
-- **Which published structures,** for whom: the output deltas, a
-  snapshot for tools and overlays, the item-to-node mapping the seen
-  samples need; which are handed over and which read in place (QSBR).
-- **How far typed handles go:** which of the state-dependent operations
-  take a handle (`UnmadeLeaf`, `MadeNode`, `HeldParent`) and which only
-  check their precondition.
-- **The tier of each invariant,** confirmed against the code in stage 2,
-  with the tests each removes.
+Settled in the stages, by measurement or by drawing up the details:
+
+- **Stage 2:** the tier of each invariant, confirmed against the code,
+  with the tests each removes; which secondary indexes, each with its
+  predicate, and whether "output out of date" is one index or one per
+  kind of output; how far typed handles go (`UnmadeLeaf`, `MadeNode`,
+  `HeldParent`); what complete transitions cost in a large plan, against
+  today's full walks.
+- **Stage 3:** the replan score's terms and scales, and whether planned
+  work left adds to it, tuned against how often today's rule plans on the
+  walk and `jump.json`.
+- **Stage 5:** which published structures, for whom (the output deltas, a
+  snapshot for tools and overlays, the item-to-node map), and which are
+  handed over and which read in place (QSBR).
+- **Synchronous heights** (`heightAt` in planning): kept synchronous while
+  the Surveyor's turn is on one thread; v0.2.30's question when it moves.
+
+**Scope:** the Surveyor of `design/surveyor.md` is the World's component
+for the whole residency plan (chunks, Vicinities, membership); this
+overhaul covers its terrain part, and the rest stays as designed.
 
 ## Decisions
 
@@ -688,6 +687,17 @@ worker then runs under a Surveyor that already owns the boundary.
   to their predicates); integration tests check the system's overall
   validity through the Surveyor's API, which performs the validation when
   asked, and never reach into the trees.
+- **2026-12-21 (owner): placement.** Now, departing from `versions.md`'s
+  sequence: v0.2.22 pauses after a; the overhaul's stages drive the work;
+  v0.2.22 b to e follow against the Surveyor's API.
+- **2026-12-21 (owner): the Surveyor decides what is drawn** (option A);
+  RenderItems applies and reports.
+- **2026-12-21 (owner): the terrain tree and the octree move together,**
+  in every stage, for the coupling between them (cube roots over column
+  roots; the 3D's bounds from the 2D's surface; the draw rule across
+  both).
+- **2026-12-21 (owner): item ids translated by RenderItems:** seen samples
+  reach the Surveyor naming nodes.
 - **2026-12-21 (owner): unrepresentable over permitted.** The type-system
   work aims at making invalid tree states unrepresentable, measured by
   tests removed or not added; ownership enforcement matters less, the

@@ -24,4 +24,4 @@ those win. Current behaviour is in the code and `releases.md`.
 Today:
 - `surveyor-overhaul.md`: the trees private to the Surveyor, one front door
   for signals, planning and outputs, and the terrain's invariants held on
-  every change (for review, 2026-12-21).
+  every change (decided 2026-12-21; being built, ahead of v0.2.22 b).
