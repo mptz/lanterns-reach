@@ -492,6 +492,12 @@ public:
     // before each choice.
     void installCompleted(BuildStats& stats);
     std::size_t requestsInFlight() const { return inFlight_.size(); }
+    // The mosaic's digest (versions.md v0.2.21 g; owner, 2026-12-20: a check
+    // on demand, never computed in play): every live node of both trees in
+    // box order (no ids, which depend on the order things were made), with
+    // its kind, box, intent, classification, surface and whether it is a
+    // leaf, an octant, meshed and drawn.
+    std::uint64_t mosaicDigest() const;
     // Called for each node as it is evicted (merged away, or with its root),
     // before its id is freed for reuse.
     using EvictVisitor = std::function<void(TerrainNodeId)>;

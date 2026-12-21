@@ -170,4 +170,16 @@ What still holds from them:
   `standing-far-field` differed by a turned camera (the mouse over the
   window on the owner's screen); run again, identical.
 - Release and Debug ctest 37/37, no warnings.
+- **g. Digests on demand** (`--digest-terrain`, logged at the run's end;
+  never computed in play): `Terrain::mosaicDigest` (every live node of both
+  trees in box order: kind, box, intent, classification, surface, leaf,
+  octant, meshed, drawn; no ids) and `TerrainView::meshDigest` (each live
+  node's meshes hashed as they're installed, with digesting on: a 3D node's
+  fine and coarse sub-cubes, a column node's slabs or surface).
+  `tools/terrain_baseline.sh` passes the flag and prints both, and now
+  takes an absolute path to the binary. Two runs on the HD 620: every
+  digest and capture identical, though `ocean-horizon`'s made-by tags
+  differ (sample2d 21 against 23, sample3d 13 against 11: the readback's
+  timing on a real GPU), so the made-by counts are no exact check there
+  and the digests are.
 

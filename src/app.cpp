@@ -372,7 +372,8 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
             const std::string& seed = worldSeed = sc.randomSeed ? ulid() : sc.seed;
             LOG_INFO(World, "terrain seed \"%s\"", seed.c_str());
             terrainView.emplace(seed, registry, 1, terrainRules);  // render item 0 is the chunk world's
-            if (opt.fixedClock) terrainView->setFixedRequestMs(40.0);  // about a cube request's mean (31 to 48 ms on the HD 620)
+            if (opt.fixedClock) terrainView->setFixedRequestMs(40.0);
+            if (opt.digestTerrain) terrainView->setDigesting(true);  // about a cube request's mean (31 to 48 ms on the HD 620)
             // Without camera.pos, a random start, standing on it, as ? does
             // (owner, 2026-12-05). Logged either way.
             if (!sc.cameraPosSet) {
@@ -779,6 +780,9 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
         }
         if (soak && !soak->report(renderer)) rc = 1;
         if (opt.checkSeen) seenRc = seenCheck.result(0, terrainView ? &*terrainView : nullptr);
+        if (opt.digestTerrain && terrainView)  // at the run's end (v0.2.21 g)
+            LOG_INFO(Engine, "terrain digest: mosaic %016llx meshes %016llx", static_cast<unsigned long long>(terrainView->mosaicDigest()),
+                     static_cast<unsigned long long>(terrainView->meshDigest()));
         if (opt.gpuReport) gpuReport();
         LOG_INFO(Engine, "telemetry: %u metrics, %.0f KiB; merging took %.1f us a frame on average", reg.size(),
                  static_cast<double>(reg.bytes()) / 1024.0, reg.window(metrics.mergeUs, telemetry::Window::Run).mean());

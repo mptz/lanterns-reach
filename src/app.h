@@ -22,6 +22,7 @@ struct RunOptions {
     bool checkQuads = false;      // --check-quads: the shaders' quad unpacking against the C++ (no frames)
     std::string fault;            // --inject-fault NAME: drive a built-in check's mistake (tests only)
     std::string dumpTelemetry;    // --dump-telemetry FILE: every metric as JSON at exit
+    bool digestTerrain = false;   // --digest-terrain: the terrain's mosaic and mesh digests logged at exit (v0.2.21 g)
 };
 
 // Runs the scenario; returns the exit code (non-zero on validation errors,

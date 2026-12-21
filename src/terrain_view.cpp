@@ -17,6 +17,7 @@
 #include "surface_mesh.h"
 #include "chunk_walk.h"
 #include "fatal.h"
+#include "hash.h"
 #include "cartographer/terra_toy.h"
 #include "log.h"
 #include "occupancy.h"
@@ -59,6 +60,7 @@ TerrainView::TerrainView(const std::string& seed, const BlockRegistry& registry,
                            installNodeMeshes(id, d.box(), std::move(m));
                        });
     terrain_.setEvictVisitor([this](TerrainNodeId id) {
+        meshHashes_.erase(id);
         eraseCubes(subCubes_, subCubeNodes_, id);
         eraseCubes(held_, heldNodes_, id);
         retireProbe(id);  // a probe standing for it (its held parent's octant probes went with eraseCubes)
@@ -80,6 +82,20 @@ void TerrainView::installNodeMeshes(TerrainNodeId id, const cartographer::NodeBo
         stats_.chunkQuads += m.chunkQuads;
     }
     stats_.subCubeMs += m.subCubeMs;
+    if (digesting_) {
+        std::uint64_t h = mix64(static_cast<std::uint64_t>(m.kind));
+        auto add = [&](const WorldMesh& w) {
+            h = mix64(h ^ static_cast<std::uint64_t>(w.cellLog2));
+            for (const auto* v : {&w.quads, &w.translucentQuads, &w.cutoutQuads, &w.surfaceVertices})
+                for (std::uint64_t q : *v) h = mix64(h ^ q);
+            for (std::uint32_t a : w.surfaceAppearances) h = mix64(h ^ a);
+            for (std::uint16_t i : w.surfaceIndices) h = mix64(h ^ i);
+        };
+        for (const WorldMesh& w : m.slabs) add(w);
+        for (const WorldMesh& w : m.fine) add(w);
+        for (const WorldMesh& w : m.coarse) add(w);
+        meshHashes_[id] = h;
+    }
     switch (m.kind) {
         case NodeMeshes::Kind::None: return;
         case NodeMeshes::Kind::Slabs: addItems(id, m.slabs); return;
@@ -1129,4 +1145,18 @@ std::optional<WorldPos> TerrainView::groundAlong(const WorldPos& from, const glm
         t = next;
         clear = c;
     }
+}
+
+std::uint64_t TerrainView::meshDigest() const {
+    std::vector<std::array<std::uint64_t, 6>> rows;
+    for (const auto& [id, h] : meshHashes_) {
+        const cartographer::NodeBox& b = terrain_.node(id).box;
+        rows.push_back({static_cast<std::uint64_t>(b.kind), static_cast<std::uint64_t>(b.log2Size), static_cast<std::uint64_t>(b.min.x),
+                        static_cast<std::uint64_t>(b.min.y), static_cast<std::uint64_t>(b.min.z), h});
+    }
+    std::sort(rows.begin(), rows.end());
+    std::uint64_t d = mix64(rows.size());
+    for (const auto& r : rows)
+        for (std::uint64_t v : r) d = mix64(d ^ v);
+    return d;
 }

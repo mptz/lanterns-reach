@@ -10,21 +10,29 @@
 # the sweep's credit and the timeouts made runs differ now and then, a whole
 # foreground at times. coast.json is left out: its water differed run to run.)
 #
-# usage: tools/terrain_baseline.sh OUT_DIR [beacon]
+# Each run also logs the terrain's digests (--digest-terrain: the mosaic's and
+# the meshes', versions.md v0.2.21 g), printed below with the chunks made, so
+# a change that moves nothing shows equal digests as well as equal pictures.
+#
+# usage: tools/terrain_baseline.sh OUT_DIR [beacon]   (beacon: relative to the
+# repository, or an absolute path)
 set -uo pipefail
 OUT="$1"
 BEACON="${2:-build-release/beacon}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+case "$BEACON" in /*) ;; *) BEACON="$ROOT/$BEACON" ;; esac
 mkdir -p "$OUT"
 for f in "$ROOT"/scenarios/terrain/baseline/*.json; do
     n="$(basename "$f" .json)"
     echo "== $n"
-    "$ROOT/$BEACON" --scenario "$f" --fixed-clock --capture "$OUT/$n.png" --dump-telemetry "$OUT/$n.tel" > "$OUT/$n.log" 2>&1 || echo "FAILED $n (see $OUT/$n.log)"
+    "$BEACON" --scenario "$f" --fixed-clock --digest-terrain --capture "$OUT/$n.png" --dump-telemetry "$OUT/$n.tel" > "$OUT/$n.log" 2>&1 || echo "FAILED $n (see $OUT/$n.log)"
 done
 python3 -I - "$OUT" <<'PY'
-import json, sys, glob, os
+import json, sys, glob, os, re
 for t in sorted(glob.glob(sys.argv[1] + "/*.tel")):
     m = {x["name"]: x for x in json.load(open(t))["metrics"]}
     made = {k.split(".")[-1]: int(m[k].get("total", m[k].get("value", 0))) for k in m if k.startswith("terrain.made_by.")}
     print("%-20s made %s 3D items drawn at the end %s" % (os.path.basename(t)[:-4], made, m.get("render.drawn.items_3d", {}).get("value")))
+    d = re.search(r"terrain digest: (mosaic \S+ meshes \S+)", open(t[:-4] + ".log", errors="replace").read())
+    print("%-20s %s" % ("", d.group(1) if d else "no digest"))
 PY

@@ -175,6 +175,12 @@ public:
     // Terrain::takeMadeWaits, for the telemetry.
     std::vector<std::uint64_t> takeMadeWaits() { return terrain_.takeMadeWaits(); }
     const Surveyor& surveyor() const { return surveyor_; }
+    // Digests of the terrain (versions.md v0.2.21 g): the mosaic's
+    // (Terrain::mosaicDigest) and the meshes' (each live node's meshes as
+    // installed, in box order; needs setDigesting before anything is made).
+    void setDigesting(bool on) { digesting_ = on; }
+    std::uint64_t mosaicDigest() const { return terrain_.mosaicDigest(); }
+    std::uint64_t meshDigest() const;
     // Makes one drawable leaf now, with no budget, and returns the meshes
     // made (tests and timing tools; Terrain::makeLeaf).
     std::vector<Upload> makeLeaf(TerrainNodeId leaf) {
@@ -367,6 +373,12 @@ private:
     // The install half of meshing a node (versions.md v0.2.21 c): its items,
     // fine, coarse or probes, held and seen; the pure half is meshTerrainNode.
     NodeMeshInputs meshInputs() const;
+    // Mesh digests (versions.md v0.2.21 g; a check on demand, never in play):
+    // with digesting on, each node's meshes are hashed as they're installed
+    // (a 3D node's fine and coarse sub-cubes, a column node's slabs), kept by
+    // node and dropped with it.
+    std::map<TerrainNodeId, std::uint64_t> meshHashes_;
+    bool digesting_ = false;
     void installNodeMeshes(TerrainNodeId id, const cartographer::NodeBox& box, NodeMeshes&& m);
     void retire(std::uint32_t item);
     // Water boxes (TerrainNode::waterBox) meshed where the tree has them,

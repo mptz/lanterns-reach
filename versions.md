@@ -547,7 +547,7 @@ arc 3 or 4.
 - Status: **IN PROGRESS**: a to f built (GoalSource; requests as goal
   actors, one chain at a time; the mesher split; install from the
   in-flight list; generations, item ids by a reuse delay; the inline
-  executor); g (digests) and h (the walk by frame) to come.
+  executor), g (digests on demand); h (the walk by frame) to come.
   From `attic/goals-for-worldgen.md`, planned lean: expected to change in
   contact with the code.
 - **The aim:** today's terrain requests become goal actors with the

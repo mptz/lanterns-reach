@@ -2,7 +2,10 @@
 
 #include "terrain_tree.h"
 
+#include "hash.h"
+
 #include <algorithm>
+#include <cstring>
 #include <cstdio>
 #include <chrono>
 #include <cmath>
@@ -1321,3 +1324,28 @@ std::size_t Terrain::bytes() const {
     return b;
 }
 
+
+std::uint64_t Terrain::mosaicDigest() const {
+    std::vector<std::array<std::uint64_t, 6>> rows;
+    auto bits = [](double v) {
+        std::uint64_t u;
+        std::memcpy(&u, &v, sizeof u);
+        return u;
+    };
+    for (const TerrainNode& n : nodes_) {
+        if (!n.live) continue;
+        const std::uint64_t flags = (n.box.kind == NodeKind::Cube ? 1u : 0u) | (n.classified ? 2u : 0u) | (n.proven ? 4u : 0u) |
+                                    (n.meshed ? 8u : 0u) | (n.drawn ? 16u : 0u) | (n.isLeaf() ? 32u : 0u) |
+                                    (n.octant ? 64u : 0u) | (n.eager ? 128u : 0u) | (n.alwaysFine ? 256u : 0u) |
+                                    (static_cast<std::uint64_t>(n.detail) << 16) | (static_cast<std::uint64_t>(n.content) << 24) |
+                                    (static_cast<std::uint64_t>(n.box.log2Size) << 32) | (static_cast<std::uint64_t>(n.octantIndex) << 40);
+        rows.push_back({static_cast<std::uint64_t>(n.box.kind), static_cast<std::uint64_t>(n.box.log2Size),
+                        static_cast<std::uint64_t>(n.box.min.x), static_cast<std::uint64_t>(n.box.min.y),
+                        static_cast<std::uint64_t>(n.box.min.z), mix64(flags ^ mix64(bits(n.surface.low) ^ mix64(bits(n.surface.high))))});
+    }
+    std::sort(rows.begin(), rows.end());
+    std::uint64_t h = mix64(rows.size());
+    for (const auto& r : rows)
+        for (std::uint64_t v : r) h = mix64(h ^ v);
+    return h;
+}
