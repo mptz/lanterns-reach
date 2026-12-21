@@ -51,6 +51,12 @@ relationship now rather than in arc 4.
   into; a held parent drawn until its children are) is kept after every
   change to the trees, whether a planning pass made it or a reaction did
   (an install, a release, a report, an expiry), not only at the next plan.
+- **(d) Correctness by construction** (owner, 2026-12-21). The trees' API,
+  though it carries no intent, does most of the enforcing: every mutation
+  takes the trees from one valid state to another, so the Surveyor can
+  concentrate on intent. Invariants are held by the types and the shape of
+  the API, not only checked by tests, since concurrency is coming. The C++
+  type system is welcome where its runtime cost is negligible.
 
 ## Today
 
@@ -157,15 +163,16 @@ coverage exists at runtime in any form.
 
 | Layer | Owns | Doesn't |
 |---|---|---|
-| **The trees** (`Terrain` today, renamed: `TerrainTrees`?) | The quadtree and octree: nodes, sibling sets, octant nodes, generations; per-node state as plain fields grouped by owner (shape and intent; made state; output state) | Plan, build, keep wants, call the Cartographer, call back into anything |
-| **The Surveyor** | The trees; the plan; the wants (signals, expiry); goal actors' registration, marks, install and drops; probes and coverage; the sweep's credit and the budgets; the outputs; its own threading | Meshes' GPU side, items, uploads |
+| **The trees** (`Terrain` today, renamed: `TerrainTrees`?) | The quadtree and octree: nodes, sibling sets, octant nodes, generations; per-node state grouped by owner (shape and intent; made state; output state); **the invariants**: every mutation is a transition from one valid state to another, and what an invariant implies (a probe owed, a parent held) is derived state the trees keep | Plan, build, keep wants, call the Cartographer, call back into anything |
+| **The Surveyor** | The trees; intent (the plan: what is wanted, at what detail, how eagerly); the wants (signals, expiry); goal actors' registration, marks, install and drops; the sweep's credit and the budgets; the outputs; its own threading | Meshes' GPU side, items, uploads; keeping invariants by hand |
 | **The view** (`TerrainView` today; the output side) | Render items, versions, uploads, held meshes off the GPU, the draw flags as they reach the renderer | Change the trees or the wants; decide what is made or drawn |
 
 The owners in `design/terrain-states.md` ("no field has two writers")
 stay: the Surveyor owns shape and intent, a node's maker owns its made
 state, the output side owns meshes. What changes is that every write goes
-through the Surveyor, which is the one place that knows when an invariant
-needs re-establishing.
+through the Surveyor's turn, and every write to the trees is a transition
+the trees check and complete: the Surveyor says what it wants, the trees
+make the consequences hold.
 
 ### The Surveyor's API
 
@@ -211,41 +218,79 @@ choice). What the boundary needs from the start:
   rules through the view, unsynchronized) are copied into the goal actor
   at registration.
 
-### Invariants on every change (c)
+### Invariants on every change (c), held by the trees (d)
 
 **Make before break.** Nothing that covers part of the view is removed
 until what replaces it is drawn. A probe is retired when its node's meshes
 are drawn, or when what is behind it is covered; an upgrade's parent is
 hidden per octant only when that octant's child is drawn or covered by a
-probe that is drawn. This needs the output side's feedback (drawn, by
-item) to reach the Surveyor, which (b) provides.
+probe that is drawn. In the trees this is a transition rule, not a policy
+the Surveyor remembers: the only transition that ends a probe is the one
+that records its replacement drawn.
 
-**A coverage invariant, stated and checked.** Proposed for
+**A coverage invariant, stated.** Proposed for
 `design/terrain-states.md`: within the 3D's reach, every point the plan
 wants shown is covered by a drawn mesh, a drawn probe, a node known empty
 (air or water, drawn as nothing or as a water box), or the 2D where the 2D
-is shown. Its check walks the leaves: no wanted unmade leaf that the
-viewer can see into (beside a made non-solid node, or within the near
-rungs) lacks a drawn probe or a drawn ancestor.
+is shown. Today's frontier rule (a probe for an unmade leaf beside a made
+non-solid node) becomes one case of it.
 
-**Re-established incrementally, after every change.** Each Surveyor
-operation that changes the trees (split, merge, release, install, a
-report that changes what is drawn, an expiry that drops a want) marks the
-nodes it touched and their face neighbours dirty. The end of each
-Surveyor turn re-evaluates the rules for the dirty set only: probe wants,
-held probes, the swap's wants. The plan does the same for what it
-changed. So the rule that today runs on a cadence runs on exactly the
-nodes whose inputs changed, every turn, whatever changed them.
+**Derived state, kept by the trees.** What an invariant implies is state
+the trees maintain as part of the transition that changes its inputs: a
+leaf *owes a probe* (it is unmade, wanted, and something beside it lets
+the viewer see into it); a parent *is held* (some child that should
+replace it isn't drawn). Installing a node made empty makes the leaves
+behind it owe probes in the same transition; the output side shows a probe
+box for every leaf that owes one and has none drawn. The rule that today
+runs on a cadence becomes a consequence of each change, whoever made it.
+
+**Local invariants at once, neighbourhood invariants at commit.** An
+invariant of one node (drawn ⇒ installed ⇒ meshed ⇒ classified; a split
+node isn't chunk-sized; eager ⇒ wanted) is checked and completed inside
+the operation. One that spans neighbours (coverage, the probe owed, a
+held parent's octants) is completed when the edit it belongs to commits,
+over the nodes the edit touched and their face neighbours (the dirty
+set). Between the operations of one edit those may lag; no reader outside
+the edit can see that state (below).
 
 **The rules widened where they leave holes,** each measured first: a
 probe judged against the column surface under the leaf's own footprint,
 not the coarsest node containing it; held probes kept in step with their
 children's wants; a probe for an eager leaf not yet made.
 
-**Checked where it can be.** The coverage check runs after every turn in
-the terrain tests (as `validate` does) and, cheaply, in Debug builds; a
-telemetry count of uncovered leaves per frame makes holes measurable
-without capturing frames (and without the GPU).
+**Checked as a backstop.** The full `validate` and a coverage walk run
+after every edit in the terrain tests and in Debug builds; a telemetry
+count of uncovered leaves per frame makes holes measurable without
+capturing frames (and without the GPU). These check that the construction
+works; they aren't what keeps the invariants.
+
+### Correctness by construction
+
+The mechanisms, each with its runtime cost. All are standard C++ and
+compile to what a hand-written check would, or to nothing.
+
+| Mechanism | What it guarantees | Cost |
+|---|---|---|
+| **An edit, the only way to mutate** (`TreeEdit`, made only from the Surveyor's turn; the trees' mutators are its members) | No mutation outside an edit; an edit always ends by committing (its destructor commits, so an early return or an exception can't leave a half-done change) | The dirty set (a few node ids per operation) and its walk at commit |
+| **One edit at a time** (the edit holds the trees exclusively: a move-only token, and in Debug an owner flag) | One writer by construction, before and after threads | None in Release (the token is an empty object passed by reference) |
+| **Readers take a committed view** (`TreesRead`, a const view made only between edits) | No reader sees a state mid-edit; with threads, readers get a published snapshot or a read lock, never the live edit | None single-threaded; a snapshot or lock with threads, which the Surveyor's design needs anyway |
+| **Passkeys per owner** (as `GoalTurn` and `ClientTurn` are today): `ShapeKey` for the Surveyor's intent, `MakerKey` for installing results, `OutputKey` for the renderer's reports | "No field has two writers" by type: a field group's setters take its owner's key, and only that owner can make it | None (empty types) |
+| **Transitions as operations, not field setters** (`split`, `merge`, `install`, `reportDrawn`, `retire`; no public `setProbeWanted` or `meshed = false`) | Each operation checks its preconditions and completes its local postconditions; fields are read-only outside the trees | The checks that exist today as `FATAL_UNLESS`, moved into the operations |
+| **Strong, generation-checked ids** (`NodeRef`, `SetRef`, as v0.2.21 e made them; distinct types for column and cube nodes, and for items) | A stored id can't name a freed or reused node unnoticed; a column id can't be passed where a cube id is meant | A generation compare at use (already paid) |
+| **Typed results for state-dependent calls** (a lookup returns `std::optional<UnmadeLeaf>`, a thin handle, and `install` takes one) | An operation that needs a state can only be called with a handle proving it, checked once where the handle is made | A reference and an id; the check once, at the lookup |
+| **Derived state updated inside the trees** (probe owed, held) | The Surveyor can't forget to recompute it | Proportional to the dirty set, against today's full walks per mark |
+
+What the types can't hold, the edit's commit does (the neighbourhood
+invariants), and what the commit can't cheaply prove the backstop checks
+catch in tests and Debug.
+
+**Concurrency.** The edit is the unit of change and the committed view the
+unit of reading, so the threading questions become where edits run and how
+views are published, both the Surveyor's: in arc 3 an edit runs on the
+frame thread and readers read the live trees between edits; with workers,
+goal actors' turns never hold an edit (they publish results, and the
+Surveyor's next edit installs them), and readers on other threads take a
+published view.
 
 ### What moves where
 
@@ -271,11 +316,14 @@ measurements recorded, so the overhaul can pause between any two.
    `underground`, the walk and `jump.json`. The coverage invariant written
    into `design/terrain-states.md` and checked in the terrain tests.
    Expected to fail where holes are seen; failures listed.
-2. **Make before break, and the probe rule on every change,** inside
-   today's structure: probes retired on drawn, not installed; held probes
-   kept in step; the frontier rule rerun on releases, column installs and
-   draw changes. Claim: the uncovered count falls to zero after the first
-   frames on all three scenarios (or each remaining case explained).
+2. **The edit and the transitions,** around today's `Terrain`: mutation
+   only through an edit that commits; owner passkeys on the field groups;
+   operations in place of field setters; the probe owed and the held
+   parent as derived state, completed at commit; make before break as a
+   transition rule. Claim: the uncovered count falls to zero after the
+   first frames on all three scenarios (or each remaining case explained),
+   and `validate` and the coverage walk pass after every edit in the
+   terrain tests.
 3. **One front door.** Signals, budgets, the clock and the renderer's
    feedback go through the Surveyor; the view stops calling `Terrain`'s
    mutators; the view's replan cadence moves in. The Surveyor owns the
@@ -291,9 +339,11 @@ measurements recorded, so the overhaul can pause between any two.
    Surveyor's turn; rules copied into goal actors. Claim: identical
    behaviour, and the Surveyor's step makes no call into the view.
 
-Stages 1 and 2 fix what was seen and need no restructuring. Stages 3 to 5
-are the restructuring; each is a refactor with an identical-behaviour
-claim, checked by the digests and captures on the HD 620.
+Stages 1 and 2 fix what was seen and put the invariants into the trees'
+API before anything moves, so the later stages move code that already
+can't break them. Stages 3 to 5 are the restructuring; each is a refactor
+with an identical-behaviour claim, checked by the digests and captures on
+the HD 620.
 
 ## Placement against the roadmap
 
@@ -339,7 +389,17 @@ worker then runs under a Surveyor that already owns the boundary.
   or kept synchronous inside the Surveyor's turn while it is on one thread.
 - **What the dirty set costs** against today's full walks, measured in
   stage 2.
+- **How far typed handles go:** which state-dependent operations take a
+  handle (`UnmadeLeaf`, `MadeNode`, `HeldParent`) and which only check
+  their precondition, where handles would multiply types without catching
+  a real mistake.
+- **Which invariants are local and which need the commit:** a list per
+  invariant in `design/terrain-states.md`, drawn up in stage 2.
 
 ## Decisions
 
-(None yet.)
+- **2026-12-21 (owner): correctness by construction.** The trees' API
+  enforces the invariants: every mutation goes from one valid state to
+  another, so the Surveyor focuses on intent; the type system is used
+  where its runtime cost is negligible. Recorded as goal (d), with the
+  mechanisms above; the API's details are still for review.
