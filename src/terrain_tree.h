@@ -259,6 +259,9 @@ struct TerrainRequest final : GoalActor {
     cartographer::Request q;
     std::vector<bool> atRung;  // per node made, in order: meshed as a draw node (TerrainNode::atRungSize)
     bool sweep = false;        // made toward only the sweep's wanted (charged to its credit)
+    // Ranked when pulled by its distance from the focus (v0.2.22 a): the box
+    // of the nearest wanted node it leads to (the 2D's in plan).
+    cartographer::NodeBox rankBox;
     // Its data, readable once Completed.
     std::vector<cartographer::NodeData> data;
     std::vector<NodeMeshes> meshes;
@@ -492,6 +495,8 @@ public:
     // before each choice.
     void installCompleted(BuildStats& stats);
     std::size_t requestsInFlight() const { return inFlight_.size(); }
+    // Whether a goal actor in flight is making the node (v0.2.22 a).
+    bool beingMade(TerrainNodeId id) const { return makerOf(id).valid(); }
     // The mosaic's digest (versions.md v0.2.21 g; owner, 2026-12-20: a check
     // on demand, never computed in play): every live node of both trees in
     // box order (no ids, which depend on the order things were made), with
@@ -548,32 +553,51 @@ private:
     // again (a Node request for its Brick; v0.2.16 b4: merged back to its
     // draw size, or a downgrade's replacement while its children retire);
     // `mask` of a node's children (the node made, or being made).
-    SlabHandle registerRoot(TerrainNodeId id, SlabHandle dep);
-    SlabHandle registerMesh(TerrainNodeId id);
-    SlabHandle registerChildren(TerrainNodeId id, std::uint32_t mask, SlabHandle dep);
-    SlabHandle registerRequest(TerrainRequest::Kind kind, TerrainNodeId target, SlabHandle dep);
+    // Each with its class (Rank) and the box it is ranked by.
+    SlabHandle registerRoot(TerrainNodeId id, SlabHandle dep, GoalPriority rank, const cartographer::NodeBox& rankBox);
+    SlabHandle registerMesh(TerrainNodeId id, GoalPriority rank);
+    SlabHandle registerChildren(TerrainNodeId id, std::uint32_t mask, SlabHandle dep, GoalPriority rank,
+                                const cartographer::NodeBox& rankBox);
+    SlabHandle registerRequest(TerrainRequest::Kind kind, TerrainNodeId target, SlabHandle dep, GoalPriority rank,
+                               const cartographer::NodeBox& rankBox);
+    // The classes goal actors are pulled by (v0.2.22 a, owner 2026-12-20),
+    // highest first; within one, the nearest. A dependency ranks as its
+    // dependents (GoalSource: no inversion).
+    struct Rank {
+        static constexpr GoalPriority k2D = 3;      // every column request
+        static constexpr GoalPriority kEager = 2;   // the Surveyor's must-load
+        static constexpr GoalPriority kSignal = 1;  // samples, probes, swaps, a downgrade's replacement
+        static constexpr GoalPriority kSweep = 0;
+    };
+    double rankCost(const TerrainRequest& g) const;
     // The goal actor making a node, if one is in flight.
     SlabHandle makerOf(TerrainNodeId id) const;
-    // Runs one runnable goal actor (the inline executor); false if none.
-    bool runOne(BuildStats& stats);
+    // Runs the best runnable goal actor (the inline executor), a cube
+    // request only if `cube` allows; false if none is runnable (or allowed).
+    bool runOne(BuildStats& stats, bool cube = true);
     // A completed result installed, or dropped if its target changed or went.
     void installResult(TerrainRequest& g, BuildStats& stats);
     void dropResult(TerrainRequest& g, BuildStats& stats);
     void unmark(const TerrainRequest& g);
     void deliver(TerrainNodeId id, cartographer::NodeData& d, NodeMeshes&& m);  // to the view (or the visitor)
     bool lastRunSweep_ = false;  // the last goal actor run was the sweep's
+    bool lastRunCube_ = false;   // and a cube request (the 3D's share)
     void retireSettled();
     void install(TerrainNodeId c, cartographer::NodeData& d, NodeMeshes&& m, std::shared_ptr<const occupancy::Grid> occ,
                  BuildStats& stats);
     void discard(TerrainNodeId chunk);  // a retiring chunk back to a box
-    // One step of each kind; false if there was nothing to do.
-    bool step2D(BuildStats& stats);
-    bool step3D(BuildStats& stats);
-    // One request toward a leaf: its topmost unmade ancestor, or the next
-    // sibling set down, masked to the children leading to it or to `wanted`.
-    // A seen node is made by a request of its own (a Brick despite its
-    // certainty), never as part of its siblings'.
-    void makeToward(TerrainNodeId leaf, const std::vector<TerrainNodeId>& wanted, BuildStats& stats);
+    // The registration pass (v0.2.22 a): everything the plan and the
+    // signals want that has no goal actor yet is registered, the 2D's and
+    // then the 3D's. True if it registered (or reinstalled) anything.
+    bool registerWanted(BuildStats& stats);
+    bool plan2D();
+    bool plan3D(BuildStats& stats);
+    // The chain toward a leaf, registered at once: its topmost unmade
+    // ancestor's request, then each sibling set down, masked to the children
+    // leading to it or to `wanted`, attaching to the goal actors already
+    // making a node on the way. Stops (for a later pass) at a set already
+    // in flight without the child it needs. True if it registered anything.
+    bool makeToward(TerrainNodeId leaf, const std::vector<TerrainNodeId>& wanted, GoalPriority rank);
 
     // The surface's exact extremes (v0.2.15 step i): from chunk-sized nodes
     // sampled at full detail, per footprint, level ℓ holding 2^(6 + ℓ)

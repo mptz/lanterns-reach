@@ -212,3 +212,45 @@ What still holds from them:
   (`underground`'s 63 nodes and 384 items, the made-by shifts) accepted as
   sequencing changes at rough parity; the stored captures against
   `baseline/captures-1` go to the arc's headless check.
+
+## v0.2.22: replanning and cancelling (in progress)
+- **a. Registration from the plan:** `step2D` and `step3D`'s pick-one
+  replaced by a registration pass (`Terrain::registerWanted`: `plan2D`,
+  `plan3D`), at the start of each build call and again whenever nothing
+  allowed is runnable (installs lead to more). Every wanted 2D root and set
+  and every wanted 3D leaf with no goal actor gets its chain, attaching to
+  links already out (`makerOf`); a chain whose set is already in flight
+  without its child waits (replacement is b's). Classes as GoalPriority
+  (`Terrain::Rank`: 2D, eager, signals and swaps, sweep); within one, the
+  pull's cost is the distance to `rankBox`, the nearest wanted node a link
+  leads to, updated when a nearer leaf attaches, so the nearest chain still
+  runs mostly to its end first. The 3D's share (`budget3DMs`) is a filter
+  on the pull (`GoalSource::pull`'s `eligible`). The sweep unchanged: one
+  chain a pass, only when nothing else is wanted and its credit isn't
+  owing. `Terrain::beingMade` for tests. New test: two chunks wanted at
+  once each get a chain in the same build, the nearer run first.
+- **Checked on the HD 620** (`tools/terrain_baseline.sh` against v0.2.21's
+  g runs): four captures identical, `ocean-horizon` differing faintly under
+  the water (8/255, the scenario whose made-by counts already vary with the
+  readback). Every digest differs (the order of making changed, and the
+  runs aren't settled at frame 1,200). Made-by and 3D items drawn at the
+  end:
+
+  | Scenario | sample2d | sample3d | sweep | 3D items | Cube requests |
+  |---|---|---|---|---|---|
+  | ocean-horizon | 21 → 24 | 13 → 12 | 70 → 68 | 124 → 116 | |
+  | standing-far-field | 16 → 22 | 18 → 15 | 86 → 89 | 205 → 220 | |
+  | standing-ground-3d | 17 → 24 | 19 → 18 | 102 → 107 | 196 → 222 | |
+  | standing-mountains | 36 → 45 | 21 → 21 | 98 → 99 | 257 → 315 | |
+  | underground | 5 → 3 | 0 → 0 | 7 → 7 | 384 → 384 | 77 → 89 |
+
+  Eager and probe counts unchanged (underground's 63 probes). No node
+  installed that its plan no longer wants (underground: 423 installs).
+- **A probe's one-frame gap, found, not caused, by a:** the owner saw sky
+  in underground between a black probe's removal and its terrain's install.
+  `sweepProbes` retires a made node's probe once its meshes are on the GPU,
+  but the node is drawn an update later, so for a frame neither covers it.
+  The same in v0.2.21 on `--fixed-clock` (underground: 70 probes retired
+  this way, 66 of their nodes drawn one update later, in both); a changes
+  only the order, so where the gaps fall.
+- Release and Debug ctest 37/37, no warnings.

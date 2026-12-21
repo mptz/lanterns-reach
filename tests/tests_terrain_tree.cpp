@@ -1528,6 +1528,80 @@ void testSignals() {
                 static_cast<long long>(y), static_cast<long long>(z), checked);
 }
 
+// Registration from the plan (v0.2.22 a): two chunks wanted at once each get
+// a chain in the same build, before either runs; the nearer one's runs first
+// (the class, then the distance, ranked at the pull), and both are made,
+// tagged by their request.
+void testRegisteredAtOnce() {
+    SurveyorRules rules;
+    rules.rungRadius = 96.0;
+    TerrainView view("signal test", registry(), 1, rules);
+    const WorldPos vp = groundViewpoint("signal test");
+    for (int i = 0; i < 20 && !view.settled(); ++i) (void)view.update(vp);
+    Terrain& t = const_cast<Terrain&>(view.terrain());
+    CHECK(view.settled() && t.requestsInFlight() == 0);
+    // The leaf holding a point, among the cube trees.
+    auto leafAt = [&](std::int64_t x, std::int64_t y, std::int64_t z) {
+        for (TerrainNodeId r : t.cubeRoots()) {
+            TerrainNodeId n = r;
+            auto holds = [&](TerrainNodeId id) {
+                const auto& b = t.node(id).box;
+                const std::int64_t s = std::int64_t{1} << b.log2Size;
+                return x >= b.min.x && x < b.min.x + s && y >= b.min.y && y < b.min.y + s && z >= b.min.z && z < b.min.z + s;
+            };
+            if (!holds(n)) continue;
+            while (!t.node(n).isLeaf())
+                for (TerrainNodeId c : t.siblings(t.node(n).children).nodes)
+                    if (holds(c)) {
+                        n = c;
+                        break;
+                    }
+            return n;
+        }
+        return kNoTerrainNode;
+    };
+    auto chunkOf = [](double v) { return static_cast<std::int64_t>(std::floor(v / 64.0)) * 64; };
+    const std::int64_t cx = chunkOf(vp.x), cy = chunkOf(vp.y), cz = chunkOf(vp.z);
+    // Unmade chunks wanted made: the nearest and the farthest found.
+    std::vector<std::pair<double, std::array<std::int64_t, 3>>> found;
+    for (int dz = -3; dz <= 3; ++dz)
+        for (int dy = -10; dy <= 10; ++dy)
+            for (int dx = -10; dx <= 10; ++dx) {
+                const std::array<std::int64_t, 3> c{cx + 64 * dx, cy + 64 * dy, cz + 64 * dz};
+                const PlannedAt l = t.plannedAt(c[0] + 32, c[1] + 32, c[2] + 32);
+                if (l.answer == PlannedAnswer::Pending && l.box.log2Size == cartographer::kChunkLog2)
+                    found.push_back({std::hypot(dx, dy, dz), c});
+            }
+    std::sort(found.begin(), found.end());
+    CHECK(found.size() >= 2);
+    if (found.size() < 2) return;
+    const std::optional<std::array<std::int64_t, 3>> nearC = found.front().second, farC = found.back().second;
+    const TerrainNodeId nearL = leafAt((*nearC)[0] + 32, (*nearC)[1] + 32, (*nearC)[2] + 32);
+    const TerrainNodeId farL = leafAt((*farC)[0] + 32, (*farC)[1] + 32, (*farC)[2] + 32);
+    CHECK(nearL != kNoTerrainNode && farL != kNoTerrainNode && nearL != farL);
+    CHECK(t.request((*farC)[0], (*farC)[1], (*farC)[2], Why::Sample3D, 0.0));
+    CHECK(t.request((*nearC)[0], (*nearC)[1], (*nearC)[2], Why::Sample3D, 0.0));
+    const int before = t.madeBy()[static_cast<std::size_t>(Why::Sample3D)];
+    // One request's budget: both chains registered, one link run.
+    t.setFixedRequestMs(1.0);
+    const BuildStats one = t.build(0.5);
+    CHECK(one.requests == 1);
+    CHECK(t.beingMade(farL));  // the far chain is out, untouched
+    CHECK(t.node(nearL).classified || t.beingMade(nearL));
+    // (Had the far chain run first, a one-link chain would be made, or a
+    // longer one's top made in place of the near one's.)
+    const std::size_t out = t.requestsInFlight();
+    CHECK(t.validate().empty());
+    // The rest within no budget: both made, by their request.
+    const BuildStats rest = t.build();
+    CHECK(t.node(nearL).classified && t.node(farL).classified && t.requestsInFlight() == 0);
+    CHECK(t.madeBy()[static_cast<std::size_t>(Why::Sample3D)] == before + 2);
+    CHECK(t.madeBy()[static_cast<std::size_t>(Why::Untagged)] == 0);
+    CHECK(t.validate().empty());
+    std::printf("  registered at once: two wanted chunks, %zu goal actors out after one request, %d more to make both\n", out,
+                rest.requests);
+}
+
 // The request cap (the transition audit, v0.2.16 j): every unmade draw leaf
 // of a plan asked for at once, at most kMaxRequests are taken; then all left
 // to expire.
@@ -4535,6 +4609,7 @@ void runTerrainTreeTests() {
     testGroundAlong();
     testBelow2D();
     testSignals();
+    testRegisteredAtOnce();
     testRequestCap();
     testSweep();
     testSweepWalk();

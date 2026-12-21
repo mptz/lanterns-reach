@@ -839,7 +839,8 @@ SlabHandle Terrain::makerOf(TerrainNodeId id) const {
     return {};
 }
 
-SlabHandle Terrain::registerRequest(TerrainRequest::Kind kind, TerrainNodeId target, SlabHandle dep) {
+SlabHandle Terrain::registerRequest(TerrainRequest::Kind kind, TerrainNodeId target, SlabHandle dep, GoalPriority rank,
+                                    const NodeBox& rankBox) {
     const SlabHandle h = requestGoals_.emplace();
     TerrainRequest& g = requestGoals_.get(h);
     g.self = h;
@@ -847,17 +848,21 @@ SlabHandle Terrain::registerRequest(TerrainRequest::Kind kind, TerrainNodeId tar
     g.kind = kind;
     g.target = ref(target);
     g.sweep = sweepStep_;
+    g.rankBox = rankBox;
     ClientTurn turn;
     GoalActor* deps[] = {dep.valid() ? &requestGoals_.get(dep) : nullptr};
-    goals_.registerGoal(turn, g, std::span<GoalActor* const>(deps, dep.valid() ? 1 : 0), 0);
+    goals_.registerGoal(turn, g, std::span<GoalActor* const>(deps, dep.valid() ? 1 : 0), rank);
     inFlight_.push_back(h);
     return h;
 }
 
-SlabHandle Terrain::registerRoot(TerrainNodeId id, SlabHandle dep) {
+SlabHandle Terrain::registerRoot(TerrainNodeId id, SlabHandle dep, GoalPriority rank, const NodeBox& rankBox) {
     TerrainNode& n = nodes_[id];
     FATAL_UNLESS(n.isRoot() && !n.classified && !n.inFlight.valid(), "a root registered made, or twice");
-    const SlabHandle h = registerRequest(TerrainRequest::Kind::Root, id, dep);
+    // Every column request is the 2D's, whatever it leads to.
+    if (n.box.kind == NodeKind::Column) rank = Rank::k2D;
+    const SlabHandle h = registerRequest(TerrainRequest::Kind::Root, id, dep, rank,
+                                         n.box.kind == NodeKind::Column ? n.box : rankBox);
     TerrainRequest& g = requestGoals_.get(h);
     g.q = Request{Dimension::Terra, n.box};
     // A root drawn whole (unsplit, at its rung's size: octree, unified nodes) is
@@ -868,11 +873,11 @@ SlabHandle Terrain::registerRoot(TerrainNodeId id, SlabHandle dep) {
     return h;
 }
 
-SlabHandle Terrain::registerMesh(TerrainNodeId id) {
+SlabHandle Terrain::registerMesh(TerrainNodeId id, GoalPriority rank) {
     TerrainNode& n = nodes_[id];
     FATAL_UNLESS(n.classified && n.atRungSize() && !n.meshed && !n.inFlight.valid(),
                  "meshing a node not classified at its rung's size, meshed, or already in flight");
-    const SlabHandle h = registerRequest(TerrainRequest::Kind::Mesh, id, {});
+    const SlabHandle h = registerRequest(TerrainRequest::Kind::Mesh, id, {}, rank, n.box);
     TerrainRequest& g = requestGoals_.get(h);
     g.q = Request{Dimension::Terra, n.box, Produce::Node};
     g.q.coarseBricks = isCoarse(n.detail);
@@ -881,12 +886,14 @@ SlabHandle Terrain::registerMesh(TerrainNodeId id) {
     return h;
 }
 
-SlabHandle Terrain::registerChildren(TerrainNodeId id, std::uint32_t mask, SlabHandle dep) {
+SlabHandle Terrain::registerChildren(TerrainNodeId id, std::uint32_t mask, SlabHandle dep, GoalPriority rank,
+                                     const NodeBox& rankBox) {
     const TerrainNode& n = nodes_[id];
     FATAL_UNLESS((n.classified ? !n.certain() : dep.valid()) && !n.isLeaf(),
                  "making the children of a node not made (or being made), certain or without them");
     FATAL_UNLESS(!sets_[n.children].inFlight.valid(), "a sibling set registered twice");
-    const SlabHandle h = registerRequest(TerrainRequest::Kind::Children, id, dep);
+    if (n.box.kind == NodeKind::Column) rank = Rank::k2D;
+    const SlabHandle h = registerRequest(TerrainRequest::Kind::Children, id, dep, rank, rankBox);
     TerrainRequest& g = requestGoals_.get(h);
     g.q = Request{Dimension::Terra, n.box, Produce::Children};
     g.q.childMask = mask;
@@ -906,9 +913,17 @@ SlabHandle Terrain::registerChildren(TerrainNodeId id, std::uint32_t mask, SlabH
     return h;
 }
 
-bool Terrain::runOne(BuildStats& stats) {
-    // One chain at a time (v0.2.21): at most one runnable, so no ranking.
-    GoalActor* a = goals_.pull([](const GoalActor&) { return 0.0; });
+double Terrain::rankCost(const TerrainRequest& g) const {
+    return boxDistance(focus_, g.rankBox, g.rankBox.kind == NodeKind::Column);
+}
+
+bool Terrain::runOne(BuildStats& stats, bool cube) {
+    // Ranked against the focus as it is now (v0.2.22 a): the class, then
+    // the nearest; cube requests only while the 3D's share allows.
+    GoalActor* a = goals_.pull([this](const GoalActor& x) { return rankCost(static_cast<const TerrainRequest&>(x)); },
+                               [cube](const GoalActor& x) {
+                                   return cube || static_cast<const TerrainRequest&>(x).q.box.kind == NodeKind::Column;
+                               });
     lastRunSweep_ = false;
     if (!a) return false;
     TerrainRequest& g = static_cast<TerrainRequest&>(*a);
@@ -916,6 +931,7 @@ bool Terrain::runOne(BuildStats& stats) {
     countRequest(stats, g.q.box, g.ms);
     if (g.sweep) sweepCredit_ -= g.ms;  // the sweep's, charged to its credit
     lastRunSweep_ = g.sweep;
+    lastRunCube_ = g.q.box.kind == NodeKind::Cube;
     return true;
 }
 
@@ -1074,21 +1090,15 @@ void Terrain::install(TerrainNodeId c, NodeData& d, NodeMeshes&& m, std::shared_
     deliver(c, d, std::move(m));
 }
 
-bool Terrain::step2D(BuildStats&) {
-    // A column root first (nearest), then the nearest made node with
-    // children left to make; each registered, not made here (v0.2.21).
-    TerrainNodeId best = kNoTerrainNode;
-    double bestD = std::numeric_limits<double>::infinity();
+bool Terrain::plan2D() {
+    // Every column root unmade, and every made node's children left to
+    // make, registered (v0.2.22 a); the pull takes the nearest first.
+    bool any = false;
     for (TerrainNodeId r : roots_)
         if (!nodes_[r].classified && !nodes_[r].inFlight.valid()) {
-            const double d = boxDistance(focus_, nodes_[r].box, true);
-            if (d < bestD) best = r, bestD = d;
+            registerRoot(r, {}, Rank::k2D, nodes_[r].box);
+            any = true;
         }
-    if (best != kNoTerrainNode) {
-        registerRoot(best, {});
-        return true;
-    }
-    std::uint32_t bestMask = 0;
     std::vector<TerrainNodeId> stack(roots_.begin(), roots_.end());
     while (!stack.empty()) {
         const TerrainNodeId id = stack.back();
@@ -1103,13 +1113,11 @@ bool Terrain::step2D(BuildStats&) {
             else if (!nodes_[kids[k]].classified) mask |= 1u << k;
             else stack.push_back(kids[k]);
         if (!mask) continue;
-        const double d = boxDistance(focus_, n.box, true);
-        if (d < bestD) best = id, bestD = d, bestMask = mask;
+        const std::uint32_t all = (1u << kids.size()) - 1;
+        registerChildren(id, mask == all ? 0 : mask, {}, Rank::k2D, n.box);
+        any = true;
     }
-    if (best == kNoTerrainNode) return false;
-    const std::uint32_t all = (1u << sets_[nodes_[best].children].nodes.size()) - 1;
-    registerChildren(best, bestMask == all ? 0 : bestMask, {});
-    return true;
+    return any;
 }
 
 bool Terrain::seenChild(TerrainNodeId id) const {
@@ -1119,7 +1127,7 @@ bool Terrain::seenChild(TerrainNodeId id) const {
     return n.octant && n.seen;
 }
 
-bool Terrain::step3D(BuildStats& stats) {
+bool Terrain::plan3D(BuildStats& stats) {
     // The leaves wanted: unmade drawable leaves of any rung that are eager,
     // or that a request (sample, probe, sweep) wants, not under a certain node; the
     // eager ones first (owner, 2026-12-04: the Surveyor's must-load).
@@ -1184,57 +1192,77 @@ bool Terrain::step3D(BuildStats& stats) {
     };
     bool anyOther = false;
     for (TerrainNodeId id : wanted) anyOther = anyOther || !sweepOnly(id);
-    TerrainNodeId best = wanted.front();
-    double bestD = std::numeric_limits<double>::infinity();
+    // Every wanted node but the sweep's registered (v0.2.22 a), eager and
+    // then nearest first, so the first chain into a set carries the
+    // siblings the others lead to. The sweep's, one chain a build pass, and
+    // only while nothing else is wanted and its credit isn't owing: the
+    // build's budget counts requests, not the meshing they lead to, so left
+    // to the budget the sweep would mesh a frame's worth at once.
+    std::vector<std::pair<TerrainNodeId, double>> order;
     for (TerrainNodeId id : wanted) {
-        if (anyEager && !nodes_[id].eager) continue;
         if (anyOther && sweepOnly(id)) continue;
-        const double d = boxDistance(focus_, nodes_[id].box, false);
-        if (d < bestD) best = id, bestD = d;
+        order.push_back({id, boxDistance(focus_, nodes_[id].box, false)});
     }
-    // A swap's child is made alone (one request each, nearest first, so
-    // the frame's budget spreads them); the eager and requested leaves
-    // with the siblings that lead to other wanted ones.
-    const bool swapOnly = swapping_.count(key(nodes_[best].box)) > 0;
-    // The sweep's, one request a build call (octree step 6d): the build's
-    // budget counts the requests' time, not the meshing it leads to, so
-    // left to the budget the sweep would mesh a frame's worth at once.
-    sweepStep_ = anyOther ? false : sweepOnly(best);
-    if (sweepStep_ && sweepCredit_ < 0.0) {  // owing: nothing but the sweep's is wanted, and it waits
-        sweepStep_ = false;
-        return false;
+    std::stable_sort(order.begin(), order.end(), [&](const auto& a, const auto& b) {
+        if (nodes_[a.first].eager != nodes_[b.first].eager) return nodes_[a.first].eager;
+        return a.second < b.second;
+    });
+    if (!anyOther) {
+        if (sweepCredit_ < 0.0) return false;  // owing: nothing but the sweep's is wanted, and it waits
+        order.resize(1);
     }
-    if (nodes_[best].classified) {
-        // Held meshes (octree step 5): reinstalled by the view, no request.
-        nodes_[best].meshed = true;
-        if (reinstall_ && reinstall_(best)) {
-            requests_.erase(key(nodes_[best].box));
-            ++stats.reinstalled;
-            return true;
+    bool any = false;
+    sweepStep_ = !anyOther;
+    for (const auto& [id, d] : order) {
+        (void)d;
+        TerrainNode& n = nodes_[id];
+        const GoalPriority rank = n.eager ? Rank::kEager : sweepStep_ ? Rank::kSweep : Rank::kSignal;
+        if (n.classified) {
+            if (n.inFlight.valid()) continue;  // being meshed
+            // Held meshes (octree step 5): reinstalled by the view, no request.
+            n.meshed = true;
+            if (reinstall_ && reinstall_(id)) {
+                requests_.erase(key(nodes_[id].box));
+                ++stats.reinstalled;
+                any = true;
+                continue;
+            }
+            nodes_[id].meshed = false;
+            registerMesh(id, rank);
+            any = true;
+            continue;
         }
-        nodes_[best].meshed = false;
-        registerMesh(best);
+        // A swap's child is made alone (one request each, nearest first, so
+        // the frame's budget spreads them); the eager and requested leaves
+        // with the siblings that lead to other wanted ones.
+        const bool swapOnly = swapping_.count(key(n.box)) > 0;
+        any = makeToward(id, swapOnly ? std::vector<TerrainNodeId>{} : wanted, rank) || any;
     }
-    else makeToward(best, swapOnly ? std::vector<TerrainNodeId>{} : wanted, stats);
-    return true;
+    sweepStep_ = false;
+    return any;
 }
 
-void Terrain::makeToward(TerrainNodeId leaf, const std::vector<TerrainNodeId>& wanted, BuildStats&) {
+bool Terrain::makeToward(TerrainNodeId leaf, const std::vector<TerrainNodeId>& wanted, GoalPriority rank) {
+    const NodeBox& leafBox = nodes_[leaf].box;
     // The column root under it first (the cube work waits for the 2D's
     // root: its surface bounds).
-    if (const TerrainNodeId col = columnRootOver(nodes_[leaf].box); col != kNoTerrainNode && !nodes_[col].classified) {
-        if (!makerOf(col).valid()) registerRoot(col, {});
-        return;
+    if (const TerrainNodeId col = columnRootOver(leafBox); col != kNoTerrainNode && !nodes_[col].classified) {
+        if (makerOf(col).valid()) return false;
+        registerRoot(col, {}, Rank::k2D, nodes_[col].box);
+        return true;
     }
     // The chain from its topmost unmade ancestor down to it, registered at
     // once: each link makes the next node down with the siblings that lead
     // to wanted leaves too, and depends on the link above (coarse to fine by
-    // the dependencies; v0.2.21 b).
+    // the dependencies; v0.2.21 b). A link already out is attached to, and
+    // ranked by this leaf if it is nearer (v0.2.22 a).
     std::vector<TerrainNodeId> path;  // the leaf, up to its root
     for (TerrainNodeId a = leaf;; a = nodes_[a].parent) {
         path.push_back(a);
         if (nodes_[a].isRoot()) break;
     }
+    const double leafD = boxDistance(focus_, leafBox, false);
+    bool any = false;
     SlabHandle above;  // the goal actor making the node above (none: it is classified)
     for (auto it = path.rbegin(); it != path.rend(); ++it) {
         const TerrainNodeId a = *it;
@@ -1243,14 +1271,20 @@ void Terrain::makeToward(TerrainNodeId leaf, const std::vector<TerrainNodeId>& w
             continue;
         }
         if (const SlabHandle m = makerOf(a); m.valid()) {
+            TerrainRequest& g = requestGoals_.get(m);
+            if (g.state() == GoalState::Pending && g.rankBox.kind == NodeKind::Cube && leafD < rankCost(g)) g.rankBox = leafBox;
             above = m;
             continue;
         }
         if (nodes_[a].isRoot()) {
-            above = registerRoot(a, {});
+            above = registerRoot(a, {}, rank, leafBox);
+            any = true;
             continue;
         }
         const TerrainNodeId p = nodes_[a].parent;
+        // Its set already being made without it: this chain waits for that
+        // one's install (a replacement is v0.2.22 b's).
+        if (sets_[nodes_[p].children].inFlight.valid()) return any;
         const std::vector<TerrainNodeId>& kids = sets_[nodes_[p].children].nodes;
         std::uint32_t mask = 0;
         for (std::size_t k = 0; k < kids.size(); ++k) {
@@ -1262,8 +1296,10 @@ void Terrain::makeToward(TerrainNodeId leaf, const std::vector<TerrainNodeId>& w
                     break;
                 }
         }
-        above = registerChildren(p, mask, above);
+        above = registerChildren(p, mask, above, rank, leafBox);
+        any = true;
     }
+    return any;
 }
 
 bool Terrain::makeLeaf(TerrainNodeId leaf, BuildStats& stats) {
@@ -1273,7 +1309,7 @@ bool Terrain::makeLeaf(TerrainNodeId leaf, BuildStats& stats) {
             a = nodes_[a].parent;
             if (nodes_[a].certain()) return false;
         }
-        makeToward(leaf, {}, stats);
+        makeToward(leaf, {}, Rank::kSignal);
         // Run inline to the end, then installed (parents first).
         while (runOne(stats)) {
         }
@@ -1282,38 +1318,52 @@ bool Terrain::makeLeaf(TerrainNodeId leaf, BuildStats& stats) {
     return nodes_[leaf].classified;
 }
 
+bool Terrain::registerWanted(BuildStats& stats) {
+    bool any = plan2D();
+    // The 3D waits for the 2D's roots under it (makeToward), not for the
+    // whole 2D: the pull ranks the 2D's first.
+    any = plan3D(stats) || any;
+    return any;
+}
+
 BuildStats Terrain::build(double budgetMs, double budget3DMs) {
     ZoneScopedN("terrain.build");
     if (requestsStale_) resolveRequests();
     BuildStats stats;
-    // The inline executor (v0.2.21 f): what has completed is installed
-    // before anything more is chosen; a runnable goal actor runs within the
-    // budget; a target is chosen (and its chain registered) only when
-    // nothing is runnable, so one chain is out at a time, at today's pace.
-    double start3D = -1.0;  // the 3D's share starts once the 2D has nothing left
-    bool more3D = true;
+    // The inline executor (v0.2.21 f) over registration from the plan
+    // (v0.2.22 a): what has completed is installed before anything more
+    // runs; a pass registers everything wanted that has no goal actor, at
+    // the start and again whenever nothing allowed is runnable (installs
+    // lead to more); the best runnable goal actor runs within the budget, a
+    // cube request only within the 3D's share.
+    double ms3D = 0.0;
+    bool passDue = true, exhausted = false;
     for (;;) {
         installCompleted(stats);
         if (stats.milliseconds >= budgetMs) break;
-        if (start3D >= 0.0 && stats.milliseconds - start3D >= budget3DMs) break;
-        if (goals_.runnable() > 0) {
-            (void)runOne(stats);
+        const bool passed = passDue;
+        bool registered = false;
+        if (passDue) {
+            registered = registerWanted(stats);
+            passDue = false;
+        }
+        const double before = stats.milliseconds;
+        if (runOne(stats, ms3D < budget3DMs)) {
+            if (lastRunCube_) ms3D += stats.milliseconds - before;
             if (lastRunSweep_) break;  // the sweep's one request this call, charged to its credit
             continue;
         }
-        sweepStep_ = false;
-        if (start3D < 0.0) {
-            if (step2D(stats)) continue;
-            start3D = stats.milliseconds;
-            continue;
-        }
-        if (!step3D(stats)) {
-            more3D = false;
+        // Nothing allowed ran. A pass that found nothing new ends the call
+        // (what's left, if anything, is past the 3D's share); otherwise
+        // plan again, since installs may have led to more.
+        if (passed && !registered) {
+            exhausted = goals_.runnable() == 0;
             break;
         }
+        passDue = true;
     }
     sweepStep_ = false;
-    idle_ = start3D >= 0.0 && !more3D && inFlight_.empty();
+    idle_ = exhausted && inFlight_.empty();
     stats.idle = idle_;
     return stats;
 }

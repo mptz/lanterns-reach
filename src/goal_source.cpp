@@ -67,11 +67,13 @@ GoalPriority GoalSource::effective(const GoalActor& g) const {
     return p;
 }
 
-GoalActor* GoalSource::pull(const std::function<double(const GoalActor&)>& cost) {
+GoalActor* GoalSource::pull(const std::function<double(const GoalActor&)>& cost,
+                             const std::function<bool(const GoalActor&)>& eligible) {
     GoalActor* best = nullptr;
     GoalPriority bestP = std::numeric_limits<GoalPriority>::min();
     double bestC = 0.0;
     for (GoalActor* g : runnable_) {
+        if (eligible && !eligible(*g)) continue;
         const GoalPriority p = effective(*g);
         const double c = cost(*g);
         if (!best || p > bestP || (p == bestP && c < bestC)) best = g, bestP = p, bestC = c;

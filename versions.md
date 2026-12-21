@@ -654,8 +654,9 @@ arc 3 or 4.
    baseline beyond run-to-run noise; the owner judges the motion.
 
 ## v0.2.22 — Replanning and cancelling
-- Status: **SPECIFIED** (owner, 2026-12-20; lean, as v0.2.21; decisions
-  on ranking, races and the install budget added 2026-12-20).
+- Status: **IN PROGRESS**: a built (registration from the plan). Specified
+  by the owner 2026-12-20 (lean, as v0.2.21; decisions on ranking, races
+  and the install budget added 2026-12-20).
 - **The aim:** the plan registers what it wants and withdraws what it no
   longer does, so cancelling intended work is exercised while there is
   still one thread.

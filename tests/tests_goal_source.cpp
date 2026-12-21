@@ -144,6 +144,13 @@ void testPriorityAndFailure() {
     Step& far = p.make("far");
     src.registerGoal(t, far, {}, 0);
     src.registerGoal(t, near, {}, 0);
+    // An eligibility filter skips the best (v0.2.22 a), and finds nothing
+    // when it accepts none.
+    CHECK(src.pull(noCost, [](const GoalActor&) { return false; }) == nullptr);
+    GoalActor* f = src.pull([&](const GoalActor& a) { return &a == &near ? 1.0 : 9.0; },
+                            [&](const GoalActor& a) { return &a != &near; });
+    CHECK(f == &far);
+    src.run(*f);
     GoalActor* g = src.pull([&](const GoalActor& a) { return &a == &near ? 1.0 : 9.0; });
     CHECK(g == &near);
     src.run(*g);

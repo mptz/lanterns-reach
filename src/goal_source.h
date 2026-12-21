@@ -104,8 +104,11 @@ public:
     // The inline executor's side (the Dispenser's pull from v0.2.23):
     // claims the best runnable goal actor (the highest effective priority,
     // then the lowest `cost`, the client's ranking against current state)
-    // and marks it Running; nullptr if none is runnable.
-    GoalActor* pull(const std::function<double(const GoalActor&)>& cost);
+    // and marks it Running; nullptr if none is runnable. With `eligible`,
+    // only those it accepts are considered (a client's budget for a kind of
+    // work, v0.2.22 a); nullptr if none is.
+    GoalActor* pull(const std::function<double(const GoalActor&)>& cost,
+                    const std::function<bool(const GoalActor&)>& eligible = nullptr);
     // Claims a runnable goal actor chosen at random (for tests of order
     // independence).
     GoalActor* pullRandom(std::mt19937_64& rng);
