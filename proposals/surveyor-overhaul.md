@@ -343,25 +343,98 @@ works; they aren't what keeps the invariants.
 
 ### Correctness by construction
 
-The mechanisms, each with its runtime cost. All are standard C++ and
-compile to what a hand-written check would, or to nothing.
+The aim (owner, 2026-12-21): make invalid tree states unrepresentable,
+not merely forbidden. Ownership ("who may write") matters less, since the
+trees are encapsulated in the Surveyor. A measure of success is tests
+removed, or at least none added: a configuration that can't be built
+needs no test that it isn't. Mechanisms are taken only where their
+runtime cost is negligible.
 
-| Mechanism | What it guarantees | Cost |
-|---|---|---|
-| **An edit, the only way to mutate** (`TreeEdit`, made only from the Surveyor's turn; the trees' mutators are its members) | No mutation outside an edit; an edit always ends by committing (its destructor commits, so an early return or an exception can't leave a half-done change) | The dirty set (a few node ids per operation) and its walk at commit |
-| **One edit at a time** (the edit holds the trees exclusively: a move-only token, and in Debug an owner flag) | One writer by construction, before and after threads | None in Release (the token is an empty object passed by reference) |
-| **Readers take a committed view** (`TreesRead`, a const view made only between edits, on the Surveyor's turn) | No reader sees a state mid-edit | None |
-| **The trees and indexes private to the Surveyor** (constructed and held only by it; other threads get purpose-built published structures) | No cross-thread access to the trees, so no locks, atomics or grace periods inside them | None; the cost is in the published structures, sized for their consumers |
-| **Passkeys per owner** (as `GoalTurn` and `ClientTurn` are today): `ShapeKey` for the Surveyor's intent, `MakerKey` for installing results, `OutputKey` for the renderer's reports | "No field has two writers" by type: a field group's setters take its owner's key, and only that owner can make it | None (empty types) |
-| **Transitions as operations, not field setters** (`split`, `merge`, `install`, `reportDrawn`, `retire`; no public `setProbeWanted` or `meshed = false`) | Each operation checks its preconditions and completes its local postconditions; fields are read-only outside the trees | The checks that exist today as `FATAL_UNLESS`, moved into the operations |
-| **Strong, generation-checked ids** (`NodeRef`, `SetRef`, as v0.2.21 e made them; distinct types for column and cube nodes, and for items) | A stored id can't name a freed or reused node unnoticed; a column id can't be passed where a cube id is meant | A generation compare at use (already paid) |
-| **Typed results for state-dependent calls** (a lookup returns `std::optional<UnmadeLeaf>`, a thin handle, and `install` takes one) | An operation that needs a state can only be called with a handle proving it, checked once where the handle is made | A reference and an id; the check once, at the lookup |
-| **Derived state updated inside the trees** (probe owed, held) | The Surveyor can't forget to recompute it | Proportional to the dirty set, against today's full walks per mark |
-| **Secondary indexes kept by the transitions** (a predicate per state; a dense vector and a back-position per node) | Every node in a state of interest is in its index, and only those; no consumer needs a walk to find work | O(1) per membership change, about 4 bytes per node per index; replaces the walks of `plan2D`, `plan3D`, `markFrontierProbes` and the draw rule |
+**Three tiers,** by invariant (numbers from `design/terrain-states.md`):
 
-What the types can't hold, the edit's commit does (the neighbourhood
-invariants), and what the commit can't cheaply prove the backstop checks
-catch in tests and Debug.
+*Unrepresentable through the types* (cheap, mechanical; each replaces
+several fields with fewer):
+
+- **1 (drawn ⇒ installed ⇒ meshed ⇒ classified):** four bools today (12 of
+  their 16 combinations invalid) become one ordered stage: Unmade,
+  Classified, Meshed, Installed, Drawn.
+- **2 (proven ⇒ uniform), and content only once classified:** content,
+  proven, surface and occupancy are made state, held only by a node past
+  Unmade; content's type has no proven-mixed value (Mixed; Air, Water,
+  Solid, each proven or not).
+- **5 (eager or always fine ⇒ wanted):** intent a small value type whose
+  only constructors are `retiring()` and `wanted(detail, priority)`, so
+  "None and eager" can't be built.
+- **15 (seen octants only on a node with its data):** the seen mask held
+  in the meshed state, gone when it is.
+- **18 (a split node's octant nodes are its children):** a cube node has
+  one array of eight children, which are its octants. Today's octants map
+  beside the sibling set, and the `octant` and `octantIndex` fields, go
+  (an octant's index is its place in its parent's array).
+- **Column and cube nodes as distinct id types,** so neither can stand for
+  the other (and invariant 8's link is typed).
+- **The in-flight mark** part of the unmade (or re-meshing) state, so a
+  freed node can't keep one.
+
+*By construction* (one operation is the only way to reach the state, and
+it checks its precondition there; the API offers no other way):
+
+- **3 (a split node isn't chunk-sized):** `split` refuses a chunk (a type
+  per size would cost more than it saves).
+- **4 (None only under None):** `retire(node)` retires its subtree;
+  `want(node)` needs a wanted parent. No single-node `setIntent(None)`.
+- **8 (cube roots over column roots):** a cube root holds its column
+  root's id; removing a column root with cube roots over it isn't an
+  operation.
+- **10 (the 2D covers each root once):** with `split` and `merge` the only
+  quadtree operations, the leaves always partition the root.
+- **17 (probes) and the other derived states:** a probe exists while its
+  node is in the "owes a probe" index, and the output side draws from the
+  index, so a probe for an installed node can't exist: nothing stores a
+  probe on its own. The indexes are kept by the transitions, with their
+  predicates as the exact check.
+
+*Checked where outside data enters, or left to behavioural tests:*
+
+- **7 (nothing solid above the surface)** relates the Cartographer's
+  content to its own surface samples: a check at install.
+- **9, 11, 13 (what is meshed and drawn; the swap's claim)** are the draw
+  rule's behaviour: tests, helped by derived state (no stored copy to
+  disagree).
+- **14, 16 (sub-cubes)** belong to the meshes' state: one state enum per
+  sub-cube, as for nodes.
+
+**Where to stop.** Compile-time typestate on nodes doesn't fit: a node's
+state changes at runtime in a slab. A typed handle (`UnmadeLeaf`) proves
+a state only when made, so it is used for the few operations that need
+one, its lifetime tied to the edit so it can't outlive a change. Types
+indexed by size or shape are where complication would start. A
+`std::variant` payload is fine where visitation is rare; a tag enum with
+optional payloads otherwise.
+
+**What it does to the tests.** Those that show a bad state can't arise go
+with the states: `testFatalChecks`' cases for invariants 1, 4, 5 and 15,
+and `Terrain::validate`'s flag, seen-octant and octant checks. What stays
+tests behaviour: the plan's choices, the draw rule, the swap's claim, and
+each index's predicate. No new invariant adds a test.
+
+**The edit and its commit** hold the rest: mutation only through an edit
+(`TreeEdit`, whose destructor commits), so a change can't be left half
+done; invariants of one node completed inside each operation; those
+spanning neighbours (coverage, the probe owed, a held parent's octants)
+completed at commit over the dirty set; readers (on the Surveyor's turn)
+see committed states only. Backstop checks in tests and Debug confirm the
+construction; they don't keep the invariants.
+
+| Mechanism | Cost |
+|---|---|
+| Stage, content and intent as enums and small value types | None; smaller nodes (four bools and a content and proven pair become two enums) |
+| One child array as the octants | Less: a map and three fields go |
+| Distinct column and cube id types | None |
+| Operations in place of field setters, preconditions checked once | Today's `FATAL_UNLESS` checks, moved |
+| The edit and its commit over the dirty set | The dirty set, against today's full walks |
+| Secondary indexes with their predicates | O(1) per membership change, about 4 bytes per node per index |
+| Typed handles, for a few operations | A reference and an id |
 
 **Concurrency.** The edit is the unit of change and the committed view the
 unit of reading, both on the Surveyor's turn, so the trees and indexes stay
@@ -479,12 +552,11 @@ worker then runs under a Surveyor that already owns the boundary.
 - **Which published structures,** for whom: the output deltas, a
   snapshot for tools and overlays, the item-to-node mapping the seen
   samples need; which are handed over and which read in place (QSBR).
-- **How far typed handles go:** which state-dependent operations take a
-  handle (`UnmadeLeaf`, `MadeNode`, `HeldParent`) and which only check
-  their precondition, where handles would multiply types without catching
-  a real mistake.
-- **Which invariants are local and which need the commit:** a list per
-  invariant in `design/terrain-states.md`, drawn up in stage 2.
+- **How far typed handles go:** which of the state-dependent operations
+  take a handle (`UnmadeLeaf`, `MadeNode`, `HeldParent`) and which only
+  check their precondition.
+- **The tier of each invariant,** confirmed against the code in stage 2,
+  with the tests each removes.
 
 ## Decisions
 
@@ -507,3 +579,7 @@ worker then runs under a Surveyor that already owns the boundary.
   Surveyor.** Nothing outside its turn reads them; anything another
   thread needs is derived and published for its purpose, QSBR-friendly
   where it must be read in place.
+- **2026-12-21 (owner): unrepresentable over permitted.** The type-system
+  work aims at making invalid tree states unrepresentable, measured by
+  tests removed or not added; ownership enforcement matters less, the
+  trees being encapsulated in the Surveyor.
