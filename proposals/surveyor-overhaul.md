@@ -846,6 +846,28 @@ measurements recorded, so the overhaul can pause between any two.
 - Release and Debug ctest 37/37. Stage 3 done; the design docs' mentions
   of `TerrainView` renamed.
 
+### Stage 3f, built (2026-12-21): idle exact, idle_ gone
+
+- `idle_` was a cached "the last build found nothing", cleared only by
+  roots, splits and requests, so work that appeared otherwise (a swap's
+  child seen, a node merged back to re-mesh, a downgrade's replacement
+  once its children are drawn) waited for an unrelated wake-up. In its
+  place `Terrain::idle()` is a query, computed when asked: nothing in
+  flight or runnable, the wants resolved, and no candidate the build would
+  register (the sweep's alone only while its credit isn't owing). The
+  build and idle() share one finder (`candidates2D`, `candidates3D`) so
+  they can't drift. A new index wasn't needed: the finders read the
+  indexes since 2d, so the query is cheap.
+- **Settled** also needs a plan since the last reset (`planViewpoint_`):
+  exact, the trees are idle before any plan too.
+- **Measured** (HD 620, `--fixed-clock`): every terrain baseline and
+  `jump.json` identical; the walk's final mosaic identical, one node made
+  eagerly rather than by the sweep (eager 57 against 56, sweep 66 against
+  67, 234 cube requests against 233), the most holes 130 against 129. The
+  terrain update's cost the same within run-to-run noise (walk, two runs
+  each: 10.4 and 10.3 ms a frame against 10.4 and 10.5).
+- Release and Debug ctest 37/37.
+
 Stages 1 and 2 fix what was seen and put the invariants into the trees'
 API before anything moves, so the later stages move code that already
 can't break them. Stages 3 to 5 are the restructuring; each is a refactor

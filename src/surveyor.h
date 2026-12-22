@@ -268,8 +268,10 @@ public:
     // Surveyor's own state against them (wants only where the plan still
     // has a node, the step's cadence), and the output side's own checks.
     std::vector<std::string> validate() const;
-    // Nothing left to make, and no refinement held back.
-    bool settled() const { return t_.idle() && !refinementLeft_; }
+    // Planned (since the last replanSoon), nothing left to make, and no
+    // refinement held back (stage 3f: the trees' idle is exact, so it holds
+    // before any plan too; a plan not yet made isn't settled).
+    bool settled() const { return planViewpoint_.has_value() && t_.idle() && !refinementLeft_; }
     // The replan score's scales (stage 3e; placeholders): a plan when the
     // distance moved since the last over kReplanDistance, plus, while
     // refinement is held back (v0.2.16 b6: one rung at a time), the time

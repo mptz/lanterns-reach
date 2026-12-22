@@ -267,6 +267,32 @@ std::vector<TerrainNodeId> Terrain::leavesAround(TerrainNodeId id) const {
     return out;
 }
 
+const TerrainWant* Terrain::wantAt(TerrainNodeId id) const {
+    const TerrainNode& n = nodes_[id];
+    if (n.want_) return &*n.want_;
+    const auto it = orphanWants_.find(key(n.box));
+    return it == orphanWants_.end() ? nullptr : &it->second;
+}
+
+bool Terrain::sweepOnlyWant(TerrainNodeId id, const std::set<Key>& swapping) const {
+    if (nodes_[id].eager()) return false;
+    const TerrainWant* w = wantAt(id);
+    return w && w->why == Why::Sweep && !swapping.count(key(nodes_[id].box));
+}
+
+bool Terrain::idle() const {
+    // Exact, not cached (stage 3f, in place of idle_): nothing in flight,
+    // wants resolved, and nothing the build would register: no 2D candidate,
+    // no 3D one (the sweep's alone only while its credit isn't owing).
+    if (!inFlight_.empty() || goals_.runnable() > 0 || requestsStale_ || !orphanWants_.empty()) return false;
+    if (!candidates2D().empty()) return false;
+    const Candidates3D c = candidates3D();
+    if (c.wanted.empty()) return true;
+    for (TerrainNodeId id : c.wanted)
+        if (!sweepOnlyWant(id, c.swapping)) return false;
+    return sweepCredit_ < 0.0;
+}
+
 TerrainWant* Terrain::wantFor(TerrainNodeId id) {
     TerrainNode& n = nodes_[id];
     if (!n.want_) {
@@ -453,7 +479,6 @@ TerrainNodeId Terrain::addColumnRoot(std::int64_t x, std::int64_t y) {
     nodes_[id].box = {NodeKind::Column, {x, y, 0}, kRootLog2};
     touch(id);
     roots_.push_back(id);
-    idle_ = false;
     return id;
 }
 
@@ -471,7 +496,6 @@ TerrainNodeId Terrain::addCubeRoot(const NodeBox& cube) {
     touch(id);
     dirty3D(id);
     cubeRoots_.push_back(id);
-    idle_ = false;
     requestsStale_ = true;
     return id;
 }
@@ -557,7 +581,6 @@ const ChildIds& Terrain::addChildren(TerrainNodeId id) {
     ++splitNodes_;
     touch(id);
     for (TerrainNodeId c : p.kids_) touch(c);
-    idle_ = false;
     requestsStale_ = true;
     return p.kids_;
 }
@@ -1021,7 +1044,6 @@ bool Terrain::request(std::int64_t x, std::int64_t y, std::int64_t z, Why why, d
         if (sweeping >= kMaxSweepRequests) return false;
     }
     setWant(p.node, TerrainWant{why, now, {x, y, z}});
-    idle_ = false;  // something to make
     return true;
 }
 
@@ -1306,20 +1328,15 @@ void Terrain::install(TerrainNodeId c, NodeData& d, NodeMeshes&& m, std::shared_
     deliver(c, d, std::move(m));
 }
 
-bool Terrain::plan2D() {
-    // Every column root unmade, and every made node's children left to
-    // make, registered (v0.2.22 a); the pull takes the nearest first.
-    bool any = false;
+std::vector<std::pair<TerrainNodeId, std::uint32_t>> Terrain::candidates2D() const {
+    // Every column root unmade and not being made (mask 0), and the made
+    // nodes with children left to make, from the index of unmade column
+    // nodes (stage 2d): a parent counts if it and every node above it are
+    // made and not certain, and nothing is making its children; by box (an
+    // order no walk decides). One finder for the build and for idle().
+    std::vector<std::pair<TerrainNodeId, std::uint32_t>> roots, sets;
     for (TerrainNodeId r : roots_)
-        if (!nodes_[r].classified() && !nodes_[r].inFlight.valid()) {
-            registerRoot(r, {}, Rank::k2D, nodes_[r].box);
-            any = true;
-        }
-    // The made nodes with children left to make, from the index of unmade
-    // column nodes (stage 2d), in place of a walk: a parent counts if it and
-    // every node above it are made and not certain, and nothing is making
-    // its children; registered by box (an order no walk decides).
-    std::vector<std::pair<TerrainNodeId, std::uint32_t>> sets;
+        if (!nodes_[r].classified() && !nodes_[r].inFlight.valid()) roots.push_back({r, 0});
     std::set<TerrainNodeId> parents;
     for (TerrainNodeId c : indexed(TreeIndex::Make2D)) parents.insert(nodes_[c].parent);
     for (TerrainNodeId id : parents) {
@@ -1338,9 +1355,21 @@ bool Terrain::plan2D() {
         if (mask) sets.push_back({id, mask});
     }
     std::sort(sets.begin(), sets.end(), [&](const auto& a, const auto& b) { return key(nodes_[a.first].box) < key(nodes_[b.first].box); });
-    for (const auto& [id, mask] : sets) {
-        const std::uint32_t all = (1u << nodes_[id].children().size()) - 1;
-        registerChildren(id, mask == all ? 0 : mask, {}, Rank::k2D, nodes_[id].box);
+    roots.insert(roots.end(), sets.begin(), sets.end());
+    return roots;
+}
+
+bool Terrain::plan2D() {
+    // Every column root unmade, and every made node's children left to
+    // make, registered (v0.2.22 a); the pull takes the nearest first.
+    bool any = false;
+    for (const auto& [id, mask] : candidates2D()) {
+        if (mask == 0) {
+            registerRoot(id, {}, Rank::k2D, nodes_[id].box);
+        } else {
+            const std::uint32_t all = (1u << nodes_[id].children().size()) - 1;
+            registerChildren(id, mask == all ? 0 : mask, {}, Rank::k2D, nodes_[id].box);
+        }
         any = true;
     }
     return any;
@@ -1353,18 +1382,15 @@ bool Terrain::seenChild(TerrainNodeId id) const {
     return isOctant(id) && n.seen;
 }
 
-bool Terrain::plan3D(BuildStats& stats) {
+Terrain::Candidates3D Terrain::candidates3D() const {
     // The leaves wanted: unmade drawable leaves of any rung that are eager,
-    // or that a request (sample, probe, sweep) wants, not under a certain node; the
-    // eager ones first (owner, 2026-12-04: the Surveyor's must-load).
-    // Also wanted (v0.2.16 b4): what completes a swap, since a held node
-    // draws its area, so no request lands there: the unmade draw nodes
-    // under a split node still holding its meshes (an upgrade), and a
-    // downgrade's replacement (below).
-    std::vector<TerrainNodeId> wanted;
-    // The swap's wants are found again each call (a swap abandoned, its parent
-    // merged or retiring, leaves none behind to tag a later node of that box).
-    swapping_.clear();
+    // or that a request (sample, probe, sweep) wants, not under a certain
+    // node; and what completes a swap (v0.2.16 b4), since a held node draws
+    // its area, so no request lands there: the unmade draw nodes under a
+    // split node still holding its meshes (an upgrade), and a downgrade's
+    // replacement. One finder for the build and for idle() (stage 3f).
+    Candidates3D out;
+    std::vector<TerrainNodeId>& wanted = out.wanted;
     // From the indexes (stage 2d), in place of a walk: a candidate counts
     // if no ancestor is certain and its cube root's column root is made
     // (the 2D's first); `heldAbove`, whether a split node above it still
@@ -1405,21 +1431,33 @@ bool Terrain::plan3D(BuildStats& stats) {
         // others get probes).
         if (!reachable(id, heldAbove)) continue;
         const TerrainNode& n = nodes_[id];
-        const bool requested = wantFor(id) != nullptr;
+        const bool requested = wantAt(id) != nullptr;
         const bool swap = heldAbove && !n.eager() && !requested && seenChild(id);
         if (n.eager() || requested || swap) {
-            if (swap) swapping_.insert(key(n.box));
+            if (swap) out.swapping.insert(key(n.box));
             wanted.push_back(id);
         }
     }
+    return out;
+}
+
+bool Terrain::plan3D(BuildStats& stats) {
+    // The leaves wanted: unmade drawable leaves of any rung that are eager,
+    // or that a request (sample, probe, sweep) wants, not under a certain node; the
+    // eager ones first (owner, 2026-12-04: the Surveyor's must-load).
+    // Also wanted (v0.2.16 b4): what completes a swap, since a held node
+    // draws its area, so no request lands there: the unmade draw nodes
+    // under a split node still holding its meshes (an upgrade), and a
+    // downgrade's replacement (below).
+    // The swap's wants are found again each call (a swap abandoned, its parent
+    // merged or retiring, leaves none behind to tag a later node of that box).
+    Candidates3D found = candidates3D();
+    swapping_ = std::move(found.swapping);
+    const std::vector<TerrainNodeId>& wanted = found.wanted;
     if (wanted.empty()) return false;
     // The sweep's requests last (octree step 6d): nothing else wanted, or
     // nothing else left to make.
-    auto sweepOnly = [&](TerrainNodeId id) {
-        if (nodes_[id].eager()) return false;
-        const TerrainWant* w = wantFor(id);
-        return w && w->why == Why::Sweep && !swapping_.count(key(nodes_[id].box));
-    };
+    auto sweepOnly = [&](TerrainNodeId id) { return sweepOnlyWant(id, swapping_); };
     bool anyOther = false;
     for (TerrainNodeId id : wanted) anyOther = anyOther || !sweepOnly(id);
     // Every wanted node but the sweep's registered (v0.2.22 a), eager and
@@ -1575,7 +1613,7 @@ BuildStats Terrain::build(double budgetMs, double budget3DMs) {
     // lead to more); the best runnable goal actor runs within the budget, a
     // cube request only within the 3D's share.
     double ms3D = 0.0;
-    bool passDue = true, exhausted = false;
+    bool passDue = true;
     for (;;) {
         installCompleted(stats);
         if (stats.milliseconds >= budgetMs) break;
@@ -1595,14 +1633,12 @@ BuildStats Terrain::build(double budgetMs, double budget3DMs) {
         // (what's left, if anything, is past the 3D's share); otherwise
         // plan again, since installs may have led to more.
         if (passed && !registered) {
-            exhausted = goals_.runnable() == 0;
             break;
         }
         passDue = true;
     }
     sweepStep_ = false;
-    idle_ = exhausted && inFlight_.empty();
-    stats.idle = idle_;
+    stats.idle = idle();
     return stats;
 }
 

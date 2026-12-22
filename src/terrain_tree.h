@@ -507,7 +507,8 @@ public:
     BuildStats build(double budgetMs = std::numeric_limits<double>::infinity(),
                      double budget3DMs = std::numeric_limits<double>::infinity());
     // Whether the last build left nothing to make.
-    bool idle() const { return idle_; }
+    // Nothing in flight and nothing left to make (exact: stage 3f).
+    bool idle() const;
     // Makes a drawable leaf of any rung (and the chain above it), now, with
     // no budget: tests and timing tools (v0.2.14 step b). False if a
     // certain ancestor leaves nothing to make.
@@ -756,6 +757,15 @@ private:
         static constexpr GoalPriority kSweep = 0;
     };
     double rankCost(const TerrainRequest& g) const;
+    // The build's candidates (stage 3f: one finder for the build and idle()).
+    struct Candidates3D {
+        std::vector<TerrainNodeId> wanted;
+        std::set<Key> swapping;  // the swap's wants among them
+    };
+    Candidates3D candidates3D() const;
+    std::vector<std::pair<TerrainNodeId, std::uint32_t>> candidates2D() const;  // (node, mask): mask 0, a root
+    const TerrainWant* wantAt(TerrainNodeId id) const;  // its want, or an orphan's for its box
+    bool sweepOnlyWant(TerrainNodeId id, const std::set<Key>& swapping) const;
     // Whether a children request's parent is still split by its split.
     bool splitAlive(const TerrainRequest& g) const;
     // The secondary indexes (TreeIndex): a node's predicate for each, and
@@ -856,7 +866,6 @@ private:
     std::vector<SlabHandle> settled_;
     BuildStats landed_;  // installs between builds, counted into the next
     WorldPos focus_{};
-    bool idle_ = false;
     bool retiring_ = false;  // something may be retiring (release has work)
     // A want, by the node the plan had at its point when asked (the key) and
     // the point itself: the plan may split or merge that node, so the build
