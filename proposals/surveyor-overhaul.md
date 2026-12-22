@@ -770,6 +770,23 @@ measurements recorded, so the overhaul can pause between any two.
 - **Checked:** every terrain baseline's digest and capture identical to
   2e's on the HD 620; Release and Debug ctest 37/37.
 
+### Stage 3b, built (2026-12-21): the step
+
+- `Surveyor::advance(viewpoint, budgetMs, budget3DMs, now)`: expiry,
+  install, release, when to plan (`kReplanDistance`, `kRefineWait` and the
+  last plan's viewpoint and time, now the Surveyor's), the sweep's credit,
+  the build's focus and the build; `StepStats` back. `settled()` and
+  `replanSoon()` are the Surveyor's.
+- **The narrow interface:** `SurveyorOutput::planned()`, called between
+  the plan and the build, where RenderItems drops the fine meshes the plan
+  no longer keeps fine (as it did there before); stage 5 replaces it with
+  published deltas. RenderItems sets itself as the output and clears it
+  when destroyed.
+- `RenderItems::update` keeps the output side: uploads, the probe sync,
+  water boxes, the dirty flags.
+- **Checked:** every terrain baseline's digest and capture identical to
+  2e's on the HD 620; Release and Debug ctest 37/37.
+
 Stages 1 and 2 fix what was seen and put the invariants into the trees'
 API before anything moves, so the later stages move code that already
 can't break them. Stages 3 to 5 are the restructuring; each is a refactor

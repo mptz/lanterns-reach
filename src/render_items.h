@@ -67,14 +67,8 @@
 #include "world_query.h"
 #include "worldgen_translation.h"
 
-class RenderItems {
+class RenderItems final : public SurveyorOutput {
 public:
-    // Mark out again when the viewpoint has moved this far since the last
-    // plan (a placeholder).
-    static constexpr double kReplanDistance = 16.0;
-    // Or this long after a plan that left refinement for later (v0.2.16 b6:
-    // one rung at a time; owner, 2026-12-09: a placeholder).
-    static constexpr double kRefineWait = 0.5;  // seconds
     // The lowest top the 2D can draw (units): the lowest the surface can be
     // (terra::kSurfaceFloor, declared), less half the coarsest column spacing (a top
     // is rounded to its node's spacing; a root's is 2¹⁷ / 64).
@@ -86,6 +80,9 @@ public:
     // the frame and GPU side, owned by the app next to the Surveyor, not by
     // it); the Surveyor outlives it.
     RenderItems(Surveyor& surveyor, const BlockRegistry& registry, std::uint32_t firstItem);
+    ~RenderItems() { surveyor_.setOutput(nullptr); }
+    RenderItems(const RenderItems&) = delete;
+    RenderItems& operator=(const RenderItems&) = delete;
 
     // A mesh to upload: a node's slab, or an empty mesh retiring an item.
     struct Upload {
@@ -195,7 +192,7 @@ public:
     // update, as a move does.
     void setRules(const SurveyorRules& rules) {
         surveyor_.setRules(rules);
-        planViewpoint_.reset();
+        surveyor_.replanSoon();
     }
     const Terrain& terrain() const { return terrain_; }
     // Where to stand at (x, y): the surface (Terrain::heightAt, all of
@@ -213,7 +210,7 @@ public:
     // meshes (the 3D is not tested).
     std::optional<WorldPos> groundAlong(const WorldPos& from, const glm::dvec3& dir);
     // Nothing left to build for the last plan.
-    bool settled() const { return terrain_.idle() && !surveyor_.refinementLeft(); }
+    bool settled() const { return surveyor_.settled(); }
     // For tests: a live node's render items, and each item's latest version.
     std::vector<std::uint32_t> itemsOf(TerrainNodeId id) const {
         const auto it = items_.find(id);
@@ -481,6 +478,7 @@ private:
     // is empty), else coarse; each switch a new version of the same item.
     void refreshSubCubes(double now);
     void dropUnseenFine();
+    void planned() override { dropUnseenFine(); }  // SurveyorOutput: between the plan and the build
     // A sub-cube's distance from the viewpoint, by its centre, and the fine
     // reach of its node's band.
     double subCubeDistance(const TerrainNode& n, int octant) const;
@@ -504,8 +502,6 @@ private:
     // Probes whose child is drawn, gone or empty: retired.
     void sweepProbes(const Installed& installed);
     Stats stats_;
-    std::optional<WorldPos> planViewpoint_;  // the viewpoint the Surveyor last planned at
-    std::optional<double> plannedTime_;  // when, if the update was given the time
     bool below2D_ = false;  // the last viewpoint is below lowest2DTop
     WorldPos viewpoint_{};  // the last update's
     bool shown2D_ = true, shown3D_ = true;
@@ -513,7 +509,6 @@ private:
     SweepStats sweepStats_;
     std::uint64_t sweepRng_ = 0x5EEDF00D5EEDF00Dull;
     std::optional<WorldPos> sweepAt_;
-    std::optional<double> lastUpdateAt_;  // update()'s last `now`, for the sweep's credit
     double sweepTime_ = 0.0;
     glm::dvec3 sweepVelocity_{0.0};
     // chunkFlags / terrainKinds.

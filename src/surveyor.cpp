@@ -410,3 +410,47 @@ PlanStats Surveyor::plan() {
     stats.milliseconds = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count();
     return stats;
 }
+
+StepStats Surveyor::advance(const WorldPos& viewpoint, double budgetMs, double budget3DMs, std::optional<double> now) {
+    StepStats st;
+    if (now) t_.expireRequests(*now);  // what no sample or sweep has renewed
+    // Results that have landed, first (v0.2.21 d): before release and the
+    // plan, so both see what is made.
+    BuildStats landed;
+    t_.installCompleted(landed);
+    // Retiring nodes go first, except those still drawn (v0.2.16 b4: held
+    // until what replaces them is drawn; the output side's report).
+    st.released = t_.release([this](TerrainNodeId id) { return t_.node(id).drawn(); });
+    bool moved = !planViewpoint_;
+    if (planViewpoint_) {
+        const glm::dvec3 d = viewpoint - *planViewpoint_;
+        moved = std::sqrt(glm::dot(d, d)) >= kReplanDistance;
+    }
+    // Refinement left by the last plan: again once kRefineWait has passed.
+    if (refinementLeft_) moved = moved || !now || !plannedTime_ || *now - *plannedTime_ >= kRefineWait;
+    if (moved) {
+        setViewpoint(viewpoint);
+        st.plan = plan();
+        st.planned = true;
+        planViewpoint_ = viewpoint;
+        plannedTime_ = now;
+        if (output_) output_->planned();
+    }
+    // The sweep's requests are built against a credit that accrues at its
+    // share of each frame (Terrain::accrueSweepCredit).
+    {
+        const double dt = now && lastStepAt_ ? std::clamp(*now - *lastStepAt_, 0.0, 0.1) : 1.0 / 60.0;
+        lastStepAt_ = now;
+        t_.accrueSweepCredit(dt * 1000.0 * rules_.sweepBuildShare);
+    }
+    if (st.planned || !t_.idle() || (t_.requestCount() > 0 && t_.sweepCredit() >= 0.0)) {
+        t_.setFocus(viewpoint);
+        st.build = t_.build(budgetMs, budget3DMs);
+    } else {
+        st.build.idle = true;
+    }
+    st.build.nodesMade += landed.nodesMade;
+    st.build.chunksMade += landed.chunksMade;
+    st.build.dropped += landed.dropped;
+    return st;
+}

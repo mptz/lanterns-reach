@@ -56,6 +56,7 @@
 #include <cstdint>
 #include <limits>
 #include <numbers>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -152,6 +153,25 @@ struct PlanStats {
     double milliseconds = 0;
 };
 
+// What the Surveyor's step tells the output side, until stage 5 publishes
+// deltas (proposals/surveyor-overhaul.md stage 3b): that it planned, before
+// it builds (RenderItems drops fine meshes the plan no longer keeps fine).
+class SurveyorOutput {
+public:
+    virtual void planned() = 0;
+
+protected:
+    ~SurveyorOutput() = default;
+};
+
+// What one step did.
+struct StepStats {
+    PlanStats plan;
+    bool planned = false;
+    int released = 0;
+    BuildStats build;  // with what landed before it counted in
+};
+
 class Surveyor {
 public:
     // The Surveyor owns the trees (proposals/surveyor-overhaul.md stage 3a):
@@ -163,6 +183,26 @@ public:
     // 3d route their changes through the Surveyor's inputs.
     Terrain& trees() { return t_; }
     const Terrain& trees() const { return t_; }
+
+    // The step (stage 3b; RenderItems::update until then): what no signal
+    // renewed expires (given `now`, seconds), what has landed is installed,
+    // what is retiring and no longer drawn is released, the Surveyor plans
+    // if the viewpoint moved kReplanDistance since it last did, or, with
+    // refinement left, kRefineWait has passed (or no time is given), the
+    // sweep's credit accrues, and the trees build within `budgetMs` (the 3D
+    // within `budget3DMs` of it too).
+    StepStats advance(const WorldPos& viewpoint, double budgetMs, double budget3DMs, std::optional<double> now);
+    void setOutput(SurveyorOutput* out) { output_ = out; }
+    // Plan at the next step, as a move does (new rules: the rung radii).
+    void replanSoon() { planViewpoint_.reset(); }
+    // Nothing left to make, and no refinement held back.
+    bool settled() const { return t_.idle() && !refinementLeft_; }
+    // Mark out again when the viewpoint has moved this far since the last
+    // plan (a placeholder).
+    static constexpr double kReplanDistance = 16.0;
+    // Or this long after a plan that left refinement for later (v0.2.16 b6:
+    // one rung at a time; owner, 2026-12-09: a placeholder).
+    static constexpr double kRefineWait = 0.5;  // seconds
     const SurveyorRules& rules() const { return rules_; }
     void setRules(const SurveyorRules& r) { rules_ = r; }  // applied at the next plan
 
@@ -240,4 +280,8 @@ private:
     bool refinementLeft_ = false;
     SurveyorRules rules_;
     WorldPos viewpoint_;
+    SurveyorOutput* output_ = nullptr;
+    std::optional<WorldPos> planViewpoint_;  // the viewpoint it last planned at
+    std::optional<double> plannedTime_;      // when, if the step was given the time
+    std::optional<double> lastStepAt_;       // the last step's `now`, for the sweep's credit
 };

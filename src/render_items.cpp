@@ -30,6 +30,7 @@ RenderItems::RenderItems(Surveyor& surveyor, const BlockRegistry& registry, std:
       surveyor_(surveyor),
       terrain_(surveyor.trees()),
       nextItem_(firstItem) {
+    surveyor_.setOutput(this);
     // The probes' block (octree step 5, stage 1: opaque magenta).
     if (const auto t = registry_.find("probe")) probeState_ = registry_.state(*t, orient::kIdentity);
     // Held meshes reinstalled (octree step 5): a downgrade's replacement,
@@ -695,50 +696,18 @@ std::vector<RenderItems::Upload> RenderItems::update(const WorldPos& viewpoint, 
     if (below != below2D_) drawDirty_ = true;
     below2D_ = below;
     viewpoint_ = viewpoint;
-    if (now) terrain_.expireRequests(*now);  // what no sample or sweep has renewed
     // made_ already holds what was retired since the last update (the draw
     // flags' drops, the samples' probes): kept, so the renderer frees them.
     for (Upload& u : pending_) made_.push_back(std::move(u));  // switches and probes since the last
     pending_.clear();
     stats_ = {};
-    // Results that have landed, first (v0.2.21 d): before release and the
-    // plan, so both see what is made.
-    BuildStats landed;
-    terrain_.installCompleted(landed);
-    // Retiring nodes go first, except those still drawn (v0.2.16 b4: held
-    // until what replaces them is drawn; the view's report).
-    stats_.released = terrain_.release([this](TerrainNodeId id) { return terrain_.node(id).drawn(); });
-    bool moved = !planViewpoint_;
-    if (planViewpoint_) {
-        const glm::dvec3 d = viewpoint - *planViewpoint_;
-        moved = std::sqrt(glm::dot(d, d)) >= kReplanDistance;
-    }
-    // Refinement left by the last plan: again once kRefineWait has passed.
-    if (surveyor_.refinementLeft()) moved = moved || !now || !plannedTime_ || *now - *plannedTime_ >= kRefineWait;
-    if (moved) {
-        surveyor_.setViewpoint(viewpoint);
-        stats_.plan = surveyor_.plan();
-        stats_.planned = true;
-        planViewpoint_ = viewpoint;
-        plannedTime_ = now;
-        dropUnseenFine();
-    }
-    // The sweep's requests are built against a credit that accrues at its
-    // share of each frame (Terrain::accrueSweepCredit).
-    {
-        const double dt = now && lastUpdateAt_ ? std::clamp(*now - *lastUpdateAt_, 0.0, 0.1) : 1.0 / 60.0;
-        lastUpdateAt_ = now;
-        terrain_.accrueSweepCredit(dt * 1000.0 * surveyor_.rules().sweepBuildShare);
-    }
-    if (stats_.planned || !terrain_.idle() || (terrain_.requestCount() > 0 && terrain_.sweepCredit() >= 0.0)) {
-        terrain_.setFocus(viewpoint);
-        stats_.build = terrain_.build(budgetMs, budget3DMs);
-    } else {
-        stats_.build.idle = true;
-    }
-    stats_.build.nodesMade += landed.nodesMade;
-    stats_.build.chunksMade += landed.chunksMade;
-    stats_.build.dropped += landed.dropped;
+    // The Surveyor's step (stage 3b); `planned` (SurveyorOutput) drops the
+    // fine meshes the plan no longer keeps fine, between its plan and build.
+    const StepStats step = surveyor_.advance(viewpoint, budgetMs, budget3DMs, now);
+    stats_.plan = step.plan;
+    stats_.planned = step.planned;
+    stats_.released = step.released;
+    stats_.build = step.build;
     // The frontier probes (octree step 6e; stage 2e): the trees keep which
     // leaves owe one (TreeIndex::OwesProbe), so this reads that index each
     // update, whatever changed.
