@@ -12,7 +12,7 @@
 #include "cartographer/grid.h"
 #include "chunk_mesh.h"
 #include "node_meshes.h"
-#include "surveyor.h"
+#include "surveyor_rules.h"
 #include "worldgen_translation.h"
 
 // What meshing reads, all of it fixed while a request is out (the block

@@ -374,7 +374,6 @@ private:
     std::uint32_t takeItem();
     // The install half of meshing a node (versions.md v0.2.21 c): its items,
     // fine, coarse or probes, held and seen; the pure half is meshTerrainNode.
-    NodeMeshInputs meshInputs() const;
     // Mesh digests (versions.md v0.2.21 g; a check on demand, never in play):
     // with digesting on, each node's meshes are hashed as they're installed
     // (a 3D node's fine and coarse sub-cubes, a column node's slabs), kept by
@@ -456,7 +455,12 @@ private:
     // is empty), else coarse; each switch a new version of the same item.
     void refreshSubCubes(double now);
     void dropUnseenFine();
-    void planned() override { dropUnseenFine(); }  // SurveyorOutput: between the plan and the build
+    // SurveyorOutput (stages 3b, 4c).
+    void planned() override { dropUnseenFine(); }  // between the plan and the build
+    std::optional<NodeMeshInputs> meshInputs() const override;
+    void installMeshes(TerrainNodeId id, const cartographer::NodeData& d, NodeMeshes&& m) override { installNodeMeshes(id, d.box(), std::move(m)); }
+    bool reinstall(TerrainNodeId id) override;
+    void evicted(TerrainNodeId id) override;
     // A sub-cube's distance from the viewpoint, by its centre, and the fine
     // reach of its node's band.
     double subCubeDistance(const TerrainNode& n, int octant) const;

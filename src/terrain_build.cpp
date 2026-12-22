@@ -124,7 +124,7 @@ void TerrainRequest::runTurn(GoalTurn&) {
     FATAL_UNLESS(data.size() == atRung.size(), "a request's result not the nodes it was registered for");
     for (std::size_t k = 0; k < data.size(); ++k) {
         const NodeData& d = data[k];
-        meshes.push_back(builder->mesher_ ? builder->mesher_(d, atRung[k]) : NodeMeshes{});
+        meshes.push_back(meshInputs ? meshTerrainNode(d, atRung[k], *meshInputs) : NodeMeshes{});
         // A draw node's occupancy, for the sweep (octree step 6d).
         occupancy.push_back(d.box().kind == NodeKind::Cube && atRung[k] && d.brick()
                                 ? std::make_shared<const occupancy::Grid>(occupancy::build(*d.brick()))
@@ -231,6 +231,8 @@ SlabHandle TerrainBuilder::registerRequest(TerrainRequest::Kind kind, TerrainNod
     g.target = t_.ref(target);
     g.sweep = sweepStep_;
     g.rankBox = rankBox;
+    if (output_)
+        if (const std::optional<NodeMeshInputs> in = output_->meshInputs()) g.meshInputs.emplace(*in);
     ClientTurn turn;
     GoalActor* deps[] = {dep.valid() ? &requestGoals_.get(dep) : nullptr};
     goals_.registerGoal(turn, g, std::span<GoalActor* const>(deps, dep.valid() ? 1 : 0), rank);
@@ -369,7 +371,7 @@ void TerrainBuilder::dropResult(TerrainRequest& g, BuildStats& stats) {
 }
 
 void TerrainBuilder::deliver(TerrainNodeId id, NodeData& d, NodeMeshes&& m) {
-    if (meshVisitor_) meshVisitor_(id, d, std::move(m));
+    if (output_) output_->installMeshes(id, d, std::move(m));
     else if (visitor_) visitor_(id, d);
 }
 
@@ -601,7 +603,7 @@ bool TerrainBuilder::plan3D(BuildStats& stats) {
             if (n.inFlight.valid()) continue;  // being meshed
             // Held meshes (octree step 5): reinstalled by the view, no request.
             t_.setMeshed(id, true);
-            if (reinstall_ && reinstall_(id)) {
+            if (output_ && output_->reinstall(id)) {
                 if (t_.wantFor(id)) t_.setWant(id, std::nullopt);
                 ++stats.reinstalled;
                 any = true;

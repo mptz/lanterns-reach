@@ -28,6 +28,8 @@
 #include "goal_source.h"
 #include "node_meshes.h"
 #include "slab.h"
+#include "surveyor_output.h"
+#include "terrain_node_mesh.h"
 #include "terrain_tree.h"
 
 class TerrainSource;
@@ -73,6 +75,9 @@ struct TerrainRequest final : GoalActor {
     std::vector<NodeMeshes> meshes;
     std::vector<std::shared_ptr<const occupancy::Grid>> occupancy;
     double ms = 0.0;  // the turn's time (or the fixed clock's cost)
+    // What its turn meshes with, copied when it was made (stage 4c: nothing
+    // its turn reads changes while it is out); none, not meshed.
+    std::optional<NodeMeshInputs> meshInputs;
     TerrainBuilder* builder = nullptr;
     SlabHandle self;
     std::string describe() const override;
@@ -90,11 +95,11 @@ public:
 
     // Nearest first, to here.
     void setFocus(const WorldPos& p) { focus_ = p; }
-    // (Octree step 5) Meshes kept off the GPU: before meshing a classified
-    // node again (merged back, a downgrade's replacement), the build asks
-    // this whether the view can reinstall what it holds; if so the node is
-    // meshed without a request.
-    void setReinstall(std::function<bool(TerrainNodeId)> reinstall) { reinstall_ = std::move(reinstall); }
+    // The output side (stage 4c): what meshing reads, the meshes to install,
+    // and (octree step 5) whether held meshes can be installed again before
+    // a classified node is meshed again (merged back, a downgrade's
+    // replacement), so it is meshed without a request.
+    void setOutput(SurveyorOutput* out) { output_ = out; }
     // A fixed cost for every request, in place of the time it takes (--fixed-clock:
     // the build's budget and the sweep's credit then count requests, so a run
     // makes the same nodes in the same frames whatever the machine's load).
@@ -144,19 +149,10 @@ public:
     // counts from the later ask.
     std::vector<std::uint64_t> takeMadeWaits() { return std::exchange(madeWaits_, {}); }
 
-    // ---- Visitors.
+    // A node's data as it is installed, for tests and tools with no output
+    // side (with one, the output's installMeshes is called instead).
     using Visitor = std::function<void(TerrainNodeId, const cartographer::NodeData&)>;
     void setVisitor(Visitor v) { visitor_ = std::move(v); }
-    // The view's pair (v0.2.21 c): the pure half, run in a goal actor's turn
-    // for each node made (`atRung`: meshed as a draw node), and the install
-    // half, given those meshes at install. With them set, `visitor_` isn't
-    // called.
-    using Mesher = std::function<NodeMeshes(const cartographer::NodeData&, bool atRung)>;
-    using MeshVisitor = std::function<void(TerrainNodeId, const cartographer::NodeData&, NodeMeshes&&)>;
-    void setMesher(Mesher m, MeshVisitor v) {
-        mesher_ = std::move(m);
-        meshVisitor_ = std::move(v);
-    }
     // Installs the goal actors' results that have completed, in the order
     // they were registered (parents first), or drops those whose target has
     // changed or gone; then frees the goal actors nothing Pending depends on
@@ -235,9 +231,7 @@ private:
     Terrain& t_;
     TerrainSource& source_;
     Visitor visitor_;
-    Mesher mesher_;
-    MeshVisitor meshVisitor_;
-    std::function<bool(TerrainNodeId)> reinstall_;
+    SurveyorOutput* output_ = nullptr;
     // The goal actors (v0.2.21): the source, their slab (the builder owns
     // them), those in flight in registration order (install scans it), and
     // those installed or dropped but still a dependency of one not yet run.

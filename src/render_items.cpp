@@ -9,6 +9,7 @@
 #include <limits>
 #include <numbers>
 #include <set>
+#include <utility>
 
 #include "bitmask_mesh.h"
 #include "cartographer/terrain.h"
@@ -28,51 +29,47 @@ RenderItems::RenderItems(Surveyor& surveyor, const BlockRegistry& registry, std:
       states_(registry.states()),
       translation_(cartographer::terra::palette(), registry.states()),
       surveyor_(surveyor),
-      terrain_(surveyor.trees()),
+      terrain_(std::as_const(surveyor).trees()),
       nextItem_(firstItem) {
     surveyor_.setOutput(this);
     // The probes' block (octree step 5, stage 1: opaque magenta).
     if (const auto t = registry_.find("probe")) probeState_ = registry_.state(*t, orient::kIdentity);
-    // Held meshes reinstalled (octree step 5): a downgrade's replacement,
-    // or a node merged back, whose sub-cubes the view holds.
-    surveyor_.setReinstall([this](TerrainNodeId id) {
-        if (heldNodes_.count(id) == 0) return false;
-        SubCubes sc = takeCubes(held_, heldNodes_, id);  // its seen octants kept: the same meshes were seen
-        std::vector<WorldMesh> meshes;
-        std::vector<int> which;
-        for (int o = 0; o < sub_cubes::kOctants; ++o) {
-            SubCube& c = sc[static_cast<std::size_t>(o)];
-            c.item = 0;
-            if (c.quads == 0) continue;
-            meshes.push_back(c.mesh == SubMesh::Fine ? c.fine : c.mesh == SubMesh::Probe ? probeMesh(id, c) : c.coarse);
-            which.push_back(o);
-        }
-        std::uint8_t nonEmpty = 0;  // a child's seen folded in where the parent's octant draws nothing: not kept
-        for (int o : which) nonEmpty = static_cast<std::uint8_t>(nonEmpty | (1u << o));
-        surveyor_.clearSeen(id, nonEmpty);
-        installSubCubes(id, std::move(sc), meshes, which);
-        return true;
-    });
-    // A node's data meshed by the pure half (terrain_node_mesh.h) in its
-    // goal actor's turn, and installed here (versions.md v0.2.21 c).
-    surveyor_.setMesher([this](const cartographer::NodeData& d, bool atRung) { return meshTerrainNode(d, atRung, meshInputs()); },
-                       [this](TerrainNodeId id, const cartographer::NodeData& d, NodeMeshes&& m) {
-                           installNodeMeshes(id, d.box(), std::move(m));
-                       });
-    surveyor_.trees().setEvictVisitor([this](TerrainNodeId id) {
-        meshHashes_.erase(id);
-        eraseCubes(subCubes_, subCubeNodes_, id);
-        eraseCubes(held_, heldNodes_, id);
-        retireProbe(id);  // a probe standing for it (its held parent's octant probes went with eraseCubes)
-        if (!dropItems(id)) return;
-        // Its meshes gone: neither installed nor drawn (v0.2.16 b8,
-        // invariant 1; the view writes these).
-        surveyor_.reportDraw(id, false, false);
-        reported_.erase(id);
-    });
 }
 
-NodeMeshInputs RenderItems::meshInputs() const { return {registry_, states_, translation_, surveyor_.rules()}; }
+std::optional<NodeMeshInputs> RenderItems::meshInputs() const { return NodeMeshInputs{registry_, states_, translation_, surveyor_.rules()}; }
+
+bool RenderItems::reinstall(TerrainNodeId id) {
+    // Held meshes reinstalled (octree step 5): a downgrade's replacement,
+    // or a node merged back, whose sub-cubes the view holds.
+    if (heldNodes_.count(id) == 0) return false;
+    SubCubes sc = takeCubes(held_, heldNodes_, id);  // its seen octants kept: the same meshes were seen
+    std::vector<WorldMesh> meshes;
+    std::vector<int> which;
+    for (int o = 0; o < sub_cubes::kOctants; ++o) {
+        SubCube& c = sc[static_cast<std::size_t>(o)];
+        c.item = 0;
+        if (c.quads == 0) continue;
+        meshes.push_back(c.mesh == SubMesh::Fine ? c.fine : c.mesh == SubMesh::Probe ? probeMesh(id, c) : c.coarse);
+        which.push_back(o);
+    }
+    std::uint8_t nonEmpty = 0;  // a child's seen folded in where the parent's octant draws nothing: not kept
+    for (int o : which) nonEmpty = static_cast<std::uint8_t>(nonEmpty | (1u << o));
+    surveyor_.clearSeen(id, nonEmpty);
+    installSubCubes(id, std::move(sc), meshes, which);
+    return true;
+}
+
+void RenderItems::evicted(TerrainNodeId id) {
+    meshHashes_.erase(id);
+    eraseCubes(subCubes_, subCubeNodes_, id);
+    eraseCubes(held_, heldNodes_, id);
+    retireProbe(id);  // a probe standing for it (its held parent's octant probes went with eraseCubes)
+    if (!dropItems(id)) return;
+    // Its meshes gone: neither installed nor drawn (v0.2.16 b8,
+    // invariant 1; the view writes these).
+    surveyor_.reportDraw(id, false, false);
+    reported_.erase(id);
+}
 
 void RenderItems::installNodeMeshes(TerrainNodeId id, const cartographer::NodeBox& box, NodeMeshes&& m) {
     stats_.meshMs += m.columnMs;

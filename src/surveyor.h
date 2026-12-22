@@ -65,85 +65,12 @@
 
 #include "coords.h"
 #include "far_tolerance.h"
+#include "surveyor_output.h"
+#include "surveyor_rules.h"
 #include "terrain_build.h"
 #include "terrain_source.h"
 #include "terrain_tree.h"
 
-struct SurveyorRules {
-    double levelK = 128.0;      // the level rule's d / K (owner, 2026-12-05: 128, a power of two, from world/octave-pyramid's 125 λ)
-    // From the handover on, d / levelKFar (octree step 6b; owner,
-    // 2026-12-12: the 2D's 8-to-16 step aligned with the 3D's, at the
-    // Coarse8 band's fine reach, 1,448 (√2 × 1,024), then the same angular
-    // density on out: 16 to 2,896, 32 to 5,793, ...; so 1,448 / 16 = 64√2.
-    // Within the handover the cap is kept at handover / levelK; scenarios'
-    // terrain.levelKFar).
-    double levelKFar = 64.0 * std::numbers::sqrt2;
-    far_tolerance::LevelRule levelRule() const { return {levelK, levelKFar, handover}; }
-    // The rungs (octree, unified nodes stage 4b; owner, 2026-12-17: one input,
-    // exact): the band of cell size c (1, 2, 4, 8, 16 units) reaches
-    // rungRadius × c, so 256, 512, 1,024, 2,048, 4,096 at the default, and a
-    // node splits within its children's band's fine reach (splitLead). The 3D's
-    // own reach is reach3D: cube roots whose centres are within it are wanted.
-    // The handover is the 2D's: where its level rule changes, its cap spacing,
-    // and the sweep's and frontier probes' reach (1,024, the 4-unit band's edge
-    // at the defaults, but set on its own).
-    double rungRadius = 256.0;
-    double handover = 1024.0;
-    double reach3D = 2048.0;
-    // The band of cell size 2^cellLog2 (0 to 4): its outer radius.
-    double rungBand(int cellLog2) const { return rungRadius * static_cast<double>(std::int64_t{1} << cellLog2); }
-    bool threeD = true;         // false: the quadtree alone, uncapped
-    // The octree's roots: 1,024 (placeholder). A constant: the plan's radii and
-    // leaf details are written for roots of this size (a root of 2^11 or more
-    // would get no radius and no detail).
-    static constexpr int cubeRootLog2 = 10;
-    static_assert(cubeRootLog2 == cartographer::kChunkLog2 + 4, "the rungs and Coarse16 assume roots of 1,024");
-    // Hysteresis (v0.2.16 step a): a node that split stays split until the
-    // viewpoint is (1 + hysteresis) times the distance it split at: cube
-    // nodes at each rung's radius, cube roots at reach3D, column nodes under
-    // the level rule (and its early stop). So
-    // a viewer moving back and forth across a boundary doesn't swap meshes
-    // each time. The plan then depends on what is split, not on the
-    // viewpoint alone.
-    double hysteresis = 0.125;  // a placeholder, to tune by eye on walk.json
-    // Far surfaces' tolerance (far_tolerance.h; v0.2.15 step d), in pixels
-    // at the reference screen: where the 2D beyond the 8-unit rung stops
-    // splitting, and how far its triangles may stray. Read as nodes are
-    // made, so set before the terrain is built (terrain.farPixels).
-    double farPixels = 4.0;  // owner, 2026-12-05: as good as 2 to the eye, fullscreen, in half the memory
-    // Column nodes with a spacing above this are far surfaces, the rest
-    // blocks (far_tolerance.h; terrain.blockSpacingMax): 4, triangles from
-    // the handover (owner, 2026-12-05); 8, blocks to the 8-unit rung. Read
-    // as nodes are made.
-    std::int64_t blockSpacingMax = kBlockSpacingMax;
-    // Coarsening (octree step 5b; design/terrain-states.md, "Sub-cubes"). A
-    // 3D leaf's band runs from half its rung's radius r to r; beyond
-    // fineReach × r/2 from the viewpoint its sub-cubes are coarse, seen or
-    // not (owner, 2026-12-12: √2, the band's midpoint in on-screen size;
-    // terrain.fineReach). And a fine sub-cube unseen for its timeout goes
-    // coarse: coarsenAfter seconds, doubled (to coarsenAfterMax) each time
-    // it is seen again within twice its timeout of coarsening.
-    double fineReach = std::numbers::sqrt2;
-    // Splitting (octree, unified nodes stage 4): a draw-size node (128 to 512)
-    // splits when its children's fine meshes are wanted. Its children's coarse
-    // meshes equal its own fine ones, so that is within the children's fine reach,
-    // fineReach / 2 of its size's radius, plus a lead as a fraction of that
-    // (splitLead: the distance the viewer moves while the children are made, so
-    // their detail arrives as it is wanted; 12.5% is a placeholder (owner, 2026-12-17), to become the
-    // distance moved in a fixed time at the movement mode's top speed). The roots (1,024) aren't
-    // drawn, so they keep the whole radius. Never past the node's own radius (a
-    // child's detail beyond its band isn't wanted). terrain.splitLead.
-    double splitLead = 0.125;
-    double coarsenAfter = 4.0, coarsenAfterMax = 60.0;
-    // The background sweep (octree step 6d; owner, 2026-12-12): rays a frame
-    // from the viewpoint, out to the handover (terrain.sweepRays; 0: none).
-    int sweepRays = 4;
-    // The share of the main thread's time the sweep's requests may use (a
-    // request's time is charged to a credit that accrues at this share of
-    // each frame; octree step 6d: a node is 20 to 180 ms of the Cartographer
-    // on the frame thread until it works off it; terrain.sweepBuildShare).
-    double sweepBuildShare = 0.1;
-};
 
 // What a plan changed.
 struct PlanStats {
@@ -157,18 +84,6 @@ struct PlanStats {
     double milliseconds = 0;
 };
 
-// What the Surveyor's step tells the output side, until stage 5 publishes
-// deltas (proposals/surveyor-overhaul.md stage 3b): that it planned, before
-// it builds (RenderItems drops fine meshes the plan no longer keeps fine).
-class SurveyorOutput {
-public:
-    virtual void planned() = 0;
-    // Its own invariants (Surveyor::validate gathers them).
-    virtual std::vector<std::string> validate() const = 0;
-
-protected:
-    ~SurveyorOutput() = default;
-};
 
 // What one step did.
 struct StepStats {
@@ -182,7 +97,13 @@ class Surveyor {
 public:
     // The Surveyor owns the trees (proposals/surveyor-overhaul.md stage 3a):
     // `seed` is the world seed's string, for the terrain's key provider.
-    explicit Surveyor(const std::string& seed, SurveyorRules rules = {}) : source_(seed), b_(t_, source_), rules_(rules) {}
+    explicit Surveyor(const std::string& seed, SurveyorRules rules = {}) : source_(seed), b_(t_, source_), rules_(rules) {
+        // A node evicted: the output side drops what it holds for it, before
+        // its id is free for reuse (stage 4c; generation-tagged deltas in 5).
+        t_.setEvictVisitor([this](TerrainNodeId id) {
+            if (output_) output_->evicted(id);
+        });
+    }
     Surveyor(const Surveyor&) = delete;
     Surveyor& operator=(const Surveyor&) = delete;
     // The trees. Writable only for what stage 4 takes away: RenderItems'
@@ -199,7 +120,10 @@ public:
     // sweep's credit accrues, and the trees build within `budgetMs` (the 3D
     // within `budget3DMs` of it too).
     StepStats advance(const WorldPos& viewpoint, double budgetMs, double budget3DMs, std::optional<double> now);
-    void setOutput(SurveyorOutput* out) { output_ = out; }
+    void setOutput(SurveyorOutput* out) {
+        output_ = out;
+        b_.setOutput(out);
+    }
 
     // ---- Inputs (stage 3c): the signals and the output side's feedback,
     // translated to nodes by RenderItems; the trees are changed only here.
@@ -233,10 +157,7 @@ public:
     bool beingMade(TerrainNodeId id) const { return b_.beingMade(id); }
     double sweepCredit() const { return b_.sweepCredit(); }
     bool idle() const { return b_.idle(); }  // nothing in flight or left to make (no plan needed)
-    // The output side's hooks into the build (until stage 4c makes them
-    // SurveyorOutput calls), and a plain visitor (tests).
-    void setMesher(TerrainBuilder::Mesher m, TerrainBuilder::MeshVisitor v) { b_.setMesher(std::move(m), std::move(v)); }
-    void setReinstall(std::function<bool(TerrainNodeId)> r) { b_.setReinstall(std::move(r)); }
+    // A node's data as it is installed, for tests and tools with no output.
     void setVisitor(TerrainBuilder::Visitor v) { b_.setVisitor(std::move(v)); }
     // A fixed cost for every request (--fixed-clock).
     void setFixedRequestMs(std::optional<double> ms) { b_.setFixedRequestMs(ms); }

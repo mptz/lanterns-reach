@@ -897,6 +897,24 @@ measurements recorded, so the overhaul can pause between any two.
 - **Checked:** baselines, the walk and `jump.json` identical to 3f's on
   the HD 620; Release and Debug ctest 37/37.
 
+### Stage 4c, built (2026-12-21): the callbacks are output calls
+
+- `SurveyorOutput` (`src/surveyor_output.h`) gains `meshInputs`,
+  `installMeshes`, `reinstall` and `evicted`; RenderItems implements them,
+  and registers nothing on the trees or the builder.
+- **The mesher is a value:** each request copies the mesh inputs (the
+  block registry, states and translation, and the Surveyor's rules by
+  value) when it is made, and its turn meshes with `meshTerrainNode`
+  (pure), so nothing a turn reads changes while it is out: the review's
+  unsynchronized read of the rules through the view is gone.
+- **Evictions:** the trees' evict hook is set by the Surveyor, which
+  forwards to its output before the id is free for reuse; stage 5 makes
+  them generation-tagged deltas.
+- `SurveyorRules` has its own header (`src/surveyor_rules.h`), so the pure
+  half of meshing reads the rules without the Surveyor.
+- **Checked:** baselines, the walk and `jump.json` identical to 3f's on
+  the HD 620; Release and Debug ctest 37/37.
+
 Stages 1 and 2 fix what was seen and put the invariants into the trees'
 API before anything moves, so the later stages move code that already
 can't break them. Stages 3 to 5 are the restructuring; each is a refactor
