@@ -164,7 +164,7 @@ void TerrainBuilder::resolveRequests() {
         t_.setWant(id, std::nullopt);
     }
     for (const auto& [k, r] : all) {
-        const PlannedAt p = t_.plannedAt(r.point[0], r.point[1], r.point[2]);
+        const PlannedAt p = t_.cubes().plannedAt(r.point[0], r.point[1], r.point[2]);
         if (p.answer != PlannedAnswer::Pending) continue;  // made since, or the plan no longer wants it
         TerrainWant* held = t_.wantFor(p.node);
         if (!held) {
@@ -180,7 +180,7 @@ void TerrainBuilder::resolveRequests() {
 }
 
 bool TerrainBuilder::request(std::int64_t x, std::int64_t y, std::int64_t z, Why why, double now) {
-    const PlannedAt p = t_.plannedAt(x, y, z);
+    const PlannedAt p = t_.cubes().plannedAt(x, y, z);
     if (p.answer != PlannedAnswer::Pending) return false;
     if (TerrainWant* w = t_.wantFor(p.node)) {
         w->seen = now;
@@ -212,7 +212,7 @@ bool TerrainBuilder::splitAlive(const TerrainRequest& g) const {
 
 SlabHandle TerrainBuilder::makerOf(TerrainNodeId id) const {
     if (t_.node(id).inFlight.valid()) return t_.node(id).inFlight;
-    if (t_.node(id).isRoot() || t_.isOctant(id)) return {};
+    if (t_.node(id).isRoot() || t_.cubes().isOctant(id)) return {};
     const TerrainNode& p = t_.node(t_.node(id).parent);
     if (!p.childrenInFlight.valid()) return {};
     const TerrainRequest& g = requestGoals_.get(p.childrenInFlight);
@@ -383,7 +383,7 @@ void TerrainBuilder::installResult(TerrainRequest& g, BuildStats& stats) {
         case TerrainRequest::Kind::Root:
             if (n.classified()) return dropResult(g, stats);
             if (n.box.kind == NodeKind::Column) {
-                t_.installColumnRoot(id, g.data[0].surface());
+                t_.columns().installRoot(t_.column(id), g.data[0].surface());
                 deliver(id, g.data[0], std::move(g.meshes[0]));
                 return;
             }
@@ -453,7 +453,7 @@ std::vector<std::pair<TerrainNodeId, std::uint32_t>> TerrainBuilder::candidates2
     // made and not certain, and nothing is making its children; by box (an
     // order no walk decides). One finder for the build and for idle().
     std::vector<std::pair<TerrainNodeId, std::uint32_t>> roots, sets;
-    for (TerrainNodeId r : t_.roots())
+    for (TerrainNodeId r : t_.columns().roots())
         if (!t_.node(r).classified() && !t_.node(r).inFlight.valid()) roots.push_back({r, 0});
     std::set<TerrainNodeId> parents;
     for (TerrainNodeId c : t_.indexed(TreeIndex::Make2D)) parents.insert(t_.node(c).parent);
@@ -514,7 +514,7 @@ TerrainBuilder::Candidates3D TerrainBuilder::candidates3D() const {
             if (t_.node(a).certain()) return false;
             heldAbove = heldAbove || t_.node(a).meshed();
         }
-        const TerrainNodeId col = t_.columnRootOver(t_.node(a).box);
+        const TerrainNodeId col = t_.columns().rootUnder(t_.node(a).box);
         return col != kNoTerrainNode && t_.node(col).classified();
     };
     bool heldAbove = false;
@@ -628,7 +628,7 @@ bool TerrainBuilder::makeToward(TerrainNodeId leaf, const std::vector<TerrainNod
     const NodeBox& leafBox = t_.node(leaf).box;
     // The column root under it first (the cube work waits for the 2D's
     // root: its surface bounds).
-    if (const TerrainNodeId col = t_.columnRootOver(leafBox); col != kNoTerrainNode && !t_.node(col).classified()) {
+    if (const TerrainNodeId col = t_.columns().rootUnder(leafBox); col != kNoTerrainNode && !t_.node(col).classified()) {
         if (makerOf(col).valid()) return false;
         registerRoot(col, {}, Rank::k2D, t_.node(col).box);
         return true;

@@ -64,6 +64,29 @@ struct NodeRef {
     friend bool operator==(const NodeRef&, const NodeRef&) = default;
 };
 
+// A node's identity within its tree (stage 4f; owner, 2026-12-21: the two
+// trees have separate identities over one store): a column node's or a cube
+// node's id, made only by the trees, so neither can stand for the other. It
+// converts to the plain id for what both share (maps keyed by node, walks);
+// a plain id becomes a typed one through Terrain::column or Terrain::cube,
+// checked.
+template <cartographer::NodeKind K>
+class KindId {
+public:
+    KindId() = default;  // none
+    operator TerrainNodeId() const { return id_; }
+    TerrainNodeId id() const { return id_; }
+    bool valid() const { return id_ != kNoTerrainNode; }
+    friend bool operator==(KindId, KindId) = default;
+
+private:
+    explicit KindId(TerrainNodeId id) : id_(id) {}
+    friend class Terrain;
+    TerrainNodeId id_ = kNoTerrainNode;
+};
+using ColumnId = KindId<cartographer::NodeKind::Column>;
+using CubeId = KindId<cartographer::NodeKind::Cube>;
+
 // The detail the Surveyor intends for a node (owner, 2026-12-04: the
 // intended level of detail is part of a node's state). A cube node: Full, a
 // chunk's 1-unit cells (and every node above the drawn ones); Coarse2/4/8, a coarse
@@ -366,8 +389,87 @@ inline constexpr std::size_t kWhyCount = 7;
 class Terrain;
 
 
+class Terrain;
+
+// The terrain tree: the quadtree of column nodes (2D), from roots on the
+// fixed 2^17 grid, covering the whole view (stage 4f: the trees' identities
+// split over one store, Terrain).
+class TerrainTree {
+public:
+    explicit TerrainTree(Terrain& t) : t_(t) {}
+    // The column root whose footprint starts at (x, y) (multiples of 2^17),
+    // added unmade unless present.
+    ColumnId addRoot(std::int64_t x, std::int64_t y);
+    // Merges a root's tree and evicts it, once no cube root lies over it.
+    void removeRoot(ColumnId root);
+    const std::vector<ColumnId>& roots() const;
+    // A column root classified by its surface alone (its data goes to the view).
+    void installRoot(ColumnId root, const cartographer::SurfaceBounds& s);
+    // The column root under a box; the finest classified column node whose
+    // footprint holds it (none: no column root over it classified yet), for
+    // the 2D's surface bounds over its footprint.
+    ColumnId rootUnder(const cartographer::NodeBox& b) const;
+    ColumnId over(const cartographer::NodeBox& b) const;
+
+private:
+    Terrain& t_;
+};
+
+// The octree: cube nodes (3D) from cube roots of 2^cubeRootLog2 on a fixed
+// grid around the viewpoint, each over a column root (stage 4f). It will
+// hold subdivisions for worldgen, player-altered chunks and simulation.
+class Octree {
+public:
+    explicit Octree(Terrain& t) : t_(t) {}
+    // A cube root (aligned, at most the 2^13 cube ceiling) over a column
+    // root that is present; added unmade unless present.
+    CubeId addRoot(const cartographer::NodeBox& cube);
+    void removeRoot(CubeId root);
+    const std::vector<CubeId>& roots() const;
+    // Proves a made, unproven uniform cube node air or water by the
+    // surface's exact extremes, where they cover its footprint.
+    void certify(CubeId id);
+    // A cube node retired with its whole subtree (invariant 4).
+    void retire(CubeId id);
+    // A meshed cube node's 8 octant nodes (made on first use; x + 2y + 4z),
+    // or null if none were made; whether a node is an octant, and which.
+    const std::array<TerrainNodeId, 8>& octantsOf(CubeId id);
+    const std::array<TerrainNodeId, 8>* octantsIfAny(CubeId id) const;
+    bool isOctant(TerrainNodeId id) const;
+    int octantIndexOf(CubeId octant) const;
+    // Seen octants: as a mask; a sample landed on one (invariant 15); all
+    // cleared but `keep`.
+    std::uint8_t seenOctants(CubeId id) const;
+    void reportSeen(CubeId octant);
+    void clearSeen(CubeId id, std::uint8_t keep = 0);
+    // The point queries and ray walks (signals; v0.2.16 b7, octree 6a, 6d).
+    PlannedAt plannedAt(std::int64_t x, std::int64_t y, std::int64_t z) const;
+    TerrainNodeId drawnAt(std::int64_t x, std::int64_t y, std::int64_t z) const;
+    std::optional<WalkEnd> firstAlong(const WorldPos& from, const glm::dvec3& dir, double reach) const;
+    std::optional<WalkEnd> firstVisibleAlong(const WorldPos& from, const glm::dvec3& dir, double reach) const;
+
+private:
+    Terrain& t_;
+};
+
+// The store and what spans both trees: nodes, split and merge, intent,
+// release, the secondary indexes, strata and exposure, validation.
 class Terrain {
 public:
+    // The two trees.
+    TerrainTree& columns() { return columns_; }
+    const TerrainTree& columns() const { return columns_; }
+    Octree& cubes() { return cubes_; }
+    const Octree& cubes() const { return cubes_; }
+    // A plain id as its tree's (fatal if it is the other kind).
+    ColumnId column(TerrainNodeId id) const {
+        FATAL_UNLESS(id < nodes_.size() && nodes_[id].box.kind == cartographer::NodeKind::Column, "a node taken as a column node that isn't one");
+        return ColumnId(id);
+    }
+    CubeId cube(TerrainNodeId id) const {
+        FATAL_UNLESS(id < nodes_.size() && nodes_[id].box.kind == cartographer::NodeKind::Cube, "a node taken as a cube node that isn't one");
+        return CubeId(id);
+    }
     // `seed` is the world seed's string (ASCII); the tree holds the server's
     // key provider for it.
     Terrain() = default;
@@ -375,17 +477,6 @@ public:
     Terrain& operator=(const Terrain&) = delete;
 
     // ---- Structure (the Surveyor's): boxes only, no requests.
-    // The column root whose footprint starts at (x, y) (multiples of 2¹⁷),
-    // added unmade unless present.
-    TerrainNodeId addColumnRoot(std::int64_t x, std::int64_t y);
-    // A cube root (aligned, at most the 2¹³ cube ceiling) over a column
-    // root that is present; added unmade unless present.
-    TerrainNodeId addCubeRoot(const cartographer::NodeBox& cube);
-    // Merges a root's tree and evicts it. A column root only once no cube
-    // root lies over it.
-    void removeRoot(TerrainNodeId root);
-    const std::vector<TerrainNodeId>& roots() const { return roots_; }          // column roots
-    const std::vector<TerrainNodeId>& cubeRoots() const { return cubeRoots_; }
     // Adds all the node's children as boxes (unmade); fatal if it has
     // children, is chunk-sized or is certain. The node's meshes stay held
     // (v0.2.16 b4); the view drops them later (reportUnmeshed).
@@ -393,16 +484,10 @@ public:
     // Evicts the node's descendants, deepest first. The node is a draw node
     // again, keeping its classification (v0.2.16 b4).
     void merge(TerrainNodeId id);
-    // Proves a made, unproven uniform cube node air or water by the
-    // surface's exact extremes, where they cover its footprint (the
-    // Surveyor asks before deciding whether it splits).
-    void certify(TerrainNodeId id);
     // The Surveyor's intent (TerrainNode::intent; overhaul stage 2c): a node
     // wanted at a detail, perhaps eager and always fine, its parent wanted
-    // (invariant 4); or a cube node retired with its whole subtree (column
-    // nodes don't retire: the Surveyor merges them at once).
+    // (invariant 4). (Retiring is the octree's: Octree::retire.)
     void want(TerrainNodeId id, Detail detail, bool eager = false, bool alwaysFine = false);
-    void retire(TerrainNodeId id);
     // The view dropped a node's meshes (an upgrade done: its children
     // cover it; v0.2.16 b4): no longer meshed, still classified.
     void reportUnmeshed(TerrainNodeId id) {
@@ -434,84 +519,11 @@ public:
     // made leaf unmade (its data and meshes evicted, its box kept). Returns the
     // nodes released; cheap when nothing is retiring.
     int release(const std::function<bool(TerrainNodeId)>& held);
-    // ---- Signals (versions.md v0.2.13 step d; v0.2.14 step c: leaves of
-    // any rung).
-    // The 3D at the point (x, y, z), two questions (v0.2.16 b7): what the
-    // plan wants there; and the node drawn there now, if any (the view's
-    // reports: the plan's, a held parent, a replacement, a retiring node).
-    PlannedAt plannedAt(std::int64_t x, std::int64_t y, std::int64_t z) const;
-    TerrainNodeId drawnAt(std::int64_t x, std::int64_t y, std::int64_t z) const;
-    // Along a view ray within `reach`, 64-unit cell by cell (chunk_walk.h):
-    // the first cell the plan wants made (Pending), or the first certain
-    // solid, and whether the ray was clear up to it: a cell keeps it clear
-    // if the plan's answer there is Empty or Drawn, or something is drawn
-    // there (the ray saw nothing in it); NotPlanned and NotRepresented with
-    // nothing drawn are passed, the ray no longer clear.
-    std::optional<WalkEnd> firstAlong(const WorldPos& from, const glm::dvec3& dir, double reach) const;
-    // The same walk for a ray no pixel has seen past (the sweep's; octree
-    // step 6d), node by node: an unmade node on the ray ends it (Want, at
-    // the cell the ray entered it by); a made node with something drawn is
-    // passed only where the ray has line-of-sight to its exit through its
-    // occupancy (occupancy.h), else the walk ends there (Blocked); air and
-    // water nodes are passed; a certain solid node ends it (Blocked). A drawn
-    // node with no occupancy blocks. `clear` is whether the ray crossed
-    // nothing unknown.
-    std::optional<WalkEnd> firstVisibleAlong(const WorldPos& from, const glm::dvec3& dir, double reach) const;
     // The view's report on a live node (v0.2.16 step b3): its meshes
     // installed, and whether it is drawn (TerrainNode::installed, drawn).
     void reportDraw(TerrainNodeId id, bool installed, bool drawn) {
         if (id >= nodes_.size() || !nodes_[id].live) return;
         nodes_[id].report(installed, drawn);  // invariant 1, checked there
-    }
-    // (Octree, unified nodes stage 1) A meshed cube node's 8 octant nodes,
-    // made on the first call (box and index set, the node's own box halved), in
-    // the Cartographer's child order (x, then y, then z: index x + 2y + 4z). They
-    // live until the node is freed; the view keys its sub-cube state by them.
-    const std::array<TerrainNodeId, 8>& octantsOf(TerrainNodeId id);
-    // The same, or null if none were made.
-    const std::array<TerrainNodeId, 8>* octantsIfAny(TerrainNodeId id) const {
-        return nodes_[id].octants_ ? &nodes_[id].kids_.octants() : nullptr;
-    }
-    // Whether a node is its parent's octant node (its parent's children carry
-    // sub-cube state), and which (x + 2y + 4z, from its box).
-    bool isOctant(TerrainNodeId id) const {
-        const TerrainNode& n = nodes_[id];
-        return !n.isRoot() && n.box.kind == cartographer::NodeKind::Cube && nodes_[n.parent].octants_;
-    }
-    int octantIndexOf(TerrainNodeId id) const {
-        const cartographer::NodeBox& b = nodes_[id].box;
-        const cartographer::NodeBox& p = nodes_[nodes_[id].parent].box;
-        return (b.min.x != p.min.x ? 1 : 0) + (b.min.y != p.min.y ? 2 : 0) + (b.min.z != p.min.z ? 4 : 0);
-    }
-    // The node's seen octants as a mask (bit x + 2y + 4z).
-    std::uint8_t seenOctants(TerrainNodeId id) const {
-        std::uint8_t mask = 0;
-        if (const auto* o = octantsIfAny(id))
-            for (std::size_t k = 0; k < 8; ++k) mask = static_cast<std::uint8_t>(mask | (nodes_[(*o)[k]].seen ? 1u << k : 0u));
-        return mask;
-    }
-    // The view's report that a seen sample landed on an octant's sub-cube
-    // (invariant 15: only on a meshed cube node: at its rung's size, or held).
-    void reportSeen(TerrainNodeId octant) {
-        if (octant >= nodes_.size() || !nodes_[octant].live) return;
-        FATAL_UNLESS(isOctant(octant) && nodes_[nodes_[octant].parent].meshed() &&
-                         nodes_[nodes_[octant].parent].box.kind == cartographer::NodeKind::Cube,
-                     "invariant 15: a seen octant on a node not a meshed cube node");
-        nodes_[octant].seen = true;
-    }
-    // Nothing of the node seen (its data gone, or nothing of it to draw), or
-    // only its octants in `keep` still seen (meshed anew: an octant with
-    // nothing to draw can't have been seen; invariant 15).
-    // An octant node seen if any of it was: before its own
-    // octants go (its data discarded, or merged back into its parent), what was
-    // seen of it counts for its parent's octant.
-    void foldSeen(TerrainNodeId id) {
-        if (isOctant(id) && seenOctants(id) != 0) nodes_[id].seen = true;
-    }
-    void clearSeen(TerrainNodeId id, std::uint8_t keep = 0) {
-        if (const auto* o = octantsIfAny(id))
-            for (std::size_t k = 0; k < 8; ++k)
-                if ((keep >> k & 1u) == 0) nodes_[(*o)[k]].seen = false;
     }
     // The trees' invariants over every node (design/terrain-states.md; the
     // costly ones, and the cheap ones again): what is broken, each as a
@@ -585,15 +597,12 @@ public:
     // found certain dropped (none can be served). Returns whether it was
     // classified already (meshed again: not a second making).
     bool install(TerrainNodeId id, const cartographer::NodeData& d, std::shared_ptr<const occupancy::Grid> occ);
-    // A column root classified by its surface alone (its data goes to the view).
-    void installColumnRoot(TerrainNodeId id, const cartographer::SurfaceBounds& s);
     // The surface's extremes a result found, recorded though it is dropped
     // (they are still true).
     void recordExtremes(const cartographer::NodeBox& b, const cartographer::SurfaceBounds& s);
     // A classified node meshed again from what the view holds (octree
     // step 5), or not: meshed set and the indexes kept.
     void setMeshed(TerrainNodeId id, bool meshed);
-    TerrainNodeId columnRootOver(const cartographer::NodeBox& b) const;  // the column root under a box
 
 private:
     TerrainNodeId allocNode();
@@ -602,10 +611,6 @@ private:
     void freeOctants(TerrainNodeId id);      // a leaf's octant nodes freed (freeNode, unadopt)
     void resetOctantNode(TerrainNodeId id);  // fresh but for its box, parent, octant identity and seen flag
 public:
-    // The finest classified column node whose footprint holds the box (none: no
-    // column root over it is classified yet), for the 2D's surface bounds over
-    // the box's footprint, as sampled at that node's spacing (octree step 6e).
-    TerrainNodeId columnOver(const cartographer::NodeBox& b) const;
     // Where a cube box lies against the 2D's surface (proposals/surveyor-
     // overhaul.md, owner 2026-12-21), from the finest classified column node
     // over its footprint, its sampled bounds widened by kStratumPadSpacings
@@ -689,8 +694,111 @@ private:
     // A deque: a node's address holds when others are made (an octant's, while
     // a build holds a reference to the node it is making).
     std::deque<TerrainNode> nodes_;
+    TerrainTree columns_{*this};
+    Octree cubes_{*this};
     std::vector<TerrainNodeId> freeNodes_;
     std::size_t liveNodes_ = 0, splitNodes_ = 0;
-    std::vector<TerrainNodeId> roots_, cubeRoots_;
+    std::vector<ColumnId> roots_;
+    std::vector<CubeId> cubeRoots_;
+
+    // ---- The kind-specific operations (stage 4f), reached through the two
+    // trees (TerrainTree, Octree) with their typed ids.
+    friend class TerrainTree;
+    friend class Octree;
+    // The column root whose footprint starts at (x, y) (multiples of 2¹⁷),
+    // added unmade unless present.
+    TerrainNodeId addColumnRoot(std::int64_t x, std::int64_t y);
+    // A cube root (aligned, at most the 2¹³ cube ceiling) over a column
+    // root that is present; added unmade unless present.
+    TerrainNodeId addCubeRoot(const cartographer::NodeBox& cube);
+    // Merges a root's tree and evicts it. A column root only once no cube
+    // root lies over it.
+    void removeRoot(TerrainNodeId root);
+    // Proves a made, unproven uniform cube node air or water by the
+    // surface's exact extremes, where they cover its footprint (the
+    // Surveyor asks before deciding whether it splits).
+    void certify(TerrainNodeId id);
+    void retire(TerrainNodeId id);  // a cube node and its subtree
+    // ---- Signals (versions.md v0.2.13 step d; v0.2.14 step c: leaves of
+    // any rung).
+    // The 3D at the point (x, y, z), two questions (v0.2.16 b7): what the
+    // plan wants there; and the node drawn there now, if any (the view's
+    // reports: the plan's, a held parent, a replacement, a retiring node).
+    PlannedAt plannedAt(std::int64_t x, std::int64_t y, std::int64_t z) const;
+    TerrainNodeId drawnAt(std::int64_t x, std::int64_t y, std::int64_t z) const;
+    // Along a view ray within `reach`, 64-unit cell by cell (chunk_walk.h):
+    // the first cell the plan wants made (Pending), or the first certain
+    // solid, and whether the ray was clear up to it: a cell keeps it clear
+    // if the plan's answer there is Empty or Drawn, or something is drawn
+    // there (the ray saw nothing in it); NotPlanned and NotRepresented with
+    // nothing drawn are passed, the ray no longer clear.
+    std::optional<WalkEnd> firstAlong(const WorldPos& from, const glm::dvec3& dir, double reach) const;
+    // The same walk for a ray no pixel has seen past (the sweep's; octree
+    // step 6d), node by node: an unmade node on the ray ends it (Want, at
+    // the cell the ray entered it by); a made node with something drawn is
+    // passed only where the ray has line-of-sight to its exit through its
+    // occupancy (occupancy.h), else the walk ends there (Blocked); air and
+    // water nodes are passed; a certain solid node ends it (Blocked). A drawn
+    // node with no occupancy blocks. `clear` is whether the ray crossed
+    // nothing unknown.
+    std::optional<WalkEnd> firstVisibleAlong(const WorldPos& from, const glm::dvec3& dir, double reach) const;
+    // (Octree, unified nodes stage 1) A meshed cube node's 8 octant nodes,
+    // made on the first call (box and index set, the node's own box halved), in
+    // the Cartographer's child order (x, then y, then z: index x + 2y + 4z). They
+    // live until the node is freed; the view keys its sub-cube state by them.
+    const std::array<TerrainNodeId, 8>& octantsOf(TerrainNodeId id);
+    // The same, or null if none were made.
+    const std::array<TerrainNodeId, 8>* octantsIfAny(TerrainNodeId id) const {
+        return nodes_[id].octants_ ? &nodes_[id].kids_.octants() : nullptr;
+    }
+    // Whether a node is its parent's octant node (its parent's children carry
+    // sub-cube state), and which (x + 2y + 4z, from its box).
+    bool isOctant(TerrainNodeId id) const {
+        const TerrainNode& n = nodes_[id];
+        return !n.isRoot() && n.box.kind == cartographer::NodeKind::Cube && nodes_[n.parent].octants_;
+    }
+    int octantIndexOf(TerrainNodeId id) const {
+        const cartographer::NodeBox& b = nodes_[id].box;
+        const cartographer::NodeBox& p = nodes_[nodes_[id].parent].box;
+        return (b.min.x != p.min.x ? 1 : 0) + (b.min.y != p.min.y ? 2 : 0) + (b.min.z != p.min.z ? 4 : 0);
+    }
+    // The node's seen octants as a mask (bit x + 2y + 4z).
+    std::uint8_t seenOctants(TerrainNodeId id) const {
+        std::uint8_t mask = 0;
+        if (const auto* o = octantsIfAny(id))
+            for (std::size_t k = 0; k < 8; ++k) mask = static_cast<std::uint8_t>(mask | (nodes_[(*o)[k]].seen ? 1u << k : 0u));
+        return mask;
+    }
+    // The view's report that a seen sample landed on an octant's sub-cube
+    // (invariant 15: only on a meshed cube node: at its rung's size, or held).
+    void reportSeen(TerrainNodeId octant) {
+        if (octant >= nodes_.size() || !nodes_[octant].live) return;
+        FATAL_UNLESS(isOctant(octant) && nodes_[nodes_[octant].parent].meshed() &&
+                         nodes_[nodes_[octant].parent].box.kind == cartographer::NodeKind::Cube,
+                     "invariant 15: a seen octant on a node not a meshed cube node");
+        nodes_[octant].seen = true;
+    }
+    // Nothing of the node seen (its data gone, or nothing of it to draw), or
+    // only its octants in `keep` still seen (meshed anew: an octant with
+    // nothing to draw can't have been seen; invariant 15).
+    // An octant node seen if any of it was: before its own
+    // octants go (its data discarded, or merged back into its parent), what was
+    // seen of it counts for its parent's octant.
+    void foldSeen(TerrainNodeId id) {
+        if (isOctant(id) && seenOctants(id) != 0) nodes_[id].seen = true;
+    }
+    void clearSeen(TerrainNodeId id, std::uint8_t keep = 0) {
+        if (const auto* o = octantsIfAny(id))
+            for (std::size_t k = 0; k < 8; ++k)
+                if ((keep >> k & 1u) == 0) nodes_[(*o)[k]].seen = false;
+    }
+    // A column root classified by its surface alone (its data goes to the view).
+    void installColumnRoot(TerrainNodeId id, const cartographer::SurfaceBounds& s);
+    TerrainNodeId columnRootOver(const cartographer::NodeBox& b) const;  // the column root under a box
+    // The finest classified column node whose footprint holds the box (none: no
+    // column root over it is classified yet), for the 2D's surface bounds over
+    // the box's footprint, as sampled at that node's spacing (octree step 6e).
+    TerrainNodeId columnOver(const cartographer::NodeBox& b) const;
+
 };
 

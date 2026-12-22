@@ -257,7 +257,8 @@ public:
     };
     SubCubeSet subCubes(TerrainNodeId id) const {
         SubCubeSet set;
-        const auto* octants = terrain_.octantsIfAny(id);
+        if (terrain_.node(id).box.kind != cartographer::NodeKind::Cube) return set;  // any node may be asked: a column node has none
+        const auto* octants = terrain_.cubes().octantsIfAny(terrain_.cube(id));
         if (octants == nullptr || subCubeNodes_.count(id) == 0) return set;
         for (std::size_t k = 0; k < sub_cubes::kOctants; ++k) set.p_[k] = &subCubes_.at((*octants)[k]);
         return set;

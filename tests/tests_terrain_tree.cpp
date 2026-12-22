@@ -117,7 +117,7 @@ Coverage coverageOf(const Terrain& t, const std::vector<TerrainNodeId>& drawn) {
 
 // The column leaf over (x, y) in the quadtree, or none outside the roots.
 TerrainNodeId columnLeafAt(const Terrain& t, double x, double y) {
-    for (TerrainNodeId r : t.roots()) {
+    for (TerrainNodeId r : t.columns().roots()) {
         const auto& b = t.node(r).box;
         if (x < static_cast<double>(b.min.x) || x >= static_cast<double>(b.min.x + kRoot) || y < static_cast<double>(b.min.y) ||
             y >= static_cast<double>(b.min.y + kRoot))
@@ -192,7 +192,7 @@ WorldPos landViewpoint(Surveyor& s, std::map<TerrainNodeId, RootSamples>* sample
         for (int ry = -ring; ry <= ring; ++ry)
             for (int rx = -ring; rx <= ring; ++rx) {
                 if (std::max(std::abs(rx), std::abs(ry)) != ring) continue;
-                const TerrainNodeId r = t.addColumnRoot(rx * kRootEdge, ry * kRootEdge);
+                const TerrainNodeId r = t.columns().addRoot(rx * kRootEdge, ry * kRootEdge);
                 if (!t.node(r).classified()) (void)s.build();
                 CHECK(made.count(r) == 1);  // made here: a fresh tree's
                 if (!made.count(r)) continue;
@@ -229,8 +229,8 @@ PlanStats planAndBuild(Surveyor& s, BuildStats* built = nullptr) {
 // Every node of the trees, by (kind, x, y, z, log2), for comparing shapes.
 std::set<std::tuple<int, std::int64_t, std::int64_t, std::int64_t, int>> shapeOf(const Terrain& t) {
     std::set<std::tuple<int, std::int64_t, std::int64_t, std::int64_t, int>> out;
-    std::vector<TerrainNodeId> stack(t.roots().begin(), t.roots().end());
-    stack.insert(stack.end(), t.cubeRoots().begin(), t.cubeRoots().end());
+    std::vector<TerrainNodeId> stack(t.columns().roots().begin(), t.columns().roots().end());
+    stack.insert(stack.end(), t.cubes().roots().begin(), t.cubes().roots().end());
     while (!stack.empty()) {
         const TerrainNodeId id = stack.back();
         stack.pop_back();
@@ -246,8 +246,8 @@ std::set<std::tuple<int, std::int64_t, std::int64_t, std::int64_t, int>> shapeOf
 // (detail None) and what is under them.
 std::set<std::tuple<int, std::int64_t, std::int64_t, std::int64_t, int>> intendedShapeOf(const Terrain& t) {
     std::set<std::tuple<int, std::int64_t, std::int64_t, std::int64_t, int>> out;
-    std::vector<TerrainNodeId> stack(t.roots().begin(), t.roots().end());
-    stack.insert(stack.end(), t.cubeRoots().begin(), t.cubeRoots().end());
+    std::vector<TerrainNodeId> stack(t.columns().roots().begin(), t.columns().roots().end());
+    stack.insert(stack.end(), t.cubes().roots().begin(), t.cubes().roots().end());
     while (!stack.empty()) {
         const TerrainNodeId id = stack.back();
         stack.pop_back();
@@ -279,7 +279,7 @@ int nodeCount(const Terrain& t, NodeKind kind) {
 std::vector<std::pair<TerrainNodeId, bool>> chunkLeaves(const Terrain& t) {
     std::vector<std::pair<TerrainNodeId, bool>> out;
     std::vector<std::pair<TerrainNodeId, bool>> stack;
-    for (TerrainNodeId r : t.cubeRoots()) stack.push_back({r, false});
+    for (TerrainNodeId r : t.cubes().roots()) stack.push_back({r, false});
     while (!stack.empty()) {
         const auto [id, under] = stack.back();
         stack.pop_back();
@@ -316,10 +316,10 @@ void checkOctree(const Terrain& t, int* madeOut = nullptr, bool walked = false) 
 void testTree() {
     Surveyor tSurveyor("tree test");
     Terrain& t = SurveyorTestAccess::trees(tSurveyor);  // tree-level setup
-    const TerrainNodeId r = t.addColumnRoot(0, 0);
-    CHECK(t.addColumnRoot(0, 0) == r && t.roots().size() == 1 && !t.node(r).classified());  // added once, a box
-    CHECK(fires([&] { (void)t.addColumnRoot(5, 0); }));                                   // off the grid
-    CHECK(fires([&] { (void)t.addCubeRoot({NodeKind::Cube, {kRoot, 0, 0}, 10}); }));     // no column root under it
+    const TerrainNodeId r = t.columns().addRoot(0, 0);
+    CHECK(t.columns().addRoot(0, 0) == r && t.columns().roots().size() == 1 && !t.node(r).classified());  // added once, a box
+    CHECK(fires([&] { (void)t.columns().addRoot(5, 0); }));                                   // off the grid
+    CHECK(fires([&] { (void)t.cubes().addRoot({NodeKind::Cube, {kRoot, 0, 0}, 10}); }));     // no column root under it
     bool rootFields = false;
     tSurveyor.setVisitor([&](TerrainNodeId id, const cartographer::NodeData& d) { rootFields = rootFields || (id == r && !d.fields().empty()); });
     BuildStats b = tSurveyor.build();
@@ -345,7 +345,7 @@ void testTree() {
     CHECK(b.requests == 2 && b.nodesMade == 8 && tSurveyor.idle());
     // A cube root over it: made only for chunks it may show (none wanted
     // here: no estimate reaches it, far above the ground).
-    const TerrainNodeId cr = t.addCubeRoot({NodeKind::Cube, {0, 0, 1 << 13}, 10});
+    const TerrainNodeId cr = t.cubes().addRoot({NodeKind::Cube, {0, 0, 1 << 13}, 10});
     (void)t.addChildren(cr);
     b = tSurveyor.build();
     CHECK(b.requests == 0 && !t.node(cr).classified() && tSurveyor.idle());
@@ -360,15 +360,15 @@ void testTree() {
         // A sibling of the chunk's parent: a leaf of 128.
         const TerrainNodeId leaf = t.node(t.node(t.node(c).parent).parent).children().back();
         CHECK(t.node(leaf).isLeaf() && t.node(leaf).box.log2Size > cartographer::kChunkLog2);
-        t.retire(leaf);
+        t.cubes().retire(t.cube(leaf));
         CHECK(fires([&] { (void)t.addChildren(leaf); }));  // not wanted (invariant 4)
     }
-    CHECK(fires([&] { t.removeRoot(r); }));  // a cube root still over it
-    t.removeRoot(cr);
+    CHECK(fires([&] { t.columns().removeRoot(t.column(r)); }));  // a cube root still over it
+    t.cubes().removeRoot(t.cube(cr));
     t.merge(r);
     CHECK(t.liveNodes() == 1 && t.splitNodes() == 0 && t.node(r).isLeaf());
-    t.removeRoot(r);
-    CHECK(t.roots().empty() && t.liveNodes() == 0 && t.splitNodes() == 0);
+    t.columns().removeRoot(t.column(r));
+    CHECK(t.columns().roots().empty() && t.liveNodes() == 0 && t.splitNodes() == 0);
 }
 
 // The secondary indexes (proposals/surveyor-overhaul.md stage 2d), a tree
@@ -382,8 +382,8 @@ void testIndexes() {
     std::size_t most3D = 0, most2D = 0;
     for (int run = 0; run < 4; ++run) {
         Terrain t;  // a tree unit test: the trees alone (stage 4e)
-        const TerrainNodeId col = t.addColumnRoot(0, 0);
-        const TerrainNodeId cube = t.addCubeRoot({NodeKind::Cube, {0, 0, 1 << 13}, 10});
+        const TerrainNodeId col = t.columns().addRoot(0, 0);
+        const TerrainNodeId cube = t.cubes().addRoot({NodeKind::Cube, {0, 0, 1 << 13}, 10});
         auto nodesOf = [&](TerrainNodeId root) {
             std::vector<TerrainNodeId> out, stack{root};
             while (!stack.empty()) {
@@ -415,7 +415,7 @@ void testIndexes() {
                     }
                     break;
                 case 3:
-                    if (n.box.kind == NodeKind::Cube) t.retire(id);
+                    if (n.box.kind == NodeKind::Cube) t.cubes().retire(t.cube(id));
                     break;
             }
             ++ops;
@@ -435,9 +435,9 @@ void testIndexes() {
 // Cartographer result that breaks them; discard's is private.)
 void testFatalChecks() {
     Terrain t;  // a tree unit test: the trees alone (stage 4e)
-    const TerrainNodeId col = t.addColumnRoot(0, 0);
-    t.installColumnRoot(col, {});  // made (its surface isn't read here)
-    const TerrainNodeId cr = t.addCubeRoot({NodeKind::Cube, {0, 0, 1 << 13}, 10});
+    const TerrainNodeId col = t.columns().addRoot(0, 0);
+    t.columns().installRoot(t.column(col), {});  // made (its surface isn't read here)
+    const TerrainNodeId cr = t.cubes().addRoot({NodeKind::Cube, {0, 0, 1 << 13}, 10});
     const ChildIds& kids = t.addChildren(cr);
     const TerrainNodeId c = kids.front();
     // 1, at reportDraw: drawn but not installed; installed but not meshed.
@@ -446,13 +446,13 @@ void testFatalChecks() {
     // (5, eager or always fine but not wanted, can't be expressed: Intent;
     // overhaul stage 2c.)
     // 4, at want: a wanted node under one not wanted.
-    t.retire(cr);
+    t.cubes().retire(t.cube(cr));
     CHECK(fires([&] { t.want(c, Detail::Full); }));
     // A column node retired (release walks only the cube trees).
-    CHECK(fires([&] { t.retire(col); }));
+    CHECK(fires([&] { t.cubes().retire(t.cube(col)); }));
     // 15, at reportSeen: a seen octant on a node not meshed.
-    const std::array<TerrainNodeId, 8> octants = t.octantsOf(c);
-    CHECK(fires([&] { t.reportSeen(octants[0]); }));
+    const std::array<TerrainNodeId, 8> octants = t.cubes().octantsOf(t.cube(c));
+    CHECK(fires([&] { t.cubes().reportSeen(t.cube(octants[0])); }));
     std::printf("  fatal checks: invariants 1, 4 and 15 and a column node retired, each fired on its bad state\n");
 }
 
@@ -460,7 +460,7 @@ void testFatalChecks() {
 // coarser than its distance and the cap ask, none split at or below the cap,
 // neighbours within one level.
 void checkQuadtree(const Terrain& t, const Surveyor& s) {
-    std::vector<TerrainNodeId> leaves, stack(t.roots().begin(), t.roots().end());
+    std::vector<TerrainNodeId> leaves, stack(t.columns().roots().begin(), t.columns().roots().end());
     bool kinds = true, links = true, fine = true;
     while (!stack.empty()) {
         const TerrainNodeId id = stack.back();
@@ -486,7 +486,7 @@ void checkQuadtree(const Terrain& t, const Surveyor& s) {
         detailed = detailed && !s.wantsSplit2D(n.box.min.x, n.box.min.y, n.box.log2Size);
     }
     CHECK(distinct && balanced && detailed);
-    CHECK(area == static_cast<double>(t.roots().size()) * static_cast<double>(kRoot) * static_cast<double>(kRoot));
+    CHECK(area == static_cast<double>(t.columns().roots().size()) * static_cast<double>(kRoot) * static_cast<double>(kRoot));
 }
 
 void testQuadtree() {
@@ -500,7 +500,7 @@ void testQuadtree() {
         s.setViewpoint(vp);
         BuildStats b;
         (void)planAndBuild(s, &b);
-        CHECK(t.roots().size() == 9 && t.cubeRoots().empty() && nodeCount(t, NodeKind::Cube) == 0);
+        CHECK(t.columns().roots().size() == 9 && t.cubes().roots().empty() && nodeCount(t, NodeKind::Cube) == 0);
         checkQuadtree(t, s);
         const int columns = nodeCount(t, NodeKind::Column);
         std::printf("  quadtree: %d nodes, %d requests, %.0f ms\n", columns, b.requests, b.milliseconds);
@@ -512,7 +512,7 @@ void testQuadtree() {
         vp.x += static_cast<double>(kRoot);
         s.setViewpoint(vp);
         const PlanStats moved = planAndBuild(s);
-        CHECK(t.roots().size() == 9 && moved.rootsAdded == 3 && moved.rootsRemoved == 3);
+        CHECK(t.columns().roots().size() == 9 && moved.rootsAdded == 3 && moved.rootsRemoved == 3);
         checkQuadtree(t, s);
     }
     // At a root corner: the roots meeting there.
@@ -523,7 +523,7 @@ void testQuadtree() {
         s.setViewpoint({0.5, 0.5, 0.0});
         (void)planAndBuild(s);
         checkQuadtree(t, s);
-        CHECK(t.roots().size() == 8);  // the diagonal root beyond the far corner is just past 2¹⁷
+        CHECK(t.columns().roots().size() == 8);  // the diagonal root beyond the far corner is just past 2¹⁷
     }
     // With 3D: capped at the detail at the handover (8-unit blocks: 1,024 /
     // levelK 128), so no column node is under 512 units.
@@ -534,7 +534,7 @@ void testQuadtree() {
 
         s.setViewpoint(vp);
         s.plan();
-        CHECK(s.capSpacing() >= 8.0 && s.capSpacing() < 16.0 && !t.cubeRoots().empty());
+        CHECK(s.capSpacing() >= 8.0 && s.capSpacing() < 16.0 && !t.cubes().roots().empty());
         (void)s.build(std::numeric_limits<double>::infinity(), 0.0);  // the 2D only
         checkQuadtree(t, s);
         CHECK(t.node(columnLeafAt(t, vp.x, vp.y)).box.log2Size == 9);
@@ -546,7 +546,7 @@ void testQuadtree() {
 
         s.setViewpoint({1000.0, 1000.0, static_cast<double>(kRoot) + 1.0});
         (void)planAndBuild(s);
-        CHECK(t.roots().empty() && t.cubeRoots().empty());
+        CHECK(t.columns().roots().empty() && t.cubes().roots().empty());
     }
 }
 
@@ -1141,7 +1141,7 @@ void testOctree() {
     s.setViewpoint(vp);
     BuildStats b;
     (void)planAndBuild(s, &b);
-    CHECK(b.idle && !t.cubeRoots().empty() && nodeCount(t, NodeKind::Cube) > 0);
+    CHECK(b.idle && !t.cubes().roots().empty() && nodeCount(t, NodeKind::Cube) > 0);
     int made = 0;
     checkOctree(t, &made);
     CHECK(made > 0 && made <= 27 && b.chunksMade > 0);
@@ -1164,15 +1164,15 @@ void testOctree() {
         hs.setViewpoint({vp.x, vp.y, vp.z + 2000.0});
         BuildStats hb;
         (void)planAndBuild(hs, &hb);
-        CHECK(!high.cubeRoots().empty() && hb.chunksMade == 0 && hb.idle);
+        CHECK(!high.cubes().roots().empty() && hb.chunksMade == 0 && hb.idle);
     }
     // Far away (a root over), the octree moves with the viewpoint.
     s.setViewpoint({vp.x + static_cast<double>(kRoot), vp.y, vp.z});
     (void)s.plan();
     // The old roots held made chunks: retiring, until released (nothing drawn here).
     CHECK(t.release([](TerrainNodeId) { return false; }) > 0);
-    CHECK(!t.cubeRoots().empty());  // all near the new viewpoint (below), so the old ones went
-    for (TerrainNodeId r : t.cubeRoots()) CHECK(centreDistance(t.node(r).box, {vp.x + static_cast<double>(kRoot), vp.y, vp.z}) < rules.reach3D);
+    CHECK(!t.cubes().roots().empty());  // all near the new viewpoint (below), so the old ones went
+    for (TerrainNodeId r : t.cubes().roots()) CHECK(centreDistance(t.node(r).box, {vp.x + static_cast<double>(kRoot), vp.y, vp.z}) < rules.reach3D);
 }
 
 // Hysteresis (v0.2.16 step a; acceptance 2): a viewpoint moved back and
@@ -1298,7 +1298,7 @@ void testView() {
                 if (on.count(c) || self(c, self)) return true;
             return false;
         };
-        for (TerrainNodeId r : t.roots()) {
+        for (TerrainNodeId r : t.columns().roots()) {
             double area = 0;
             std::vector<std::pair<TerrainNodeId, bool>> stack{{r, false}};
             while (!stack.empty()) {
@@ -1332,7 +1332,7 @@ void testView() {
         }
         // Retiring (v0.2.13; owner, 2026-12-04: released at once): a
         // retiring chunk is never drawn.
-        for (TerrainNodeId r : t.cubeRoots()) {
+        for (TerrainNodeId r : t.cubes().roots()) {
             std::vector<TerrainNodeId> stack{r};
             while (!stack.empty()) {
                 const TerrainNodeId id = stack.back();
@@ -1439,8 +1439,8 @@ void testView() {
     std::set<std::uint32_t> live;
     {
         const Terrain& t = view.terrain();
-        std::vector<TerrainNodeId> stack(t.roots().begin(), t.roots().end());
-        stack.insert(stack.end(), t.cubeRoots().begin(), t.cubeRoots().end());
+        std::vector<TerrainNodeId> stack(t.columns().roots().begin(), t.columns().roots().end());
+        stack.insert(stack.end(), t.cubes().roots().begin(), t.cubes().roots().end());
         while (!stack.empty()) {
             const TerrainNodeId id = stack.back();
             stack.pop_back();
@@ -1542,7 +1542,7 @@ void testSignals() {
     const std::int64_t cx = chunkOf(vp.x), cy = chunkOf(vp.y), cz = chunkOf(vp.z);
     // The state of the chunk at (x, y, z) (its minimum corner): the leaf at
     // its centre.
-    auto chunkState = [&](std::int64_t x, std::int64_t y, std::int64_t z) { return t.plannedAt(x + 32, y + 32, z + 32).answer; };
+    auto chunkState = [&](std::int64_t x, std::int64_t y, std::int64_t z) { return t.cubes().plannedAt(x + 32, y + 32, z + 32).answer; };
     CHECK(chunkState(cx, cy, cz) != PlannedAnswer::Pending && !outsidePlan(chunkState(cx, cy, cz)));  // the seed's
     CHECK(outsidePlan(chunkState(cx + 64 * 60, cy, cz)));  // far beyond the outermost rung
     // Unmade chunks near the viewpoint's (the seed's ±1 are made).
@@ -1552,7 +1552,7 @@ void testSignals() {
             for (int dy = -2; dy <= 2 && !out; ++dy)
                 for (int dx = -2; dx <= 2 && !out; ++dx) {
                     const std::array<std::int64_t, 3> c{cx + 64 * dx, cy + 64 * dy, cz + 64 * dz};
-                    const PlannedAt l = t.plannedAt(c[0] + 32, c[1] + 32, c[2] + 32);
+                    const PlannedAt l = t.cubes().plannedAt(c[0] + 32, c[1] + 32, c[2] + 32);
                     if (l.answer == PlannedAnswer::Pending && l.box.log2Size == cartographer::kChunkLog2 && c != besides) out = c;
                 }
         return out;
@@ -1586,7 +1586,7 @@ void testSignals() {
     for (const auto& [item, f] : view.chunkFlags()) flags[item] = f;
     CHECK(view.chunkFlags().empty());  // nothing changed since
     int checked = 0, odd = 0;
-    for (TerrainNodeId r : t.cubeRoots()) {
+    for (TerrainNodeId r : t.cubes().roots()) {
         std::vector<TerrainNodeId> stack{r};
         while (!stack.empty()) {
             const TerrainNodeId id = stack.back();
@@ -1623,7 +1623,7 @@ void testRegisteredAtOnce() {
     CHECK(view.settled() && viewSurveyor.requestsInFlight() == 0);
     // The leaf holding a point, among the cube trees.
     auto leafAt = [&](std::int64_t x, std::int64_t y, std::int64_t z) {
-        for (TerrainNodeId r : t.cubeRoots()) {
+        for (TerrainNodeId r : t.cubes().roots()) {
             TerrainNodeId n = r;
             auto holds = [&](TerrainNodeId id) {
                 const auto& b = t.node(id).box;
@@ -1649,7 +1649,7 @@ void testRegisteredAtOnce() {
         for (int dy = -10; dy <= 10; ++dy)
             for (int dx = -10; dx <= 10; ++dx) {
                 const std::array<std::int64_t, 3> c{cx + 64 * dx, cy + 64 * dy, cz + 64 * dz};
-                const PlannedAt l = t.plannedAt(c[0] + 32, c[1] + 32, c[2] + 32);
+                const PlannedAt l = t.cubes().plannedAt(c[0] + 32, c[1] + 32, c[2] + 32);
                 if (l.answer == PlannedAnswer::Pending && l.box.log2Size == cartographer::kChunkLog2)
                     found.push_back({std::hypot(dx, dy, dz), c});
             }
@@ -1692,7 +1692,7 @@ void testRequestCap() {
     (void)view.update(groundViewpoint("signal test"), 0.0);
     const Terrain& t = view.terrain();
     int candidates = 0, accepted = 0;
-    std::vector<TerrainNodeId> stack(t.cubeRoots().begin(), t.cubeRoots().end());
+    std::vector<TerrainNodeId> stack(t.cubes().roots().begin(), t.cubes().roots().end());
     while (!stack.empty()) {
         const TerrainNodeId id = stack.back();
         stack.pop_back();
@@ -1723,7 +1723,7 @@ void testProbes() {
     tSurveyor.setVisitor([&](TerrainNodeId, const cartographer::NodeData& d) {
         if (d.box().log2Size == 9 && d.top()) top = *d.top(), topBox = d.box();
     });
-    TerrainNodeId id = t.addColumnRoot(0, 0);
+    TerrainNodeId id = t.columns().addRoot(0, 0);
     (void)tSurveyor.build();
     while (t.node(id).box.log2Size > 9) {
         const ChildIds& set = t.addChildren(id);
@@ -1799,7 +1799,7 @@ void testRungs() {
     const Detail kLeaf[] = {Detail::Full, Detail::Coarse2, Detail::Coarse4, Detail::Coarse8, Detail::Coarse16};
     bool splitsRight = true, leavesRight = true;
     int leaves[5] = {0, 0, 0, 0, 0}, eager = 0, none = 0;
-    for (TerrainNodeId r : t.cubeRoots()) {
+    for (TerrainNodeId r : t.cubes().roots()) {
         std::vector<TerrainNodeId> stack{r};
         while (!stack.empty()) {
             const TerrainNodeId id = stack.back();
@@ -1867,7 +1867,7 @@ void testHighAbove() {
 // (near steep ground the nearest leaves may be air under a peak's bound).
 std::array<std::vector<TerrainNodeId>, 3> coarseLeaves(const Terrain& t, const WorldPos& vp, std::size_t per, const Surveyor* surface = nullptr) {
     std::array<std::vector<std::pair<double, TerrainNodeId>>, 3> by;
-    for (TerrainNodeId r : t.cubeRoots()) {
+    for (TerrainNodeId r : t.cubes().roots()) {
         std::vector<TerrainNodeId> stack{r};
         while (!stack.empty()) {
             const TerrainNodeId id = stack.back();
@@ -1992,10 +1992,10 @@ void testCoarseSignals() {
             const glm::dvec3 dir = glm::dvec3(static_cast<double>(b.min.x) + h, static_cast<double>(b.min.y) + h, static_cast<double>(b.min.z) + h) -
                                    glm::dvec3(vp.x, vp.y, vp.z);
             ++rays;
-            const std::optional<WalkEnd> end = t.firstAlong(vp, dir, reach);
+            const std::optional<WalkEnd> end = t.cubes().firstAlong(vp, dir, reach);
             const std::optional<ChunkMin> hit = end && end->state == CellPass::Want ? std::optional<ChunkMin>(end->at) : std::nullopt;
             if (!hit) continue;
-            const PlannedAt l = t.plannedAt(hit->x + 32, hit->y + 32, hit->z + 32);
+            const PlannedAt l = t.cubes().plannedAt(hit->x + 32, hit->y + 32, hit->z + 32);
             unmade = unmade && l.answer == PlannedAnswer::Pending;
             foundSizes.insert(l.box.log2Size);
             // Nothing unmade or solid on the ray before the hit's cell (by
@@ -2009,8 +2009,7 @@ void testCoarseSignals() {
             }
             for (double s = 0.0; s < enter - 0.5; s += 0.5) {
                 const glm::dvec3 p = glm::dvec3(vp.x, vp.y, vp.z) + u * s;
-                const PlannedAnswer st = t.plannedAt(static_cast<std::int64_t>(std::floor(p.x)), static_cast<std::int64_t>(std::floor(p.y)),
-                                               static_cast<std::int64_t>(std::floor(p.z)))
+                const PlannedAnswer st = t.cubes().plannedAt(static_cast<std::int64_t>(std::floor(p.x)), static_cast<std::int64_t>(std::floor(p.y)), static_cast<std::int64_t>(std::floor(p.z)))
                                           .answer;
                 first = first && st != PlannedAnswer::Pending;
             }
@@ -2033,13 +2032,13 @@ void testCoarseSignals() {
         if (target != kNoTerrainNode || t.node(id).classified()) continue;
         const NodeBox b = t.node(id).box;
         const std::int64_t bs = std::int64_t{1} << b.log2Size;
-        if (t.plannedAt(b.min.x + 1, b.min.y + 1, b.min.z + 1).answer != PlannedAnswer::Pending) continue;
+        if (t.cubes().plannedAt(b.min.x + 1, b.min.y + 1, b.min.z + 1).answer != PlannedAnswer::Pending) continue;
         CHECK(viewSurveyor.want(b.min.x + 1, b.min.y + 1, b.min.z + 1, Why::Sample3D, 0.0) && t.requestCount() == 1);
         CHECK(viewSurveyor.want(b.min.x + bs - 1, b.min.y + bs - 1, b.min.z + bs - 1, Why::Sample2D, 0.5) && t.requestCount() == 1);  // the same leaf
         const int sample3DBefore = viewSurveyor.madeBy()[static_cast<std::size_t>(Why::Sample3D)];
         for (int i = 0; i < 40 && !view.settled(); ++i) (void)view.update(vp);
         CHECK(view.settled() && t.requestCount() == 0);
-        CHECK(t.plannedAt(b.min.x + 1, b.min.y + 1, b.min.z + 1).answer != PlannedAnswer::Pending);  // made, or found certain
+        CHECK(t.cubes().plannedAt(b.min.x + 1, b.min.y + 1, b.min.z + 1).answer != PlannedAnswer::Pending);  // made, or found certain
         if (t.node(id).classified()) {
             CHECK(viewSurveyor.madeBy()[static_cast<std::size_t>(Why::Sample3D)] == sample3DBefore + 1 &&
                   viewSurveyor.madeBy()[static_cast<std::size_t>(Why::Untagged)] == 0);
@@ -2060,7 +2059,7 @@ void testCoarseSignals() {
     bool touching = true;
     std::set<int> acrossSizes;
     for (int f = 0; f < 6; ++f) {
-        const PlannedAt l = t.plannedAt(across[f][0], across[f][1], across[f][2]);
+        const PlannedAt l = t.cubes().plannedAt(across[f][0], across[f][1], across[f][2]);
         if (outsidePlan(l.answer)) continue;
         // A certain ancestor holding the target (proven air by the extremes
         // its making recorded) covers the face from outside it: no leaf
@@ -2102,7 +2101,7 @@ void testMotion() {
     // The unmade drawable leaves nearest a point, `per` of each size.
     auto nearest = [&](const WorldPos& p, std::size_t per) {
         std::map<int, std::vector<std::pair<double, TerrainNodeId>>> by;
-        for (TerrainNodeId r : t.cubeRoots()) {
+        for (TerrainNodeId r : t.cubes().roots()) {
             std::vector<TerrainNodeId> stack{r};
             while (!stack.empty()) {
                 const TerrainNodeId id = stack.back();
@@ -2145,7 +2144,7 @@ void testMotion() {
     // The leaves made, by box.
     auto madeLeaves = [&] {
         std::set<std::tuple<std::int64_t, std::int64_t, std::int64_t, int>> out;
-        for (TerrainNodeId r : t.cubeRoots()) {
+        for (TerrainNodeId r : t.cubes().roots()) {
             std::vector<TerrainNodeId> stack{r};
             while (!stack.empty()) {
                 const TerrainNodeId id = stack.back();
@@ -2167,7 +2166,7 @@ void testMotion() {
             if (t.node(id).box.kind == NodeKind::Cube &&
                 !(t.node(id).atDrawSize() && (!t.node(id).uniform() || t.node(id).content() == cartographer::Content::Solid)))  // a certain solid chunk is drawn (octree step 6e)
                 drawnOff = true;
-        for (TerrainNodeId r : t.cubeRoots()) {
+        for (TerrainNodeId r : t.cubes().roots()) {
             std::vector<TerrainNodeId> stack{r};
             while (!stack.empty()) {
                 const TerrainNodeId id = stack.back();
@@ -2178,7 +2177,7 @@ void testMotion() {
                 // does: not drawn, and the point query asks for it.
                 if ((n.atDrawSize() && !n.uniform()) && n.classified() && !n.certain() && !n.meshed()) {
                     const std::int64_t h = (std::int64_t{1} << n.box.log2Size) / 2;
-                    const PlannedAt l = t.plannedAt(n.box.min.x + h, n.box.min.y + h, n.box.min.z + h);
+                    const PlannedAt l = t.cubes().plannedAt(n.box.min.x + h, n.box.min.y + h, n.box.min.z + h);
                     if (n.drawn() || l.answer != PlannedAnswer::Pending) notAsLeaf = true;
                 }
                 if (n.isLeaf()) continue;
@@ -2197,7 +2196,7 @@ void testMotion() {
     int upgrades = 0, downgrades = 0;
     auto transitions = [&](const std::set<std::tuple<std::int64_t, std::int64_t, std::int64_t, int>>& before) {
         for (const auto& [x, y, z, log2] : before) {
-            const PlannedAt l = t.plannedAt(x, y, z);
+            const PlannedAt l = t.cubes().plannedAt(x, y, z);
             if (outsidePlan(l.answer)) continue;
             if (l.box.log2Size < log2) ++upgrades;
             if (l.box.log2Size > log2) ++downgrades;
@@ -2255,7 +2254,7 @@ void testWaterBoxes() {
     auto scan = [&] {
         boxes = wrong = 0;
         boxed.clear();
-        std::vector<TerrainNodeId> stack(t.cubeRoots().begin(), t.cubeRoots().end());
+        std::vector<TerrainNodeId> stack(t.cubes().roots().begin(), t.cubes().roots().end());
         while (!stack.empty()) {
             const TerrainNodeId id = stack.back();
             stack.pop_back();
@@ -2323,7 +2322,7 @@ void testSeaDive() {
             (void)view.update(p, 4.0, 4.0, now);
         }
     }
-    std::vector<TerrainNodeId> stack(t.cubeRoots().begin(), t.cubeRoots().end());
+    std::vector<TerrainNodeId> stack(t.cubes().roots().begin(), t.cubes().roots().end());
     int unmeshed = 0;
     while (!stack.empty()) {
         const TerrainNodeId id = stack.back();
@@ -2343,7 +2342,7 @@ void testSeaDive() {
     // found certain, then merged by the plan, is a water box and must be
     // meshed. Made from the water boxes larger than a chunk.
     int merged = 0, bad = 0;
-    stack.assign(t.cubeRoots().begin(), t.cubeRoots().end());
+    stack.assign(t.cubes().roots().begin(), t.cubes().roots().end());
     std::vector<TerrainNodeId> bigBoxLeaves;
     while (!stack.empty()) {
         const TerrainNodeId id = stack.back();
@@ -2363,7 +2362,7 @@ void testSeaDive() {
         TerrainNodeTestAccess::unprove(made);
         (void)shape.addChildren(id);
         TerrainNodeTestAccess::unmesh(made);
-        shape.certify(id);
+        shape.cubes().certify(shape.cube(id));
         if (!t.node(id).proven()) continue;  // the surface's extremes don't prove it
         shape.merge(id);
         ++merged;
@@ -2403,7 +2402,7 @@ void testMeshExtent() {
         s.setViewpoint(vp);
         (void)s.plan();
         int made = 0;
-        std::vector<TerrainNodeId> stack(t.cubeRoots().begin(), t.cubeRoots().end());
+        std::vector<TerrainNodeId> stack(t.cubes().roots().begin(), t.cubes().roots().end());
         while (!stack.empty() && made < 6) {
             const TerrainNodeId id = stack.back();
             stack.pop_back();
@@ -2490,7 +2489,7 @@ void testUnderground() {
     // eager ones): planned by distance there too, as everywhere.
     auto leavesBeyond = [&](const Terrain& t, const WorldPos& at) {
         int count = 0;
-        std::vector<TerrainNodeId> stack(t.cubeRoots().begin(), t.cubeRoots().end());
+        std::vector<TerrainNodeId> stack(t.cubes().roots().begin(), t.cubes().roots().end());
         while (!stack.empty()) {
             const TerrainNodeId id = stack.back();
             stack.pop_back();
@@ -2535,7 +2534,7 @@ void testUnderground() {
         std::optional<WorldPos> far;
         double farDist = 0.0;
         {
-            std::vector<TerrainNodeId> stack(t.cubeRoots().begin(), t.cubeRoots().end());
+            std::vector<TerrainNodeId> stack(t.cubes().roots().begin(), t.cubes().roots().end());
             while (!stack.empty()) {
                 const TerrainNode& n = t.node(stack.back());
                 stack.pop_back();
@@ -2549,7 +2548,7 @@ void testUnderground() {
                                  static_cast<double>(n.box.min.z) + half};
                 const double d = std::hypot(c.x - deep.x, c.y - deep.y, c.z - deep.z);
                 if (n.eager() || d < 150.0 || (far && d >= farDist)) continue;
-                if (t.plannedAt(static_cast<std::int64_t>(c.x), static_cast<std::int64_t>(c.y), static_cast<std::int64_t>(c.z)).answer != PlannedAnswer::Pending)
+                if (t.cubes().plannedAt(static_cast<std::int64_t>(c.x), static_cast<std::int64_t>(c.y), static_cast<std::int64_t>(c.z)).answer != PlannedAnswer::Pending)
                     continue;
                 far = c;
                 farDist = d;
@@ -2560,7 +2559,7 @@ void testUnderground() {
             const auto fx = static_cast<std::int64_t>(far->x), fy = static_cast<std::int64_t>(far->y), fz = static_cast<std::int64_t>(far->z);
             CHECK(s.want(fx, fy, fz, Why::Sample3D, 0.0));
             (void)s.build();
-            const PlannedAnswer now = t.plannedAt(fx, fy, fz).answer;
+            const PlannedAnswer now = t.cubes().plannedAt(fx, fy, fz).answer;
             CHECK(now == PlannedAnswer::Drawn || now == PlannedAnswer::Empty);
         }
         std::printf("  underground: 1,500 down, %d leaves planned beyond the handover; one %.0f away wanted and made\n", under, farDist);
@@ -2599,7 +2598,7 @@ void testSolidChunks() {
     int solidChunks = 0, withBrick = 0, withOccupancy = 0;
     bool onlyChunks = true, allDrawn = true;
     {
-        std::vector<TerrainNodeId> stack(t.cubeRoots().begin(), t.cubeRoots().end());
+        std::vector<TerrainNodeId> stack(t.cubes().roots().begin(), t.cubes().roots().end());
         while (!stack.empty()) {
             const TerrainNode& n = t.node(stack.back());
             stack.pop_back();
@@ -2611,7 +2610,7 @@ void testSolidChunks() {
                     withBrick += it != bricks.end() && it->second ? 1 : 0;
                     withOccupancy += n.occupancy() && n.occupancy()->any() ? 1 : 0;
                     const std::int64_t h = (std::int64_t{1} << n.box.log2Size) / 2;
-                    allDrawn = allDrawn && t.plannedAt(n.box.min.x + h, n.box.min.y + h, n.box.min.z + h).answer == PlannedAnswer::Drawn;
+                    allDrawn = allDrawn && t.cubes().plannedAt(n.box.min.x + h, n.box.min.y + h, n.box.min.z + h).answer == PlannedAnswer::Drawn;
                 }
                 continue;
             }
@@ -2655,7 +2654,7 @@ void testUnseenProbes() {
     CHECK(registry().defs()[*registry().find("probe")].material.probe);  // the probe block is the probe material (its pixels fill the probe sample)
     int unseenNodes = 0, seenNodes = 0, fineSeed = 0, probes = 0, wrong = 0, solidUnseen = 0, solidSeen = 0;
     TerrainNodeId target = kNoTerrainNode;
-    std::vector<TerrainNodeId> stack(t.cubeRoots().begin(), t.cubeRoots().end());
+    std::vector<TerrainNodeId> stack(t.cubes().roots().begin(), t.cubes().roots().end());
     while (!stack.empty()) {
         const TerrainNodeId id = stack.back();
         const TerrainNode& n = t.node(id);
@@ -2770,7 +2769,7 @@ void testFrontierProbes() {
     auto scan = [&] {
         flagged = probed = wrong = candidates = 0;
         first = kNoTerrainNode;
-        std::vector<TerrainNodeId> stack(t.cubeRoots().begin(), t.cubeRoots().end());
+        std::vector<TerrainNodeId> stack(t.cubes().roots().begin(), t.cubes().roots().end());
         while (!stack.empty()) {
             const TerrainNodeId id = stack.back();
             stack.pop_back();
@@ -2780,7 +2779,7 @@ void testFrontierProbes() {
                 continue;
             }
             const std::int64_t half = (std::int64_t{1} << n.box.log2Size) / 2;
-            const bool drawnOver = t.drawnAt(n.box.min.x + half, n.box.min.y + half, n.box.min.z + half) != kNoTerrainNode;
+            const bool drawnOver = t.cubes().drawnAt(n.box.min.x + half, n.box.min.y + half, n.box.min.z + half) != kNoTerrainNode;
             // The rule (stage 2e): wanted, unmade, not eager, at its draw size,
             // underground, open through any part of a face.
             const bool rule = n.detail() != Detail::None && n.atDrawSize() && !n.classified() && !n.eager() &&
@@ -2829,7 +2828,7 @@ void testFrontierProbes() {
     // its probe stood over it (invariant 17).
     TerrainNodeId big = kNoTerrainNode;
     {
-        std::vector<TerrainNodeId> stack(t.cubeRoots().begin(), t.cubeRoots().end());
+        std::vector<TerrainNodeId> stack(t.cubes().roots().begin(), t.cubes().roots().end());
         while (!stack.empty() && big == kNoTerrainNode) {
             const TerrainNodeId id = stack.back();
             stack.pop_back();
@@ -2875,7 +2874,7 @@ void testTwoDProbeKind() {
     const double cap = view.surveyor().capSpacing();
     int flagged = 0, inReachOther = 0, wrong = 0;
     std::set<int> sizes;
-    std::vector<TerrainNodeId> stack(t.roots().begin(), t.roots().end());
+    std::vector<TerrainNodeId> stack(t.columns().roots().begin(), t.columns().roots().end());
     while (!stack.empty()) {
         const TerrainNodeId id = stack.back();
         stack.pop_back();
@@ -2895,7 +2894,7 @@ void testTwoDProbeKind() {
     RenderItems flat(flatSurveyor, registry(), 1);
     for (int i = 0; i < 20; ++i) (void)flat.update(vp);
     bool none = true;
-    std::vector<TerrainNodeId> st(flat.terrain().roots().begin(), flat.terrain().roots().end());
+    std::vector<TerrainNodeId> st(flat.terrain().columns().roots().begin(), flat.terrain().columns().roots().end());
     while (!st.empty()) {
         const TerrainNodeId id = st.back();
         st.pop_back();
@@ -3191,7 +3190,7 @@ void testStatesBeyondReach() {
     for (const auto& p : groundWithin(rig.view, vp, rules.reach3D * 1.5)) {
         const auto cell = [](double v) { return static_cast<std::int64_t>(std::floor(v)); };
         bool inRoot = false;
-        for (TerrainNodeId r : rig.view.terrain().cubeRoots()) {
+        for (TerrainNodeId r : rig.view.terrain().cubes().roots()) {
             const NodeBox& rb = rig.view.terrain().node(r).box;
             const std::int64_t rs = std::int64_t{1} << rb.log2Size;
             inRoot = inRoot || (cell(p[0]) >= rb.min.x && cell(p[0]) < rb.min.x + rs && cell(p[1]) >= rb.min.y && cell(p[1]) < rb.min.y + rs &&
@@ -3559,7 +3558,7 @@ void testStatesSeenAfterRetreat() {
     rig.settle(u->near);
     CHECK(rig.view.terrain().node(*late).classified() && !rig.view.terrain().node(*late).seen);
     rig.see(*late, 0xFF);
-    CHECK(rig.view.terrain().seenOctants(*late) != 0);
+    CHECK(rig.view.terrain().cubes().seenOctants(rig.view.terrain().cube(*late)) != 0);
     // Back away: merged back, the parent reinstalled.
     const int before = rig.reinstalled;
     rig.settle(vp);
@@ -3597,29 +3596,29 @@ void testStatesOctantNodes() {
     const TerrainNodeId id = *made;
     const NodeBox box = t.node(id).box;
     const std::size_t live = t.liveNodes();
-    const std::array<TerrainNodeId, 8> octants = t.octantsOf(id);
+    const std::array<TerrainNodeId, 8> octants = t.cubes().octantsOf(t.cube(id));
     const std::int64_t half = std::int64_t{1} << (box.log2Size - 1);
-    bool shaped = &t.octantsOf(id) == t.octantsIfAny(id) && t.octantsOf(id) == octants && t.liveNodes() == live && t.node(id).isLeaf();
+    bool shaped = &t.cubes().octantsOf(t.cube(id)) == t.cubes().octantsIfAny(t.cube(id)) && t.cubes().octantsOf(t.cube(id)) == octants && t.liveNodes() == live && t.node(id).isLeaf();
     for (int k = 0; k < 8; ++k) {
         const TerrainNode& o = t.node(octants[static_cast<std::size_t>(k)]);
         const glm::i64vec3 at{box.min.x + ((k & 1) != 0 ? half : 0), box.min.y + ((k & 2) != 0 ? half : 0), box.min.z + ((k & 4) != 0 ? half : 0)};
-        shaped = shaped && o.live && t.isOctant(octants[static_cast<std::size_t>(k)]) && t.octantIndexOf(octants[static_cast<std::size_t>(k)]) == k && o.parent == id && o.detail() == Detail::None && o.isLeaf() &&
+        shaped = shaped && o.live && t.cubes().isOctant(octants[static_cast<std::size_t>(k)]) && t.cubes().octantIndexOf(t.cube(octants[static_cast<std::size_t>(k)])) == k && o.parent == id && o.detail() == Detail::None && o.isLeaf() &&
                  o.box.log2Size == box.log2Size - 1 && o.box.min.x == at.x && o.box.min.y == at.y && o.box.min.z == at.z;
     }
-    t.reportSeen(octants[5]);
-    const bool seen = t.seenOctants(id) == (1u << 5);
+    t.cubes().reportSeen(t.cube(octants[5]));
+    const bool seen = t.cubes().seenOctants(t.cube(id)) == (1u << 5);
     // Split: the same nodes, in order, the seen flag kept.
     const ChildIds& set = t.addChildren(id);
     const ChildIds& kids = set;
     const bool adopted = kids.size() == 8 && std::equal(kids.begin(), kids.end(), octants.begin()) && t.liveNodes() == live + 8 &&
-                         t.node(octants[5]).seen && !t.node(octants[4]).seen && t.seenOctants(id) == (1u << 5);
+                         t.node(octants[5]).seen && !t.node(octants[4]).seen && t.cubes().seenOctants(t.cube(id)) == (1u << 5);
     // A child's own octant nodes, then merged: the children back beside the
     // tree, that child's octants freed.
-    const std::array<TerrainNodeId, 8> grand = t.octantsOf(octants[0]);
+    const std::array<TerrainNodeId, 8> grand = t.cubes().octantsOf(t.cube(octants[0]));
     t.merge(id);
-    bool back = t.node(id).isLeaf() && t.octantsIfAny(id) && *t.octantsIfAny(id) == octants && t.liveNodes() == live &&
-                t.seenOctants(id) == (1u << 5) && t.octantsIfAny(octants[0]) == nullptr;
-    for (TerrainNodeId o : octants) back = back && t.node(o).live && t.isOctant(o) && t.node(o).detail() == Detail::None && t.node(o).isLeaf();
+    bool back = t.node(id).isLeaf() && t.cubes().octantsIfAny(t.cube(id)) && *t.cubes().octantsIfAny(t.cube(id)) == octants && t.liveNodes() == live &&
+                t.cubes().seenOctants(t.cube(id)) == (1u << 5) && t.cubes().octantsIfAny(t.cube(octants[0])) == nullptr;
+    for (TerrainNodeId o : octants) back = back && t.node(o).live && t.cubes().isOctant(o) && t.node(o).detail() == Detail::None && t.node(o).isLeaf();
     int freed = 0;
     for (TerrainNodeId g : grand) freed += t.node(g).live ? 0 : 1;
     CHECK(shaped && seen && adopted && back && freed == 8);
@@ -3715,7 +3714,7 @@ void testStatesMergeBack() {
     // The same node, a draw node again: still classified, not waiting for a
     // request to say what it holds.
     std::optional<TerrainNodeId> again;
-    for (TerrainNodeId r : rig.view.terrain().cubeRoots()) {
+    for (TerrainNodeId r : rig.view.terrain().cubes().roots()) {
         std::vector<TerrainNodeId> stack{r};
         while (!stack.empty()) {
             const TerrainNodeId id = stack.back();
@@ -3800,8 +3799,8 @@ void testStatesPointQuery() {
     rig.settle(vp);
     const Terrain& t = rig.surveyor.trees();  // tree-level setup, until stage 4
     const auto ix = static_cast<std::int64_t>(vp.x), iy = static_cast<std::int64_t>(vp.y);
-    const PlannedAt outside = t.plannedAt(ix + 100000, iy, 0);
-    CHECK(outside.answer == PlannedAnswer::NotPlanned && t.drawnAt(ix + 100000, iy, 0) == kNoTerrainNode);
+    const PlannedAt outside = t.cubes().plannedAt(ix + 100000, iy, 0);
+    CHECK(outside.answer == PlannedAnswer::NotPlanned && t.cubes().drawnAt(ix + 100000, iy, 0) == kNoTerrainNode);
     // A 2-unit draw node beyond the 1-unit cells' range: the viewpoint moved over it
     // (it splits, its chunks made), then back (they retire, held).
     const auto coarse = drawnCubeNode(rig, vp, cartographer::kChunkLog2 + 1, 200.0);
@@ -3826,10 +3825,10 @@ void testStatesPointQuery() {
         // ground near its centre lies in the node below or above).
         const std::int64_t bs = std::int64_t{1} << box.log2Size;
         if (px < box.min.x || px >= box.min.x + bs || py < box.min.y || py >= box.min.y + bs || pz < box.min.z || pz >= box.min.z + bs) continue;
-        const TerrainNodeId drawn = t.drawnAt(px, py, pz);
+        const TerrainNodeId drawn = t.cubes().drawnAt(px, py, pz);
         if (drawn == kNoTerrainNode || t.node(drawn).detail() != Detail::None) continue;
         ++asked;
-        const PlannedAt planned = t.plannedAt(px, py, pz);
+        const PlannedAt planned = t.cubes().plannedAt(px, py, pz);
         plannedCoarse += planned.box == box && (planned.answer == PlannedAnswer::Pending || planned.answer == PlannedAnswer::Drawn) ? 1 : 0;
         drawnRetiring += t.node(drawn).box.log2Size < box.log2Size ? 1 : 0;
     }
@@ -3848,7 +3847,7 @@ void testStatesIntent() {
     int bad = 0, checked = 0;
     auto audit = [&] {
         const Terrain& t = rig.view.terrain();
-        for (TerrainNodeId r : t.cubeRoots()) {
+        for (TerrainNodeId r : t.cubes().roots()) {
             std::vector<std::pair<TerrainNodeId, bool>> stack{{r, false}};
             while (!stack.empty()) {
                 const auto [id, noneAbove] = stack.back();
@@ -3890,7 +3889,7 @@ void testStatesSeenOctants() {
     int tried = 0, marked = 0, others = 0, nodesChecked = 0, itemsRight = 0;
     const Terrain& t = rig.view.terrain();
     std::vector<TerrainNodeId> nodes;
-    for (TerrainNodeId r : t.cubeRoots()) {
+    for (TerrainNodeId r : t.cubes().roots()) {
         std::vector<TerrainNodeId> stack{r};
         while (!stack.empty()) {
             const TerrainNodeId id = stack.back();
@@ -3921,9 +3920,9 @@ void testStatesSeenOctants() {
         while (o < 8 && sc[static_cast<std::size_t>(o)].quads == 0) ++o;
         if (o == 8) continue;
         ++tried;
-        const std::uint8_t before = t.seenOctants(id);
+        const std::uint8_t before = t.cubes().seenOctants(t.cube(id));
         rig.view.noteSamples({seen::Sample{0, 0, sc[static_cast<std::size_t>(o)].item + 1}}, 7.0);
-        const std::uint8_t after = t.seenOctants(id);
+        const std::uint8_t after = t.cubes().seenOctants(t.cube(id));
         marked += (after & (1u << o)) != 0 ? 1 : 0;
         others += (after & ~(before | (1u << o))) != 0 ? 1 : 0;
         CHECK(rig.view.subCubes(id)->at(static_cast<std::size_t>(o)).seenAt == 7.0);
@@ -3949,7 +3948,7 @@ void testStatesCoarseFirst() {
     const Terrain& t = rig.view.terrain();
     int coarse = 0, fine = 0, wrongFine = 0, alwaysFineCoarse = 0;
     std::optional<std::pair<TerrainNodeId, int>> pick;
-    for (TerrainNodeId r : t.cubeRoots()) {
+    for (TerrainNodeId r : t.cubes().roots()) {
         std::vector<TerrainNodeId> stack{r};
         while (!stack.empty()) {
             const TerrainNodeId id = stack.back();
@@ -4013,7 +4012,7 @@ void testStatesRetreat() {
     int withItems = 0, withQuads = 0, keptSeen = 0;
     if (sc)
         for (TerrainNodeId c : u->seen) {
-            const int o = rig.view.terrain().octantIndexOf(c);
+            const int o = rig.view.terrain().cubes().octantIndexOf(rig.view.terrain().cube(c));
             keptSeen += o < 8 && std::isfinite((*sc)[static_cast<std::size_t>(o)].seenAt) ? 1 : 0;
         }
     if (sc)
@@ -4024,8 +4023,8 @@ void testStatesRetreat() {
             withItems += c.item != 0 && c.mesh != RenderItems::SubMesh::None && rig.installed[c.item] > 0 ? 1 : 0;
         }
     std::uint8_t seenMask = 0;
-    for (TerrainNodeId c : u->seen) seenMask = static_cast<std::uint8_t>(seenMask | (1u << rig.view.terrain().octantIndexOf(c)));
-    const bool seenKept = (rig.view.terrain().seenOctants(u->parent) & seenMask) == seenMask;
+    for (TerrainNodeId c : u->seen) seenMask = static_cast<std::uint8_t>(seenMask | (1u << rig.view.terrain().cubes().octantIndexOf(rig.view.terrain().cube(c))));
+    const bool seenKept = (rig.view.terrain().cubes().seenOctants(rig.view.terrain().cube(u->parent)) & seenMask) == seenMask;
     CHECK(sc && withQuads > 0 && withItems == withQuads && seenKept && !u->seen.empty() && keptSeen == static_cast<int>(u->seen.size()));
     std::printf("  states, retreat: %d node(s) reinstalled from held meshes; the parent drawn %s, %d of %d sub-cubes with quads installed, "
                 "%d of %zu seen sub-cubes kept as seen (not made again), the tree's seen octants kept %s\n",
@@ -4090,7 +4089,7 @@ void testStatesCoarsen() {
     quietAt(rig, t0 + 600.0);
     int alwaysFine = 0, alwaysFineCoarse = 0;
     const Terrain& t = rig.view.terrain();
-    for (TerrainNodeId r : t.cubeRoots()) {
+    for (TerrainNodeId r : t.cubes().roots()) {
         std::vector<TerrainNodeId> stack{r};
         while (!stack.empty()) {
             const TerrainNodeId n = stack.back();
@@ -4238,7 +4237,7 @@ void testStatesSample2D() {
             const double ang = a * 3.14159265358979 / 8.0;
             const double x = vp.x + r * std::cos(ang), y = vp.y + r * std::sin(ang), z = rig.view.standingHeight(x, y) - 0.5;
             const auto cell = [](double v) { return static_cast<std::int64_t>(std::floor(v)); };
-            if (t.plannedAt(cell(x), cell(y), cell(z)).answer != PlannedAnswer::Pending) continue;
+            if (t.cubes().plannedAt(cell(x), cell(y), cell(z)).answer != PlannedAnswer::Pending) continue;
             // The drawn column node over it, in the reach.
             std::optional<TerrainNodeId> col;
             for (TerrainNodeId id : rig.drawnNodes) {
@@ -4253,7 +4252,7 @@ void testStatesSample2D() {
             rig.view.requestFromSamples(vp, oneRay(d / dist), 1, 1, {seen::Sample{0, 0, rig.view.itemsOf(*col).front() + 1, dist}}, rig.now);
             took += rig.view.sampleStats().found2D;
             rig.settle(vp);
-            made += t.plannedAt(cell(x), cell(y), cell(z)).answer != PlannedAnswer::Pending ? 1 : 0;
+            made += t.cubes().plannedAt(cell(x), cell(y), cell(z)).answer != PlannedAnswer::Pending ? 1 : 0;
         }
     const int byWhy = rig.surveyor.madeBy()[static_cast<std::size_t>(Why::Sample2D)] - before;
     CHECK(tried > 0 && took == tried && made == tried && byWhy > 0);
@@ -4287,7 +4286,7 @@ void testStatesSample3D() {
         const glm::dvec3 p(static_cast<double>(n.box.min.x) + h, static_cast<double>(n.box.min.y) + h, static_cast<double>(n.box.min.z) + h);
         const glm::dvec3 d = p - glm::dvec3(vp.x, vp.y, vp.z);
         const double dist = glm::length(d);
-        const std::optional<WalkEnd> e = t.firstAlong(vp, d, dist - 1.0);
+        const std::optional<WalkEnd> e = t.cubes().firstAlong(vp, d, dist - 1.0);
         if (!e || e->state != CellPass::Want) continue;  // nothing unmade in front
         ++candidates;
         rig.view.requestFromSamples(vp, oneRay(d / dist), 1, 1, {seen::Sample{0, 0, rig.view.itemsOf(id).front() + 1, dist}}, rig.now);
@@ -4345,7 +4344,7 @@ void testSweep() {
         for (int dy = -4; dy <= 4; ++dy)
             for (int dx = -4; dx <= 4; ++dx) {
                 const std::array<std::int64_t, 3> p{cx + 64 * dx, cy + 64 * dy, cz + 64 * dz};
-                const PlannedAt l = t.plannedAt(p[0] + 32, p[1] + 32, p[2] + 32);
+                const PlannedAt l = t.cubes().plannedAt(p[0] + 32, p[1] + 32, p[2] + 32);
                 if (l.answer == PlannedAnswer::Pending && l.box.log2Size == cartographer::kChunkLog2) unmade.push_back(p);
             }
     CHECK(unmade.size() > TerrainBuilder::kMaxSweepRequests + 1);
@@ -4371,13 +4370,13 @@ void testSweep() {
     const int sweepsBefore = viewSurveyor.madeBy()[static_cast<std::size_t>(Why::Sweep)], sample3DBefore = viewSurveyor.madeBy()[static_cast<std::size_t>(Why::Sample3D)];
     for (int i = 0; i < 40 && viewSurveyor.madeBy()[static_cast<std::size_t>(Why::Sample3D)] == sample3DBefore; ++i) (void)view.update(vp, 1e-9, 1e-9);
     CHECK(viewSurveyor.madeBy()[static_cast<std::size_t>(Why::Sample3D)] == sample3DBefore + 1 && viewSurveyor.madeBy()[static_cast<std::size_t>(Why::Sweep)] == sweepsBefore);
-    CHECK(t.plannedAt(nearOne[0] + 32, nearOne[1] + 32, nearOne[2] + 32).answer == PlannedAnswer::Pending);  // still waiting
+    CHECK(t.cubes().plannedAt(nearOne[0] + 32, nearOne[1] + 32, nearOne[2] + 32).answer == PlannedAnswer::Pending);  // still waiting
     for (int i = 0; i < 40 && !view.settled(); ++i) (void)view.update(vp);
     CHECK(viewSurveyor.madeBy()[static_cast<std::size_t>(Why::Sweep)] == sweepsBefore + 1);  // and then made
     // A signal naming a sweep's node takes it over: tagged by the signal.
     std::optional<std::array<std::int64_t, 3>> again;
     for (const auto& p : unmade)
-        if (t.plannedAt(p[0] + 32, p[1] + 32, p[2] + 32).answer == PlannedAnswer::Pending && p != nearOne && p != farOne) again = p;
+        if (t.cubes().plannedAt(p[0] + 32, p[1] + 32, p[2] + 32).answer == PlannedAnswer::Pending && p != nearOne && p != farOne) again = p;
     CHECK(again.has_value());
     if (again) {
         const int sweeps = viewSurveyor.madeBy()[static_cast<std::size_t>(Why::Sweep)], faces = viewSurveyor.madeBy()[static_cast<std::size_t>(Why::Sample2D)];
@@ -4457,7 +4456,7 @@ void testSweepWalk() {
     // Every drawn chunk has an occupancy; a node with no Brick has none.
     int drawnWith = 0, drawnWithout = 0;
     {
-        std::vector<TerrainNodeId> stack(tr.cubeRoots().begin(), tr.cubeRoots().end());
+        std::vector<TerrainNodeId> stack(tr.cubes().roots().begin(), tr.cubes().roots().end());
         while (!stack.empty()) {
             const TerrainNode& n = tr.node(stack.back());
             stack.pop_back();
@@ -4470,14 +4469,14 @@ void testSweepWalk() {
     }
     CHECK(drawnWith > 0);
     std::printf("  sweep walk: %d made nodes with an occupancy, %d without (uniform bricks)\n", drawnWith, drawnWithout);
-    const std::optional<WalkEnd> down = tr.firstVisibleAlong(vp, {0.0, 0.0, -1.0}, 1024.0);
+    const std::optional<WalkEnd> down = tr.cubes().firstVisibleAlong(vp, {0.0, 0.0, -1.0}, 1024.0);
     CHECK(down && down->state == CellPass::Blocked);
-    const std::optional<WalkEnd> plain = tr.firstAlong(vp, {0.0, 0.0, -1.0}, 1024.0);
+    const std::optional<WalkEnd> plain = tr.cubes().firstAlong(vp, {0.0, 0.0, -1.0}, 1024.0);
     // The samples' walk passes made ground (a pixel's ray has seen through it); it ends Blocked
     // only at a certain solid chunk, which hides what is behind it.
     CHECK(!plain || plain->state != CellPass::Blocked ||
-          tr.node(tr.plannedAt(plain->at.x + 32, plain->at.y + 32, plain->at.z + 32).node).content() == cartographer::Content::Solid);
-    const std::optional<WalkEnd> up = tr.firstVisibleAlong(vp, {0.0, 0.0, 1.0}, 1024.0);
+          tr.node(tr.cubes().plannedAt(plain->at.x + 32, plain->at.y + 32, plain->at.z + 32).node).content() == cartographer::Content::Solid);
+    const std::optional<WalkEnd> up = tr.cubes().firstVisibleAlong(vp, {0.0, 0.0, 1.0}, 1024.0);
     CHECK(up && up->state == CellPass::Want && static_cast<double>(up->at.z) > vp.z - 64.0);
     // Over the sweep's own rays: the cells asked for, the ground's height below them.
     {
@@ -4486,8 +4485,8 @@ void testSweepWalk() {
         auto buried = [&](const ChunkMin& c) { return static_cast<double>(c.z) + 64.0 < viewSurveyor.heightAt(static_cast<double>(c.x) + 32.0, static_cast<double>(c.y) + 32.0) - 64.0; };
         for (int i = 0; i < 300; ++i) {
             const glm::dvec3 d = Surveyor::sweepDirection(rng, {0.0, 0.0, 0.0});
-            if (const auto e = tr.firstAlong(vp, d, 1024.0); e && e->state == CellPass::Want) ++plainAsks, plainBuried += buried(e->at) ? 1 : 0;
-            if (const auto e = tr.firstVisibleAlong(vp, d, 1024.0)) {
+            if (const auto e = tr.cubes().firstAlong(vp, d, 1024.0); e && e->state == CellPass::Want) ++plainAsks, plainBuried += buried(e->at) ? 1 : 0;
+            if (const auto e = tr.cubes().firstVisibleAlong(vp, d, 1024.0)) {
                 if (e->state == CellPass::Want) ++visAsks, visBuried += buried(e->at) ? 1 : 0;
                 blockedEnds += e->state == CellPass::Blocked ? 1 : 0;
             }
@@ -4504,14 +4503,14 @@ void testSweepWalk() {
         for (std::int64_t dy = -768; dy <= 768 && !point; dy += 128)
             for (std::int64_t dx = -768; dx <= 768 && !point; dx += 128) {
                 const std::int64_t x = static_cast<std::int64_t>(vp.x) + dx, y = static_cast<std::int64_t>(vp.y) + dy, z = static_cast<std::int64_t>(vp.z) + dz;
-                const PlannedAt l = tr.plannedAt(x, y, z);
+                const PlannedAt l = tr.cubes().plannedAt(x, y, z);
                 if (l.answer == PlannedAnswer::Pending && l.box.log2Size >= 7 && l.box.log2Size <= 9 && isCoarse(tr.node(l.node).detail()))
                     point = std::array<std::int64_t, 3>{x, y, z};
             }
     CHECK(point.has_value());
     if (point) {
         const auto [x, y, z] = *point;
-        const PlannedAt before = tr.plannedAt(x, y, z);
+        const PlannedAt before = tr.cubes().plannedAt(x, y, z);
         CHECK(viewSurveyor.want(x, y, z, Why::Sample3D, 0.0) && tr.requestCount() == 1);
         // The plan splits it (a rung nearer): the node an inner one (Full), each
         // child's detail its size's.
@@ -4522,11 +4521,11 @@ void testSweepWalk() {
             const int l2 = tr.node(c).box.log2Size;
             shape.want(c, l2 == cartographer::kChunkLog2 ? Detail::Full : l2 == 7 ? Detail::Coarse2 : l2 == 8 ? Detail::Coarse4 : Detail::Coarse8);
         }
-        const PlannedAt after = tr.plannedAt(x, y, z);
+        const PlannedAt after = tr.cubes().plannedAt(x, y, z);
         CHECK(after.answer == PlannedAnswer::Pending && after.box.log2Size == before.box.log2Size - 1);
         const int sample3DBefore = viewSurveyor.madeBy()[static_cast<std::size_t>(Why::Sample3D)];
-        for (int i = 0; i < 200 && tr.plannedAt(x, y, z).answer == PlannedAnswer::Pending; ++i) (void)viewSurveyor.build(1e-9, 1e-9);
-        CHECK(tr.plannedAt(x, y, z).answer != PlannedAnswer::Pending);
+        for (int i = 0; i < 200 && tr.cubes().plannedAt(x, y, z).answer == PlannedAnswer::Pending; ++i) (void)viewSurveyor.build(1e-9, 1e-9);
+        CHECK(tr.cubes().plannedAt(x, y, z).answer != PlannedAnswer::Pending);
         CHECK(viewSurveyor.madeBy()[static_cast<std::size_t>(Why::Sample3D)] == sample3DBefore + 1 && viewSurveyor.madeBy()[static_cast<std::size_t>(Why::Untagged)] == 0);
         std::printf("  sweep walk: a want at a point in a %lld-unit leaf survived its split: the %lld-unit child made, tagged by the want\n",
                     static_cast<long long>(std::int64_t{1} << before.box.log2Size), static_cast<long long>(std::int64_t{1} << after.box.log2Size));
@@ -4612,7 +4611,7 @@ void testStatesAirAbove() {
     rig.fill3D(vp);
     const Terrain& t = rig.view.terrain();
     std::map<std::tuple<std::int64_t, std::int64_t, std::int64_t, int>, TerrainNodeId> byBox;
-    for (TerrainNodeId r : t.cubeRoots()) {
+    for (TerrainNodeId r : t.cubes().roots()) {
         std::vector<TerrainNodeId> stack{r};
         while (!stack.empty()) {
             const TerrainNode& n = t.node(stack.back());
@@ -4634,7 +4633,7 @@ void testStatesAirAbove() {
         }
         rig.settle(vp);
         byBox.clear();
-        for (TerrainNodeId r : t.cubeRoots()) {
+        for (TerrainNodeId r : t.cubes().roots()) {
             std::vector<TerrainNodeId> stack{r};
             while (!stack.empty()) {
                 const TerrainNode& n = t.node(stack.back());
@@ -4810,7 +4809,7 @@ void timeFarField() {
     // A coast: a root sample on land next to one at sea.
     WorldPos coast = land;
     {
-        const RootSamples& rd = rootSamples.at(probe.roots().front());
+        const RootSamples& rd = rootSamples.at(probe.columns().roots().front());
         const cartographer::TerrainInputs in{rd.box, rd.fields};
         const cartographer::Grid& top = *rd.top;
         bool found = false;
@@ -4833,7 +4832,7 @@ void timeFarField() {
         const PlanStats st = planAndBuild(s, &b);
         std::printf("%s, at (%.0f, %.0f, %.0f):\n", sp.name, sp.at.x, sp.at.y, sp.at.z);
         std::printf("  %zu roots, %d nodes; marking out %.2f ms; building %.0f ms in %d requests; tree memory %.1f KiB (%zu B a node)\n",
-                    t.roots().size(), nodeCount(t, NodeKind::Column), st.milliseconds, b.milliseconds, b.requests,
+                    t.columns().roots().size(), nodeCount(t, NodeKind::Column), st.milliseconds, b.milliseconds, b.requests,
                     static_cast<double>(t.bytes()) / 1024.0, sizeof(TerrainNode));
         // The same plan again: every probe from the cache.
         const PlanStats again = s.plan();
@@ -4938,7 +4937,7 @@ void timeDrawnFarField(std::int64_t blockSpacingMax) {
     std::printf("  %-20s %6d %10zu %10zu %9.2f\n", "3D (eager)", nodes3D, size3D.quads, size3D.triangles, mib(size3D.bytes));
     std::printf("  2D in all: %zu quads, %zu triangles, %.2f MiB; 2D meshing %.0f ms\n", all2D.quads, all2D.triangles,
                 mib(all2D.bytes), view.stats().meshMs);
-    std::printf("  CPU: the tree %.2f MiB (%zu column roots)\n", mib(view.terrain().bytes()), view.terrain().roots().size());
+    std::printf("  CPU: the tree %.2f MiB (%zu column roots)\n", mib(view.terrain().bytes()), view.terrain().columns().roots().size());
     std::printf("  2D beyond 2,048 by node size (a far surface's tolerance from its nearest drawn distance):\n"
                 "  %9s %6s %10s %10s %9s %9s %9s\n", "size", "nodes", "quads", "triangles", "KiB/node", "nearest", "tolerance");
     const double px = view.surveyor().rules().farPixels;
@@ -5507,7 +5506,7 @@ void timeHeld() {
             for (std::uint32_t item : view.itemsOf(id)) b += static_cast<double>(bytes[item]);
             return b;
         };
-        auto walk = [&](const std::vector<TerrainNodeId>& roots) {
+        auto walk = [&](const auto& roots) {  // either tree's roots
             std::vector<TerrainNodeId> stack(roots.begin(), roots.end());
             while (!stack.empty()) {
                 const TerrainNodeId id = stack.back();
@@ -5521,8 +5520,8 @@ void timeHeld() {
                     for (TerrainNodeId c : n.children()) stack.push_back(c);
             }
         };
-        walk(tr.roots());
-        walk(tr.cubeRoots());
+        walk(tr.columns().roots());
+        walk(tr.cubes().roots());
         return t;
     };
     for (int i = 0; i < 4000; ++i) {
@@ -5593,7 +5592,7 @@ void time3D() {
         checkOctree(t, &made);
         std::printf("%s (%.0f, %.0f, %.0f):\n", sp.name, sp.at.x, sp.at.y, sp.at.z);
         std::printf("  marked out in %.2f ms: %d column nodes, %d cube nodes in %zu cube roots\n", st.milliseconds,
-                    nodeCount(t, NodeKind::Column), nodeCount(t, NodeKind::Cube), t.cubeRoots().size());
+                    nodeCount(t, NodeKind::Column), nodeCount(t, NodeKind::Cube), t.cubes().roots().size());
         std::printf("  2D: %.0f ms in %d requests; 3D: %.0f ms in %d requests, %d chunks made\n", b2.milliseconds, b2.requests,
                     b3.milliseconds, b3.requests, made);
         std::printf("  tree %.1f KiB\n", static_cast<double>(t.bytes()) / 1024.0);

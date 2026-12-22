@@ -941,22 +941,28 @@ measurements recorded, so the overhaul can pause between any two.
 - **Checked:** baselines, the walk and `jump.json` identical to 3f's on
   the HD 620; Release and Debug ctest 37/37.
 
-### Stage 4, open: the split into two trees
+### Stage 4f, built (2026-12-21): two trees, one store
 
-Decided (owner, 2026-12-21): split `Terrain` into the terrain tree (the
-quadtree) and the octree, with what spans them in a thin aggregate. Not
-done in 4a to 4e: both trees share one node slab and one id type
-(`TerrainNodeId`), which RenderItems, the builder and the tests key
-everything by. Two ways, for the owner to choose:
-
-- **A. Split by responsibility over one store:** `TerrainTree` and
-  `Octree` classes each holding their tree's operations and roots, over
-  the shared slab the aggregate owns; distinct id types (`ColumnId`,
-  `CubeId`) as thin wrappers over one index space, so neither can stand
-  for the other, while maps keyed by a plain id still work. Moderate.
-- **B. Split storage:** a slab and an id space per tree. Every map keyed
-  by `TerrainNodeId` (the view's items, probes, sub-cubes; the builder's
-  marks) needs the tree as part of its key. Large, and most of it churn.
+- **Decided (owner, 2026-12-21): option A,** separate identities, one
+  backend. `TerrainTree` (the quadtree) and `Octree` hold their trees'
+  operations and roots over the store `Terrain` owns; `Terrain` keeps what
+  is generic or spans both (nodes, split and merge, intent, release, the
+  indexes, strata and exposure, validation).
+- **Typed ids:** `ColumnId` and `CubeId` (`KindId<NodeKind>`), made only
+  by the trees, so neither stands for the other; each converts to the
+  plain `TerrainNodeId` for what both share (maps keyed by node, walks); a
+  plain id becomes a typed one only through `Terrain::column` or
+  `Terrain::cube`, fatal on the wrong kind. The kind-specific operations
+  take typed ids (`Octree::retire`, `certify`, `octantsOf`, `reportSeen`,
+  `TerrainTree::removeRoot`...); the roots are typed.
+- The check caught one mix-up as it went in: the view's `subCubes(id)`
+  query and its validator, asked about any node, now answer for a column
+  node rather than take it as a cube.
+- Not done: typed children (`children()` gives plain ids) and typed ids
+  through the view's and the builder's maps, which would be churn for
+  little gain while both key by node.
+- **Checked:** baselines, the walk and `jump.json` identical to 3f's on
+  the HD 620; Release and Debug ctest 37/37.
 
 Stages 1 and 2 fix what was seen and put the invariants into the trees'
 API before anything moves, so the later stages move code that already

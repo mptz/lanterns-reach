@@ -123,7 +123,7 @@ std::vector<Surveyor::Tile> Surveyor::plan2D() const {
     // The column nodes split now (for the hysteresis).
     std::set<Tile> was;
     if (rules_.hysteresis > 0.0) {
-        std::vector<TerrainNodeId> stack(t_.roots().begin(), t_.roots().end());
+        std::vector<TerrainNodeId> stack(t_.columns().roots().begin(), t_.columns().roots().end());
         while (!stack.empty()) {
             const TerrainNode& n = t_.node(stack.back());
             stack.pop_back();
@@ -144,7 +144,7 @@ std::vector<Surveyor::Tile> Surveyor::plan2D() const {
             for (int k = 0; k < 4; ++k) stack.push_back({t.x + (k & 1) * h, t.y + (k >> 1) * h, t.log2 - 1});
         }
     };
-    for (TerrainNodeId r : t_.roots()) grow({t_.node(r).box.min.x, t_.node(r).box.min.y, kRootLog2});
+    for (TerrainNodeId r : t_.columns().roots()) grow({t_.node(r).box.min.x, t_.node(r).box.min.y, kRootLog2});
     // 2:1 balance: split any leaf with a neighbour two or more sizes finer:
     // an adjacent tile of its size that is split, with a split child
     // touching it (that child's leaves are a quarter of its size or less).
@@ -201,7 +201,7 @@ std::vector<NodeBox> Surveyor::cubeRootsWanted() const {
     const std::int64_t c = std::int64_t{1} << rules_.cubeRootLog2;
     const double r = rules_.reach3D, kept = r * (1.0 + rules_.hysteresis);
     std::set<std::tuple<std::int64_t, std::int64_t, std::int64_t>> loaded;
-    for (TerrainNodeId id : t_.cubeRoots()) {
+    for (TerrainNodeId id : t_.cubes().roots()) {
         const NodeBox& b = t_.node(id).box;
         if (t_.node(id).detail() != Detail::None && centreDistance(b) < kept) out.push_back(b), loaded.insert({b.min.x, b.min.y, b.min.z});
     }
@@ -230,25 +230,25 @@ std::vector<NodeBox> Surveyor::markRoots(PlanStats& stats) {
     });
     // Cube roots no longer wanted retire in markCubes; a column root goes
     // only once no cube root, retiring or not, lies over it.
-    const std::vector<TerrainNodeId> loaded = t_.roots();
+    const std::vector<ColumnId> loaded = t_.columns().roots();
     for (TerrainNodeId r : loaded) {
         const auto& b = t_.node(r).box;
         bool under = false;
-        for (TerrainNodeId c : t_.cubeRoots()) {
+        for (TerrainNodeId c : t_.cubes().roots()) {
             const NodeBox& cb = t_.node(c).box;
             under = under || (cb.min.x >= b.min.x && cb.min.x < b.min.x + kRootSize && cb.min.y >= b.min.y && cb.min.y < b.min.y + kRootSize);
         }
         if (!under && std::find(want.begin(), want.end(), std::make_pair(b.min.x, b.min.y)) == want.end()) {
-            t_.removeRoot(r);
+            t_.columns().removeRoot(t_.column(r));
             ++stats.rootsRemoved;
         }
     }
     for (const auto& [x, y] : want) {
-        const std::size_t before = t_.roots().size();
-        (void)t_.addColumnRoot(x, y);
-        stats.rootsAdded += t_.roots().size() > before ? 1 : 0;
+        const std::size_t before = t_.columns().roots().size();
+        (void)t_.columns().addRoot(x, y);
+        stats.rootsAdded += t_.columns().roots().size() > before ? 1 : 0;
     }
-    for (const NodeBox& b : cubes) (void)t_.addCubeRoot(b);
+    for (const NodeBox& b : cubes) (void)t_.cubes().addRoot(b);
     return cubes;
 }
 
@@ -288,7 +288,7 @@ void Surveyor::markCubes(const std::vector<NodeBox>& wantedRoots, PlanStats& sta
                b.min.z < ez + 2 * kChunk && b.min.z + s > ez - kChunk;
     };
     // Marks a subtree retiring (Terrain::retire takes the subtree).
-    auto retire = [&](TerrainNodeId id) { t_.retire(id); };
+    auto retire = [&](TerrainNodeId id) { t_.cubes().retire(t_.cube(id)); };
     // A node no longer wanted: gone at once if no leaf under it is made (a
     // root removed), else retiring.
     auto unwant = [&](TerrainNodeId id) {
@@ -297,27 +297,27 @@ void Surveyor::markCubes(const std::vector<NodeBox>& wantedRoots, PlanStats& sta
             return;
         }
         if (t_.node(id).isRoot()) {
-            t_.removeRoot(id);
+            t_.cubes().removeRoot(t_.cube(id));
             return;
         }
         if (!t_.node(id).isLeaf()) {
             t_.merge(id);
             ++stats.merges;
         }
-        t_.retire(id);
+        t_.cubes().retire(t_.cube(id));
     };
     // Refinement one rung at a time (v0.2.16 b6; owner, 2026-12-09): a
     // drawn node split by distance goes one level this plan, its new
     // children not split by distance until a later plan (toward the eager
     // chunks they still are: that isn't refinement). An unmade leaf, with
     // nothing drawn, splits as far as the distance asks.
-    const std::vector<TerrainNodeId> roots = t_.cubeRoots();
+    const std::vector<CubeId> roots = t_.cubes().roots();
     for (TerrainNodeId r : roots) {
         std::vector<std::pair<TerrainNodeId, bool>> stack{{r, false}};  // and whether just refined from a drawn node
         while (!stack.empty()) {
             const auto [id, refinedAbove] = stack.back();
             stack.pop_back();
-            t_.certify(id);  // proven air or water by the surface's known extremes: it stops splitting
+            t_.cubes().certify(t_.cube(id));  // proven air or water by the surface's known extremes: it stops splitting
             const TerrainNode& n = t_.node(id);
             const bool eagerHere = meetsEager(n.box);
             // A node is planned by distance like any other, knowing nothing
@@ -372,7 +372,7 @@ void Surveyor::markCubes(const std::vector<NodeBox>& wantedRoots, PlanStats& sta
 }
 
 template <class Wanted>
-void Surveyor::mark(const std::vector<TerrainNodeId>& roots, Wanted wanted, PlanStats& stats) {
+void Surveyor::mark(const std::vector<ColumnId>& roots, Wanted wanted, PlanStats& stats) {
     std::vector<TerrainNodeId> stack(roots.begin(), roots.end());
     while (!stack.empty()) {
         const TerrainNodeId id = stack.back();
@@ -402,7 +402,7 @@ PlanStats Surveyor::plan() {
     const std::vector<NodeBox> cubes = markRoots(stats);
     const std::vector<Tile> tiles = plan2D();
     const std::set<Tile> split(tiles.begin(), tiles.end());
-    mark(t_.roots(), [&](const NodeBox& b) { return split.count({b.min.x, b.min.y, b.log2Size}) > 0; }, stats);
+    mark(t_.columns().roots(), [&](const NodeBox& b) { return split.count({b.min.x, b.min.y, b.log2Size}) > 0; }, stats);
     markCubes(cubes, stats);
     refinementLeft_ = stats.refinementLeft > 0;
     stats.heightLookups = heightLookups_;
@@ -518,7 +518,7 @@ void Surveyor::sweep(const WorldPos& camera, double now) {
         ++sweepStats_.rays;
         // No pixel has seen past what is made: the walk stops at the first
         // unmade node, and at a made one it has no line-of-sight through.
-        const std::optional<WalkEnd> e = t_.firstVisibleAlong(camera, dir, reach);
+        const std::optional<WalkEnd> e = t_.cubes().firstVisibleAlong(camera, dir, reach);
         if (!e) continue;
         const ChunkMin& c = e->at;
         if (e->state == CellPass::Want) {

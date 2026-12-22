@@ -137,16 +137,16 @@ public:
     }
     // A seen sample on an octant's sub-cube (Terrain::reportSeen).
     void octantSeen(TerrainNodeId octant) {
-        if (!t_.node(octant).seen) t_.reportSeen(octant);
+        if (!t_.node(octant).seen) t_.cubes().reportSeen(t_.cube(octant));
     }
     // What the output side did with a node's meshes: installed and drawn;
     // dropped (an upgrade done); its octants' seen marks cleared but `keep`.
     void reportDraw(TerrainNodeId id, bool installed, bool drawn) { t_.reportDraw(id, installed, drawn); }
     void reportUnmeshed(TerrainNodeId id) { t_.reportUnmeshed(id); }
-    void clearSeen(TerrainNodeId id, std::uint8_t keep = 0) { t_.clearSeen(id, keep); }
+    void clearSeen(TerrainNodeId id, std::uint8_t keep = 0) { t_.cubes().clearSeen(t_.cube(id), keep); }
     // A meshed cube node's octant nodes, made on first use (the output side
     // keys its sub-cube state by them).
-    const std::array<TerrainNodeId, 8>& octantsOf(TerrainNodeId id) { return t_.octantsOf(id); }
+    const std::array<TerrainNodeId, 8>& octantsOf(TerrainNodeId id) { return t_.cubes().octantsOf(t_.cube(id)); }
     // A drawable leaf made now, with no budget (tests and timing tools).
     bool makeLeaf(TerrainNodeId leaf, BuildStats& stats) { return b_.makeLeaf(leaf, stats); }
     // The build's counts and state (tests, telemetry, the harness checks).
@@ -277,7 +277,7 @@ private:
     // Splits from `roots` down where `wanted`, merges where not (a certain
     // node is never wanted).
     template <class Wanted>
-    void mark(const std::vector<TerrainNodeId>& roots, Wanted wanted, PlanStats& stats);
+    void mark(const std::vector<ColumnId>& roots, Wanted wanted, PlanStats& stats);  // the terrain tree's
 
     static constexpr int kHeightLog2N = 6;  // N = 64 tiles a side, per tile size
     static constexpr int kHeightLevels = cartographer::kRootLog2 - cartographer::kChunkLog2;  // tile sizes 2^7 to 2^17

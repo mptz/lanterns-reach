@@ -435,7 +435,7 @@ TerrainNodeId Terrain::addColumnRoot(std::int64_t x, std::int64_t y) {
     const TerrainNodeId id = allocNode();
     nodes_[id].box = {NodeKind::Column, {x, y, 0}, kRootLog2};
     touch(id);
-    roots_.push_back(id);
+    roots_.push_back(ColumnId(id));
     return id;
 }
 
@@ -452,7 +452,7 @@ TerrainNodeId Terrain::addCubeRoot(const NodeBox& cube) {
     nodes_[id].box = cube;
     touch(id);
     dirty3D(id);
-    cubeRoots_.push_back(id);
+    cubeRoots_.push_back(CubeId(id));
     requestsStale_ = true;
     return id;
 }
@@ -497,9 +497,9 @@ void Terrain::removeRoot(TerrainNodeId root) {
     merge(root);
     if (box.kind == NodeKind::Column) {
         for (TerrainNodeId c : cubeRoots_) FATAL_UNLESS(!footprintContains(box, nodes_[c].box), "removing a column root under a cube root");
-        roots_.erase(std::remove(roots_.begin(), roots_.end(), root), roots_.end());
+        roots_.erase(std::remove(roots_.begin(), roots_.end(), ColumnId(root)), roots_.end());
     } else {
-        cubeRoots_.erase(std::remove(cubeRoots_.begin(), cubeRoots_.end(), root), cubeRoots_.end());
+        cubeRoots_.erase(std::remove(cubeRoots_.begin(), cubeRoots_.end(), CubeId(root)), cubeRoots_.end());
     }
     freeNode(root);
 }
@@ -733,7 +733,7 @@ int Terrain::release(const std::function<bool(TerrainNodeId)>& held) {
         return false;
     };
     // Column nodes never retire (Terrain::retire): only the cube trees are walked.
-    const std::vector<TerrainNodeId> roots = cubeRoots_;
+    const std::vector<TerrainNodeId> roots(cubeRoots_.begin(), cubeRoots_.end());
     std::vector<TerrainNodeId> downgraded;  // coarse nodes whose retiring children were released
     for (TerrainNodeId r : roots) {
         std::vector<TerrainNodeId> stack{r};
@@ -981,4 +981,37 @@ std::uint64_t Terrain::mosaicDigest() const {
     for (const auto& r : rows)
         for (std::uint64_t v : r) h = mix64(h ^ v);
     return h;
+}
+
+// ---- The two trees (stage 4f): their typed operations over the store.
+ColumnId TerrainTree::addRoot(std::int64_t x, std::int64_t y) { return t_.column(t_.addColumnRoot(x, y)); }
+void TerrainTree::removeRoot(ColumnId root) { t_.removeRoot(root); }
+const std::vector<ColumnId>& TerrainTree::roots() const { return t_.roots_; }
+void TerrainTree::installRoot(ColumnId root, const SurfaceBounds& s) { t_.installColumnRoot(root, s); }
+ColumnId TerrainTree::rootUnder(const NodeBox& b) const {
+    const TerrainNodeId id = t_.columnRootOver(b);
+    return id == kNoTerrainNode ? ColumnId{} : t_.column(id);
+}
+ColumnId TerrainTree::over(const NodeBox& b) const {
+    const TerrainNodeId id = t_.columnOver(b);
+    return id == kNoTerrainNode ? ColumnId{} : t_.column(id);
+}
+
+CubeId Octree::addRoot(const NodeBox& cube) { return t_.cube(t_.addCubeRoot(cube)); }
+void Octree::removeRoot(CubeId root) { t_.removeRoot(root); }
+const std::vector<CubeId>& Octree::roots() const { return t_.cubeRoots_; }
+void Octree::certify(CubeId id) { t_.certify(id); }
+void Octree::retire(CubeId id) { t_.retire(id); }
+const std::array<TerrainNodeId, 8>& Octree::octantsOf(CubeId id) { return t_.octantsOf(id); }
+const std::array<TerrainNodeId, 8>* Octree::octantsIfAny(CubeId id) const { return t_.octantsIfAny(id); }
+bool Octree::isOctant(TerrainNodeId id) const { return t_.isOctant(id); }
+int Octree::octantIndexOf(CubeId octant) const { return t_.octantIndexOf(octant); }
+std::uint8_t Octree::seenOctants(CubeId id) const { return t_.seenOctants(id); }
+void Octree::reportSeen(CubeId octant) { t_.reportSeen(octant); }
+void Octree::clearSeen(CubeId id, std::uint8_t keep) { t_.clearSeen(id, keep); }
+PlannedAt Octree::plannedAt(std::int64_t x, std::int64_t y, std::int64_t z) const { return t_.plannedAt(x, y, z); }
+TerrainNodeId Octree::drawnAt(std::int64_t x, std::int64_t y, std::int64_t z) const { return t_.drawnAt(x, y, z); }
+std::optional<WalkEnd> Octree::firstAlong(const WorldPos& from, const glm::dvec3& dir, double reach) const { return t_.firstAlong(from, dir, reach); }
+std::optional<WalkEnd> Octree::firstVisibleAlong(const WorldPos& from, const glm::dvec3& dir, double reach) const {
+    return t_.firstVisibleAlong(from, dir, reach);
 }

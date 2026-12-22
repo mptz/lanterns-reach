@@ -138,7 +138,7 @@ int SeenCheck::result(int rc, const RenderItems* view) const {
     // The made drawable leaves by rung (v0.2.14 step g's measurements).
     {
         std::array<int, 6> byRung{};
-        std::vector<TerrainNodeId> stack(t.cubeRoots().begin(), t.cubeRoots().end());
+        std::vector<TerrainNodeId> stack(t.cubes().roots().begin(), t.cubes().roots().end());
         while (!stack.empty()) {
             const TerrainNode& nd = t.node(stack.back());
             stack.pop_back();

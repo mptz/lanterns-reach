@@ -116,7 +116,7 @@ void RenderItems::installNodeMeshes(TerrainNodeId id, const cartographer::NodeBo
     // replace visible terrain.
     const std::int64_t half = (std::int64_t{1} << box.log2Size) / 2;
     const bool probe = node.unseen && !fineNow && probeState_.value != 0 &&
-                       terrain_.drawnAt(box.min.x + half, box.min.y + half, box.min.z + half) == kNoTerrainNode;
+                       terrain_.cubes().drawnAt(box.min.x + half, box.min.y + half, box.min.z + half) == kNoTerrainNode;
     SubCubes sc;
     std::vector<WorldMesh> meshes;
     std::vector<int> which;
@@ -180,7 +180,7 @@ void RenderItems::addItems(TerrainNodeId id, std::vector<WorldMesh>& meshes) {
 RenderItems::SubCubes RenderItems::takeCubes(CubeMap& map, std::set<TerrainNodeId>& nodes, TerrainNodeId node) {
     SubCubes out;
     if (nodes.count(node) == 0) return out;
-    const std::array<TerrainNodeId, 8>& octants = *terrain_.octantsIfAny(node);
+    const std::array<TerrainNodeId, 8>& octants = *terrain_.cubes().octantsIfAny(terrain_.cube(node));
     if (&map == &held_)
         for (TerrainNodeId octant : octants) retireHeldProbe(octant);  // the held mesh leaves: its octants' probes with it
     nodes.erase(node);
@@ -201,15 +201,15 @@ void RenderItems::putCubes(CubeMap& map, std::set<TerrainNodeId>& nodes, Terrain
 void RenderItems::eraseCubes(CubeMap& map, std::set<TerrainNodeId>& nodes, TerrainNodeId node) {
     if (nodes.count(node) == 0) return;
     if (&map == &held_)
-        for (TerrainNodeId octant : *terrain_.octantsIfAny(node)) retireHeldProbe(octant);
+        for (TerrainNodeId octant : *terrain_.cubes().octantsIfAny(terrain_.cube(node))) retireHeldProbe(octant);
     nodes.erase(node);
-    for (TerrainNodeId octant : *terrain_.octantsIfAny(node)) map.erase(octant);
+    for (TerrainNodeId octant : *terrain_.cubes().octantsIfAny(terrain_.cube(node))) map.erase(octant);
 }
 
 TerrainNodeId RenderItems::octantOfItem(std::uint32_t item) const {
     const auto node = itemNode_.find(item);
     if (node == itemNode_.end() || subCubeNodes_.count(node->second) == 0) return kNoTerrainNode;
-    for (TerrainNodeId octant : *terrain_.octantsIfAny(node->second)) {
+    for (TerrainNodeId octant : *terrain_.cubes().octantsIfAny(terrain_.cube(node->second))) {
         const SubCube& c = subCubes_.at(octant);
         if (c.quads > 0 && c.item == item) return octant;
     }
@@ -282,11 +282,11 @@ void RenderItems::requestFromSamples(const WorldPos& camera, const glm::mat4& in
         const double reach = glm::length(dir) * (s.distance / seen::kSampleNear) - 1.0;  // to just before its point
         if (reach <= 0.0) continue;
         ++sampleStats_.walks;
-        const std::optional<WalkEnd> e = terrain_.firstAlong(camera, dir, reach);
+        const std::optional<WalkEnd> e = terrain_.cubes().firstAlong(camera, dir, reach);
         if (!e || e->state != CellPass::Want) continue;
         // Only where the 2D stands as a probe for the missing 3D (the quadtree's finest nodes in
         // reach), the same boundary as Sample2D's exact slot: beyond it the 2D is the blend.
-        const TerrainNodeId col = terrain_.columnOver(cartographer::NodeBox{cartographer::NodeKind::Cube, {e->at.x, e->at.y, e->at.z}, cartographer::kChunkLog2});
+        const TerrainNodeId col = terrain_.columns().over(cartographer::NodeBox{cartographer::NodeKind::Cube, {e->at.x, e->at.y, e->at.z}, cartographer::kChunkLog2});
         if (col == kNoTerrainNode || (terrainKind(col) & kTerrain2DProbe) == 0) continue;
         if (surveyor_.want(e->at.x + 32, e->at.y + 32, e->at.z + 32, Why::Sample3D, now)) ++sampleStats_.found3D;
     }
@@ -321,7 +321,7 @@ void RenderItems::dropUnseenFine() {
     for (TerrainNodeId id : subCubeNodes_) {
         const TerrainNode& n = terrain_.node(id);
         if (n.alwaysFine() || !n.meshed()) continue;
-        for (TerrainNodeId octant : *terrain_.octantsIfAny(id)) {
+        for (TerrainNodeId octant : *terrain_.cubes().octantsIfAny(terrain_.cube(id))) {
             SubCube& c = subCubes_.at(octant);
             if (c.mesh == SubMesh::Fine && !c.coarse.empty() && !std::isfinite(c.seenAt)) switchMesh(c, SubMesh::Coarse);
         }
@@ -333,7 +333,7 @@ void RenderItems::refreshSubCubes(double now) {
     for (TerrainNodeId id : subCubeNodes_) {
         const TerrainNode& n = terrain_.node(id);
         if (!n.meshed()) continue;
-        const std::array<TerrainNodeId, 8>& octants = *terrain_.octantsIfAny(id);
+        const std::array<TerrainNodeId, 8>& octants = *terrain_.cubes().octantsIfAny(terrain_.cube(id));
         const double reach = fineReach(n);  // (an always fine node's sub-cubes go fine below, before it is read)
         for (int o = 0; o < sub_cubes::kOctants; ++o) {
             SubCube& c = subCubes_.at(octants[static_cast<std::size_t>(o)]);
@@ -482,7 +482,7 @@ bool RenderItems::probeOwed(TerrainNodeId id) const {
     const TerrainNode& n = terrain_.node(id);
     if (surveyor_.distanceTo(n.box) > surveyor_.rules().handover) return false;
     const std::int64_t h = (std::int64_t{1} << n.box.log2Size) / 2;
-    return terrain_.drawnAt(n.box.min.x + h, n.box.min.y + h, n.box.min.z + h) == kNoTerrainNode;
+    return terrain_.cubes().drawnAt(n.box.min.x + h, n.box.min.y + h, n.box.min.z + h) == kNoTerrainNode;
 }
 
 void RenderItems::syncFrontierProbes() {
@@ -515,7 +515,7 @@ void RenderItems::syncFrontierProbes() {
 void RenderItems::addProbes(TerrainNodeId parent) {
     const TerrainNode& p = terrain_.node(parent);
     if (heldNodes_.count(parent) == 0 || p.isLeaf() || probeState_.value == 0) return;
-    const std::array<TerrainNodeId, 8>& octants = *terrain_.octantsIfAny(parent);
+    const std::array<TerrainNodeId, 8>& octants = *terrain_.cubes().octantsIfAny(terrain_.cube(parent));
     const std::vector<TerrainNodeId>& kids = p.children();
     for (std::size_t k = 0; k < kids.size() && k < 8; ++k) {
         const TerrainNodeId child = kids[k];
@@ -598,7 +598,7 @@ std::vector<std::string> RenderItems::validate() const {
     };
     for (TerrainNodeId id : subCubeNodes_) {
         const TerrainNode& n = terrain_.node(id);
-        const std::array<TerrainNodeId, 8>& octants = *terrain_.octantsIfAny(id);
+        const std::array<TerrainNodeId, 8>& octants = *terrain_.cubes().octantsIfAny(terrain_.cube(id));
         std::uint8_t nonEmpty = 0;
         for (int o = 0; o < sub_cubes::kOctants; ++o) {
             const SubCube& c = subCubes_.at(octants[static_cast<std::size_t>(o)]);
@@ -613,7 +613,7 @@ std::vector<std::string> RenderItems::validate() const {
             if (c.mesh == SubMesh::Fine && !n.alwaysFine() && !c.coarse.empty() && !std::isfinite(c.seenAt)) fail("16: fine, never seen, not always fine", id);
         }
         // 15. seen octants among its non-empty sub-cubes.
-        if ((terrain_.seenOctants(id) & ~nonEmpty) != 0) fail("15: a seen octant with nothing to draw", id);
+        if ((terrain_.cubes().seenOctants(terrain_.cube(id)) & ~nonEmpty) != 0) fail("15: a seen octant with nothing to draw", id);
     }
     // 17 (step 5; unified nodes stage 3b; overhaul stage 2e). A probe stands
     // for a live, wanted node until what replaces it covers its box (make
@@ -638,7 +638,9 @@ std::vector<std::string> RenderItems::validate() const {
     // in one place (eviction leaves nothing behind).
     for (const std::set<TerrainNodeId>* nodes : {&subCubeNodes_, &heldNodes_})
         for (TerrainNodeId id : *nodes)
-            if (!terrain_.node(id).live || !terrain_.octantsIfAny(id)) fail("view: sub-cubes for a node not live, or with no octant nodes", id);
+            if (!terrain_.node(id).live || terrain_.node(id).box.kind != cartographer::NodeKind::Cube ||
+                !terrain_.cubes().octantsIfAny(terrain_.cube(id)))
+                fail("view: sub-cubes for a node not live, or with no octant nodes", id);
     if (subCubes_.size() != 8 * subCubeNodes_.size() || held_.size() != 8 * heldNodes_.size())
         out.emplace_back("view: sub-cubes keyed by an octant of no node with them");
     for (TerrainNodeId id : heldNodes_) {
@@ -730,7 +732,7 @@ void RenderItems::syncWaterBoxes() {
     ZoneScopedN("terrain.view.waterBoxes");
     const StateId water = translation_.state(cartographer::terra::kWater);
     const MeshContext context{registry_, states_};
-    std::vector<TerrainNodeId> stack(terrain_.cubeRoots().begin(), terrain_.cubeRoots().end());
+    std::vector<TerrainNodeId> stack(terrain_.cubes().roots().begin(), terrain_.cubes().roots().end());
     while (!stack.empty()) {
         const TerrainNodeId id = stack.back();
         stack.pop_back();
@@ -761,7 +763,7 @@ std::uint8_t RenderItems::terrainKind(TerrainNodeId id) const {
     if (b.kind != cartographer::NodeKind::Column) return 0;
     // In the reach where its footprint meets a cube root's (the 3D's extent).
     const std::int64_t s = std::int64_t{1} << b.log2Size;
-    for (TerrainNodeId r : terrain_.cubeRoots()) {
+    for (TerrainNodeId r : terrain_.cubes().roots()) {
         const cartographer::NodeBox& rb = terrain_.node(r).box;
         const std::int64_t rs = std::int64_t{1} << rb.log2Size;
         if (rb.min.x < b.min.x + s && b.min.x < rb.min.x + rs && rb.min.y < b.min.y + s && b.min.y < rb.min.y + rs) {
@@ -873,7 +875,7 @@ void RenderItems::countUncovered(const Installed& installed) {
         return item && installed(*item) >= firstVersion_.at(*item);
     };
     auto seeThrough = [&](std::int64_t x, std::int64_t y, std::int64_t z) {
-        const PlannedAt at = terrain_.plannedAt(x, y, z);
+        const PlannedAt at = terrain_.cubes().plannedAt(x, y, z);
         return (at.answer == PlannedAnswer::Empty ||
                 (at.answer == PlannedAnswer::Drawn && terrain_.node(at.node).content() != Content::Solid)) &&
                !installedProbe(at.node);
@@ -885,7 +887,7 @@ void RenderItems::countUncovered(const Installed& installed) {
     int uncovered = 0, full = 0;
     std::array<int, Coverage::kStrata> strata{};
     std::vector<std::pair<TerrainNodeId, bool>> stack;  // and whether an ancestor is drawn
-    for (TerrainNodeId r : terrain_.cubeRoots()) stack.push_back({r, false});
+    for (TerrainNodeId r : terrain_.cubes().roots()) stack.push_back({r, false});
     while (!stack.empty()) {
         const auto [id, drawnAbove] = stack.back();
         stack.pop_back();
@@ -1043,7 +1045,7 @@ std::vector<std::pair<std::uint32_t, bool>> RenderItems::computeDrawFlags(const 
             // The swap per octant (unified nodes stage 3): a child that covers its
             // octant by drawing is shown and the held node's mesh for that octant
             // is not; a child that doesn't is hidden and the held node's mesh shows.
-            const auto* octants = terrain_.octantsIfAny(id);
+            const auto* octants = terrain_.cubes().octantsIfAny(terrain_.cube(id));
             bool anyOn = false;
             for (std::size_t k = 0; k < kids.size() && k < 8; ++k)
                 if (!covers[k].real) hide3(kids[k], hide3);
@@ -1065,7 +1067,7 @@ std::vector<std::pair<std::uint32_t, bool>> RenderItems::computeDrawFlags(const 
         if (items) set3(id, false);
         return {false, false};
     };
-    for (TerrainNodeId r : terrain_.cubeRoots()) (void)cover3(r, false, false, cover3);
+    for (TerrainNodeId r : terrain_.cubes().roots()) (void)cover3(r, false, false, cover3);
     // Sets a column node's items drawn or not. Where the 3D draws too, the
     // stencil decides per pixel (octree step 6a: the 3D drawn before the 2D,
     // the 2D only where the 3D drew nothing); no 2D below the 2D's lowest top.
@@ -1116,7 +1118,7 @@ std::vector<std::pair<std::uint32_t, bool>> RenderItems::computeDrawFlags(const 
     for (const auto& [item, at] : freeItems_) out.emplace_back(item, false);
     // Probes (octree step 5): drawn while they stand (a hidden 3D draws none).
     for (const auto& [item, node] : probeChild_) out.emplace_back(item, shown3D_);
-    for (TerrainNodeId r : terrain_.roots()) (void)cover(r, cover);
+    for (TerrainNodeId r : terrain_.columns().roots()) (void)cover(r, cover);
     return out;
 }
 
