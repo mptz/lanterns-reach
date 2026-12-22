@@ -35,7 +35,7 @@ RenderItems::RenderItems(Surveyor& surveyor, const BlockRegistry& registry, std:
     if (const auto t = registry_.find("probe")) probeState_ = registry_.state(*t, orient::kIdentity);
     // Held meshes reinstalled (octree step 5): a downgrade's replacement,
     // or a node merged back, whose sub-cubes the view holds.
-    surveyor_.trees().setReinstall([this](TerrainNodeId id) {
+    surveyor_.setReinstall([this](TerrainNodeId id) {
         if (heldNodes_.count(id) == 0) return false;
         SubCubes sc = takeCubes(held_, heldNodes_, id);  // its seen octants kept: the same meshes were seen
         std::vector<WorldMesh> meshes;
@@ -55,7 +55,7 @@ RenderItems::RenderItems(Surveyor& surveyor, const BlockRegistry& registry, std:
     });
     // A node's data meshed by the pure half (terrain_node_mesh.h) in its
     // goal actor's turn, and installed here (versions.md v0.2.21 c).
-    surveyor_.trees().setMesher([this](const cartographer::NodeData& d, bool atRung) { return meshTerrainNode(d, atRung, meshInputs()); },
+    surveyor_.setMesher([this](const cartographer::NodeData& d, bool atRung) { return meshTerrainNode(d, atRung, meshInputs()); },
                        [this](TerrainNodeId id, const cartographer::NodeData& d, NodeMeshes&& m) {
                            installNodeMeshes(id, d.box(), std::move(m));
                        });

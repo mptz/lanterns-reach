@@ -167,23 +167,24 @@ struct RootSamples {
 };
 // `samples`: each root this made, its samples (for the tests that read a
 // root's fields).
-WorldPos landViewpoint(Terrain& t, std::map<TerrainNodeId, RootSamples>* samples = nullptr) {
+WorldPos landViewpoint(Surveyor& s, std::map<TerrainNodeId, RootSamples>* samples = nullptr) {
+    Terrain& t = s.trees();  // tree-level setup: the roots added direct
     std::map<TerrainNodeId, RootSamples> made;
-    t.setVisitor([&](TerrainNodeId id, const cartographer::NodeData& d) {
+    s.setVisitor([&](TerrainNodeId id, const cartographer::NodeData& d) {
         if (d.box().kind == NodeKind::Column && d.box().log2Size == cartographer::kRootLog2 && d.top())
             made[id] = RootSamples{d.box(), d.fields(), d.top()->top};
     });
     struct Restore {
-        Terrain& t;
-        ~Restore() { t.setVisitor({}); }
-    } restore{t};
+        Surveyor& s;
+        ~Restore() { s.setVisitor({}); }
+    } restore{s};
     constexpr std::int64_t kRootEdge = std::int64_t{1} << cartographer::kRootLog2;
     for (int ring = 0; ring < 4; ++ring)
         for (int ry = -ring; ry <= ring; ++ry)
             for (int rx = -ring; rx <= ring; ++rx) {
                 if (std::max(std::abs(rx), std::abs(ry)) != ring) continue;
                 const TerrainNodeId r = t.addColumnRoot(rx * kRootEdge, ry * kRootEdge);
-                if (!t.node(r).classified()) (void)t.build();
+                if (!t.node(r).classified()) (void)s.build();
                 CHECK(made.count(r) == 1);  // made here: a fresh tree's
                 if (!made.count(r)) continue;
                 if (samples) *samples = made;
@@ -209,9 +210,9 @@ WorldPos landViewpoint(Terrain& t, std::map<TerrainNodeId, RootSamples>* samples
 }
 
 // Marks out and builds in full.
-PlanStats planAndBuild(Terrain& t, Surveyor& s, BuildStats* built = nullptr) {
+PlanStats planAndBuild(Surveyor& s, BuildStats* built = nullptr) {
     const PlanStats st = s.plan();
-    const BuildStats b = t.build();
+    const BuildStats b = s.build();
     if (built) *built = b;
     return st;
 }
@@ -304,25 +305,25 @@ void checkOctree(const Terrain& t, int* madeOut = nullptr, bool walked = false) 
 }
 
 void testTree() {
-    TerrainSource tSource("tree test");
-    Terrain t(tSource);
+    Surveyor tSurveyor("tree test");
+    Terrain& t = tSurveyor.trees();
     const TerrainNodeId r = t.addColumnRoot(0, 0);
     CHECK(t.addColumnRoot(0, 0) == r && t.roots().size() == 1 && !t.node(r).classified());  // added once, a box
     CHECK(fires([&] { (void)t.addColumnRoot(5, 0); }));                                   // off the grid
     CHECK(fires([&] { (void)t.addCubeRoot({NodeKind::Cube, {kRoot, 0, 0}, 10}); }));     // no column root under it
     bool rootFields = false;
-    t.setVisitor([&](TerrainNodeId id, const cartographer::NodeData& d) { rootFields = rootFields || (id == r && !d.fields().empty()); });
-    BuildStats b = t.build();
-    t.setVisitor({});
-    CHECK(t.node(r).classified() && t.idle() && b.requests == 1 && b.columnRequests == 1);
+    tSurveyor.setVisitor([&](TerrainNodeId id, const cartographer::NodeData& d) { rootFields = rootFields || (id == r && !d.fields().empty()); });
+    BuildStats b = tSurveyor.build();
+    tSurveyor.setVisitor({});
+    CHECK(t.node(r).classified() && tSurveyor.idle() && b.requests == 1 && b.columnRequests == 1);
     CHECK(rootFields && t.node(r).surface().high >= t.node(r).surface().low);
     // Children as boxes, then built by one request.
     const ChildIds& s = t.addChildren(r);
     CHECK(fires([&] { (void)t.addChildren(r); }));  // already has them
-    CHECK(s.size() == 4 && !t.idle());
+    CHECK(s.size() == 4 && !tSurveyor.idle());
     for (TerrainNodeId c : s) CHECK(!t.node(c).classified() && t.node(c).box.log2Size == cartographer::kRootLog2 - 1);
-    b = t.build();
-    CHECK(b.requests == 1 && b.nodesMade == 4 && t.idle());
+    b = tSurveyor.build();
+    CHECK(b.requests == 1 && b.nodesMade == 4 && tSurveyor.idle());
     for (TerrainNodeId c : s) {
         const TerrainNode& n = t.node(c);
         CHECK(n.classified() && n.surface().low >= t.node(r).surface().low - 1e-6 && n.surface().high <= t.node(r).surface().high + 1e-6);
@@ -331,14 +332,14 @@ void testTree() {
     const TerrainNodeId c0 = s.front();
     const ChildIds& s1 = t.addChildren(c0);
     (void)t.addChildren(s1.front());
-    b = t.build();
-    CHECK(b.requests == 2 && b.nodesMade == 8 && t.idle());
+    b = tSurveyor.build();
+    CHECK(b.requests == 2 && b.nodesMade == 8 && tSurveyor.idle());
     // A cube root over it: made only for chunks it may show (none wanted
     // here: no estimate reaches it, far above the ground).
     const TerrainNodeId cr = t.addCubeRoot({NodeKind::Cube, {0, 0, 1 << 13}, 10});
     (void)t.addChildren(cr);
-    b = t.build();
-    CHECK(b.requests == 0 && !t.node(cr).classified() && t.idle());
+    b = tSurveyor.build();
+    CHECK(b.requests == 0 && !t.node(cr).classified() && tSurveyor.idle());
     // No children for a chunk-sized leaf, nor for a node not wanted.
     {
         TerrainNodeId c = cr;
@@ -371,8 +372,8 @@ void testIndexes() {
     int ops = 0, bad = 0;
     std::size_t most3D = 0, most2D = 0;
     for (int run = 0; run < 4; ++run) {
-        TerrainSource tSource("index test");
-        Terrain t(tSource);
+        Surveyor tSurveyor("index test");
+        Terrain& t = tSurveyor.trees();
         const TerrainNodeId col = t.addColumnRoot(0, 0);
         const TerrainNodeId cube = t.addCubeRoot({NodeKind::Cube, {0, 0, 1 << 13}, 10});
         auto nodesOf = [&](TerrainNodeId root) {
@@ -425,10 +426,10 @@ void testIndexes() {
 // against, so removing one fails this. (Invariants 2 and 7, at install, need a
 // Cartographer result that breaks them; discard's is private.)
 void testFatalChecks() {
-    TerrainSource tSource("fatal test");
-    Terrain t(tSource);
+    Surveyor tSurveyor("fatal test");
+    Terrain& t = tSurveyor.trees();
     const TerrainNodeId col = t.addColumnRoot(0, 0);
-    (void)t.build();
+    (void)tSurveyor.build();
     const TerrainNodeId cr = t.addCubeRoot({NodeKind::Cube, {0, 0, 1 << 13}, 10});
     const ChildIds& kids = t.addChildren(cr);
     const TerrainNodeId c = kids.front();
@@ -487,11 +488,11 @@ void testQuadtree() {
     {
         Surveyor s("far field test");
         Terrain& t = s.trees();
-        WorldPos vp = landViewpoint(t);
+        WorldPos vp = landViewpoint(s);
         s.setRules(flat);
         s.setViewpoint(vp);
         BuildStats b;
-        (void)planAndBuild(t, s, &b);
+        (void)planAndBuild(s, &b);
         CHECK(t.roots().size() == 9 && t.cubeRoots().empty() && nodeCount(t, NodeKind::Cube) == 0);
         checkQuadtree(t, s);
         const int columns = nodeCount(t, NodeKind::Column);
@@ -499,11 +500,11 @@ void testQuadtree() {
         // Marking out again changes nothing; nothing to build.
         const PlanStats again = s.plan();
         CHECK(again.childrenAdded == 0 && again.merges == 0 && nodeCount(t, NodeKind::Column) == columns);
-        CHECK(t.build().requests == 0);
+        CHECK(s.build().requests == 0);
         // Moving by a root keeps the six shared roots and refits the rest.
         vp.x += static_cast<double>(kRoot);
         s.setViewpoint(vp);
-        const PlanStats moved = planAndBuild(t, s);
+        const PlanStats moved = planAndBuild(s);
         CHECK(t.roots().size() == 9 && moved.rootsAdded == 3 && moved.rootsRemoved == 3);
         checkQuadtree(t, s);
     }
@@ -513,7 +514,7 @@ void testQuadtree() {
         Terrain& t = s.trees();
         s.setRules(flat);
         s.setViewpoint({0.5, 0.5, 0.0});
-        (void)planAndBuild(t, s);
+        (void)planAndBuild(s);
         checkQuadtree(t, s);
         CHECK(t.roots().size() == 8);  // the diagonal root beyond the far corner is just past 2¹⁷
     }
@@ -522,12 +523,12 @@ void testQuadtree() {
     {
         Surveyor s("far field test");
         Terrain& t = s.trees();
-        const WorldPos vp = landViewpoint(t);
+        const WorldPos vp = landViewpoint(s);
 
         s.setViewpoint(vp);
         s.plan();
         CHECK(s.capSpacing() >= 8.0 && s.capSpacing() < 16.0 && !t.cubeRoots().empty());
-        (void)t.build(std::numeric_limits<double>::infinity(), 0.0);  // the 2D only
+        (void)s.build(std::numeric_limits<double>::infinity(), 0.0);  // the 2D only
         checkQuadtree(t, s);
         CHECK(t.node(columnLeafAt(t, vp.x, vp.y)).box.log2Size == 9);
     }
@@ -537,7 +538,7 @@ void testQuadtree() {
         Terrain& t = s.trees();
 
         s.setViewpoint({1000.0, 1000.0, static_cast<double>(kRoot) + 1.0});
-        (void)planAndBuild(t, s);
+        (void)planAndBuild(s);
         CHECK(t.roots().empty() && t.cubeRoots().empty());
     }
 }
@@ -1096,13 +1097,12 @@ WorldPos groundViewpoint(const std::string& seed) {
     SurveyorRules flat;
     flat.threeD = false;
     Surveyor ps(seed);
-    Terrain& probe = ps.trees();
     ps.setRules(flat);
-    const WorldPos land = landViewpoint(probe);
+    const WorldPos land = landViewpoint(ps);
     const auto cx = static_cast<std::int64_t>(std::floor(land.x)), cy = static_cast<std::int64_t>(std::floor(land.y));
     std::optional<double> ground;
     int groundLog2 = 99;
-    probe.setVisitor([&](TerrainNodeId, const cartographer::NodeData& d) {
+    ps.setVisitor([&](TerrainNodeId, const cartographer::NodeData& d) {
         const cartographer::NodeBox& b = d.box();
         const std::int64_t size = std::int64_t{1} << b.log2Size;
         if (b.kind != NodeKind::Column || b.log2Size >= groundLog2 || cx < b.min.x || cy < b.min.y || cx >= b.min.x + size ||
@@ -1115,7 +1115,7 @@ WorldPos groundViewpoint(const std::string& seed) {
         groundLog2 = b.log2Size;
     });
     ps.setViewpoint(land);
-    (void)planAndBuild(probe, ps);
+    (void)planAndBuild(ps);
     CHECK(ground.has_value());
     return {land.x, land.y, ground.value_or(0.0) + 2.0};
 }
@@ -1133,7 +1133,7 @@ void testOctree() {
     s.setRules(rules);
     s.setViewpoint(vp);
     BuildStats b;
-    (void)planAndBuild(t, s, &b);
+    (void)planAndBuild(s, &b);
     CHECK(b.idle && !t.cubeRoots().empty() && nodeCount(t, NodeKind::Cube) > 0);
     int made = 0;
     checkOctree(t, &made);
@@ -1143,9 +1143,9 @@ void testOctree() {
     // merged, adding none and making nothing; after that, marking out and
     // building change nothing.
     const PlanStats settle = s.plan();
-    CHECK(settle.childrenAdded == 0 && t.build().requests == 0);
+    CHECK(settle.childrenAdded == 0 && s.build().requests == 0);
     const PlanStats again = s.plan();
-    CHECK(again.childrenAdded == 0 && again.merges == 0 && t.build().requests == 0);
+    CHECK(again.childrenAdded == 0 && again.merges == 0 && s.build().requests == 0);
     std::printf("  octree: %d cube nodes, %d chunks made, %d requests, %.0f ms\n", nodeCount(t, NodeKind::Cube), made, b.cubeRequests,
                 b.milliseconds);
     // 2,000 units up: the octree is there, but no chunk is made (the seed's
@@ -1156,7 +1156,7 @@ void testOctree() {
         hs.setRules(rules);
         hs.setViewpoint({vp.x, vp.y, vp.z + 2000.0});
         BuildStats hb;
-        (void)planAndBuild(high, hs, &hb);
+        (void)planAndBuild(hs, &hb);
         CHECK(!high.cubeRoots().empty() && hb.chunksMade == 0 && hb.idle);
     }
     // Far away (a root over), the octree moves with the viewpoint.
@@ -1510,7 +1510,7 @@ void testBelow2D() {
         return n;
     };
     for (const RenderItems::Upload& u : view.update({0.0, 0.0, z - 1.0})) installed[u.item] = std::max(installed[u.item], u.version);
-    CHECK(view.terrain().idle());
+    CHECK(viewSurveyor.idle());
     CHECK(columnsDrawn() == 0);
     for (const RenderItems::Upload& u : view.update({0.0, 0.0, z + 1.0})) installed[u.item] = std::max(installed[u.item], u.version);
     CHECK(!view.stats().planned);
@@ -1559,18 +1559,18 @@ void testSignals() {
     CHECK(viewSurveyor.want(x, y, z, Why::Sample2D, 1.0) && t.requestCount() == 1);  // renewed, not added
     viewSurveyor.expire(3.5);  // seen at 1.0: kept
     CHECK(t.requestCount() == 1);
-    const int sample3DBefore = t.madeBy()[static_cast<std::size_t>(Why::Sample3D)];
+    const int sample3DBefore = viewSurveyor.madeBy()[static_cast<std::size_t>(Why::Sample3D)];
     for (int i = 0; i < 20 && !view.settled(); ++i) (void)view.update(vp);
     CHECK(view.settled() && t.requestCount() == 0);
     // Made (or found certain air or solid: a wanted chunk may be).
     CHECK(chunkState(x, y, z) != PlannedAnswer::Pending && !outsidePlan(chunkState(x, y, z)));
-    CHECK(t.madeBy()[static_cast<std::size_t>(Why::Sample3D)] == sample3DBefore + 1);  // tagged by the first reason
-    CHECK(t.madeBy()[static_cast<std::size_t>(Why::Untagged)] == 0);
+    CHECK(viewSurveyor.madeBy()[static_cast<std::size_t>(Why::Sample3D)] == sample3DBefore + 1);  // tagged by the first reason
+    CHECK(viewSurveyor.madeBy()[static_cast<std::size_t>(Why::Untagged)] == 0);
     // Expiry: a chunk wanted and not renewed for more than kRequestExpiry.
     const std::optional<std::array<std::int64_t, 3>> other = unmadeNear(target);
     if (other) {
         CHECK(viewSurveyor.want((*other)[0], (*other)[1], (*other)[2], Why::Sample3D, 10.0) && t.requestCount() == 1);
-        viewSurveyor.expire(10.0 + Terrain::kRequestExpiry + 0.1);
+        viewSurveyor.expire(10.0 + TerrainBuilder::kRequestExpiry + 0.1);
         CHECK(t.requestCount() == 0);
     }
     // Each item of a 3D node is flagged a chunk (octree step 6d: the neighbour
@@ -1613,7 +1613,7 @@ void testRegisteredAtOnce() {
     const WorldPos vp = groundViewpoint("signal test");
     for (int i = 0; i < 20 && !view.settled(); ++i) (void)view.update(vp);
     const Terrain& t = view.terrain();
-    CHECK(view.settled() && t.requestsInFlight() == 0);
+    CHECK(view.settled() && viewSurveyor.requestsInFlight() == 0);
     // The leaf holding a point, among the cube trees.
     auto leafAt = [&](std::int64_t x, std::int64_t y, std::int64_t z) {
         for (TerrainNodeId r : t.cubeRoots()) {
@@ -1655,22 +1655,22 @@ void testRegisteredAtOnce() {
     CHECK(nearL != kNoTerrainNode && farL != kNoTerrainNode && nearL != farL);
     CHECK(viewSurveyor.want((*farC)[0], (*farC)[1], (*farC)[2], Why::Sample3D, 0.0));
     CHECK(viewSurveyor.want((*nearC)[0], (*nearC)[1], (*nearC)[2], Why::Sample3D, 0.0));
-    const int before = t.madeBy()[static_cast<std::size_t>(Why::Sample3D)];
+    const int before = viewSurveyor.madeBy()[static_cast<std::size_t>(Why::Sample3D)];
     // One request's budget: both chains registered, one link run.
     viewSurveyor.setFixedRequestMs(1.0);
     const BuildStats one = viewSurveyor.build(0.5);
     CHECK(one.requests == 1);
-    CHECK(t.beingMade(farL));  // the far chain is out, untouched
-    CHECK(t.node(nearL).classified() || t.beingMade(nearL));
+    CHECK(viewSurveyor.beingMade(farL));  // the far chain is out, untouched
+    CHECK(t.node(nearL).classified() || viewSurveyor.beingMade(nearL));
     // (Had the far chain run first, a one-link chain would be made, or a
     // longer one's top made in place of the near one's.)
-    const std::size_t out = t.requestsInFlight();
+    const std::size_t out = viewSurveyor.requestsInFlight();
     CHECK(viewSurveyor.validate().empty());
     // The rest within no budget: both made, by their request.
     const BuildStats rest = viewSurveyor.build();
-    CHECK(t.node(nearL).classified() && t.node(farL).classified() && t.requestsInFlight() == 0);
-    CHECK(t.madeBy()[static_cast<std::size_t>(Why::Sample3D)] == before + 2);
-    CHECK(t.madeBy()[static_cast<std::size_t>(Why::Untagged)] == 0);
+    CHECK(t.node(nearL).classified() && t.node(farL).classified() && viewSurveyor.requestsInFlight() == 0);
+    CHECK(viewSurveyor.madeBy()[static_cast<std::size_t>(Why::Sample3D)] == before + 2);
+    CHECK(viewSurveyor.madeBy()[static_cast<std::size_t>(Why::Untagged)] == 0);
     CHECK(viewSurveyor.validate().empty());
     std::printf("  registered at once: two wanted chunks, %zu goal actors out after one request, %d more to make both\n", out,
                 rest.requests);
@@ -1698,9 +1698,9 @@ void testRequestCap() {
             accepted += viewSurveyor.want(n.box.min.x + h, n.box.min.y + h, n.box.min.z + h, Why::Sample3D, 20.0) ? 1 : 0;
         }
     }
-    CHECK(candidates > static_cast<int>(Terrain::kMaxRequests) && accepted == static_cast<int>(Terrain::kMaxRequests) &&
-          t.requestCount() == Terrain::kMaxRequests);
-    viewSurveyor.expire(20.0 + Terrain::kRequestExpiry + 0.1);
+    CHECK(candidates > static_cast<int>(TerrainBuilder::kMaxRequests) && accepted == static_cast<int>(TerrainBuilder::kMaxRequests) &&
+          t.requestCount() == TerrainBuilder::kMaxRequests);
+    viewSurveyor.expire(20.0 + TerrainBuilder::kRequestExpiry + 0.1);
     CHECK(t.requestCount() == 0);
     std::printf("  request cap: of %d unmade draw leaves asked for at once, %d taken (the cap)\n", candidates, accepted);
 }
@@ -1709,18 +1709,18 @@ void testRequestCap() {
 // made 512-unit column node's tops (8-unit spacing, rounded to it), within
 // a placeholder tolerance; and its cost.
 void testProbes() {
-    TerrainSource tSource("probe test");
-    Terrain t(tSource);
+    Surveyor tSurveyor("probe test");
+    Terrain& t = tSurveyor.trees();
     std::optional<cartographer::ColumnTop> top;
     cartographer::NodeBox topBox;
-    t.setVisitor([&](TerrainNodeId, const cartographer::NodeData& d) {
+    tSurveyor.setVisitor([&](TerrainNodeId, const cartographer::NodeData& d) {
         if (d.box().log2Size == 9 && d.top()) top = *d.top(), topBox = d.box();
     });
     TerrainNodeId id = t.addColumnRoot(0, 0);
-    (void)t.build();
+    (void)tSurveyor.build();
     while (t.node(id).box.log2Size > 9) {
         const ChildIds& set = t.addChildren(id);
-        (void)t.build();
+        (void)tSurveyor.build();
         // Toward lowland: the lowest child wholly above sea level (at sea
         // the tops are the water's, v0.2.14 step f), else the highest.
         id = kNoTerrainNode;
@@ -1743,7 +1743,7 @@ void testProbes() {
             // Land only: at sea the top is the water's (v0.2.14 step f).
             if (cartographer::terra::isWater(top->material[static_cast<std::size_t>(i + g.size()[0] * j)])) continue;
             const auto p = g.position(i, j, 0);
-            const double h = tSource.heightAt(static_cast<double>(p[0]), static_cast<double>(p[1]));
+            const double h = tSurveyor.heightAt(static_cast<double>(p[0]), static_cast<double>(p[1]));
             const double e = std::abs(h - static_cast<double>(g.at(i, j, 0)));
             worst = std::max(worst, e);
             sum += e;
@@ -1924,7 +1924,7 @@ void testCoarseBricks() {
     // Materials, on Bricks made directly.
     Surveyor ds("coarse test");
     Terrain& direct = ds.trees();
-    direct.setVisitor([&](TerrainNodeId, const cartographer::NodeData& d) {
+    ds.setVisitor([&](TerrainNodeId, const cartographer::NodeData& d) {
         const auto* br = d.brick();
         if (!br || d.box().log2Size <= cartographer::kChunkLog2) return;
         ++bricks;
@@ -1949,7 +1949,7 @@ void testCoarseBricks() {
     (void)ds.plan();
     BuildStats bs;
     for (const auto& rung : coarseLeaves(direct, vp, 4, &ds))
-        for (TerrainNodeId id : rung) (void)direct.makeLeaf(id, bs);
+        for (TerrainNodeId id : rung) (void)ds.makeLeaf(id, bs);
     CHECK(bricks > 0 && columnsLand > 0);
     CHECK(grassTopped >= columnsLand * 95 / 100);  // grass where the top is land (a little randomness accepted)
     // Grass depth may vary (owner, 2026-12-04: decided at the cell, no
@@ -2029,13 +2029,13 @@ void testCoarseSignals() {
         if (t.plannedAt(b.min.x + 1, b.min.y + 1, b.min.z + 1).answer != PlannedAnswer::Pending) continue;
         CHECK(viewSurveyor.want(b.min.x + 1, b.min.y + 1, b.min.z + 1, Why::Sample3D, 0.0) && t.requestCount() == 1);
         CHECK(viewSurveyor.want(b.min.x + bs - 1, b.min.y + bs - 1, b.min.z + bs - 1, Why::Sample2D, 0.5) && t.requestCount() == 1);  // the same leaf
-        const int sample3DBefore = t.madeBy()[static_cast<std::size_t>(Why::Sample3D)];
+        const int sample3DBefore = viewSurveyor.madeBy()[static_cast<std::size_t>(Why::Sample3D)];
         for (int i = 0; i < 40 && !view.settled(); ++i) (void)view.update(vp);
         CHECK(view.settled() && t.requestCount() == 0);
         CHECK(t.plannedAt(b.min.x + 1, b.min.y + 1, b.min.z + 1).answer != PlannedAnswer::Pending);  // made, or found certain
         if (t.node(id).classified()) {
-            CHECK(t.madeBy()[static_cast<std::size_t>(Why::Sample3D)] == sample3DBefore + 1 &&
-                  t.madeBy()[static_cast<std::size_t>(Why::Untagged)] == 0);
+            CHECK(viewSurveyor.madeBy()[static_cast<std::size_t>(Why::Sample3D)] == sample3DBefore + 1 &&
+                  viewSurveyor.madeBy()[static_cast<std::size_t>(Why::Untagged)] == 0);
             target = id;
         } else {
             ++foundCertain;
@@ -2210,8 +2210,8 @@ void testMotion() {
     }
     CHECK(!splitHolds && !notAsLeaf && !orphaned && !drawnOff);
     CHECK(upgrades > 0 && downgrades > 0);
-    CHECK(t.madeBy()[static_cast<std::size_t>(Why::Untagged)] == 0);
-    std::printf("  motion: 256 units and back; %d upgrades, %d downgrades; %d leaves remade\n", upgrades, downgrades, t.remade());
+    CHECK(viewSurveyor.madeBy()[static_cast<std::size_t>(Why::Untagged)] == 0);
+    std::printf("  motion: 256 units and back; %d upgrades, %d downgrades; %d leaves remade\n", upgrades, downgrades, viewSurveyor.remade());
 }
 
 // Open sea at full detail (versions.md v0.2.14 step f): over deep sea, the
@@ -2386,7 +2386,7 @@ void testMeshExtent() {
         Surveyor s(seed);
         Terrain& t = s.trees();
         std::vector<std::unique_ptr<Brick<cartographer::WorldgenMaterial>>> bricks;
-        t.setVisitor([&](TerrainNodeId, const cartographer::NodeData& d) {
+        s.setVisitor([&](TerrainNodeId, const cartographer::NodeData& d) {
             if (d.box().kind == NodeKind::Cube && d.box().log2Size > cartographer::kChunkLog2 && d.brick() &&
                 !dynamic_cast<const UniformBrick<cartographer::WorldgenMaterial>*>(d.brick()))
                 bricks.push_back(d.brick()->clone());
@@ -2412,7 +2412,7 @@ void testMeshExtent() {
             const bool ground = g >= z0 && g < z1, sea = g < 0.0 && z0 <= g && z1 > -8.0;
             if (!n.atDrawSize() || n.box.log2Size == cartographer::kChunkLog2 || !(ground || sea)) continue;
             BuildStats stats;
-            (void)t.makeLeaf(id, stats);
+            (void)s.makeLeaf(id, stats);
             ++made;
         }
         for (const auto& brick : bricks) {
@@ -2503,7 +2503,7 @@ void testUnderground() {
         s.setRules(rules);
         s.setViewpoint(ground);
         BuildStats b;
-        (void)planAndBuild(t, s, &b);
+        (void)planAndBuild(s, &b);
         int made = 0;
         checkOctree(t, &made);
         CHECK(made > 0 && made <= 27);  // the eager chunks alone, as before: nothing is seen into the rock
@@ -2519,7 +2519,7 @@ void testUnderground() {
         s.setRules(rules);
         const WorldPos deep{ground.x, ground.y, ground.z - 3000.0};
         s.setViewpoint(deep);
-        (void)planAndBuild(t, s);
+        (void)planAndBuild(s);
         const int under = leavesBeyond(t, deep);
         CHECK(under > 0);
         // A planned leaf past the eager chunks (the nearest unmade one at
@@ -2551,8 +2551,8 @@ void testUnderground() {
         CHECK(far.has_value());
         if (far) {
             const auto fx = static_cast<std::int64_t>(far->x), fy = static_cast<std::int64_t>(far->y), fz = static_cast<std::int64_t>(far->z);
-            CHECK(t.request(fx, fy, fz, Why::Sample3D, 0.0));
-            (void)t.build();
+            CHECK(s.want(fx, fy, fz, Why::Sample3D, 0.0));
+            (void)s.build();
             const PlannedAnswer now = t.plannedAt(fx, fy, fz).answer;
             CHECK(now == PlannedAnswer::Drawn || now == PlannedAnswer::Empty);
         }
@@ -2575,18 +2575,18 @@ void testSolidChunks() {
     const WorldPos deep{63598.0, 69632.0, s.heightAt(63598.0, 69632.0) - 478.0};
     s.setRules(rules);
     std::map<std::tuple<std::int64_t, std::int64_t, std::int64_t, int>, bool> bricks;  // made boxes: whether with a Brick
-    t.setVisitor([&](TerrainNodeId, const cartographer::NodeData& d) {
+    s.setVisitor([&](TerrainNodeId, const cartographer::NodeData& d) {
         bricks[{d.box().min.x, d.box().min.y, d.box().min.z, d.box().log2Size}] = d.brick() != nullptr;
     });
     s.setViewpoint(deep);
-    (void)planAndBuild(t, s);
+    (void)planAndBuild(s);
     const std::int64_t x0 = static_cast<std::int64_t>(std::floor(deep.x)), y0 = static_cast<std::int64_t>(std::floor(deep.y)),
                        z0 = static_cast<std::int64_t>(std::floor(deep.z));
     constexpr std::int64_t kReach = 256;
     for (std::int64_t dz = -kReach; dz <= kReach; dz += 64)
         for (std::int64_t dy = -kReach; dy <= kReach; dy += 64)
-            for (std::int64_t dx = -kReach; dx <= kReach; dx += 64) (void)t.request(x0 + dx, y0 + dy, z0 + dz, Why::Sample3D, 0.0);
-    (void)t.build();
+            for (std::int64_t dx = -kReach; dx <= kReach; dx += 64) (void)s.want(x0 + dx, y0 + dy, z0 + dz, Why::Sample3D, 0.0);
+    (void)s.build();
     // Certain solid: chunks only; each made with a Brick, an occupancy with
     // every block solid where its cells are, drawn by the plan's answer.
     int solidChunks = 0, withBrick = 0, withOccupancy = 0;
@@ -2615,7 +2615,7 @@ void testSolidChunks() {
     CHECK(onlyChunks);
     CHECK(solidChunks > 0);
     CHECK(withBrick == solidChunks && withOccupancy == solidChunks && allDrawn);
-    CHECK(t.remade() == 0);
+    CHECK(s.remade() == 0);
     CHECK(s.validate().empty());
     std::printf("  solid chunks: %d certain solid nodes, all chunks, %d with a Brick, %d with an occupancy; all answer Drawn\n", solidChunks, withBrick,
                 withOccupancy);
@@ -2809,13 +2809,13 @@ void testFrontierProbes() {
     // which is made, flagged no more, and its probe retired once installed.
     CHECK(first != kNoTerrainNode && view.probeOf(first).has_value());
     if (first == kNoTerrainNode || !view.probeOf(first)) return;
-    const int byProbeBefore = t.madeBy()[static_cast<std::size_t>(Why::Probe)];
+    const int byProbeBefore = viewSurveyor.madeBy()[static_cast<std::size_t>(Why::Probe)];
     const std::size_t requestsBefore = t.requestCount();
     view.noteSamples({seen::Sample{0, 0, *view.probeOf(first) + 1}}, 0.0);
     CHECK(t.requestCount() == requestsBefore + 1);
     for (int i = 0; i < 80 && (view.probeOf(first).has_value() || !t.node(first).classified()); ++i) frame(last);
     CHECK(t.node(first).classified() && !t.isIndexed(TreeIndex::OwesProbe, first) && !view.probeOf(first).has_value());
-    CHECK(t.madeBy()[static_cast<std::size_t>(Why::Probe)] == byProbeBefore + 1);
+    CHECK(viewSurveyor.madeBy()[static_cast<std::size_t>(Why::Probe)] == byProbeBefore + 1);
     CHECK(viewSurveyor.validate().empty());
     // A flagged leaf the plan splits (the viewpoint moved to it) is flagged no
     // more and its probe retired: the flag was left set on the split node, and
@@ -3491,12 +3491,12 @@ void testStatesLeftToFeedback() {
     CHECK(left.has_value());
     if (!left) return;
     const std::uint32_t probe = *rig.view.probeOf(*left);
-    const int probesBefore = rig.view.terrain().madeBy()[static_cast<std::size_t>(Why::Probe)];
+    const int probesBefore = rig.surveyor.madeBy()[static_cast<std::size_t>(Why::Probe)];
     rig.view.noteSamples({seen::Sample{0, 0, probe + 1}}, rig.now);
     rig.settle(u->near);
     const bool made = rig.view.terrain().node(*left).classified();
     const bool retired = !rig.view.probeOf(*left).has_value();
-    const int byProbe = rig.view.terrain().madeBy()[static_cast<std::size_t>(Why::Probe)] - probesBefore;
+    const int byProbe = rig.surveyor.madeBy()[static_cast<std::size_t>(Why::Probe)] - probesBefore;
     CHECK(made && retired && byProbe == 1);
     std::printf("  states, a probe seen: its child made %s (by a probe: %d), the probe %s\n", made ? "yes" : "no", byProbe,
                 retired ? "retired" : "standing");
@@ -3806,7 +3806,7 @@ void testStatesPointQuery() {
     const auto points = rig.surface({cx, cy, 0.0}, 56.0, 8.0);
     rig.settle(near);
     for (const auto& p : points)
-        (void)t.request(static_cast<std::int64_t>(std::floor(p[0])), static_cast<std::int64_t>(std::floor(p[1])),
+        (void)rig.surveyor.want(static_cast<std::int64_t>(std::floor(p[0])), static_cast<std::int64_t>(std::floor(p[1])),
                         static_cast<std::int64_t>(std::floor(p[2])), Why::Sample3D, rig.now);
     rig.settle(near);
     rig.update(vp);  // back: the chunks retire for it
@@ -4225,7 +4225,7 @@ void testStatesSample2D() {
     const Terrain& t = rig.view.terrain();
     constexpr std::uint8_t kInReach2D = RenderItems::kTerrain2D | RenderItems::kTerrainInReach;
     int tried = 0, took = 0, made = 0;
-    const int before = t.madeBy()[static_cast<std::size_t>(Why::Sample2D)];
+    const int before = rig.surveyor.madeBy()[static_cast<std::size_t>(Why::Sample2D)];
     for (double r = 200.0; r <= 900.0 && tried < 4; r += 100.0)
         for (int a = 0; a < 16 && tried < 4; ++a) {
             const double ang = a * 3.14159265358979 / 8.0;
@@ -4248,7 +4248,7 @@ void testStatesSample2D() {
             rig.settle(vp);
             made += t.plannedAt(cell(x), cell(y), cell(z)).answer != PlannedAnswer::Pending ? 1 : 0;
         }
-    const int byWhy = t.madeBy()[static_cast<std::size_t>(Why::Sample2D)] - before;
+    const int byWhy = rig.surveyor.madeBy()[static_cast<std::size_t>(Why::Sample2D)] - before;
     CHECK(tried > 0 && took == tried && made == tried && byWhy > 0);
     std::printf("  states, 2D samples: %d points on the in-reach 2D with their 3D unmade, %d requested, %d made (%d chunks by 2D samples)\n",
                 tried, took, made, byWhy);
@@ -4271,7 +4271,7 @@ void testStatesSample3D() {
     rig.settle(vp);
     const Terrain& t = rig.view.terrain();
     int candidates = 0, took = 0;
-    const int before = t.madeBy()[static_cast<std::size_t>(Why::Sample3D)];
+    const int before = rig.surveyor.madeBy()[static_cast<std::size_t>(Why::Sample3D)];
     const std::vector<TerrainNodeId> drawn = rig.drawnNodes;  // settle rewrites the rig's
     for (TerrainNodeId id : drawn) {
         const TerrainNode& n = t.node(id);
@@ -4287,7 +4287,7 @@ void testStatesSample3D() {
         took += rig.view.sampleStats().found3D;
         rig.settle(vp);
     }
-    const int byWhy = t.madeBy()[static_cast<std::size_t>(Why::Sample3D)] - before;
+    const int byWhy = rig.surveyor.madeBy()[static_cast<std::size_t>(Why::Sample3D)] - before;
     CHECK(candidates > 0 && took == candidates && byWhy > 0);
     std::printf("  states, 3D samples: %d samples on drawn 3D with an unmade cell before them, %d requested (%d chunks by 3D samples)\n", candidates,
                 took, byWhy);
@@ -4341,13 +4341,13 @@ void testSweep() {
                 const PlannedAt l = t.plannedAt(p[0] + 32, p[1] + 32, p[2] + 32);
                 if (l.answer == PlannedAnswer::Pending && l.box.log2Size == cartographer::kChunkLog2) unmade.push_back(p);
             }
-    CHECK(unmade.size() > Terrain::kMaxSweepRequests + 1);
-    if (unmade.size() <= Terrain::kMaxSweepRequests + 1) return;
+    CHECK(unmade.size() > TerrainBuilder::kMaxSweepRequests + 1);
+    if (unmade.size() <= TerrainBuilder::kMaxSweepRequests + 1) return;
     // Its share of the wanted set.
     int taken = 0;
     for (const auto& p : unmade) taken += viewSurveyor.want(p[0] + 32, p[1] + 32, p[2] + 32, Why::Sweep, 0.0) ? 1 : 0;
-    CHECK(taken == static_cast<int>(Terrain::kMaxSweepRequests) && t.requestCount() == Terrain::kMaxSweepRequests);
-    viewSurveyor.expire(Terrain::kRequestExpiry + 1.0);
+    CHECK(taken == static_cast<int>(TerrainBuilder::kMaxSweepRequests) && t.requestCount() == TerrainBuilder::kMaxSweepRequests);
+    viewSurveyor.expire(TerrainBuilder::kRequestExpiry + 1.0);
     CHECK(t.requestCount() == 0);
     // Lowest priority: two chunks far apart, the nearer the sweep's, the farther a seen sample's;
     // one build step makes the sample's first. Then a sweep's node a request names too is
@@ -4361,29 +4361,29 @@ void testSweep() {
     }
     CHECK(viewSurveyor.want(nearOne[0] + 32, nearOne[1] + 32, nearOne[2] + 32, Why::Sweep, 0.0));
     CHECK(viewSurveyor.want(farOne[0] + 32, farOne[1] + 32, farOne[2] + 32, Why::Sample3D, 0.0));
-    const int sweepsBefore = t.madeBy()[static_cast<std::size_t>(Why::Sweep)], sample3DBefore = t.madeBy()[static_cast<std::size_t>(Why::Sample3D)];
-    for (int i = 0; i < 40 && t.madeBy()[static_cast<std::size_t>(Why::Sample3D)] == sample3DBefore; ++i) (void)view.update(vp, 1e-9, 1e-9);
-    CHECK(t.madeBy()[static_cast<std::size_t>(Why::Sample3D)] == sample3DBefore + 1 && t.madeBy()[static_cast<std::size_t>(Why::Sweep)] == sweepsBefore);
+    const int sweepsBefore = viewSurveyor.madeBy()[static_cast<std::size_t>(Why::Sweep)], sample3DBefore = viewSurveyor.madeBy()[static_cast<std::size_t>(Why::Sample3D)];
+    for (int i = 0; i < 40 && viewSurveyor.madeBy()[static_cast<std::size_t>(Why::Sample3D)] == sample3DBefore; ++i) (void)view.update(vp, 1e-9, 1e-9);
+    CHECK(viewSurveyor.madeBy()[static_cast<std::size_t>(Why::Sample3D)] == sample3DBefore + 1 && viewSurveyor.madeBy()[static_cast<std::size_t>(Why::Sweep)] == sweepsBefore);
     CHECK(t.plannedAt(nearOne[0] + 32, nearOne[1] + 32, nearOne[2] + 32).answer == PlannedAnswer::Pending);  // still waiting
     for (int i = 0; i < 40 && !view.settled(); ++i) (void)view.update(vp);
-    CHECK(t.madeBy()[static_cast<std::size_t>(Why::Sweep)] == sweepsBefore + 1);  // and then made
+    CHECK(viewSurveyor.madeBy()[static_cast<std::size_t>(Why::Sweep)] == sweepsBefore + 1);  // and then made
     // A signal naming a sweep's node takes it over: tagged by the signal.
     std::optional<std::array<std::int64_t, 3>> again;
     for (const auto& p : unmade)
         if (t.plannedAt(p[0] + 32, p[1] + 32, p[2] + 32).answer == PlannedAnswer::Pending && p != nearOne && p != farOne) again = p;
     CHECK(again.has_value());
     if (again) {
-        const int sweeps = t.madeBy()[static_cast<std::size_t>(Why::Sweep)], faces = t.madeBy()[static_cast<std::size_t>(Why::Sample2D)];
+        const int sweeps = viewSurveyor.madeBy()[static_cast<std::size_t>(Why::Sweep)], faces = viewSurveyor.madeBy()[static_cast<std::size_t>(Why::Sample2D)];
         CHECK(viewSurveyor.want((*again)[0] + 32, (*again)[1] + 32, (*again)[2] + 32, Why::Sweep, 100.0));
         CHECK(viewSurveyor.want((*again)[0] + 32, (*again)[1] + 32, (*again)[2] + 32, Why::Sample2D, 100.1) && t.requestCount() == 1);
         for (int i = 0; i < 40 && !view.settled(); ++i) (void)view.update(vp);
-        CHECK(t.madeBy()[static_cast<std::size_t>(Why::Sweep)] == sweeps && t.madeBy()[static_cast<std::size_t>(Why::Sample2D)] == faces + 1);
+        CHECK(viewSurveyor.madeBy()[static_cast<std::size_t>(Why::Sweep)] == sweeps && viewSurveyor.madeBy()[static_cast<std::size_t>(Why::Sample2D)] == faces + 1);
     }
     // In a view: swept for 300 frames at four rays a frame.
     Rig rig("states test", upgradeRules());
     const WorldPos at = groundViewpoint("states test");
     rig.settle(at);
-    const int before = rig.view.terrain().madeBy()[static_cast<std::size_t>(Why::Sweep)];
+    const int before = rig.surveyor.madeBy()[static_cast<std::size_t>(Why::Sweep)];
     int rays = 0, found = 0;
     for (int f = 0; f < 300; ++f) {
         rig.surveyor.sweep(at, rig.now);
@@ -4394,9 +4394,9 @@ void testSweep() {
         rig.flags();
     }
     rig.settle(at);
-    const int made = rig.view.terrain().madeBy()[static_cast<std::size_t>(Why::Sweep)] - before;
+    const int made = rig.surveyor.madeBy()[static_cast<std::size_t>(Why::Sweep)] - before;
     CHECK(rays == 4 * 300 && found > 0 && made > 0);
-    CHECK(rig.view.terrain().madeBy()[static_cast<std::size_t>(Why::Untagged)] == 0);
+    CHECK(rig.surveyor.madeBy()[static_cast<std::size_t>(Why::Untagged)] == 0);
     std::printf("  sweep: %d rays, %d found an unmade cell, %d chunks made by the sweep in 300 frames; directions %d%% within 30° of the horizon still\n",
                 rays, found, made, 100 * low / kRays);
 }
@@ -4517,10 +4517,10 @@ void testSweepWalk() {
         }
         const PlannedAt after = tr.plannedAt(x, y, z);
         CHECK(after.answer == PlannedAnswer::Pending && after.box.log2Size == before.box.log2Size - 1);
-        const int sample3DBefore = tr.madeBy()[static_cast<std::size_t>(Why::Sample3D)];
+        const int sample3DBefore = viewSurveyor.madeBy()[static_cast<std::size_t>(Why::Sample3D)];
         for (int i = 0; i < 200 && tr.plannedAt(x, y, z).answer == PlannedAnswer::Pending; ++i) (void)viewSurveyor.build(1e-9, 1e-9);
         CHECK(tr.plannedAt(x, y, z).answer != PlannedAnswer::Pending);
-        CHECK(tr.madeBy()[static_cast<std::size_t>(Why::Sample3D)] == sample3DBefore + 1 && tr.madeBy()[static_cast<std::size_t>(Why::Untagged)] == 0);
+        CHECK(viewSurveyor.madeBy()[static_cast<std::size_t>(Why::Sample3D)] == sample3DBefore + 1 && viewSurveyor.madeBy()[static_cast<std::size_t>(Why::Untagged)] == 0);
         std::printf("  sweep walk: a want at a point in a %lld-unit leaf survived its split: the %lld-unit child made, tagged by the want\n",
                     static_cast<long long>(std::int64_t{1} << before.box.log2Size), static_cast<long long>(std::int64_t{1} << after.box.log2Size));
     }
@@ -4796,10 +4796,10 @@ void timeFarField() {
         const char* name;
         WorldPos at;
     };
-    TerrainSource probeSource("lantern");
-    Terrain probe(probeSource);
+    Surveyor probeSurveyor("lantern");
+    Terrain& probe = probeSurveyor.trees();
     std::map<TerrainNodeId, RootSamples> rootSamples;
-    const WorldPos land = landViewpoint(probe, &rootSamples);
+    const WorldPos land = landViewpoint(probeSurveyor, &rootSamples);
     // A coast: a root sample on land next to one at sea.
     WorldPos coast = land;
     {
@@ -4823,7 +4823,7 @@ void timeFarField() {
         s.setRules(rules);
         s.setViewpoint(sp.at);
         BuildStats b;
-        const PlanStats st = planAndBuild(t, s, &b);
+        const PlanStats st = planAndBuild(s, &b);
         std::printf("%s, at (%.0f, %.0f, %.0f):\n", sp.name, sp.at.x, sp.at.y, sp.at.z);
         std::printf("  %zu roots, %d nodes; marking out %.2f ms; building %.0f ms in %d requests; tree memory %.1f KiB (%zu B a node)\n",
                     t.roots().size(), nodeCount(t, NodeKind::Column), st.milliseconds, b.milliseconds, b.requests,
@@ -5132,14 +5132,14 @@ void assessOnDemand() {
     Surveyor sv(kFarFieldSeed);
     Terrain& t = sv.trees();
     std::map<TerrainNodeId, cartographer::ColumnTop> tops;
-    t.setVisitor([&](TerrainNodeId id, const cartographer::NodeData& d) {
+    sv.setVisitor([&](TerrainNodeId id, const cartographer::NodeData& d) {
         if (d.top() && d.box().log2Size < cartographer::kRootLog2 && d.top()->top.spacing() > rules.blockSpacingMax)
             tops.insert_or_assign(id, *d.top());
     });
     sv.setRules(rules);
     sv.setViewpoint(vp);
     BuildStats b;
-    (void)planAndBuild(t, sv, &b);
+    (void)planAndBuild(sv, &b);
 
     struct Tri {
         int ax, ay, bx, by, cx, cy;
@@ -5580,8 +5580,8 @@ void time3D() {
 
         s.setViewpoint(sp.at);
         const PlanStats st = s.plan();
-        const BuildStats b2 = t.build(std::numeric_limits<double>::infinity(), 0.0);
-        const BuildStats b3 = t.build();
+        const BuildStats b2 = s.build(std::numeric_limits<double>::infinity(), 0.0);
+        const BuildStats b3 = s.build();
         int made = 0;
         checkOctree(t, &made);
         std::printf("%s (%.0f, %.0f, %.0f):\n", sp.name, sp.at.x, sp.at.y, sp.at.z);
@@ -5648,7 +5648,7 @@ void diag3D() {
             int withSurface = 0;
         };
         std::map<TerrainNodeId, Chunk3> chunks;
-        t.setVisitor([&](TerrainNodeId id, const cartographer::NodeData& d) {
+        s.setVisitor([&](TerrainNodeId id, const cartographer::NodeData& d) {
             const auto* b = d.brick();
             if (!b || d.box().log2Size != cartographer::kChunkLog2) return;
             Chunk3 c{d.box()};
@@ -5672,7 +5672,7 @@ void diag3D() {
 
         s.setViewpoint(vp);
         BuildStats b;
-        (void)planAndBuild(t, s, &b);
+        (void)planAndBuild(s, &b);
         std::printf("camera (%.0f, %.0f, %.0f): %zu chunks made\n", vp.x, vp.y, vp.z, chunks.size());
         // Per chunk column: cell columns with no surface in any made chunk of it.
         std::map<std::pair<std::int64_t, std::int64_t>, std::vector<const Chunk3*>> byColumn;

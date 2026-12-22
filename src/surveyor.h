@@ -65,6 +65,7 @@
 
 #include "coords.h"
 #include "far_tolerance.h"
+#include "terrain_build.h"
 #include "terrain_source.h"
 #include "terrain_tree.h"
 
@@ -181,7 +182,7 @@ class Surveyor {
 public:
     // The Surveyor owns the trees (proposals/surveyor-overhaul.md stage 3a):
     // `seed` is the world seed's string, for the terrain's key provider.
-    explicit Surveyor(const std::string& seed, SurveyorRules rules = {}) : source_(seed), t_(source_), rules_(rules) {}
+    explicit Surveyor(const std::string& seed, SurveyorRules rules = {}) : source_(seed), b_(t_, source_), rules_(rules) {}
     Surveyor(const Surveyor&) = delete;
     Surveyor& operator=(const Surveyor&) = delete;
     // The trees. Writable only for what stage 4 takes away: RenderItems'
@@ -203,12 +204,12 @@ public:
     // ---- Inputs (stage 3c): the signals and the output side's feedback,
     // translated to nodes by RenderItems; the trees are changed only here.
     // A node wanted made at a point, for `why` (Terrain::request).
-    bool want(std::int64_t x, std::int64_t y, std::int64_t z, Why why, double now) { return t_.request(x, y, z, why, now); }
+    bool want(std::int64_t x, std::int64_t y, std::int64_t z, Why why, double now) { return b_.request(x, y, z, why, now); }
     // A probe seen: the node it stands for wanted made (octree step 5).
     void probeSeen(TerrainNodeId node, double now) {
         const TerrainNode& c = t_.node(node);
         const std::int64_t h = (std::int64_t{1} << c.box.log2Size) / 2;
-        if (c.live && !c.classified()) (void)t_.request(c.box.min.x + h, c.box.min.y + h, c.box.min.z + h, Why::Probe, now);
+        if (c.live && !c.classified()) (void)b_.request(c.box.min.x + h, c.box.min.y + h, c.box.min.z + h, Why::Probe, now);
     }
     // A seen sample on an octant's sub-cube (Terrain::reportSeen).
     void octantSeen(TerrainNodeId octant) {
@@ -223,20 +224,33 @@ public:
     // keys its sub-cube state by them).
     const std::array<TerrainNodeId, 8>& octantsOf(TerrainNodeId id) { return t_.octantsOf(id); }
     // A drawable leaf made now, with no budget (tests and timing tools).
-    bool makeLeaf(TerrainNodeId leaf, BuildStats& stats) { return t_.makeLeaf(leaf, stats); }
+    bool makeLeaf(TerrainNodeId leaf, BuildStats& stats) { return b_.makeLeaf(leaf, stats); }
+    // The build's counts and state (tests, telemetry, the harness checks).
+    const std::array<int, kWhyCount>& madeBy() const { return b_.madeBy(); }
+    int remade() const { return b_.remade(); }
+    std::size_t requestCount() const { return t_.requestCount(); }
+    std::size_t requestsInFlight() const { return b_.requestsInFlight(); }
+    bool beingMade(TerrainNodeId id) const { return b_.beingMade(id); }
+    double sweepCredit() const { return b_.sweepCredit(); }
+    bool idle() const { return b_.idle(); }  // nothing in flight or left to make (no plan needed)
+    // The output side's hooks into the build (until stage 4c makes them
+    // SurveyorOutput calls), and a plain visitor (tests).
+    void setMesher(TerrainBuilder::Mesher m, TerrainBuilder::MeshVisitor v) { b_.setMesher(std::move(m), std::move(v)); }
+    void setReinstall(std::function<bool(TerrainNodeId)> r) { b_.setReinstall(std::move(r)); }
+    void setVisitor(TerrainBuilder::Visitor v) { b_.setVisitor(std::move(v)); }
     // A fixed cost for every request (--fixed-clock).
-    void setFixedRequestMs(std::optional<double> ms) { t_.setFixedRequestMs(ms); }
+    void setFixedRequestMs(std::optional<double> ms) { b_.setFixedRequestMs(ms); }
     // Pieces of the step, for tests that drive one mechanism alone: the
     // wants' expiry, a build within budgets, the sweep's credit.
-    void expire(double now) { t_.expireRequests(now); }
+    void expire(double now) { b_.expireRequests(now); }
     BuildStats build(double budgetMs = std::numeric_limits<double>::infinity(),
                      double budget3DMs = std::numeric_limits<double>::infinity()) {
-        return t_.build(budgetMs, budget3DMs);
+        return b_.build(budgetMs, budget3DMs);
     }
-    void accrueSweepCredit(double ms) { t_.accrueSweepCredit(ms); }
+    void accrueSweepCredit(double ms) { b_.accrueSweepCredit(ms); }
     // Request-to-made waits, handed over (telemetry); a height estimate
     // (the Cartographer, synchronous: planning's and the player's ground).
-    std::vector<std::uint64_t> takeMadeWaits() { return t_.takeMadeWaits(); }
+    std::vector<std::uint64_t> takeMadeWaits() { return b_.takeMadeWaits(); }
     double heightAt(double x, double y) const { return source_.heightAt(x, y); }
     // The terrain's source (generation, keys; stage 4a).
     const TerrainSource& source() const { return source_; }
@@ -274,7 +288,7 @@ public:
     // Planned (since the last replanSoon), nothing left to make, and no
     // refinement held back (stage 3f: the trees' idle is exact, so it holds
     // before any plan too; a plan not yet made isn't settled).
-    bool settled() const { return planViewpoint_.has_value() && t_.idle() && !refinementLeft_; }
+    bool settled() const { return planViewpoint_.has_value() && b_.idle() && !refinementLeft_; }
     // The replan score's scales (stage 3e; placeholders): a plan when the
     // distance moved since the last over kReplanDistance, plus, while
     // refinement is held back (v0.2.16 b6: one rung at a time), the time
@@ -357,6 +371,7 @@ private:
     // const planning queries.
     mutable TerrainSource source_;
     mutable Terrain t_;
+    TerrainBuilder b_;  // the build (stage 4b): after the trees, so destroyed first
     bool refinementLeft_ = false;
     SurveyorRules rules_;
     WorldPos viewpoint_;

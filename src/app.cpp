@@ -638,7 +638,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                     for (const auto& [item, flags] : terrainView->chunkFlags()) renderer.setChunkFlag(item, flags);
                     for (const auto& [item, kind] : terrainView->terrainKinds()) renderer.setTerrainKind(item, kind);
                     if (opt.checkSeen) seenCheck.frame(*terrainView, worldNow());
-                    reg.set(metrics.wanted, static_cast<double>(terrainView->terrain().requestCount()));
+                    reg.set(metrics.wanted, static_cast<double>(terrainSurveyor->requestCount()));
                     if (opt.countUncovered) {
                         const RenderItems::Coverage& cov = terrainView->coverage();
                         reg.set(metrics.uncovered, cov.uncovered);
@@ -650,7 +650,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                         if (cov.uncovered > 0 && uncoveredFirst < 0) uncoveredFirst = frame;
                         if (cov.uncovered > 0) uncoveredLast = frame;
                     }
-                    for (std::size_t w = 0; w < kWhyCount; ++w) reg.set(metrics.madeBy[w], terrainView->terrain().madeBy()[w]);
+                    for (std::size_t w = 0; w < kWhyCount; ++w) reg.set(metrics.madeBy[w], terrainSurveyor->madeBy()[w]);
                     {
                         const RenderItems::SubCubeStats st = terrainView->subCubeStats();
                         reg.set(metrics.subCoarse, st.coarse);

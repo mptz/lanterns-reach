@@ -1,0 +1,260 @@
+#pragma once
+// The Surveyor's builder (proposals/surveyor-overhaul.md stage 4b): what
+// the plan and the signals want made, as goal actors (versions.md v0.2.21;
+// engine/goal-source), registered, ranked, run within budgets by the inline
+// executor and installed; the wants' policy (caps, expiry, resolution
+// after the plan's shape changes) and the made-by counts. The trees keep
+// the state it reads and writes through their operations: the in-flight
+// marks (opaque handles), the want slots, the install transition.
+//
+// Each request is a goal actor, the builder GoalSource's client: registered
+// with the goal actor making its parent as its dependency, so a chain
+// toward a leaf runs coarse to fine by the dependencies; its target marked
+// in flight; its result installed, or dropped if the target changed or
+// went (the surface extremes it found kept: they are still true).
+
+#include <array>
+#include <chrono>
+#include <functional>
+#include <limits>
+#include <map>
+#include <memory>
+#include <optional>
+#include <set>
+#include <string>
+#include <vector>
+
+#include "cartographer/cartographer.h"
+#include "goal_source.h"
+#include "node_meshes.h"
+#include "slab.h"
+#include "terrain_tree.h"
+
+class TerrainSource;
+namespace occupancy {
+struct Grid;
+}
+
+// What a build call did.
+struct BuildStats {
+    struct BySize {
+        int requests = 0;
+        double milliseconds = 0;
+    };
+    std::map<int, BySize> bySize;  // requests by log2 of the (parent) node's size
+    int requests = 0, columnRequests = 0, cubeRequests = 0;
+    int nodesMade = 0, chunksMade = 0;
+    int reinstalled = 0;        // meshed again from the view's held meshes (octree step 5), no request
+    int dropped = 0;            // results whose target had changed or gone by their install (v0.2.21 d)
+    double milliseconds = 0;    // in requests
+    bool idle = false;          // nothing marked out is left to make
+};
+
+class TerrainBuilder;
+
+// A Cartographer request as a goal actor (versions.md v0.2.21 b): a root by
+// itself, a classified node meshed again, or `mask` of a node's children.
+// Its turn generates and meshes (the pure half), reading nothing of the
+// tree; the builder installs the result from its in-flight list.
+struct TerrainRequest final : GoalActor {
+    enum class Kind : std::uint8_t { Root, Mesh, Children };
+    Kind kind = Kind::Root;
+    NodeRef target;  // the root, the re-meshed node, or the children's parent
+    std::uint32_t split = 0;  // Children: the parent's split they belong to (Terrain::splitGeneration)
+    std::uint32_t mask = 0;  // Children: which of the set's nodes (0: all)
+    cartographer::Request q;
+    std::vector<bool> atRung;  // per node made, in order: meshed as a draw node (TerrainNode::atRungSize)
+    bool sweep = false;        // made toward only the sweep's wanted (charged to its credit)
+    // Ranked when pulled by its distance from the focus (v0.2.22 a): the box
+    // of the nearest wanted node it leads to (the 2D's in plan).
+    cartographer::NodeBox rankBox;
+    // Its data, readable once Completed.
+    std::vector<cartographer::NodeData> data;
+    std::vector<NodeMeshes> meshes;
+    std::vector<std::shared_ptr<const occupancy::Grid>> occupancy;
+    double ms = 0.0;  // the turn's time (or the fixed clock's cost)
+    TerrainBuilder* builder = nullptr;
+    SlabHandle self;
+    std::string describe() const override;
+
+private:
+    void runTurn(GoalTurn&) override;
+};
+
+class TerrainBuilder {
+public:
+    TerrainBuilder(Terrain& trees, TerrainSource& source) : t_(trees), source_(source) {}
+    ~TerrainBuilder();  // withdraws and frees the goal actors still out
+    TerrainBuilder(const TerrainBuilder&) = delete;
+    TerrainBuilder& operator=(const TerrainBuilder&) = delete;
+
+    // Nearest first, to here.
+    void setFocus(const WorldPos& p) { focus_ = p; }
+    // (Octree step 5) Meshes kept off the GPU: before meshing a classified
+    // node again (merged back, a downgrade's replacement), the build asks
+    // this whether the view can reinstall what it holds; if so the node is
+    // meshed without a request.
+    void setReinstall(std::function<bool(TerrainNodeId)> reinstall) { reinstall_ = std::move(reinstall); }
+    // A fixed cost for every request, in place of the time it takes (--fixed-clock:
+    // the build's budget and the sweep's credit then count requests, so a run
+    // makes the same nodes in the same frames whatever the machine's load).
+    void setFixedRequestMs(std::optional<double> ms) { fixedRequestMs_ = ms; }
+    // Makes what is marked out: the 2D first (within `budgetMs` of
+    // requests), then the 3D (within what is left, and `budget3DMs`). A
+    // request is never cut short, so a call may overrun by one.
+    BuildStats build(double budgetMs = std::numeric_limits<double>::infinity(),
+                     double budget3DMs = std::numeric_limits<double>::infinity());
+    // Nothing in flight and nothing left to make (exact: stage 3f).
+    bool idle() const;
+    // Makes a drawable leaf of any rung (and the chain above it), now, with
+    // no budget: tests and timing tools (v0.2.14 step b). False if a
+    // certain ancestor leaves nothing to make.
+    bool makeLeaf(TerrainNodeId leaf, BuildStats& stats);
+    // Wants the node the plan means at that point made, for `why`, as of
+    // `now` (seconds): added to the wanted set, or its time renewed (a
+    // sweep's request another source names becomes that source's: the first
+    // reason tags it otherwise). False, and nothing wanted, unless it is
+    // Pending, or if the set is full (or the sweep's share of it).
+    bool request(std::int64_t x, std::int64_t y, std::int64_t z, Why why, double now);
+    // Drops what no signal has named for kRequestExpiry (owner, 2026-12-04).
+    void expireRequests(double now);
+    static constexpr double kRequestExpiry = 3.0;      // seconds (a placeholder)
+    static constexpr std::size_t kMaxMadeWaits = 4096;  // left undrained (tests), the oldest stay
+    static constexpr std::size_t kMaxRequests = 256;    // a placeholder
+    // At most this many of them the sweep's (a placeholder), so it can't
+    // crowd out the signals' when the build is busy.
+    static constexpr std::size_t kMaxSweepRequests = 32;
+    // The sweep's requests are built against a credit of milliseconds: each
+    // one's time charged to it, it accrues from the caller (the view, at a
+    // share of each frame), and a sweep node is made only while it isn't
+    // owing. A request is 20 to 180 ms on the frame thread, so unthrottled
+    // the sweep stutters the frames. Capped, so idle time doesn't bank a burst.
+    static constexpr double kSweepCreditMax = 50.0;
+    void accrueSweepCredit(double ms) { sweepCredit_ = std::min(sweepCredit_ + ms, kSweepCreditMax); }
+    double sweepCredit() const { return sweepCredit_; }
+    // Drawable leaves made so far, by what wanted them.
+    const std::array<int, kWhyCount>& madeBy() const { return madeBy_; }
+    // Drawable leaves made where the same leaf was made before (the claim
+    // check: none while the viewpoint stays put).
+    int remade() const { return remade_; }
+    // The wait of each drawable leaf made for a request (signal or sweep), from
+    // the request first made to the leaf made, in microseconds; handed over
+    // and cleared (telemetry: terrain.request_to_made_us). Eager and swap
+    // makes have no request. A request that expired and was asked again
+    // counts from the later ask.
+    std::vector<std::uint64_t> takeMadeWaits() { return std::exchange(madeWaits_, {}); }
+
+    // ---- Visitors.
+    using Visitor = std::function<void(TerrainNodeId, const cartographer::NodeData&)>;
+    void setVisitor(Visitor v) { visitor_ = std::move(v); }
+    // The view's pair (v0.2.21 c): the pure half, run in a goal actor's turn
+    // for each node made (`atRung`: meshed as a draw node), and the install
+    // half, given those meshes at install. With them set, `visitor_` isn't
+    // called.
+    using Mesher = std::function<NodeMeshes(const cartographer::NodeData&, bool atRung)>;
+    using MeshVisitor = std::function<void(TerrainNodeId, const cartographer::NodeData&, NodeMeshes&&)>;
+    void setMesher(Mesher m, MeshVisitor v) {
+        mesher_ = std::move(m);
+        meshVisitor_ = std::move(v);
+    }
+    // Installs the goal actors' results that have completed, in the order
+    // they were registered (parents first), or drops those whose target has
+    // changed or gone; then frees the goal actors nothing Pending depends on
+    // (v0.2.21 d). The step calls it first; the build before each choice.
+    void installCompleted(BuildStats& stats);
+    std::size_t requestsInFlight() const { return inFlight_.size(); }
+    // Whether a goal actor in flight is making the node (v0.2.22 a).
+    bool beingMade(TerrainNodeId id) const { return makerOf(id).valid(); }
+    // The goal actors' marks and list against the trees (Surveyor::validate).
+    std::vector<std::string> validate() const;
+
+private:
+    friend struct TerrainRequest;
+    using Key = Terrain::Key;
+    static Key key(const cartographer::NodeBox& b) { return Terrain::key(b); }
+    // Registering a request's goal actor (v0.2.21 b), its target marked in
+    // flight, its dependency (if any) the goal actor making the target's
+    // parent: a root by itself; a classified node at its rung's size meshed
+    // again (a Node request for its Brick; v0.2.16 b4: merged back to its
+    // draw size, or a downgrade's replacement while its children retire);
+    // `mask` of a node's children (the node made, or being made). Each with
+    // its class (Rank) and the box it is ranked by.
+    SlabHandle registerRoot(TerrainNodeId id, SlabHandle dep, GoalPriority rank, const cartographer::NodeBox& rankBox);
+    SlabHandle registerMesh(TerrainNodeId id, GoalPriority rank);
+    SlabHandle registerChildren(TerrainNodeId id, std::uint32_t mask, SlabHandle dep, GoalPriority rank,
+                                const cartographer::NodeBox& rankBox);
+    SlabHandle registerRequest(TerrainRequest::Kind kind, TerrainNodeId target, SlabHandle dep, GoalPriority rank,
+                               const cartographer::NodeBox& rankBox);
+    // The classes goal actors are pulled by (v0.2.22 a, owner 2026-12-20),
+    // highest first; within one, the nearest. A dependency ranks as its
+    // dependents (GoalSource: no inversion).
+    struct Rank {
+        static constexpr GoalPriority k2D = 3;      // every column request
+        static constexpr GoalPriority kEager = 2;   // the Surveyor's must-load
+        static constexpr GoalPriority kSignal = 1;  // samples, probes, swaps, a downgrade's replacement
+        static constexpr GoalPriority kSweep = 0;
+    };
+    double rankCost(const TerrainRequest& g) const;
+    // The build's candidates (stage 3f: one finder for the build and idle()).
+    struct Candidates3D {
+        std::vector<TerrainNodeId> wanted;
+        std::set<Key> swapping;  // the swap's wants among them
+    };
+    Candidates3D candidates3D() const;
+    std::vector<std::pair<TerrainNodeId, std::uint32_t>> candidates2D() const;  // (node, mask): mask 0, a root
+    bool sweepOnlyWant(TerrainNodeId id, const std::set<Key>& swapping) const;
+    // Whether a children request's parent is still split by its split.
+    bool splitAlive(const TerrainRequest& g) const;
+    // The goal actor making a node, if one is in flight.
+    SlabHandle makerOf(TerrainNodeId id) const;
+    // Runs the best runnable goal actor (the inline executor), a cube
+    // request only if `cube` allows; false if none is runnable (or allowed).
+    bool runOne(BuildStats& stats, bool cube = true);
+    // A completed result installed, or dropped if its target changed or went.
+    void installResult(TerrainRequest& g, BuildStats& stats);
+    void dropResult(TerrainRequest& g, BuildStats& stats);
+    void unmark(const TerrainRequest& g);
+    void deliver(TerrainNodeId id, cartographer::NodeData& d, NodeMeshes&& m);  // to the view (or the visitor)
+    void retireSettled();
+    void install(TerrainNodeId c, cartographer::NodeData& d, NodeMeshes&& m, std::shared_ptr<const occupancy::Grid> occ,
+                 BuildStats& stats);
+    // The registration pass (v0.2.22 a): everything the plan and the
+    // signals want that has no goal actor yet is registered, the 2D's and
+    // then the 3D's. True if it registered (or reinstalled) anything.
+    bool registerWanted(BuildStats& stats);
+    bool plan2D();
+    bool plan3D(BuildStats& stats);
+    // The chain toward a leaf, registered at once: its topmost unmade
+    // ancestor's request, then each sibling set down, masked to the children
+    // leading to it or to `wanted`, attaching to the goal actors already
+    // making a node on the way. Stops (for a later pass) at a set already
+    // in flight without the child it needs. True if it registered anything.
+    bool makeToward(TerrainNodeId leaf, const std::vector<TerrainNodeId>& wanted, GoalPriority rank);
+    void resolveRequests();  // the wants placed at the nodes the plan now has
+
+    Terrain& t_;
+    TerrainSource& source_;
+    Visitor visitor_;
+    Mesher mesher_;
+    MeshVisitor meshVisitor_;
+    std::function<bool(TerrainNodeId)> reinstall_;
+    // The goal actors (v0.2.21): the source, their slab (the builder owns
+    // them), those in flight in registration order (install scans it), and
+    // those installed or dropped but still a dependency of one not yet run.
+    GoalSource goals_;
+    Slab<TerrainRequest> requestGoals_;
+    std::vector<SlabHandle> inFlight_;
+    std::vector<SlabHandle> settled_;
+    BuildStats landed_;  // installs between builds, counted into the next
+    WorldPos focus_{};
+    bool lastRunSweep_ = false;  // the last goal actor run was the sweep's
+    bool lastRunCube_ = false;   // and a cube request (the 3D's share)
+    std::vector<std::uint64_t> madeWaits_;  // takeMadeWaits
+    std::optional<double> fixedRequestMs_;   // setFixedRequestMs
+    std::array<int, kWhyCount> madeBy_{};
+    std::set<Key> swapping_;  // draw nodes wanted to complete a swap (Why::Swap)
+    bool sweepStep_ = false;  // the last 3D step made toward only the sweep's wanted
+    double sweepCredit_ = 0.0;  // milliseconds
+    std::set<Key> madeEver_;
+    int remade_ = 0;
+};

@@ -398,7 +398,7 @@ PlanStats Surveyor::plan() {
     const auto start = std::chrono::steady_clock::now();
     PlanStats stats;
     heightLookups_ = heightHits_ = 0;  // this plan's (tests may probe between plans)
-    t_.setFocus(viewpoint_);  // nearest-first is around it
+    b_.setFocus(viewpoint_);  // nearest-first is around it
     const std::vector<NodeBox> cubes = markRoots(stats);
     const std::vector<Tile> tiles = plan2D();
     const std::set<Tile> split(tiles.begin(), tiles.end());
@@ -430,11 +430,11 @@ double Surveyor::replanScore(const WorldPos& viewpoint, std::optional<double> no
 
 StepStats Surveyor::advance(const WorldPos& viewpoint, double budgetMs, double budget3DMs, std::optional<double> now) {
     StepStats st;
-    if (now) t_.expireRequests(*now);  // what no sample or sweep has renewed
+    if (now) b_.expireRequests(*now);  // what no sample or sweep has renewed
     // Results that have landed, first (v0.2.21 d): before release and the
     // plan, so both see what is made.
     BuildStats landed;
-    t_.installCompleted(landed);
+    b_.installCompleted(landed);
     // Retiring nodes go first, except those still drawn (v0.2.16 b4: held
     // until what replaces them is drawn; the output side's report).
     st.released = t_.release([this](TerrainNodeId id) { return t_.node(id).drawn(); });
@@ -451,11 +451,11 @@ StepStats Surveyor::advance(const WorldPos& viewpoint, double budgetMs, double b
     {
         const double dt = now && lastStepAt_ ? std::clamp(*now - *lastStepAt_, 0.0, 0.1) : 1.0 / 60.0;
         lastStepAt_ = now;
-        t_.accrueSweepCredit(dt * 1000.0 * rules_.sweepBuildShare);
+        b_.accrueSweepCredit(dt * 1000.0 * rules_.sweepBuildShare);
     }
-    if (st.planned || !t_.idle() || (t_.requestCount() > 0 && t_.sweepCredit() >= 0.0)) {
-        t_.setFocus(viewpoint);
-        st.build = t_.build(budgetMs, budget3DMs);
+    if (st.planned || !b_.idle() || (t_.requestCount() > 0 && b_.sweepCredit() >= 0.0)) {
+        b_.setFocus(viewpoint);
+        st.build = b_.build(budgetMs, budget3DMs);
     } else {
         st.build.idle = true;
     }
@@ -522,7 +522,7 @@ void Surveyor::sweep(const WorldPos& camera, double now) {
         if (!e) continue;
         const ChunkMin& c = e->at;
         if (e->state == CellPass::Want) {
-            if (t_.request(c.x + 32, c.y + 32, c.z + 32, Why::Sweep, now)) ++sweepStats_.found;
+            if (b_.request(c.x + 32, c.y + 32, c.z + 32, Why::Sweep, now)) ++sweepStats_.found;
         }
     }
     sweepStats_.milliseconds = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
@@ -530,6 +530,7 @@ void Surveyor::sweep(const WorldPos& camera, double now) {
 
 std::vector<std::string> Surveyor::validate() const {
     std::vector<std::string> out = t_.validate();
+    for (std::string& line : b_.validate()) out.push_back(std::move(line));
     // Every want on a live node of a cube tree (the Wanted index's members).
     for (TerrainNodeId id : t_.indexed(TreeIndex::Wanted))
         if (!t_.node(id).live || t_.node(id).box.kind != cartographer::NodeKind::Cube) out.emplace_back("surveyor: a want on a node not a live cube node");

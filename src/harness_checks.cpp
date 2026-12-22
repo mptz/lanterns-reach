@@ -112,7 +112,7 @@ void SeenCheck::frame(const RenderItems& view, double now) {
     // Quiet: nothing wanted, nothing made, the plan built, for kQuiet seconds
     // (the seen samples and the probes keep asking until the 3D covers what is
     // shown).
-    if (view.stats().build.nodesMade > 0 || view.terrain().requestCount() > 0 || !view.settled()) lastFound_ = now;
+    if (view.stats().build.nodesMade > 0 || view.surveyor().requestCount() > 0 || !view.settled()) lastFound_ = now;
     if (now - lastFound_ >= kQuiet) {
         quietAt_ = now;
         return;
@@ -125,15 +125,16 @@ int SeenCheck::result(int rc, const RenderItems* view) const {
         LOG_INFO(World, "FAIL seen check: the scenario has no terrain");
         return 1;
     }
+    const Surveyor& sv = view->surveyor();
     const Terrain& t = view->terrain();
-    const auto& by = t.madeBy();
+    const auto& by = sv.madeBy();
     auto n = [&](Why w) { return by[static_cast<std::size_t>(w)]; };
     const double quietAt = quietAt_ && startAt_ ? *quietAt_ - *startAt_ : -1.0;
     const double lastFoundAt = startAt_ ? lastFound_ - *startAt_ : -1.0;
     LOG_INFO(World, "seen check: the last chunk wanted %.1f s after the first frame, quiet at %.1f s (%d 3D requests); chunks made: %d eager, "
              "%d swap, %d probe, %d 2D sample, %d 3D sample, %d sweep, %d untagged; %d made twice",
              lastFoundAt, quietAt, cubeRequests_, n(Why::Eager), n(Why::Swap), n(Why::Probe), n(Why::Sample2D),
-             n(Why::Sample3D), n(Why::Sweep), n(Why::Untagged), t.remade());
+             n(Why::Sample3D), n(Why::Sweep), n(Why::Untagged), sv.remade());
     // The made drawable leaves by rung (v0.2.14 step g's measurements).
     {
         std::array<int, 6> byRung{};
@@ -161,8 +162,8 @@ int SeenCheck::result(int rc, const RenderItems* view) const {
         LOG_INFO(World, "FAIL seen check: %d chunks made with no reason", n(Why::Untagged));
         ok = false;
     }
-    if (t.remade() > 0) {
-        LOG_INFO(World, "FAIL seen check: %d chunks made twice", t.remade());
+    if (sv.remade() > 0) {
+        LOG_INFO(World, "FAIL seen check: %d chunks made twice", sv.remade());
         ok = false;
     }
     return ok ? rc : 1;

@@ -877,6 +877,26 @@ measurements recorded, so the overhaul can pause between any two.
 - **Checked:** baselines, the walk and `jump.json` identical to 3f's on
   the HD 620; Release and Debug ctest 37/37.
 
+### Stage 4b, built (2026-12-21): the build is the Surveyor's
+
+- `TerrainBuilder` (`src/terrain_build.*`), owned by the Surveyor: the
+  goal actors (`TerrainRequest`, GoalSource, the in-flight and settled
+  lists, registration, ranking, the inline executor), the budgets, the
+  sweep's credit, the focus and the fixed clock; the wants' policy (caps,
+  expiry, resolution); installs' bookkeeping (made-by counts, waits,
+  remade, the reason a node was made); `idle()` and the candidate finders.
+- The trees keep the state and its mechanics: the in-flight marks as
+  opaque handles (`setMark`, `setChildrenMark`, `splitGeneration`), the
+  want slots and orphans, and the install transition
+  (`Terrain::install`: classified, meshed, occupancy, invariants 2 and 7,
+  the surface's extremes, certify, a water box, the wants under a node
+  found certain dropped), `installColumnRoot`, `setMeshed`, `setUnseen`.
+- Tests and tools reach the build through the Surveyor (`build`, `idle`,
+  `madeBy`, `setVisitor`...); the five standalone trees in tests are
+  Surveyors' until 4e.
+- **Checked:** baselines, the walk and `jump.json` identical to 3f's on
+  the HD 620; Release and Debug ctest 37/37.
+
 Stages 1 and 2 fix what was seen and put the invariants into the trees'
 API before anything moves, so the later stages move code that already
 can't break them. Stages 3 to 5 are the restructuring; each is a refactor
