@@ -372,7 +372,7 @@ void testTree() {
 }
 
 // The secondary indexes (proposals/surveyor-overhaul.md stage 2d), a tree
-// unit test: random sequences of the tree's operations (split, merge, want,
+// unit test (the trees alone, no Surveyor, Cartographer or GPU): random sequences of the tree's operations (split, merge, want,
 // retire) on a terrain tree and an octree, nothing made; after each, every
 // index equals its predicate over every node (Terrain::validate's exact
 // check) and the tree is valid.
@@ -381,8 +381,7 @@ void testIndexes() {
     int ops = 0, bad = 0;
     std::size_t most3D = 0, most2D = 0;
     for (int run = 0; run < 4; ++run) {
-        Surveyor tSurveyor("index test");
-        Terrain& t = SurveyorTestAccess::trees(tSurveyor);  // tree-level setup
+        Terrain t;  // a tree unit test: the trees alone (stage 4e)
         const TerrainNodeId col = t.addColumnRoot(0, 0);
         const TerrainNodeId cube = t.addCubeRoot({NodeKind::Cube, {0, 0, 1 << 13}, 10});
         auto nodesOf = [&](TerrainNodeId root) {
@@ -435,10 +434,9 @@ void testIndexes() {
 // against, so removing one fails this. (Invariants 2 and 7, at install, need a
 // Cartographer result that breaks them; discard's is private.)
 void testFatalChecks() {
-    Surveyor tSurveyor("fatal test");
-    Terrain& t = SurveyorTestAccess::trees(tSurveyor);  // tree-level setup
+    Terrain t;  // a tree unit test: the trees alone (stage 4e)
     const TerrainNodeId col = t.addColumnRoot(0, 0);
-    (void)tSurveyor.build();
+    t.installColumnRoot(col, {});  // made (its surface isn't read here)
     const TerrainNodeId cr = t.addCubeRoot({NodeKind::Cube, {0, 0, 1 << 13}, 10});
     const ChildIds& kids = t.addChildren(cr);
     const TerrainNodeId c = kids.front();

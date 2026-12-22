@@ -928,6 +928,36 @@ measurements recorded, so the overhaul can pause between any two.
 - **Checked:** baselines, the walk and `jump.json` identical to 3f's on
   the HD 620; Release and Debug ctest 37/37.
 
+### Stage 4e, built (2026-12-21): the tests split
+
+- **Tree unit tests** build a bare `Terrain`, with no Surveyor,
+  Cartographer or GPU: `testIndexes` (random operations, every index its
+  predicate) and `testFatalChecks` (refused transitions; the column root
+  made by the trees' own `installColumnRoot`).
+- **Integration tests** drive the Surveyor and read the trees through its
+  const `trees()` (decided, 2026-12-21: a read-only view for state-shape
+  assertions); the 12 that set up a shape on purpose are marked
+  "tree-level setup" and use `SurveyorTestAccess`.
+- **Checked:** baselines, the walk and `jump.json` identical to 3f's on
+  the HD 620; Release and Debug ctest 37/37.
+
+### Stage 4, open: the split into two trees
+
+Decided (owner, 2026-12-21): split `Terrain` into the terrain tree (the
+quadtree) and the octree, with what spans them in a thin aggregate. Not
+done in 4a to 4e: both trees share one node slab and one id type
+(`TerrainNodeId`), which RenderItems, the builder and the tests key
+everything by. Two ways, for the owner to choose:
+
+- **A. Split by responsibility over one store:** `TerrainTree` and
+  `Octree` classes each holding their tree's operations and roots, over
+  the shared slab the aggregate owns; distinct id types (`ColumnId`,
+  `CubeId`) as thin wrappers over one index space, so neither can stand
+  for the other, while maps keyed by a plain id still work. Moderate.
+- **B. Split storage:** a slab and an id space per tree. Every map keyed
+  by `TerrainNodeId` (the view's items, probes, sub-cubes; the builder's
+  marks) needs the tree as part of its key. Large, and most of it churn.
+
 Stages 1 and 2 fix what was seen and put the invariants into the trees'
 API before anything moves, so the later stages move code that already
 can't break them. Stages 3 to 5 are the restructuring; each is a refactor
