@@ -26,7 +26,7 @@
 //   - Neighbouring column nodes differ by at most one level (2:1 balance).
 //   - Distance, for column nodes' detail (v0.2.14; owner, 2026-12-04): to
 //     the node's square at the ground's height at its centre (a probe,
-//     Terrain::heightAt). The view radius (inView2D) stays at z = 0.
+//     TerrainSource::heightAt). The view radius (inView2D) stays at z = 0.
 //   - The octree, geometric, by node centres (owner, 2026-12-04): cube
 //     roots of 2^cubeRootLog2 whose centres are within reach3D; a cube node
 //     splits while its centre is within its children's fine reach in the band
@@ -65,6 +65,7 @@
 
 #include "coords.h"
 #include "far_tolerance.h"
+#include "terrain_source.h"
 #include "terrain_tree.h"
 
 struct SurveyorRules {
@@ -180,7 +181,7 @@ class Surveyor {
 public:
     // The Surveyor owns the trees (proposals/surveyor-overhaul.md stage 3a):
     // `seed` is the world seed's string, for the terrain's key provider.
-    explicit Surveyor(const std::string& seed, SurveyorRules rules = {}) : t_(seed), rules_(rules) {}
+    explicit Surveyor(const std::string& seed, SurveyorRules rules = {}) : source_(seed), t_(source_), rules_(rules) {}
     Surveyor(const Surveyor&) = delete;
     Surveyor& operator=(const Surveyor&) = delete;
     // The trees. Writable only for what stage 4 takes away: RenderItems'
@@ -236,7 +237,9 @@ public:
     // Request-to-made waits, handed over (telemetry); a height estimate
     // (the Cartographer, synchronous: planning's and the player's ground).
     std::vector<std::uint64_t> takeMadeWaits() { return t_.takeMadeWaits(); }
-    double heightAt(double x, double y) const { return t_.heightAt(x, y); }
+    double heightAt(double x, double y) const { return source_.heightAt(x, y); }
+    // The terrain's source (generation, keys; stage 4a).
+    const TerrainSource& source() const { return source_; }
     // The background sweep (octree step 6d; owner, 2026-12-12; the
     // Surveyor's since stage 3c): each call
     // casts SurveyorRules::sweepRays rays from `camera`, walked by
@@ -318,7 +321,7 @@ private:
     };
     double distanceTo2D(std::int64_t x, std::int64_t y, int log2) const;  // to the square at z = 0
     double distanceToGround(std::int64_t x, std::int64_t y, int log2) const;  // to the square at its centre's sampled height
-    // The sampled height at a tile's centre (Terrain::heightAt), through the
+    // The sampled height at a tile's centre (TerrainSource::heightAt), through the
     // height cache: per tile size, an N×N array wrapped around the
     // viewpoint's neighbourhood by the tile coordinates modulo N (a
     // clipmap), each slot tagged with its tile. A pure function's results,
@@ -351,7 +354,8 @@ private:
     mutable int heightLookups_ = 0, heightHits_ = 0;
 
     // Mutable: a height estimate runs the Cartographer (its key cache) from
-    // const planning queries, as through the reference it was before.
+    // const planning queries.
+    mutable TerrainSource source_;
     mutable Terrain t_;
     bool refinementLeft_ = false;
     SurveyorRules rules_;

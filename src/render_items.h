@@ -173,7 +173,7 @@ public:
         surveyor_.replanSoon();
     }
     const Terrain& terrain() const { return terrain_; }
-    // Where to stand at (x, y): the surface (Terrain::heightAt, all of
+    // Where to stand at (x, y): the surface (TerrainSource::heightAt, all of
     // `landmass`'s octaves), or the sea's top over water.
     double standingHeight(double x, double y) {
         return std::max(surveyor_.heightAt(x, y), cartographer::terra::kSeaLevel);
@@ -184,7 +184,7 @@ public:
     // Marched in steps of a quarter of the ray's height above the surface
     // (at least 2 units and 0.2% of the distance), then bisected; nothing
     // from at or below the surface, or a ray that leaves the view.
-    // The surface is Terrain::heightAt's, so it stands in for the drawn
+    // The surface is TerrainSource::heightAt's, so it stands in for the drawn
     // meshes (the 3D is not tested).
     std::optional<WorldPos> groundAlong(const WorldPos& from, const glm::dvec3& dir);
     // Nothing left to build for the last plan.

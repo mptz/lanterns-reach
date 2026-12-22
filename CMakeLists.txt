@@ -302,6 +302,7 @@ add_library(beacon_core STATIC
   src/orientation.cpp
   src/worldgen_translation.cpp
   src/terrain_tree.cpp
+  src/terrain_source.cpp
   src/surveyor.cpp
   src/terrain_mesh.cpp
   src/surface_mesh.cpp

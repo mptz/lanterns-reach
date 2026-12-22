@@ -868,6 +868,15 @@ measurements recorded, so the overhaul can pause between any two.
   each: 10.4 and 10.3 ms a frame against 10.4 and 10.5).
 - Release and Debug ctest 37/37.
 
+### Stage 4a, built (2026-12-21): the terrain's source
+
+- `TerrainSource` (`src/terrain_source.*`): the Cartographer and the key
+  provider for a seed, generation and heights, owned by the Surveyor; the
+  trees hold a reference for their goal actors' turns until 4b. Planning's
+  and the player's heights are the Surveyor's (`Surveyor::heightAt`).
+- **Checked:** baselines, the walk and `jump.json` identical to 3f's on
+  the HD 620; Release and Debug ctest 37/37.
+
 Stages 1 and 2 fix what was seen and put the invariants into the trees'
 API before anything moves, so the later stages move code that already
 can't break them. Stages 3 to 5 are the restructuring; each is a refactor

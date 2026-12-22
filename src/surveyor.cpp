@@ -45,7 +45,7 @@ double Surveyor::distanceTo2D(std::int64_t x, std::int64_t y, int log2) const {
 
 double Surveyor::groundAt(std::int64_t x, std::int64_t y, int log2) const {
     const double s = static_cast<double>(std::int64_t{1} << log2);
-    auto height = [&] { return t_.heightAt(static_cast<double>(x) + s / 2, static_cast<double>(y) + s / 2); };
+    auto height = [&] { return source_.heightAt(static_cast<double>(x) + s / 2, static_cast<double>(y) + s / 2); };
     const int level = log2 - cartographer::kChunkLog2 - 1;
     ++heightLookups_;
     if (level < 0 || level >= kHeightLevels) return height();  // not a cached size

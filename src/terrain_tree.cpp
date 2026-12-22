@@ -1,6 +1,7 @@
 // The terrain trees (terrain_tree.h).
 
 #include "terrain_tree.h"
+#include "terrain_source.h"
 
 #include "hash.h"
 
@@ -54,18 +55,11 @@ void countRequest(BuildStats& stats, const NodeBox& box, double ms) {
     (box.kind == NodeKind::Column ? stats.columnRequests : stats.cubeRequests)++;
 }
 
-WorldSeed seedOf(const std::string& seed) {
-    const auto s = WorldSeed::fromString(seed);
-    FATAL_UNLESS(s.has_value(), "a world seed that isn't ASCII (normalisation is undecided)");
-    return *s;
-}
 
 
 }  // namespace
 
-Terrain::Terrain(const std::string& seed) : deriver_(seedOf(seed), Dimension::Terra) {
-    cart_.setRegenerationInterval(0);  // the tree's own checks are its tests; timings stay clean
-}
+Terrain::Terrain(TerrainSource& source) : source_(source) {}
 
 Terrain::~Terrain() {
     // The goal actors still out, withdrawn and freed (each exactly once).
@@ -88,7 +82,7 @@ std::string TerrainRequest::describe() const {
 void TerrainRequest::runTurn(GoalTurn&) {
     // Generation and the pure half of meshing: nothing of the tree is read.
     const auto t0 = std::chrono::steady_clock::now();
-    data = terrain->generate(q).release();
+    data = terrain->source_.generate(q).release();
     FATAL_UNLESS(data.size() == atRung.size(), "a request's result not the nodes it was registered for");
     for (std::size_t k = 0; k < data.size(); ++k) {
         const NodeData& d = data[k];
@@ -100,30 +94,6 @@ void TerrainRequest::runTurn(GoalTurn&) {
     }
     ms = terrain->fixedRequestMs_ ? *terrain->fixedRequestMs_
                                   : std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
-}
-
-Result Terrain::generate(const Request& q) {
-    // The tree's inline executor stands in for a goal actor's turn until
-    // the Dispenser (versions.md, Stand-ins in v0.2).
-    const EntryScope turn;
-    for (int attempt = 0; attempt < 2; ++attempt) {
-        auto out = cart_.generate(q);
-        if (auto* r = std::get_if<Result>(&out)) return std::move(*r);
-        // A missing key is a fact, not a wait: derive it, as the server does,
-        // and reissue the request unchanged.
-        for (const KeyId& k : std::get<NeedsKeys>(out).keys) cart_.giveKey(k, deriver_.derive(k));
-    }
-    fatal("the Cartographer still needs keys after they were given");
-}
-
-double Terrain::heightAt(double x, double y) {
-    const EntryScope turn;
-    for (int attempt = 0; attempt < 2; ++attempt) {
-        auto out = cart_.estimateSurface(x, y, kHeightWavelength);
-        if (const double* h = std::get_if<double>(&out)) return *h;
-        for (const KeyId& k : std::get<NeedsKeys>(out).keys) cart_.giveKey(k, deriver_.derive(k));
-    }
-    fatal("the Cartographer still needs keys after they were given");
 }
 
 std::size_t Terrain::SquareHash::operator()(const Square& q) const {

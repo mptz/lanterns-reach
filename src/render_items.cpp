@@ -413,8 +413,8 @@ RenderItems::Memory RenderItems::memory(const std::function<std::uint64_t(std::u
     Memory out;
     for (auto& [key, r] : rows) out.rows.push_back(r);
     out.slabBytes = terrain_.bytes();
-    out.keyRegions = terrain_.cartographer().keys().size();
-    out.keyBytes = terrain_.cartographer().keys().bytes();
+    out.keyRegions = surveyor_.source().cartographer().keys().size();
+    out.keyBytes = surveyor_.source().cartographer().keys().bytes();
     return out;
 }
 

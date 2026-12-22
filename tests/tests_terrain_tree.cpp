@@ -304,7 +304,8 @@ void checkOctree(const Terrain& t, int* madeOut = nullptr, bool walked = false) 
 }
 
 void testTree() {
-    Terrain t("tree test");
+    TerrainSource tSource("tree test");
+    Terrain t(tSource);
     const TerrainNodeId r = t.addColumnRoot(0, 0);
     CHECK(t.addColumnRoot(0, 0) == r && t.roots().size() == 1 && !t.node(r).classified());  // added once, a box
     CHECK(fires([&] { (void)t.addColumnRoot(5, 0); }));                                   // off the grid
@@ -370,7 +371,8 @@ void testIndexes() {
     int ops = 0, bad = 0;
     std::size_t most3D = 0, most2D = 0;
     for (int run = 0; run < 4; ++run) {
-        Terrain t("index test");
+        TerrainSource tSource("index test");
+        Terrain t(tSource);
         const TerrainNodeId col = t.addColumnRoot(0, 0);
         const TerrainNodeId cube = t.addCubeRoot({NodeKind::Cube, {0, 0, 1 << 13}, 10});
         auto nodesOf = [&](TerrainNodeId root) {
@@ -423,7 +425,8 @@ void testIndexes() {
 // against, so removing one fails this. (Invariants 2 and 7, at install, need a
 // Cartographer result that breaks them; discard's is private.)
 void testFatalChecks() {
-    Terrain t("fatal test");
+    TerrainSource tSource("fatal test");
+    Terrain t(tSource);
     const TerrainNodeId col = t.addColumnRoot(0, 0);
     (void)t.build();
     const TerrainNodeId cr = t.addCubeRoot({NodeKind::Cube, {0, 0, 1 << 13}, 10});
@@ -1706,7 +1709,8 @@ void testRequestCap() {
 // made 512-unit column node's tops (8-unit spacing, rounded to it), within
 // a placeholder tolerance; and its cost.
 void testProbes() {
-    Terrain t("probe test");
+    TerrainSource tSource("probe test");
+    Terrain t(tSource);
     std::optional<cartographer::ColumnTop> top;
     cartographer::NodeBox topBox;
     t.setVisitor([&](TerrainNodeId, const cartographer::NodeData& d) {
@@ -1739,7 +1743,7 @@ void testProbes() {
             // Land only: at sea the top is the water's (v0.2.14 step f).
             if (cartographer::terra::isWater(top->material[static_cast<std::size_t>(i + g.size()[0] * j)])) continue;
             const auto p = g.position(i, j, 0);
-            const double h = t.heightAt(static_cast<double>(p[0]), static_cast<double>(p[1]));
+            const double h = tSource.heightAt(static_cast<double>(p[0]), static_cast<double>(p[1]));
             const double e = std::abs(h - static_cast<double>(g.at(i, j, 0)));
             worst = std::max(worst, e);
             sum += e;
@@ -1854,7 +1858,7 @@ void testHighAbove() {
 // `per` each, not under a certain node.
 // With `surface`, only leaves the probed surface crosses at their centre
 // (near steep ground the nearest leaves may be air under a peak's bound).
-std::array<std::vector<TerrainNodeId>, 3> coarseLeaves(const Terrain& t, const WorldPos& vp, std::size_t per, Terrain* surface = nullptr) {
+std::array<std::vector<TerrainNodeId>, 3> coarseLeaves(const Terrain& t, const WorldPos& vp, std::size_t per, const Surveyor* surface = nullptr) {
     std::array<std::vector<std::pair<double, TerrainNodeId>>, 3> by;
     for (TerrainNodeId r : t.cubeRoots()) {
         std::vector<TerrainNodeId> stack{r};
@@ -1899,7 +1903,7 @@ void testCoarseBricks() {
     // The materials of each coarse leaf made, through the tree's visitor
     // (the view's is replaced: meshing is checked from the uploads below).
     int columnsLand = 0, grassTopped = 0, twoGrass = 0, bricks = 0;
-    const auto leaves = coarseLeaves(t, vp, 6, &viewSurveyor.trees());
+    const auto leaves = coarseLeaves(t, vp, 6, &viewSurveyor);
     bool meshesRight = true;
     int meshes = 0;
     for (std::size_t r = 0; r < 3; ++r)
@@ -1944,7 +1948,7 @@ void testCoarseBricks() {
     ds.setViewpoint(vp);
     (void)ds.plan();
     BuildStats bs;
-    for (const auto& rung : coarseLeaves(direct, vp, 4, &direct))
+    for (const auto& rung : coarseLeaves(direct, vp, 4, &ds))
         for (TerrainNodeId id : rung) (void)direct.makeLeaf(id, bs);
     CHECK(bricks > 0 && columnsLand > 0);
     CHECK(grassTopped >= columnsLand * 95 / 100);  // grass where the top is land (a little randomness accepted)
@@ -2017,7 +2021,7 @@ void testCoarseSignals() {
     bool dropped = true;
     std::vector<TerrainNodeId> candidates;
     for (const auto& rung : leaves) candidates.insert(candidates.end(), rung.begin(), rung.end());
-    for (const auto& rung : coarseLeaves(t, vp, 4, &viewSurveyor.trees())) candidates.insert(candidates.end(), rung.begin(), rung.end());
+    for (const auto& rung : coarseLeaves(t, vp, 4, &viewSurveyor)) candidates.insert(candidates.end(), rung.begin(), rung.end());
     for (TerrainNodeId id : candidates) {
         if (target != kNoTerrainNode || t.node(id).classified()) continue;
         const NodeBox b = t.node(id).box;
@@ -2402,7 +2406,7 @@ void testMeshExtent() {
                 continue;
             }
             const double half = static_cast<double>(std::int64_t{1} << n.box.log2Size) / 2;
-            const double g = t.heightAt(static_cast<double>(n.box.min.x) + half, static_cast<double>(n.box.min.y) + half);
+            const double g = s.heightAt(static_cast<double>(n.box.min.x) + half, static_cast<double>(n.box.min.y) + half);
             // Over the ground, or (at sea) holding the sea level and the floor below.
             const double z0 = static_cast<double>(n.box.min.z), z1 = z0 + 2 * half;
             const bool ground = g >= z0 && g < z1, sea = g < 0.0 && z0 <= g && z1 > -8.0;
@@ -2568,7 +2572,7 @@ void testSolidChunks() {
     // as the sweep's walks would and made (certain siblings with them).
     Surveyor s("lantern");
     Terrain& t = s.trees();
-    const WorldPos deep{63598.0, 69632.0, t.heightAt(63598.0, 69632.0) - 478.0};
+    const WorldPos deep{63598.0, 69632.0, s.heightAt(63598.0, 69632.0) - 478.0};
     s.setRules(rules);
     std::map<std::tuple<std::int64_t, std::int64_t, std::int64_t, int>, bool> bricks;  // made boxes: whether with a Brick
     t.setVisitor([&](TerrainNodeId, const cartographer::NodeData& d) {
@@ -4792,7 +4796,8 @@ void timeFarField() {
         const char* name;
         WorldPos at;
     };
-    Terrain probe("lantern");
+    TerrainSource probeSource("lantern");
+    Terrain probe(probeSource);
     std::map<TerrainNodeId, RootSamples> rootSamples;
     const WorldPos land = landViewpoint(probe, &rootSamples);
     // A coast: a root sample on land next to one at sea.

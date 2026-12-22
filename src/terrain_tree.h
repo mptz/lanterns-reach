@@ -146,6 +146,7 @@ private:
 };
 
 class Terrain;
+class TerrainSource;
 
 // The trees' secondary indexes (proposals/surveyor-overhaul.md stage 2d):
 // for each state the build acts on, the nodes in it now, kept by the tree's
@@ -431,7 +432,7 @@ class Terrain {
 public:
     // `seed` is the world seed's string (ASCII); the tree holds the server's
     // key provider for it.
-    explicit Terrain(const std::string& seed);
+    explicit Terrain(TerrainSource& source);  // its requests' source, until the build is the Surveyor's (stage 4b)
     ~Terrain();  // withdraws and frees the goal actors still out
     Terrain(const Terrain&) = delete;
     Terrain& operator=(const Terrain&) = delete;
@@ -518,13 +519,6 @@ public:
     // made leaf unmade (its data and meshes evicted, its box kept). Returns the
     // nodes released; cheap when nothing is retiring.
     int release(const std::function<bool(TerrainNodeId)>& held);
-    // ---- Planning (versions.md v0.2.14 step a).
-    // An estimate of the ground's height at (x, y) for planning: the
-    // surface's octaves down to the finest the 2D draws (kHeightWavelength),
-    // summed at the point (Cartographer::estimateSurface). Synchronous, not
-    // memoized (owner, 2026-12-04: a placeholder; it runs inside the plan).
-    double heightAt(double x, double y);
-    static constexpr double kHeightWavelength = 16.0;  // 8-unit 2D blocks sample it twice
     // ---- Signals (versions.md v0.2.13 step d; v0.2.14 step c: leaves of
     // any rung).
     // The 3D at the point (x, y, z), two questions (v0.2.16 b7): what the
@@ -699,7 +693,6 @@ public:
     // The tree's own memory: its slabs.
     std::size_t bytes() const;
     // The Cartographer it asks (the F1 terrain tab: its key cache).
-    const cartographer::Cartographer& cartographer() const { return cart_; }
 
 private:
     // A cube node's place and size.
@@ -733,7 +726,6 @@ public:
     bool exposed(const cartographer::NodeBox& b) const;
 private:
     friend struct TerrainRequest;
-    cartographer::Result generate(const cartographer::Request& q);
     // Registering a request's goal actor (v0.2.21 b), its target marked in
     // flight, its dependency (if any) the goal actor making the target's
     // parent: a root by itself; a classified node at its rung's size meshed
@@ -851,8 +843,7 @@ private:
     std::array<std::unordered_map<Square, Extremes, SquareHash>, kExtremeLevels> extremes_;
     void recordExtremes(const cartographer::NodeBox& b, const cartographer::SurfaceBounds& s);
 
-    cartographer::Cartographer cart_;
-    cartographer::KeyDeriver deriver_;
+    TerrainSource& source_;  // generation, until the build is the Surveyor's (stage 4b)
     Visitor visitor_;
     Mesher mesher_;
     MeshVisitor meshVisitor_;
