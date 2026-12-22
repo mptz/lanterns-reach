@@ -813,6 +813,23 @@ measurements recorded, so the overhaul can pause between any two.
   give identical digests (the walk and the jump against the previous
   commit, built again).
 
+### Stage 3d, built (2026-12-21): validation and the tests
+
+- `Surveyor::validate`: the trees' invariants and indexes, the Surveyor's
+  own state (its wants on live cube nodes), and the output side's checks
+  (`SurveyorOutput::validate`, RenderItems' invariants 14, 15 and 17). The
+  states rig and the integration tests call it in place of the tree's and
+  the view's validators.
+- The tests' 16 `const_cast`s of the trees are gone: requests, expiry,
+  builds within budgets, the sweep's credit and heights go through
+  Surveyor inputs (`want`, `expire`, `build`, `accrueSweepCredit`,
+  `heightAt`); the few that set up a tree shape on purpose (split, merge,
+  certify) use the Surveyor's writable `trees()`, marked "tree-level
+  setup", for stage 4. Tests still read the trees (decided: until stage 4).
+- **Checked:** every terrain baseline's digest and capture identical to
+  2e's on the HD 620 (one run of `standing-far-field` disturbed on the
+  owner's screen and run again, identical); Release and Debug ctest 37/37.
+
 Stages 1 and 2 fix what was seen and put the invariants into the trees'
 API before anything moves, so the later stages move code that already
 can't break them. Stages 3 to 5 are the restructuring; each is a refactor

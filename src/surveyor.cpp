@@ -518,3 +518,13 @@ void Surveyor::sweep(const WorldPos& camera, double now) {
     }
     sweepStats_.milliseconds = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
 }
+
+std::vector<std::string> Surveyor::validate() const {
+    std::vector<std::string> out = t_.validate();
+    // Every want on a live node of a cube tree (the Wanted index's members).
+    for (TerrainNodeId id : t_.indexed(TreeIndex::Wanted))
+        if (!t_.node(id).live || t_.node(id).box.kind != cartographer::NodeKind::Cube) out.emplace_back("surveyor: a want on a node not a live cube node");
+    if (output_)
+        for (std::string& line : output_->validate()) out.push_back(std::move(line));
+    return out;
+}

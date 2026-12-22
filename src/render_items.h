@@ -358,7 +358,7 @@ public:
     bool holds(TerrainNodeId id) const { return heldNodes_.count(id) != 0; }
     // The view's invariants (design/terrain-states.md, 14 and 15's second
     // half): what is broken, a line each. Tests and dev views call it.
-    std::vector<std::string> validate() const;
+    std::vector<std::string> validate() const override;
     // The items the view owns: each node's, and the probes'. Any other item's
     // latest upload is an empty mesh (tests: retiring an item reaches the
     // renderer).

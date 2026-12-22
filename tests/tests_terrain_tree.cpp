@@ -1390,7 +1390,7 @@ void testView() {
     // retire and are released.
     const WorldPos stay = vp;
     // At the ground there, so the eager chunks have a surface to make.
-    vp = {vp.x + 2048.0, vp.y, const_cast<Terrain&>(view.terrain()).heightAt(vp.x + 2048.0, vp.y) + 2.0};
+    vp = {vp.x + 2048.0, vp.y, viewSurveyor.heightAt(vp.x + 2048.0, vp.y) + 2.0};
     for (int i = 0; i < 400 && !(view.settled() && queue.empty() && i > 2); ++i) {
         for (RenderItems::Upload& u : view.update(vp, 1.0)) queue.push_back(std::move(u));
         released += view.stats().released;
@@ -1525,7 +1525,7 @@ void testSignals() {
     RenderItems view(viewSurveyor, registry(), 1);
     const WorldPos vp = groundViewpoint("signal test");
     (void)view.update(vp);
-    Terrain& t = const_cast<Terrain&>(view.terrain());
+    const Terrain& t = view.terrain();
     // An unmade chunk two chunks east of the viewpoint's, at its height or
     // the nearest one marked out.
     auto chunkOf = [](double v) { return static_cast<std::int64_t>(std::floor(v / 64.0)) * 64; };
@@ -1551,10 +1551,10 @@ void testSignals() {
     CHECK(target.has_value());
     if (!target) return;
     const auto [x, y, z] = *target;
-    CHECK(!t.request(cx, cy, cz, Why::Sample3D, 0.0));  // made (or certain): not wanted
-    CHECK(t.request(x, y, z, Why::Sample3D, 0.0) && t.requestCount() == 1);
-    CHECK(t.request(x, y, z, Why::Sample2D, 1.0) && t.requestCount() == 1);  // renewed, not added
-    t.expireRequests(3.5);  // seen at 1.0: kept
+    CHECK(!viewSurveyor.want(cx, cy, cz, Why::Sample3D, 0.0));  // made (or certain): not wanted
+    CHECK(viewSurveyor.want(x, y, z, Why::Sample3D, 0.0) && t.requestCount() == 1);
+    CHECK(viewSurveyor.want(x, y, z, Why::Sample2D, 1.0) && t.requestCount() == 1);  // renewed, not added
+    viewSurveyor.expire(3.5);  // seen at 1.0: kept
     CHECK(t.requestCount() == 1);
     const int sample3DBefore = t.madeBy()[static_cast<std::size_t>(Why::Sample3D)];
     for (int i = 0; i < 20 && !view.settled(); ++i) (void)view.update(vp);
@@ -1566,8 +1566,8 @@ void testSignals() {
     // Expiry: a chunk wanted and not renewed for more than kRequestExpiry.
     const std::optional<std::array<std::int64_t, 3>> other = unmadeNear(target);
     if (other) {
-        CHECK(t.request((*other)[0], (*other)[1], (*other)[2], Why::Sample3D, 10.0) && t.requestCount() == 1);
-        t.expireRequests(10.0 + Terrain::kRequestExpiry + 0.1);
+        CHECK(viewSurveyor.want((*other)[0], (*other)[1], (*other)[2], Why::Sample3D, 10.0) && t.requestCount() == 1);
+        viewSurveyor.expire(10.0 + Terrain::kRequestExpiry + 0.1);
         CHECK(t.requestCount() == 0);
     }
     // Each item of a 3D node is flagged a chunk (octree step 6d: the neighbour
@@ -1609,7 +1609,7 @@ void testRegisteredAtOnce() {
     RenderItems view(viewSurveyor, registry(), 1);
     const WorldPos vp = groundViewpoint("signal test");
     for (int i = 0; i < 20 && !view.settled(); ++i) (void)view.update(vp);
-    Terrain& t = const_cast<Terrain&>(view.terrain());
+    const Terrain& t = view.terrain();
     CHECK(view.settled() && t.requestsInFlight() == 0);
     // The leaf holding a point, among the cube trees.
     auto leafAt = [&](std::int64_t x, std::int64_t y, std::int64_t z) {
@@ -1650,25 +1650,25 @@ void testRegisteredAtOnce() {
     const TerrainNodeId nearL = leafAt((*nearC)[0] + 32, (*nearC)[1] + 32, (*nearC)[2] + 32);
     const TerrainNodeId farL = leafAt((*farC)[0] + 32, (*farC)[1] + 32, (*farC)[2] + 32);
     CHECK(nearL != kNoTerrainNode && farL != kNoTerrainNode && nearL != farL);
-    CHECK(t.request((*farC)[0], (*farC)[1], (*farC)[2], Why::Sample3D, 0.0));
-    CHECK(t.request((*nearC)[0], (*nearC)[1], (*nearC)[2], Why::Sample3D, 0.0));
+    CHECK(viewSurveyor.want((*farC)[0], (*farC)[1], (*farC)[2], Why::Sample3D, 0.0));
+    CHECK(viewSurveyor.want((*nearC)[0], (*nearC)[1], (*nearC)[2], Why::Sample3D, 0.0));
     const int before = t.madeBy()[static_cast<std::size_t>(Why::Sample3D)];
     // One request's budget: both chains registered, one link run.
-    t.setFixedRequestMs(1.0);
-    const BuildStats one = t.build(0.5);
+    viewSurveyor.setFixedRequestMs(1.0);
+    const BuildStats one = viewSurveyor.build(0.5);
     CHECK(one.requests == 1);
     CHECK(t.beingMade(farL));  // the far chain is out, untouched
     CHECK(t.node(nearL).classified() || t.beingMade(nearL));
     // (Had the far chain run first, a one-link chain would be made, or a
     // longer one's top made in place of the near one's.)
     const std::size_t out = t.requestsInFlight();
-    CHECK(t.validate().empty());
+    CHECK(viewSurveyor.validate().empty());
     // The rest within no budget: both made, by their request.
-    const BuildStats rest = t.build();
+    const BuildStats rest = viewSurveyor.build();
     CHECK(t.node(nearL).classified() && t.node(farL).classified() && t.requestsInFlight() == 0);
     CHECK(t.madeBy()[static_cast<std::size_t>(Why::Sample3D)] == before + 2);
     CHECK(t.madeBy()[static_cast<std::size_t>(Why::Untagged)] == 0);
-    CHECK(t.validate().empty());
+    CHECK(viewSurveyor.validate().empty());
     std::printf("  registered at once: two wanted chunks, %zu goal actors out after one request, %d more to make both\n", out,
                 rest.requests);
 }
@@ -1680,7 +1680,7 @@ void testRequestCap() {
     Surveyor viewSurveyor("signal test");
     RenderItems view(viewSurveyor, registry(), 1);
     (void)view.update(groundViewpoint("signal test"), 0.0);
-    Terrain& t = const_cast<Terrain&>(view.terrain());
+    const Terrain& t = view.terrain();
     int candidates = 0, accepted = 0;
     std::vector<TerrainNodeId> stack(t.cubeRoots().begin(), t.cubeRoots().end());
     while (!stack.empty()) {
@@ -1692,12 +1692,12 @@ void testRequestCap() {
         } else if (n.atDrawSize() && !n.classified()) {
             ++candidates;
             const std::int64_t h = (std::int64_t{1} << n.box.log2Size) / 2;
-            accepted += t.request(n.box.min.x + h, n.box.min.y + h, n.box.min.z + h, Why::Sample3D, 20.0) ? 1 : 0;
+            accepted += viewSurveyor.want(n.box.min.x + h, n.box.min.y + h, n.box.min.z + h, Why::Sample3D, 20.0) ? 1 : 0;
         }
     }
     CHECK(candidates > static_cast<int>(Terrain::kMaxRequests) && accepted == static_cast<int>(Terrain::kMaxRequests) &&
           t.requestCount() == Terrain::kMaxRequests);
-    t.expireRequests(20.0 + Terrain::kRequestExpiry + 0.1);
+    viewSurveyor.expire(20.0 + Terrain::kRequestExpiry + 0.1);
     CHECK(t.requestCount() == 0);
     std::printf("  request cap: of %d unmade draw leaves asked for at once, %d taken (the cap)\n", candidates, accepted);
 }
@@ -1844,7 +1844,7 @@ void testHighAbove() {
     CHECK(view.stats().build.chunksMade > 0);  // at the ground, the eager chunks
     Surveyor highSurveyor("tile test", rules);
     RenderItems high(highSurveyor, registry(), 1);
-    const double ground = const_cast<Terrain&>(high.terrain()).heightAt(vp.x, vp.y);
+    const double ground = highSurveyor.heightAt(vp.x, vp.y);
     (void)high.update({vp.x, vp.y, ground + 3000.0});
     CHECK(high.stats().planned && high.stats().build.chunksMade == 0);
     std::printf("  high above: %d chunks made at the ground, %d from 3,000 above\n", view.stats().build.chunksMade, high.stats().build.chunksMade);
@@ -1895,11 +1895,11 @@ void testCoarseBricks() {
     RenderItems view(viewSurveyor, registry(), 1);
     const WorldPos vp = groundViewpoint("coarse test");
     (void)view.update(vp);
-    Terrain& t = const_cast<Terrain&>(view.terrain());
+    const Terrain& t = view.terrain();
     // The materials of each coarse leaf made, through the tree's visitor
     // (the view's is replaced: meshing is checked from the uploads below).
     int columnsLand = 0, grassTopped = 0, twoGrass = 0, bricks = 0;
-    const auto leaves = coarseLeaves(t, vp, 6, &t);
+    const auto leaves = coarseLeaves(t, vp, 6, &viewSurveyor.trees());
     bool meshesRight = true;
     int meshes = 0;
     for (std::size_t r = 0; r < 3; ++r)
@@ -1967,7 +1967,7 @@ void testCoarseSignals() {
     const WorldPos vp = groundViewpoint("coarse signal test");
     (void)view.update(vp);
     CHECK(view.settled());  // the eager chunks and nothing else
-    Terrain& t = const_cast<Terrain&>(view.terrain());
+    const Terrain& t = view.terrain();
     const double reach = rules.reach3D;
     // Rays toward the nearest unmade coarse leaves of each rung.
     const auto leaves = coarseLeaves(t, vp, 4);
@@ -2017,14 +2017,14 @@ void testCoarseSignals() {
     bool dropped = true;
     std::vector<TerrainNodeId> candidates;
     for (const auto& rung : leaves) candidates.insert(candidates.end(), rung.begin(), rung.end());
-    for (const auto& rung : coarseLeaves(t, vp, 4, &t)) candidates.insert(candidates.end(), rung.begin(), rung.end());
+    for (const auto& rung : coarseLeaves(t, vp, 4, &viewSurveyor.trees())) candidates.insert(candidates.end(), rung.begin(), rung.end());
     for (TerrainNodeId id : candidates) {
         if (target != kNoTerrainNode || t.node(id).classified()) continue;
         const NodeBox b = t.node(id).box;
         const std::int64_t bs = std::int64_t{1} << b.log2Size;
         if (t.plannedAt(b.min.x + 1, b.min.y + 1, b.min.z + 1).answer != PlannedAnswer::Pending) continue;
-        CHECK(t.request(b.min.x + 1, b.min.y + 1, b.min.z + 1, Why::Sample3D, 0.0) && t.requestCount() == 1);
-        CHECK(t.request(b.min.x + bs - 1, b.min.y + bs - 1, b.min.z + bs - 1, Why::Sample2D, 0.5) && t.requestCount() == 1);  // the same leaf
+        CHECK(viewSurveyor.want(b.min.x + 1, b.min.y + 1, b.min.z + 1, Why::Sample3D, 0.0) && t.requestCount() == 1);
+        CHECK(viewSurveyor.want(b.min.x + bs - 1, b.min.y + bs - 1, b.min.z + bs - 1, Why::Sample2D, 0.5) && t.requestCount() == 1);  // the same leaf
         const int sample3DBefore = t.madeBy()[static_cast<std::size_t>(Why::Sample3D)];
         for (int i = 0; i < 40 && !view.settled(); ++i) (void)view.update(vp);
         CHECK(view.settled() && t.requestCount() == 0);
@@ -2086,7 +2086,7 @@ void testMotion() {
     RenderItems view(viewSurveyor, registry(), 1);
     const WorldPos a = groundViewpoint("motion test");
     const WorldPos b{a.x + 256.0, a.y, a.z};
-    Terrain& t = const_cast<Terrain&>(view.terrain());
+    const Terrain& t = view.terrain();
     double now = 0.0;
     // The unmade drawable leaves nearest a point, `per` of each size.
     auto nearest = [&](const WorldPos& p, std::size_t per) {
@@ -2127,7 +2127,7 @@ void testMotion() {
         now += 0.1;
         for (const NodeBox& box : nearest(p, 1)) {
             const std::int64_t h = (std::int64_t{1} << box.log2Size) / 2;
-            (void)t.request(box.min.x + h, box.min.y + h, box.min.z + h, Why::Sample3D, now);
+            (void)viewSurveyor.want(box.min.x + h, box.min.y + h, box.min.z + h, Why::Sample3D, now);
         }
         settle(vp);
     };
@@ -2217,7 +2217,7 @@ void testMotion() {
 void testWaterBoxes() {
     Surveyor viewSurveyor("lantern");
     RenderItems view(viewSurveyor, registry(), 1);
-    Terrain& t = const_cast<Terrain&>(view.terrain());
+    const Terrain& t = view.terrain();
     // Deep sea near (79362, 31911): the nearest point (on a 2,048-unit
     // grid) with the floor more than 200 down, so the chunks under
     // the surface are certain water (the classifier's margins).
@@ -2227,7 +2227,7 @@ void testWaterBoxes() {
     for (double r = 0; r < 400000 && !deep; r += 2048)
         for (double a = 0; a < 6.283 && !deep; a += 2048.0 / std::max(r, 2048.0)) {
             const WorldPos p{79362.0 + r * std::cos(a), 31911.0 + r * std::sin(a), 20.0};
-            if (t.heightAt(p.x, p.y) < -200.0) vp = p, deep = true;
+            if (viewSurveyor.heightAt(p.x, p.y) < -200.0) vp = p, deep = true;
         }
     CHECK(deep);
     std::map<std::uint32_t, WorldMesh> meshes;
@@ -2297,7 +2297,7 @@ void testSeaDive() {
     // The world and place where it was found: open sea, diving from eye height.
     Surveyor viewSurveyor("01MA3SPVADRW97K0HZCS1SY0W7");
     RenderItems view(viewSurveyor, registry(), 1);
-    Terrain& t = const_cast<Terrain&>(view.terrain());
+    const Terrain& t = view.terrain();
     const WorldPos vp{544429215.4, -842456055.9, 5.0};
     double now = 0;
     int boxes = 0, bigBoxes = 0;
@@ -2308,7 +2308,7 @@ void testSeaDive() {
             viewSurveyor.sweep(p, now);
             // What a diver's seen samples would ask for: the water about the viewpoint.
             for (double dx = -192.0; dx <= 192.0; dx += 64.0)
-                for (double dz = -192.0; dz <= 0.0; dz += 64.0) t.request(static_cast<std::int64_t>(p.x + dx), static_cast<std::int64_t>(p.y), static_cast<std::int64_t>(p.z + dz), Why::Sample3D, now);
+                for (double dz = -192.0; dz <= 0.0; dz += 64.0) viewSurveyor.want(static_cast<std::int64_t>(p.x + dx), static_cast<std::int64_t>(p.y), static_cast<std::int64_t>(p.z + dz), Why::Sample3D, now);
             (void)view.update(p, 4.0, 4.0, now);
         }
     }
@@ -2344,14 +2344,17 @@ void testSeaDive() {
             bigBoxLeaves.push_back(id);
         }
     }
+    // A shape set up direct, on the Surveyor's trees (tree-level setup,
+    // until stage 4 makes it a tree unit test).
+    Terrain& shape = viewSurveyor.trees();
     for (TerrainNodeId id : bigBoxLeaves) {
         auto& made = const_cast<TerrainNode&>(t.node(id));
         TerrainNodeTestAccess::unprove(made);
-        (void)t.addChildren(id);
+        (void)shape.addChildren(id);
         TerrainNodeTestAccess::unmesh(made);
-        t.certify(id);
+        shape.certify(id);
         if (!t.node(id).proven()) continue;  // the surface's extremes don't prove it
-        t.merge(id);
+        shape.merge(id);
         ++merged;
         bad += t.node(id).waterBox() && !t.node(id).meshed() ? 1 : 0;
     }
@@ -2609,7 +2612,7 @@ void testSolidChunks() {
     CHECK(solidChunks > 0);
     CHECK(withBrick == solidChunks && withOccupancy == solidChunks && allDrawn);
     CHECK(t.remade() == 0);
-    CHECK(t.validate().empty());
+    CHECK(s.validate().empty());
     std::printf("  solid chunks: %d certain solid nodes, all chunks, %d with a Brick, %d with an occupancy; all answer Drawn\n", solidChunks, withBrick,
                 withOccupancy);
 }
@@ -2623,8 +2626,8 @@ void testUnseenProbes() {
     rules.rungRadius = 96.0;
     Surveyor viewSurveyor("lantern", rules);
     RenderItems view(viewSurveyor, registry(), 1);
-    Terrain& t = const_cast<Terrain&>(view.terrain());
-    const WorldPos deep{63598.0, 69632.0, t.heightAt(63598.0, 69632.0) - 478.0};
+    const Terrain& t = view.terrain();
+    const WorldPos deep{63598.0, 69632.0, viewSurveyor.heightAt(63598.0, 69632.0) - 478.0};
     (void)view.update(deep);
     const std::int64_t x0 = static_cast<std::int64_t>(std::floor(deep.x)), y0 = static_cast<std::int64_t>(std::floor(deep.y)),
                        z0 = static_cast<std::int64_t>(std::floor(deep.z));
@@ -2633,9 +2636,9 @@ void testUnseenProbes() {
     for (std::int64_t dz = -kReach; dz <= kReach; dz += 64)
         for (std::int64_t dy = -kReach; dy <= kReach; dy += 64)
             for (std::int64_t dx = -kReach; dx <= kReach; dx += 64)
-                (void)t.request(x0 + dx, y0 + dy, z0 + dz, dx < 0 ? Why::Sweep : Why::Sample3D, 0.0);
+                (void)viewSurveyor.want(x0 + dx, y0 + dy, z0 + dz, dx < 0 ? Why::Sweep : Why::Sample3D, 0.0);
     for (int i = 0; i < 400 && !(view.settled() && t.requestCount() == 0); ++i) {
-        t.accrueSweepCredit(50.0);  // the sweep's builds wait on a credit
+        viewSurveyor.accrueSweepCredit(50.0);  // the sweep's builds wait on a credit
         (void)view.update(deep);
     }
     CHECK(registry().defs()[*registry().find("probe")].material.probe);  // the probe block is the probe material (its pixels fill the probe sample)
@@ -2672,7 +2675,7 @@ void testUnseenProbes() {
     }
     CHECK(unseenNodes > 0 && seenNodes > 0 && probes > 0 && wrong == 0);
     CHECK(view.subCubeStats().subProbes == probes);
-    CHECK(view.validate().empty());
+    CHECK(viewSurveyor.validate().empty());
     // A sample on one probe's item: that sub-cube alone installs coarse.
     CHECK(target != kNoTerrainNode);
     if (target == kNoTerrainNode) return;
@@ -2690,7 +2693,7 @@ void testUnseenProbes() {
     for (const RenderItems::SubCube& c : *view.subCubes(target)) left += c.mesh == RenderItems::SubMesh::Probe ? 1 : 0;
     CHECK(left == before - 1 && view.subCubes(target)->at(static_cast<std::size_t>(octant)).mesh != RenderItems::SubMesh::Probe);
     CHECK(view.subCubeStats().subProbes == probes - 1);
-    CHECK(view.validate().empty());
+    CHECK(viewSurveyor.validate().empty());
     std::printf("  unseen probes: %d nodes made for the sweep (%d solid) at %d sub-cube probes, %d for a sighting (%d solid) installed, %d always fine at fine; "
                 "a sample on one installed it alone\n",
                 unseenNodes, solidUnseen, probes, seenNodes, solidSeen, fineSeed);
@@ -2711,11 +2714,10 @@ void testCoverage() {
     SurveyorRules rules;
     Surveyor viewSurveyor("01MA16P7R3Z35V2EECHCB2WC8P", rules);
     RenderItems view(viewSurveyor, registry(), 1);
-    Terrain& t = const_cast<Terrain&>(view.terrain());
     view.setCountingUncovered(true);
     const WorldPos cave{-871766501.5, -783496808.3, 4098.6};
     auto frame = [&](const WorldPos& at) {
-        t.accrueSweepCredit(50.0);
+        viewSurveyor.accrueSweepCredit(50.0);
         (void)view.update(at);
         (void)view.drawFlags([](std::uint32_t) { return std::numeric_limits<std::uint64_t>::max(); });
     };
@@ -2739,11 +2741,11 @@ void testFrontierProbes() {
     SurveyorRules rules;
     Surveyor viewSurveyor("01MA16P7R3Z35V2EECHCB2WC8P", rules);
     RenderItems view(viewSurveyor, registry(), 1);
-    Terrain& t = const_cast<Terrain&>(view.terrain());
+    const Terrain& t = view.terrain();
     const WorldPos cave{-871766501.5, -783496808.3, 4098.6};
     // The renderer installs and draws what the view gives it: drawFlags reports it back.
     auto frame = [&](const WorldPos& at) {
-        t.accrueSweepCredit(50.0);
+        viewSurveyor.accrueSweepCredit(50.0);
         (void)view.update(at);
         (void)view.drawFlags([](std::uint32_t) { return std::numeric_limits<std::uint64_t>::max(); });
     };
@@ -2798,7 +2800,7 @@ void testFrontierProbes() {
         scan();
     }
     CHECK(worstWrong == 0);
-    CHECK(view.validate().empty());
+    CHECK(viewSurveyor.validate().empty());
     // A seen sample on a flagged node's probe asks for the node (Why::Probe),
     // which is made, flagged no more, and its probe retired once installed.
     CHECK(first != kNoTerrainNode && view.probeOf(first).has_value());
@@ -2810,7 +2812,7 @@ void testFrontierProbes() {
     for (int i = 0; i < 80 && (view.probeOf(first).has_value() || !t.node(first).classified()); ++i) frame(last);
     CHECK(t.node(first).classified() && !t.isIndexed(TreeIndex::OwesProbe, first) && !view.probeOf(first).has_value());
     CHECK(t.madeBy()[static_cast<std::size_t>(Why::Probe)] == byProbeBefore + 1);
-    CHECK(view.validate().empty());
+    CHECK(viewSurveyor.validate().empty());
     // A flagged leaf the plan splits (the viewpoint moved to it) is flagged no
     // more and its probe retired: the flag was left set on the split node, and
     // its probe stood over it (invariant 17).
@@ -2837,7 +2839,7 @@ void testFrontierProbes() {
         for (int i = 0; i < 6; ++i) frame(at);
         splitClean = !t.node(big).isLeaf() && !t.isIndexed(TreeIndex::OwesProbe, big) && !view.probeOf(big).has_value();
         CHECK(splitClean);
-        CHECK(view.validate().empty());
+        CHECK(viewSurveyor.validate().empty());
     }
     std::printf("  frontier probes: %d leaves flagged, %d with a probe, %d rule-meeting leaves beyond the handover, %d over drawn terrain never flagged (over 8 moves); "
                 "one made and its probe retired; one split, its flag cleared and probe retired: %s\n",
@@ -2933,7 +2935,7 @@ struct Rig {
     int reinstalled = 0;  // nodes meshed from the view's held meshes (octree step 5)
 
     Rig(const std::string& seed, const SurveyorRules& rules) : surveyor(seed, rules), view(surveyor, registry(), 1) {}
-    Terrain& terrain() { return surveyor.trees(); }
+    const Terrain& terrain() const { return surveyor.trees(); }
     int violations = 0;  // the trees' invariants broken, over every update (b8)
     ~Rig() { CHECK(violations == 0); CHECK(leaks == 0); }
     // The renderer's model: each item's latest version handed out and whether
@@ -2985,10 +2987,10 @@ struct Rig {
         struct Check {  // after the reports the draw flags send back
             Rig& r;
             ~Check() {
-                r.violations += checkInvariants(r.view.terrain());
-                // The view's own (octree step 3: 14, 15).
-                const std::vector<std::string> broken = r.view.validate();
-                for (std::size_t i = 0; i < broken.size() && i < 3; ++i) std::printf("  view invariant broken: %s\n", broken[i].c_str());
+                // The system's validity, one call (stage 3d): the trees, the
+                // Surveyor's state, the render items' own (14, 15, 17).
+                const std::vector<std::string> broken = r.surveyor.validate();
+                for (std::size_t i = 0; i < broken.size() && i < 3; ++i) std::printf("  invariant broken: %s\n", broken[i].c_str());
                 r.violations += static_cast<int>(broken.size());
                 // 14's second half, against what the renderer has: a node
                 // reported installed has a mesh installed for each item.
@@ -3035,7 +3037,7 @@ struct Rig {
         for (int pass = 0; pass < 64; ++pass) {
             int asked = 0;
             for (const auto& p : asks) {
-                if (terrain().request(static_cast<std::int64_t>(std::floor(p[0])), static_cast<std::int64_t>(std::floor(p[1])),
+                if (surveyor.want(static_cast<std::int64_t>(std::floor(p[0])), static_cast<std::int64_t>(std::floor(p[1])),
                                    static_cast<std::int64_t>(std::floor(p[2])), Why::Sample3D, now))
                     ++asked;
                 if (asked >= 200) break;
@@ -3049,7 +3051,7 @@ struct Rig {
     void fillAt(const std::vector<std::array<double, 3>>& points, const WorldPos& vp) {
         for (std::size_t k = 0; k < points.size(); k += 200) {
             for (std::size_t i = k; i < std::min(points.size(), k + 200); ++i)
-                (void)terrain().request(static_cast<std::int64_t>(std::floor(points[i][0])), static_cast<std::int64_t>(std::floor(points[i][1])),
+                (void)surveyor.want(static_cast<std::int64_t>(std::floor(points[i][0])), static_cast<std::int64_t>(std::floor(points[i][1])),
                                      static_cast<std::int64_t>(std::floor(points[i][2])), Why::Sample3D, now);
             settle(vp);
         }
@@ -3104,7 +3106,7 @@ std::optional<TerrainNodeId> drawnCubeNode(Rig& rig, const WorldPos& vp, int log
     for (double d = distance; d < distance + 512.0; d += 32.0) {
         const double x = vp.x + d, y = vp.y;
         const double z = rig.view.standingHeight(x, y) - 0.5;
-        (void)rig.terrain().request(static_cast<std::int64_t>(std::floor(x)), static_cast<std::int64_t>(std::floor(y)),
+        (void)rig.surveyor.want(static_cast<std::int64_t>(std::floor(x)), static_cast<std::int64_t>(std::floor(y)),
                                  static_cast<std::int64_t>(std::floor(z)), Why::Sample3D, rig.now);
         rig.settle(vp);
         for (TerrainNodeId id : rig.drawnNodes) {
@@ -3301,7 +3303,7 @@ void testStatesUpgradeDowngrade() {
     rig.settle(near);
     // Every chunk under it made (the signals' work), then drawn.
     for (const auto& p : points)
-        (void)rig.terrain().request(static_cast<std::int64_t>(std::floor(p[0])), static_cast<std::int64_t>(std::floor(p[1])),
+        (void)rig.surveyor.want(static_cast<std::int64_t>(std::floor(p[0])), static_cast<std::int64_t>(std::floor(p[1])),
                                  static_cast<std::int64_t>(std::floor(p[2])), Why::Sample3D, rig.now);
     rig.settle(near);
     CHECK(rig.undrawn(points) == 0);
@@ -3580,7 +3582,7 @@ void testStatesOctantNodes() {
     const auto made = drawnCubeNode(rig, vp, cartographer::kChunkLog2 + 1, 260.0);
     CHECK(made.has_value());
     if (!made) return;
-    Terrain& t = rig.terrain();
+    Terrain& t = rig.surveyor.trees();  // tree-level setup, until stage 4
     const TerrainNodeId id = *made;
     const NodeBox box = t.node(id).box;
     const std::size_t live = t.liveNodes();
@@ -3756,7 +3758,7 @@ void testStatesPointQuery() {
     Rig rig("states test", stateRules());
     const WorldPos vp = groundViewpoint("states test");
     rig.settle(vp);
-    Terrain& t = rig.terrain();
+    Terrain& t = rig.surveyor.trees();  // tree-level setup, until stage 4
     const auto ix = static_cast<std::int64_t>(vp.x), iy = static_cast<std::int64_t>(vp.y);
     const PlannedAt outside = t.plannedAt(ix + 100000, iy, 0);
     CHECK(outside.answer == PlannedAnswer::NotPlanned && t.drawnAt(ix + 100000, iy, 0) == kNoTerrainNode);
@@ -3886,7 +3888,7 @@ void testStatesSeenOctants() {
         others += (after & ~(before | (1u << o))) != 0 ? 1 : 0;
         CHECK(rig.view.subCubes(id)->at(static_cast<std::size_t>(o)).seenAt == 7.0);
     }
-    CHECK(rig.view.validate().empty());
+    CHECK(rig.surveyor.validate().empty());
     CHECK(checkInvariants(t) == 0);
     std::printf("  states, seen octants: %d of %d samples marked their octant, %d marked another; %d of %d nodes with an item per octant with quads\n",
                 marked, tried, others, itemsRight, nodesChecked);
@@ -4230,7 +4232,7 @@ void testStatesSample3D() {
     // 500 units out asked for, in a few directions.
     for (int a = 0; a < 8; ++a) {
         const double ang = a * 3.14159265358979 / 4.0, x = vp.x + 500.0 * std::cos(ang), y = vp.y + 500.0 * std::sin(ang);
-        (void)rig.terrain().request(static_cast<std::int64_t>(std::floor(x)), static_cast<std::int64_t>(std::floor(y)),
+        (void)rig.surveyor.want(static_cast<std::int64_t>(std::floor(x)), static_cast<std::int64_t>(std::floor(y)),
                                     static_cast<std::int64_t>(std::floor(rig.view.standingHeight(x, y) - 0.5)), Why::Sample3D, rig.now);
     }
     rig.settle(vp);
@@ -4295,7 +4297,7 @@ void testSweep() {
     RenderItems view(viewSurveyor, registry(), 1);
     const WorldPos vp = groundViewpoint("signal test");
     (void)view.update(vp);
-    Terrain& t = const_cast<Terrain&>(view.terrain());
+    const Terrain& t = view.terrain();
     auto chunkOf = [](double v) { return static_cast<std::int64_t>(std::floor(v / 64.0)) * 64; };
     const std::int64_t cx = chunkOf(vp.x), cy = chunkOf(vp.y), cz = chunkOf(vp.z);
     std::vector<std::array<std::int64_t, 3>> unmade;  // chunk-sized, unmade, in the plan, near
@@ -4310,9 +4312,9 @@ void testSweep() {
     if (unmade.size() <= Terrain::kMaxSweepRequests + 1) return;
     // Its share of the wanted set.
     int taken = 0;
-    for (const auto& p : unmade) taken += t.request(p[0] + 32, p[1] + 32, p[2] + 32, Why::Sweep, 0.0) ? 1 : 0;
+    for (const auto& p : unmade) taken += viewSurveyor.want(p[0] + 32, p[1] + 32, p[2] + 32, Why::Sweep, 0.0) ? 1 : 0;
     CHECK(taken == static_cast<int>(Terrain::kMaxSweepRequests) && t.requestCount() == Terrain::kMaxSweepRequests);
-    t.expireRequests(Terrain::kRequestExpiry + 1.0);
+    viewSurveyor.expire(Terrain::kRequestExpiry + 1.0);
     CHECK(t.requestCount() == 0);
     // Lowest priority: two chunks far apart, the nearer the sweep's, the farther a seen sample's;
     // one build step makes the sample's first. Then a sweep's node a request names too is
@@ -4324,8 +4326,8 @@ void testSweep() {
         if (d < nearest) nearest = d, nearOne = p;
         if (d > farthest) farthest = d, farOne = p;
     }
-    CHECK(t.request(nearOne[0] + 32, nearOne[1] + 32, nearOne[2] + 32, Why::Sweep, 0.0));
-    CHECK(t.request(farOne[0] + 32, farOne[1] + 32, farOne[2] + 32, Why::Sample3D, 0.0));
+    CHECK(viewSurveyor.want(nearOne[0] + 32, nearOne[1] + 32, nearOne[2] + 32, Why::Sweep, 0.0));
+    CHECK(viewSurveyor.want(farOne[0] + 32, farOne[1] + 32, farOne[2] + 32, Why::Sample3D, 0.0));
     const int sweepsBefore = t.madeBy()[static_cast<std::size_t>(Why::Sweep)], sample3DBefore = t.madeBy()[static_cast<std::size_t>(Why::Sample3D)];
     for (int i = 0; i < 40 && t.madeBy()[static_cast<std::size_t>(Why::Sample3D)] == sample3DBefore; ++i) (void)view.update(vp, 1e-9, 1e-9);
     CHECK(t.madeBy()[static_cast<std::size_t>(Why::Sample3D)] == sample3DBefore + 1 && t.madeBy()[static_cast<std::size_t>(Why::Sweep)] == sweepsBefore);
@@ -4339,8 +4341,8 @@ void testSweep() {
     CHECK(again.has_value());
     if (again) {
         const int sweeps = t.madeBy()[static_cast<std::size_t>(Why::Sweep)], faces = t.madeBy()[static_cast<std::size_t>(Why::Sample2D)];
-        CHECK(t.request((*again)[0] + 32, (*again)[1] + 32, (*again)[2] + 32, Why::Sweep, 100.0));
-        CHECK(t.request((*again)[0] + 32, (*again)[1] + 32, (*again)[2] + 32, Why::Sample2D, 100.1) && t.requestCount() == 1);
+        CHECK(viewSurveyor.want((*again)[0] + 32, (*again)[1] + 32, (*again)[2] + 32, Why::Sweep, 100.0));
+        CHECK(viewSurveyor.want((*again)[0] + 32, (*again)[1] + 32, (*again)[2] + 32, Why::Sample2D, 100.1) && t.requestCount() == 1);
         for (int i = 0; i < 40 && !view.settled(); ++i) (void)view.update(vp);
         CHECK(t.madeBy()[static_cast<std::size_t>(Why::Sweep)] == sweeps && t.madeBy()[static_cast<std::size_t>(Why::Sample2D)] == faces + 1);
     }
@@ -4411,7 +4413,7 @@ void testSweepWalk() {
     RenderItems view(viewSurveyor, registry(), 1);
     const WorldPos vp = groundViewpoint("signal test");
     (void)view.update(vp);
-    Terrain& tr = const_cast<Terrain&>(view.terrain());
+    const Terrain& tr = view.terrain();
     // Every drawn chunk has an occupancy; a node with no Brick has none.
     int drawnWith = 0, drawnWithout = 0;
     {
@@ -4441,7 +4443,7 @@ void testSweepWalk() {
     {
         std::uint64_t rng = 2024;
         int plainBuried = 0, plainAsks = 0, visBuried = 0, visAsks = 0, blockedEnds = 0;
-        auto buried = [&](const ChunkMin& c) { return static_cast<double>(c.z) + 64.0 < tr.heightAt(static_cast<double>(c.x) + 32.0, static_cast<double>(c.y) + 32.0) - 64.0; };
+        auto buried = [&](const ChunkMin& c) { return static_cast<double>(c.z) + 64.0 < viewSurveyor.heightAt(static_cast<double>(c.x) + 32.0, static_cast<double>(c.y) + 32.0) - 64.0; };
         for (int i = 0; i < 300; ++i) {
             const glm::dvec3 d = Surveyor::sweepDirection(rng, {0.0, 0.0, 0.0});
             if (const auto e = tr.firstAlong(vp, d, 1024.0); e && e->state == CellPass::Want) ++plainAsks, plainBuried += buried(e->at) ? 1 : 0;
@@ -4470,19 +4472,20 @@ void testSweepWalk() {
     if (point) {
         const auto [x, y, z] = *point;
         const PlannedAt before = tr.plannedAt(x, y, z);
-        CHECK(tr.request(x, y, z, Why::Sample3D, 0.0) && tr.requestCount() == 1);
+        CHECK(viewSurveyor.want(x, y, z, Why::Sample3D, 0.0) && tr.requestCount() == 1);
         // The plan splits it (a rung nearer): the node an inner one (Full), each
         // child's detail its size's.
-        const ChildIds& set = tr.addChildren(before.node);
-        tr.want(before.node, Detail::Full);
+        Terrain& shape = viewSurveyor.trees();  // tree-level setup, until stage 4
+        const ChildIds& set = shape.addChildren(before.node);
+        shape.want(before.node, Detail::Full);
         for (TerrainNodeId c : set) {
             const int l2 = tr.node(c).box.log2Size;
-            tr.want(c, l2 == cartographer::kChunkLog2 ? Detail::Full : l2 == 7 ? Detail::Coarse2 : l2 == 8 ? Detail::Coarse4 : Detail::Coarse8);
+            shape.want(c, l2 == cartographer::kChunkLog2 ? Detail::Full : l2 == 7 ? Detail::Coarse2 : l2 == 8 ? Detail::Coarse4 : Detail::Coarse8);
         }
         const PlannedAt after = tr.plannedAt(x, y, z);
         CHECK(after.answer == PlannedAnswer::Pending && after.box.log2Size == before.box.log2Size - 1);
         const int sample3DBefore = tr.madeBy()[static_cast<std::size_t>(Why::Sample3D)];
-        for (int i = 0; i < 200 && tr.plannedAt(x, y, z).answer == PlannedAnswer::Pending; ++i) (void)tr.build(1e-9, 1e-9);
+        for (int i = 0; i < 200 && tr.plannedAt(x, y, z).answer == PlannedAnswer::Pending; ++i) (void)viewSurveyor.build(1e-9, 1e-9);
         CHECK(tr.plannedAt(x, y, z).answer != PlannedAnswer::Pending);
         CHECK(tr.madeBy()[static_cast<std::size_t>(Why::Sample3D)] == sample3DBefore + 1 && tr.madeBy()[static_cast<std::size_t>(Why::Untagged)] == 0);
         std::printf("  sweep walk: a want at a point in a %lld-unit leaf survived its split: the %lld-unit child made, tagged by the want\n",
@@ -4587,7 +4590,7 @@ void testStatesAirAbove() {
             if (!n.certain() || n.content() != Content::Air) continue;
             const auto& [x, y, z, l] = key;
             const std::int64_t h = std::int64_t{1} << (l - 1);
-            (void)rig.terrain().request(x + h, y + h, z + 3 * h, Why::Sample3D, rig.now);
+            (void)rig.surveyor.want(x + h, y + h, z + 3 * h, Why::Sample3D, rig.now);
         }
         rig.settle(vp);
         byBox.clear();

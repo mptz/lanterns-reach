@@ -161,6 +161,8 @@ struct PlanStats {
 class SurveyorOutput {
 public:
     virtual void planned() = 0;
+    // Its own invariants (Surveyor::validate gathers them).
+    virtual std::vector<std::string> validate() const = 0;
 
 protected:
     ~SurveyorOutput() = default;
@@ -181,8 +183,9 @@ public:
     explicit Surveyor(const std::string& seed, SurveyorRules rules = {}) : t_(seed), rules_(rules) {}
     Surveyor(const Surveyor&) = delete;
     Surveyor& operator=(const Surveyor&) = delete;
-    // The trees. Writable for RenderItems and the tests until stage 3c and
-    // 3d route their changes through the Surveyor's inputs.
+    // The trees. Writable only for what stage 4 takes away: RenderItems'
+    // callback registration, and tests that set up a tree shape direct
+    // (marked "tree-level setup"); every other change is an input below.
     Terrain& trees() { return t_; }
     const Terrain& trees() const { return t_; }
 
@@ -222,6 +225,14 @@ public:
     bool makeLeaf(TerrainNodeId leaf, BuildStats& stats) { return t_.makeLeaf(leaf, stats); }
     // A fixed cost for every request (--fixed-clock).
     void setFixedRequestMs(std::optional<double> ms) { t_.setFixedRequestMs(ms); }
+    // Pieces of the step, for tests that drive one mechanism alone: the
+    // wants' expiry, a build within budgets, the sweep's credit.
+    void expire(double now) { t_.expireRequests(now); }
+    BuildStats build(double budgetMs = std::numeric_limits<double>::infinity(),
+                     double budget3DMs = std::numeric_limits<double>::infinity()) {
+        return t_.build(budgetMs, budget3DMs);
+    }
+    void accrueSweepCredit(double ms) { t_.accrueSweepCredit(ms); }
     // Request-to-made waits, handed over (telemetry); a height estimate
     // (the Cartographer, synchronous: planning's and the player's ground).
     std::vector<std::uint64_t> takeMadeWaits() { return t_.takeMadeWaits(); }
@@ -252,6 +263,11 @@ public:
 
     // Plan at the next step, as a move does (new rules: the rung radii).
     void replanSoon() { planViewpoint_.reset(); }
+    // The system's validity (stage 3d), the one call integration tests,
+    // Debug runs and tools make: the trees' invariants and indexes, the
+    // Surveyor's own state against them (wants only where the plan still
+    // has a node, the step's cadence), and the output side's own checks.
+    std::vector<std::string> validate() const;
     // Nothing left to make, and no refinement held back.
     bool settled() const { return t_.idle() && !refinementLeft_; }
     // Mark out again when the viewpoint has moved this far since the last
