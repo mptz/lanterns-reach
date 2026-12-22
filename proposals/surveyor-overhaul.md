@@ -830,6 +830,22 @@ measurements recorded, so the overhaul can pause between any two.
   2e's on the HD 620 (one run of `standing-far-field` disturbed on the
   owner's screen and run again, identical); Release and Debug ctest 37/37.
 
+### Stage 3e, built (2026-12-21): the replan score
+
+- `Surveyor::replanScore`: the distance moved since the last plan over
+  `kReplanDistance` (16), plus, while refinement is held back, the time
+  since it over `kRefineWait` (0.5 s; owner: only then, a settled scene
+  stays quiet); a plan at 1. Without a clock, as tests run, held
+  refinement replans at once, as before.
+- **Measured** (HD 620, `--fixed-clock`): the walk 31 plans and
+  `jump.json` 2, as before, with identical digests, requests and made-by
+  counts; every terrain baseline identical (one plan each). None of them
+  moves while refinement is held, so the combined case shows only in
+  `testReplanScore`: held back, half the distance and half the wait score
+  1.00 (each alone 0.50); settled, half the distance after 1,000 s 0.50.
+- Release and Debug ctest 37/37. Stage 3 done; the design docs' mentions
+  of `TerrainView` renamed.
+
 Stages 1 and 2 fix what was seen and put the invariants into the trees'
 API before anything moves, so the later stages move code that already
 can't break them. Stages 3 to 5 are the restructuring; each is a refactor

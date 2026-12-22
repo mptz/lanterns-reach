@@ -3657,6 +3657,35 @@ void testStatesOneRung() {
 }
 
 
+// The replan score (proposals/surveyor-overhaul.md stage 3e; owner,
+// 2026-12-21): movement and time add up while refinement is held back, so
+// half the distance and half the wait together replan, where the either-or
+// rule waited; settled, time adds nothing.
+void testReplanScore() {
+    Rig rig("states test", upgradeRules());
+    const WorldPos vp = groundViewpoint("states test");
+    rig.settle(vp);
+    const auto coarse = drawnCubeNode(rig, vp, cartographer::kChunkLog2 + 2, 600.0);
+    CHECK(coarse.has_value());
+    if (!coarse) return;
+    const WorldPos over = overTop(rig.view.terrain().node(*coarse).box);
+    const double t0 = 100.0;
+    rig.receive(rig.view.update(over, std::numeric_limits<double>::infinity(), std::numeric_limits<double>::infinity(), t0));
+    const Surveyor& s = rig.surveyor;
+    CHECK(s.refinementLeft());
+    const double half = Surveyor::kReplanDistance / 2, halfWait = Surveyor::kRefineWait / 2;
+    const WorldPos moved{over.x + half, over.y, over.z};
+    const double both = s.replanScore(moved, t0 + halfWait), distanceOnly = s.replanScore(moved, t0), timeOnly = s.replanScore(over, t0 + halfWait);
+    CHECK(both >= 1.0 - 1e-9 && distanceOnly < 1.0 && timeOnly < 1.0);
+    // Settled (nothing held back): the wait adds nothing, however long.
+    rig.settle(over);
+    CHECK(!s.refinementLeft());
+    const double settledLong = s.replanScore(moved, t0 + 1000.0);
+    CHECK(settledLong < 1.0);
+    std::printf("  replan score: held back, half the distance and half the wait %.2f (each alone %.2f, %.2f); settled, half the distance after 1,000 s %.2f\n",
+                both, distanceOnly, timeOnly, settledLong);
+}
+
 // Case 8: a node split and merged back to its draw size keeps its
 // classification (only its Brick, to mesh, is generated again unless kept),
 // and its children stay drawn until it is (case 7's holding).
@@ -4695,6 +4724,7 @@ void runTerrainStatesTests() {
     testStatesOctantNodes();
     testStatesSeenAfterRetreat();
     testStatesOneRung();
+    testReplanScore();
     testStatesMergeBack();
     testStatesTileBack();
     testStatesRetiring();

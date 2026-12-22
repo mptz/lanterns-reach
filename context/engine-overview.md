@@ -340,7 +340,7 @@ node's border to close cracks.
   during a swap every drawn point stays drawn, afterwards exactly once. Cheap
   ones are fatal O(1) at transitions in every build (`reportDraw`,
   `install`, `addChildren`, `setIntent`…); whole-tree walks
-  (`Terrain::validate`, `TerrainView::validate`) run in tests. Cases 1–33
+  (`Terrain::validate`, `Surveyor::validate`) run in tests. Cases 1–33
   under `beacon_tests --only-terrain-states` (ctest `terrain_states`).
 
 ### Terrain signals (`design/world-trees.md`, "What feeds the trees"; mechanics in `design/terrain-states.md`; built)
@@ -1265,7 +1265,7 @@ in for the body; edit latency of 2–4 frames accepted from v0.2.31.
   `packed_quad.h`, `appearance.h`, `slope_normal.*`, `terrain_mesh.*`,
   `surface_mesh.*` (far triangles), `far_tolerance.*` (pixel tolerance, level
   rule), `terrain_tree.*` (both trees in one store), `surveyor.*` (the
-  planner, rungs, hysteresis), `terrain_view.*` (meshes as render items, the
+  planner, rungs, hysteresis), `render_items.*` (meshes as render items, the
   draw rule and flags), `sub_cubes.*`, `chunk_walk.h` (Amanatides–Woo),
   `seen_samples.h`, `terrain_dump.*`.
 - **`src/cartographer/`:** `cartographer.*` (API, requests), `request.h`,

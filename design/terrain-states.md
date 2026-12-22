@@ -2,7 +2,7 @@
 
 Three parts work on the quadtree (column nodes, the 2D) and the octree (cube
 nodes, the 3D): `Terrain` holds the trees, the `Surveyor` decides what should
-exist at what detail, and the `TerrainView` holds the meshes and decides what is
+exist at what detail, and the `RenderItems` holds the meshes and decides what is
 drawn. Their overlap, the 2D and the 3D's especially, has been a main source of
 bugs (owner, 2026-12-09). This file is the model the three share, so states,
 transitions and the draw rule can be checked one by one.
@@ -276,7 +276,7 @@ octant nodes and its children one set, split or not (stage 2b).
     or known empty) is covered: drawn, under a drawn node, behind an
     installed probe, or known to have nothing to draw. Structural, not
     what one viewer sees: a leaf hidden from the viewer still counts. Not
-    yet held (stage 1's measurement, `TerrainView::Coverage`,
+    yet held (stage 1's measurement, `RenderItems::Coverage`,
     `--count-uncovered`): the frontier rule tests a leaf's face centres
     only, so a leaf open through part of a face, its centre in rock, gets
     no probe (every sky pixel traced to a leaf with no probe, frames 30

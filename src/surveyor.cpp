@@ -412,6 +412,22 @@ PlanStats Surveyor::plan() {
     return stats;
 }
 
+double Surveyor::replanScore(const WorldPos& viewpoint, std::optional<double> now) const {
+    // Movement and time both add to one score (owner, 2026-12-21; stage 3e),
+    // a plan at 1: the distance moved since the last plan over
+    // kReplanDistance, and, while refinement is held back (not when settled),
+    // the time since it over kRefineWait (with no clock given, as tests run:
+    // at once).
+    if (!planViewpoint_) return std::numeric_limits<double>::infinity();
+    const glm::dvec3 d = viewpoint - *planViewpoint_;
+    double score = std::sqrt(glm::dot(d, d)) / kReplanDistance;
+    if (refinementLeft_) {
+        if (!now || !plannedTime_) return std::numeric_limits<double>::infinity();
+        score += (*now - *plannedTime_) / kRefineWait;
+    }
+    return score;
+}
+
 StepStats Surveyor::advance(const WorldPos& viewpoint, double budgetMs, double budget3DMs, std::optional<double> now) {
     StepStats st;
     if (now) t_.expireRequests(*now);  // what no sample or sweep has renewed
@@ -422,14 +438,7 @@ StepStats Surveyor::advance(const WorldPos& viewpoint, double budgetMs, double b
     // Retiring nodes go first, except those still drawn (v0.2.16 b4: held
     // until what replaces them is drawn; the output side's report).
     st.released = t_.release([this](TerrainNodeId id) { return t_.node(id).drawn(); });
-    bool moved = !planViewpoint_;
-    if (planViewpoint_) {
-        const glm::dvec3 d = viewpoint - *planViewpoint_;
-        moved = std::sqrt(glm::dot(d, d)) >= kReplanDistance;
-    }
-    // Refinement left by the last plan: again once kRefineWait has passed.
-    if (refinementLeft_) moved = moved || !now || !plannedTime_ || *now - *plannedTime_ >= kRefineWait;
-    if (moved) {
+    if (replanScore(viewpoint, now) >= 1.0) {
         setViewpoint(viewpoint);
         st.plan = plan();
         st.planned = true;

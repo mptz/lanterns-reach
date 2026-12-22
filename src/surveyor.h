@@ -192,8 +192,8 @@ public:
     // The step (stage 3b; RenderItems::update until then): what no signal
     // renewed expires (given `now`, seconds), what has landed is installed,
     // what is retiring and no longer drawn is released, the Surveyor plans
-    // if the viewpoint moved kReplanDistance since it last did, or, with
-    // refinement left, kRefineWait has passed (or no time is given), the
+    // when the replan score reaches 1 (movement and, with refinement held
+    // back, time since the last plan; replanScore), the
     // sweep's credit accrues, and the trees build within `budgetMs` (the 3D
     // within `budget3DMs` of it too).
     StepStats advance(const WorldPos& viewpoint, double budgetMs, double budget3DMs, std::optional<double> now);
@@ -270,12 +270,13 @@ public:
     std::vector<std::string> validate() const;
     // Nothing left to make, and no refinement held back.
     bool settled() const { return t_.idle() && !refinementLeft_; }
-    // Mark out again when the viewpoint has moved this far since the last
-    // plan (a placeholder).
+    // The replan score's scales (stage 3e; placeholders): a plan when the
+    // distance moved since the last over kReplanDistance, plus, while
+    // refinement is held back (v0.2.16 b6: one rung at a time), the time
+    // since it over kRefineWait, reaches 1.
     static constexpr double kReplanDistance = 16.0;
-    // Or this long after a plan that left refinement for later (v0.2.16 b6:
-    // one rung at a time; owner, 2026-12-09: a placeholder).
     static constexpr double kRefineWait = 0.5;  // seconds
+    double replanScore(const WorldPos& viewpoint, std::optional<double> now) const;
     const SurveyorRules& rules() const { return rules_; }
     void setRules(const SurveyorRules& r) { rules_ = r; }  // applied at the next plan
 
