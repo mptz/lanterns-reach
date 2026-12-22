@@ -35,7 +35,7 @@ RenderItems::RenderItems(Surveyor& surveyor, const BlockRegistry& registry, std:
     if (const auto t = registry_.find("probe")) probeState_ = registry_.state(*t, orient::kIdentity);
     // Held meshes reinstalled (octree step 5): a downgrade's replacement,
     // or a node merged back, whose sub-cubes the view holds.
-    terrain_.setReinstall([this](TerrainNodeId id) {
+    surveyor_.trees().setReinstall([this](TerrainNodeId id) {
         if (heldNodes_.count(id) == 0) return false;
         SubCubes sc = takeCubes(held_, heldNodes_, id);  // its seen octants kept: the same meshes were seen
         std::vector<WorldMesh> meshes;
@@ -49,17 +49,17 @@ RenderItems::RenderItems(Surveyor& surveyor, const BlockRegistry& registry, std:
         }
         std::uint8_t nonEmpty = 0;  // a child's seen folded in where the parent's octant draws nothing: not kept
         for (int o : which) nonEmpty = static_cast<std::uint8_t>(nonEmpty | (1u << o));
-        terrain_.clearSeen(id, nonEmpty);
+        surveyor_.clearSeen(id, nonEmpty);
         installSubCubes(id, std::move(sc), meshes, which);
         return true;
     });
     // A node's data meshed by the pure half (terrain_node_mesh.h) in its
     // goal actor's turn, and installed here (versions.md v0.2.21 c).
-    terrain_.setMesher([this](const cartographer::NodeData& d, bool atRung) { return meshTerrainNode(d, atRung, meshInputs()); },
+    surveyor_.trees().setMesher([this](const cartographer::NodeData& d, bool atRung) { return meshTerrainNode(d, atRung, meshInputs()); },
                        [this](TerrainNodeId id, const cartographer::NodeData& d, NodeMeshes&& m) {
                            installNodeMeshes(id, d.box(), std::move(m));
                        });
-    terrain_.setEvictVisitor([this](TerrainNodeId id) {
+    surveyor_.trees().setEvictVisitor([this](TerrainNodeId id) {
         meshHashes_.erase(id);
         eraseCubes(subCubes_, subCubeNodes_, id);
         eraseCubes(held_, heldNodes_, id);
@@ -67,7 +67,7 @@ RenderItems::RenderItems(Surveyor& surveyor, const BlockRegistry& registry, std:
         if (!dropItems(id)) return;
         // Its meshes gone: neither installed nor drawn (v0.2.16 b8,
         // invariant 1; the view writes these).
-        terrain_.reportDraw(id, false, false);
+        surveyor_.reportDraw(id, false, false);
         reported_.erase(id);
     });
 }
@@ -100,7 +100,7 @@ void RenderItems::installNodeMeshes(TerrainNodeId id, const cartographer::NodeBo
         case NodeMeshes::Kind::None: return;
         case NodeMeshes::Kind::Slabs: addItems(id, m.slabs); return;
         case NodeMeshes::Kind::WaterBox:
-            terrain_.clearSeen(id);  // no sub-cubes for a sample to land on
+            surveyor_.clearSeen(id);  // no sub-cubes for a sample to land on
             eraseCubes(subCubes_, subCubeNodes_, id);
             addItems(id, m.slabs);
             chunks_[{box.min.x, box.min.y}].insert(id);
@@ -140,7 +140,7 @@ void RenderItems::installNodeMeshes(TerrainNodeId id, const cartographer::NodeBo
     // stays seen where there is still something to draw.
     std::uint8_t nonEmpty = 0;
     for (int o : which) nonEmpty = static_cast<std::uint8_t>(nonEmpty | (1u << o));
-    terrain_.clearSeen(id, nonEmpty);
+    surveyor_.clearSeen(id, nonEmpty);
     installSubCubes(id, std::move(sc), meshes, which);
 }
 
@@ -196,7 +196,7 @@ RenderItems::SubCubes RenderItems::takeCubes(CubeMap& map, std::set<TerrainNodeI
 }
 
 void RenderItems::putCubes(CubeMap& map, std::set<TerrainNodeId>& nodes, TerrainNodeId node, SubCubes&& cubes) {
-    const std::array<TerrainNodeId, 8>& octants = terrain_.octantsOf(node);
+    const std::array<TerrainNodeId, 8>& octants = surveyor_.octantsOf(node);
     for (std::size_t k = 0; k < sub_cubes::kOctants; ++k) map[octants[k]] = std::move(cubes[k]);
     nodes.insert(node);
 }
@@ -235,16 +235,14 @@ void RenderItems::noteSamples(const std::vector<seen::Sample>& samples, double n
             }
             bool& seen = *seenFlag;
             if (!seen) seen = true, ++probesSeen_;
-            const TerrainNode& c = terrain_.node(p->second);
-            const std::int64_t h = (std::int64_t{1} << c.box.log2Size) / 2;
-            if (c.live && !c.classified()) (void)terrain_.request(c.box.min.x + h, c.box.min.y + h, c.box.min.z + h, Why::Probe, now);
+            surveyor_.probeSeen(p->second, now);
             continue;
         }
         const TerrainNodeId octant = octantOfItem(item);
         if (octant == kNoTerrainNode) continue;  // not a sub-cube's (a column node's, a water box's), or retired since
         if (!terrain_.node(terrain_.node(octant).parent).meshed()) continue;
         subCubes_.at(octant).seenAt = now;
-        if (!terrain_.node(octant).seen) terrain_.reportSeen(octant);
+        surveyor_.octantSeen(octant);
     }
     refreshSubCubes(now);
 }
@@ -274,7 +272,7 @@ void RenderItems::requestFromSamples(const WorldPos& camera, const glm::mat4& in
             ++sampleStats_.twoD;
             if ((terrainKind(node->second) & (kTerrain2D | kTerrainInReach)) != (kTerrain2D | kTerrainInReach)) continue;
             const glm::dvec3 p = glm::dvec3(camera.x, camera.y, camera.z) + ray(s) * (s.distance / seen::kSampleNear);
-            if (terrain_.request(cell(p.x), cell(p.y), cell(p.z), Why::Sample2D, now)) ++sampleStats_.found2D;
+            if (surveyor_.want(cell(p.x), cell(p.y), cell(p.z), Why::Sample2D, now)) ++sampleStats_.found2D;
         } else {
             ++sampleStats_.threeD;
             threeD.push_back(&s);
@@ -293,7 +291,7 @@ void RenderItems::requestFromSamples(const WorldPos& camera, const glm::mat4& in
         // reach), the same boundary as Sample2D's exact slot: beyond it the 2D is the blend.
         const TerrainNodeId col = terrain_.columnOver(cartographer::NodeBox{cartographer::NodeKind::Cube, {e->at.x, e->at.y, e->at.z}, cartographer::kChunkLog2});
         if (col == kNoTerrainNode || (terrainKind(col) & kTerrain2DProbe) == 0) continue;
-        if (terrain_.request(e->at.x + 32, e->at.y + 32, e->at.z + 32, Why::Sample3D, now)) ++sampleStats_.found3D;
+        if (surveyor_.want(e->at.x + 32, e->at.y + 32, e->at.z + 32, Why::Sample3D, now)) ++sampleStats_.found3D;
     }
     sampleRotate_ += n;
     sampleStats_.milliseconds = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
@@ -729,68 +727,7 @@ std::vector<RenderItems::Upload> RenderItems::update(const WorldPos& viewpoint, 
     return std::exchange(made_, {});
 }
 
-namespace {
-// SplitMix64: a seeded sequence the same on every platform (the sweep's
-// directions, so runs reproduce).
-std::uint64_t nextRandom(std::uint64_t& state) {
-    std::uint64_t z = (state += 0x9E3779B97F4A7C15ull);
-    z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ull;
-    z = (z ^ (z >> 27)) * 0x94D049BB133111EBull;
-    return z ^ (z >> 31);
-}
-double unit(std::uint64_t& state) { return static_cast<double>(nextRandom(state) >> 11) * 0x1.0p-53; }
-}  // namespace
 
-glm::dvec3 RenderItems::sweepDirection(std::uint64_t& rng, const glm::dvec3& velocity) {
-    const double speed = glm::length(velocity);
-    const double follow = std::min(kSweepMotionMax, speed / (speed + kSweepSpeed));
-    const double pick = unit(rng), u1 = unit(rng), u2 = unit(rng);
-    if (speed > 0.0 && pick < follow) {
-        // Within the cone about the motion: uniform in the cap's solid angle.
-        const glm::dvec3 w = velocity / speed;
-        const glm::dvec3 a = std::abs(w.z) < 0.9 ? glm::dvec3(0, 0, 1) : glm::dvec3(1, 0, 0);
-        const glm::dvec3 b = glm::normalize(glm::cross(w, a)), c = glm::cross(w, b);
-        const double cosT = 1.0 - u1 * (1.0 - std::cos(kSweepCone)), sinT = std::sqrt(1.0 - cosT * cosT), phi = 2.0 * std::numbers::pi * u2;
-        return w * cosT + (b * std::cos(phi) + c * std::sin(phi)) * sinT;
-    }
-    // Around the sphere, weighted toward the horizon: the height's sine the
-    // square of a uniform number, its sign a coin (more rays near 0 than a
-    // uniform sphere's, whose sine is uniform).
-    const double sign = unit(rng) < 0.5 ? -1.0 : 1.0;
-    const double z = sign * u1 * u1, r = std::sqrt(1.0 - z * z), phi = 2.0 * std::numbers::pi * u2;
-    return {r * std::cos(phi), r * std::sin(phi), z};
-}
-
-void RenderItems::sweep(const WorldPos& camera, double now) {
-    ZoneScopedN("terrain.view.sweep");
-    sweepStats_ = {};
-    const int rays = surveyor_.rules().sweepRays;
-    // The viewpoint's velocity, smoothed over the calls (a frame's jitter).
-    if (sweepAt_ && now > sweepTime_) {
-        const glm::dvec3 v = glm::dvec3(camera.x - sweepAt_->x, camera.y - sweepAt_->y, camera.z - sweepAt_->z) / (now - sweepTime_);
-        sweepVelocity_ = 0.9 * sweepVelocity_ + 0.1 * v;
-    }
-    sweepAt_ = camera;
-    sweepTime_ = now;
-    if (rays <= 0) return;
-    const auto t0 = std::chrono::steady_clock::now();
-    // The region meant to be 3D (the handover); the band beyond it is the
-    // 2D/3D handoff's and the 2D's samples'.
-    const double reach = surveyor_.rules().handover;
-    for (int k = 0; k < rays; ++k) {
-        const glm::dvec3 dir = sweepDirection(sweepRng_, sweepVelocity_);
-        ++sweepStats_.rays;
-        // No pixel has seen past what is made: the walk stops at the first
-        // unmade node, and at a made one it has no line-of-sight through.
-        const std::optional<WalkEnd> e = terrain_.firstVisibleAlong(camera, dir, reach);
-        if (!e) continue;
-        const ChunkMin& c = e->at;
-        if (e->state == CellPass::Want) {
-            if (terrain_.request(c.x + 32, c.y + 32, c.z + 32, Why::Sweep, now)) ++sweepStats_.found;
-        }
-    }
-    sweepStats_.milliseconds = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
-}
 
 void RenderItems::syncWaterBoxes() {
     ZoneScopedN("terrain.view.waterBoxes");
@@ -891,11 +828,11 @@ std::vector<std::pair<std::uint32_t, bool>> RenderItems::drawFlags(const Install
         std::set<TerrainNodeId> reported;
         for (const auto& [id, d] : nodes) {
             if (d.drawn) drawnNodes_.push_back(id);
-            terrain_.reportDraw(id, d.installed, d.drawn);
+            surveyor_.reportDraw(id, d.installed, d.drawn);
             if (d.installed || d.drawn) reported.insert(id);
         }
         for (TerrainNodeId id : reported_)  // reported before, not seen now (evicted, or its items gone)
-            if (!nodes.count(id)) terrain_.reportDraw(id, false, false);
+            if (!nodes.count(id)) surveyor_.reportDraw(id, false, false);
         reported_ = std::move(reported);
         // Upgrades done (b4): a split node's meshes, held until its children
         // covered it, dropped (they are hidden already).
@@ -909,9 +846,9 @@ std::vector<std::pair<std::uint32_t, bool>> RenderItems::drawFlags(const Install
                 for (SubCube& c : sc) c.item = 0;
                 putCubes(held_, heldNodes_, id, std::move(sc));
             }
-            terrain_.reportDraw(id, false, false);  // invariant 1: its meshes gone
+            surveyor_.reportDraw(id, false, false);  // invariant 1: its meshes gone
             reported_.erase(id);
-            terrain_.reportUnmeshed(id);
+            surveyor_.reportUnmeshed(id);
             addProbes(id);
         }
     }

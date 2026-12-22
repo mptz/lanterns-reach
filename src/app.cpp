@@ -632,9 +632,9 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                         reg.record(metrics.sampleUs, telemetry::microseconds(terrainView->sampleStats().milliseconds / 1000.0));
                     }
                     // The background sweep (octree step 6d).
-                    terrainView->sweep(camera.position, worldNow());
-                    if (terrainView->sweepStats().rays > 0)
-                        reg.record(metrics.sweepUs, telemetry::microseconds(terrainView->sweepStats().milliseconds / 1000.0));
+                    terrainSurveyor->sweep(camera.position, worldNow());
+                    if (terrainSurveyor->sweepStats().rays > 0)
+                        reg.record(metrics.sweepUs, telemetry::microseconds(terrainSurveyor->sweepStats().milliseconds / 1000.0));
                     for (const auto& [item, flags] : terrainView->chunkFlags()) renderer.setChunkFlag(item, flags);
                     for (const auto& [item, kind] : terrainView->terrainKinds()) renderer.setTerrainKind(item, kind);
                     if (opt.checkSeen) seenCheck.frame(*terrainView, worldNow());

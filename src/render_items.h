@@ -103,28 +103,6 @@ public:
         double chunkMeshMs = 0;
         double subCubeMs = 0;  // (octree) of it after the fine mesh: the split, the downsample, the coarse mesh, the caps
     };
-    // The background sweep (octree step 6d; owner, 2026-12-12): each call
-    // casts SurveyorRules::sweepRays rays from `camera`, walked by
-    // Terrain::firstVisibleAlong out to the handover; the first unmade cell on
-    // a ray is requested (Why::Sweep, the lowest priority: built only when
-    // nothing else is wanted). Directions follow a seeded sequence (runs
-    // reproduce): mostly spread over the sphere but weighted toward the
-    // horizon, and with the player's speed increasingly toward where they
-    // are going (placeholders; kSweepCone, kSweepSpeed). Not a detector of
-    // detail: "seen" keeps meaning a pixel showed it.
-    void sweep(const WorldPos& camera, double now);
-    struct SweepStats {
-        int rays = 0, found = 0;
-        double milliseconds = 0;
-    };
-    const SweepStats& sweepStats() const { return sweepStats_; }
-    // A sweep ray's direction for a viewpoint moving at `velocity` (units a
-    // second), from the sequence `rng` (SplitMix64 state, advanced; public
-    // for tests).
-    static constexpr double kSweepCone = 0.5235987755982988;  // half-angle toward the motion, 30°
-    static constexpr double kSweepSpeed = 8.0;                // units a second at which half the rays follow it
-    static constexpr double kSweepMotionMax = 0.7;            // at most this share of the rays follow the motion
-    static glm::dvec3 sweepDirection(std::uint64_t& rng, const glm::dvec3& velocity);
     // Each 3D chunk item's flag (1; 0 for the rest: Renderer::setChunkFlag), when
     // the tree or the items have changed since the last call; else nothing.
     std::vector<std::pair<std::uint32_t, std::uint8_t>> chunkFlags();
@@ -171,9 +149,9 @@ public:
                                                               std::vector<TerrainNodeId>* drawnNodes = nullptr) const;
 
     const Stats& stats() const { return stats_; }
-    void setFixedRequestMs(std::optional<double> ms) { terrain_.setFixedRequestMs(ms); }  // --fixed-clock (Terrain::setFixedRequestMs)
+    void setFixedRequestMs(std::optional<double> ms) { surveyor_.setFixedRequestMs(ms); }  // --fixed-clock (Terrain::setFixedRequestMs)
     // Terrain::takeMadeWaits, for the telemetry.
-    std::vector<std::uint64_t> takeMadeWaits() { return terrain_.takeMadeWaits(); }
+    std::vector<std::uint64_t> takeMadeWaits() { return surveyor_.takeMadeWaits(); }
     const Surveyor& surveyor() const { return surveyor_; }
     // Digests of the terrain (versions.md v0.2.21 g): the mosaic's
     // (Terrain::mosaicDigest) and the meshes' (each live node's meshes as
@@ -185,7 +163,7 @@ public:
     // made (tests and timing tools; Terrain::makeLeaf).
     std::vector<Upload> makeLeaf(TerrainNodeId leaf) {
         stats_ = {};
-        (void)terrain_.makeLeaf(leaf, stats_.build);
+        (void)surveyor_.makeLeaf(leaf, stats_.build);
         return std::exchange(made_, {});
     }
     // New rules (the rung radii, v0.2.14): marked out again at the next
@@ -198,7 +176,7 @@ public:
     // Where to stand at (x, y): the surface (Terrain::heightAt, all of
     // `landmass`'s octaves), or the sea's top over water.
     double standingHeight(double x, double y) {
-        return std::max(terrain_.heightAt(x, y), cartographer::terra::kSeaLevel);
+        return std::max(surveyor_.heightAt(x, y), cartographer::terra::kSeaLevel);
     }
     // Where a ray from `from` along `dir` first meets that standing surface
     // (the ground, or the sea's top), within the view radius (2¹⁷
@@ -428,7 +406,7 @@ private:
     StateTable& states_;
     WorldgenTranslation translation_;
     Surveyor& surveyor_;
-    Terrain& terrain_;  // the Surveyor's trees (until stage 3c, written from here too)
+    const Terrain& terrain_;  // the Surveyor's trees, read only (stage 3c: changes go through the Surveyor)
     std::uint32_t nextItem_;
     // Retired item ids, oldest first, each with the update it was retired
     // in: reused only kItemReuseUpdates later, past the seen samples' lag
@@ -505,12 +483,6 @@ private:
     bool below2D_ = false;  // the last viewpoint is below lowest2DTop
     WorldPos viewpoint_{};  // the last update's
     bool shown2D_ = true, shown3D_ = true;
-    // The sweep.
-    SweepStats sweepStats_;
-    std::uint64_t sweepRng_ = 0x5EEDF00D5EEDF00Dull;
-    std::optional<WorldPos> sweepAt_;
-    double sweepTime_ = 0.0;
-    glm::dvec3 sweepVelocity_{0.0};
     // chunkFlags / terrainKinds.
     bool chunkFlagsDirty_ = true;    // the tree or the items changed since chunkFlags
     std::vector<std::pair<std::uint32_t, std::uint8_t>> kindsChanged_;  // terrainKinds' (octree step 6a)

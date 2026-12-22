@@ -2305,7 +2305,7 @@ void testSeaDive() {
         const WorldPos p{vp.x, vp.y, z};
         for (int i = 0; i < 40; ++i) {
             now += 0.05;
-            view.sweep(p, now);
+            viewSurveyor.sweep(p, now);
             // What a diver's seen samples would ask for: the water about the viewpoint.
             for (double dx = -192.0; dx <= 192.0; dx += 64.0)
                 for (double dz = -192.0; dz <= 0.0; dz += 64.0) t.request(static_cast<std::int64_t>(p.x + dx), static_cast<std::int64_t>(p.y), static_cast<std::int64_t>(p.z + dz), Why::Sample3D, now);
@@ -4274,16 +4274,16 @@ void testSweep() {
     constexpr int kRays = 4000;
     const glm::dvec3 still(0.0), moving(30.0, 0.0, 0.0);
     for (int i = 0; i < kRays; ++i) {
-        const glm::dvec3 d = RenderItems::sweepDirection(a, still);
-        same = same && d == RenderItems::sweepDirection(b, still);
+        const glm::dvec3 d = Surveyor::sweepDirection(a, still);
+        same = same && d == Surveyor::sweepDirection(b, still);
         unitLength = unitLength && std::abs(glm::length(d) - 1.0) < 1e-9;
         low += std::abs(d.z) < 0.5 ? 1 : 0;
     }
     std::uint64_t c = 99;
     for (int i = 0; i < kRays; ++i) {
-        const glm::dvec3 d = RenderItems::sweepDirection(c, moving);
+        const glm::dvec3 d = Surveyor::sweepDirection(c, moving);
         unitLength = unitLength && std::abs(glm::length(d) - 1.0) < 1e-9;
-        follows += d.x >= std::cos(RenderItems::kSweepCone) - 1e-9 ? 1 : 0;
+        follows += d.x >= std::cos(Surveyor::kSweepCone) - 1e-9 ? 1 : 0;
     }
     CHECK(same && unitLength);
     CHECK(low > 0.65 * kRays && low < 0.8 * kRays);  // the squared sine's 0.71, a uniform sphere's 0.5
@@ -4351,9 +4351,9 @@ void testSweep() {
     const int before = rig.view.terrain().madeBy()[static_cast<std::size_t>(Why::Sweep)];
     int rays = 0, found = 0;
     for (int f = 0; f < 300; ++f) {
-        rig.view.sweep(at, rig.now);
-        rays += rig.view.sweepStats().rays;
-        found += rig.view.sweepStats().found;
+        rig.surveyor.sweep(at, rig.now);
+        rays += rig.surveyor.sweepStats().rays;
+        found += rig.surveyor.sweepStats().found;
         rig.update(at);
         rig.install();
         rig.flags();
@@ -4443,7 +4443,7 @@ void testSweepWalk() {
         int plainBuried = 0, plainAsks = 0, visBuried = 0, visAsks = 0, blockedEnds = 0;
         auto buried = [&](const ChunkMin& c) { return static_cast<double>(c.z) + 64.0 < tr.heightAt(static_cast<double>(c.x) + 32.0, static_cast<double>(c.y) + 32.0) - 64.0; };
         for (int i = 0; i < 300; ++i) {
-            const glm::dvec3 d = RenderItems::sweepDirection(rng, {0.0, 0.0, 0.0});
+            const glm::dvec3 d = Surveyor::sweepDirection(rng, {0.0, 0.0, 0.0});
             if (const auto e = tr.firstAlong(vp, d, 1024.0); e && e->state == CellPass::Want) ++plainAsks, plainBuried += buried(e->at) ? 1 : 0;
             if (const auto e = tr.firstVisibleAlong(vp, d, 1024.0)) {
                 if (e->state == CellPass::Want) ++visAsks, visBuried += buried(e->at) ? 1 : 0;

@@ -57,6 +57,8 @@
 #include <limits>
 #include <numbers>
 #include <optional>
+
+#include <glm/vec3.hpp>
 #include <string>
 #include <utility>
 #include <vector>
@@ -193,6 +195,61 @@ public:
     // within `budget3DMs` of it too).
     StepStats advance(const WorldPos& viewpoint, double budgetMs, double budget3DMs, std::optional<double> now);
     void setOutput(SurveyorOutput* out) { output_ = out; }
+
+    // ---- Inputs (stage 3c): the signals and the output side's feedback,
+    // translated to nodes by RenderItems; the trees are changed only here.
+    // A node wanted made at a point, for `why` (Terrain::request).
+    bool want(std::int64_t x, std::int64_t y, std::int64_t z, Why why, double now) { return t_.request(x, y, z, why, now); }
+    // A probe seen: the node it stands for wanted made (octree step 5).
+    void probeSeen(TerrainNodeId node, double now) {
+        const TerrainNode& c = t_.node(node);
+        const std::int64_t h = (std::int64_t{1} << c.box.log2Size) / 2;
+        if (c.live && !c.classified()) (void)t_.request(c.box.min.x + h, c.box.min.y + h, c.box.min.z + h, Why::Probe, now);
+    }
+    // A seen sample on an octant's sub-cube (Terrain::reportSeen).
+    void octantSeen(TerrainNodeId octant) {
+        if (!t_.node(octant).seen) t_.reportSeen(octant);
+    }
+    // What the output side did with a node's meshes: installed and drawn;
+    // dropped (an upgrade done); its octants' seen marks cleared but `keep`.
+    void reportDraw(TerrainNodeId id, bool installed, bool drawn) { t_.reportDraw(id, installed, drawn); }
+    void reportUnmeshed(TerrainNodeId id) { t_.reportUnmeshed(id); }
+    void clearSeen(TerrainNodeId id, std::uint8_t keep = 0) { t_.clearSeen(id, keep); }
+    // A meshed cube node's octant nodes, made on first use (the output side
+    // keys its sub-cube state by them).
+    const std::array<TerrainNodeId, 8>& octantsOf(TerrainNodeId id) { return t_.octantsOf(id); }
+    // A drawable leaf made now, with no budget (tests and timing tools).
+    bool makeLeaf(TerrainNodeId leaf, BuildStats& stats) { return t_.makeLeaf(leaf, stats); }
+    // A fixed cost for every request (--fixed-clock).
+    void setFixedRequestMs(std::optional<double> ms) { t_.setFixedRequestMs(ms); }
+    // Request-to-made waits, handed over (telemetry); a height estimate
+    // (the Cartographer, synchronous: planning's and the player's ground).
+    std::vector<std::uint64_t> takeMadeWaits() { return t_.takeMadeWaits(); }
+    double heightAt(double x, double y) const { return t_.heightAt(x, y); }
+    // The background sweep (octree step 6d; owner, 2026-12-12; the
+    // Surveyor's since stage 3c): each call
+    // casts SurveyorRules::sweepRays rays from `camera`, walked by
+    // Terrain::firstVisibleAlong out to the handover; the first unmade cell on
+    // a ray is requested (Why::Sweep, the lowest priority: built only when
+    // nothing else is wanted). Directions follow a seeded sequence (runs
+    // reproduce): mostly spread over the sphere but weighted toward the
+    // horizon, and with the player's speed increasingly toward where they
+    // are going (placeholders; kSweepCone, kSweepSpeed). Not a detector of
+    // detail: "seen" keeps meaning a pixel showed it.
+    void sweep(const WorldPos& camera, double now);
+    struct SweepStats {
+        int rays = 0, found = 0;
+        double milliseconds = 0;
+    };
+    const SweepStats& sweepStats() const { return sweepStats_; }
+    // A sweep ray's direction for a viewpoint moving at `velocity` (units a
+    // second), from the sequence `rng` (SplitMix64 state, advanced; public
+    // for tests).
+    static constexpr double kSweepCone = 0.5235987755982988;  // half-angle toward the motion, 30°
+    static constexpr double kSweepSpeed = 8.0;                // units a second at which half the rays follow it
+    static constexpr double kSweepMotionMax = 0.7;            // at most this share of the rays follow the motion
+    static glm::dvec3 sweepDirection(std::uint64_t& rng, const glm::dvec3& velocity);
+
     // Plan at the next step, as a move does (new rules: the rung radii).
     void replanSoon() { planViewpoint_.reset(); }
     // Nothing left to make, and no refinement held back.
@@ -284,4 +341,10 @@ private:
     std::optional<WorldPos> planViewpoint_;  // the viewpoint it last planned at
     std::optional<double> plannedTime_;      // when, if the step was given the time
     std::optional<double> lastStepAt_;       // the last step's `now`, for the sweep's credit
+    // The sweep.
+    SweepStats sweepStats_;
+    std::uint64_t sweepRng_ = 0x5EEDF00D5EEDF00Dull;
+    std::optional<WorldPos> sweepAt_;
+    double sweepTime_ = 0.0;
+    glm::dvec3 sweepVelocity_{0.0};
 };

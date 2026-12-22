@@ -787,6 +787,22 @@ measurements recorded, so the overhaul can pause between any two.
 - **Checked:** every terrain baseline's digest and capture identical to
   2e's on the HD 620; Release and Debug ctest 37/37.
 
+### Stage 3c, built (2026-12-21): signals and feedback through the Surveyor
+
+- **Inputs:** `want` (a point wanted made, for a reason), `probeSeen`,
+  `octantSeen`, `reportDraw`, `reportUnmeshed`, `clearSeen`, `octantsOf`,
+  `makeLeaf`, `setFixedRequestMs`, with `takeMadeWaits` and `heightAt`.
+  RenderItems translates samples from items to nodes (it owns the items)
+  and calls these; its reference to the trees is `const`, so the compiler
+  holds it. Left until stage 4: RenderItems registers the trees'
+  callbacks (reinstall, mesher, evict) through `trees()` in its
+  constructor.
+- **The sweep is the Surveyor's** whole: its rays, its direction sequence
+  and its velocity smoothing (`Surveyor::sweep`, `sweepDirection`).
+- **Checked:** every terrain baseline's digest and capture identical to
+  2e's on the HD 620 (the sweep's counts too); Release and Debug ctest
+  37/37.
+
 Stages 1 and 2 fix what was seen and put the invariants into the trees'
 API before anything moves, so the later stages move code that already
 can't break them. Stages 3 to 5 are the restructuring; each is a refactor
