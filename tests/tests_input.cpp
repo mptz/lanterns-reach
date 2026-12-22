@@ -90,7 +90,7 @@ void testCameraRelativeAscend() {
 }
 
 void testTravelKeys() {
-    // J jumps to the aim (TerrainView::groundAlong, tests_terrain_tree);
+    // J jumps to the aim (RenderItems::groundAlong, tests_terrain_tree);
     // ? is Shift + / only.
     IntentionLayer layer(Hand::Right);
     layer.push({Device::Key, GLFW_KEY_J, true, false});

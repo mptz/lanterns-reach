@@ -310,7 +310,7 @@ add_library(beacon_core STATIC
   src/sun.cpp
   src/goal_source.cpp
   src/slope_normal.cpp
-  src/terrain_view.cpp
+  src/render_items.cpp
   src/terrain_node_mesh.cpp
   src/sub_cubes.cpp
   src/blocks.cpp

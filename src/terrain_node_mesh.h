@@ -2,7 +2,7 @@
 // The pure half of meshing a terrain node (versions.md v0.2.21 c): from a
 // Cartographer result's node data to its meshes, reading nothing of the
 // trees or the view, so it can run in a goal actor's turn. The view's
-// install half (TerrainView) decides what is drawn: items, fine or coarse,
+// install half (RenderItems) decides what is drawn: items, fine or coarse,
 // probes, held and seen.
 
 #include <array>

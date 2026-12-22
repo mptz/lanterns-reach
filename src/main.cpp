@@ -1,5 +1,5 @@
 // The harness: an editable chunk world behind WorldQuery and, with the toy
-// generator, Terra's terrain (terrain_view.h), rendered with
+// generator, Terra's terrain (render_items.h), rendered with
 // deferred PBR (point lights from emitters), commutative translucency
 // (moment-based OIT) and 16×16 block textures with variant sets; the
 // intention layer, two hotbars, tools as pure edit-set functions with a
@@ -27,7 +27,7 @@
 //                        each request a fixed 40 ms of the build's budget:
 //                        the terrain made, and captures, repeat exactly
 //   --digest-terrain     the terrain's mosaic and mesh digests logged at the run's end (a check)
-//   --count-uncovered    count the terrain's holes at each frame (TerrainView::Coverage: wanted
+//   --count-uncovered    count the terrain's holes at each frame (RenderItems::Coverage: wanted
 //                        leaves within the 3D's reach that the viewer can see into, with nothing
 //                        covering them), as terrain.uncovered.* gauges and logged at the end
 //   --capture-now        with --capture: capture at the scenario's last frame, not waiting

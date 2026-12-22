@@ -758,6 +758,18 @@ measurements recorded, so the overhaul can pause between any two.
   probes against 63 at the end, the same picture.
 - Release and Debug ctest 37/37.
 
+### Stage 3a, built (2026-12-21): ownership
+
+- The Surveyor owns the trees (`Surveyor(seed, rules)`, `trees()`; a
+  tree has one Surveyor, so the rung test's re-plan with other rules now
+  re-plans the same Surveyor). `TerrainView` is `RenderItems`
+  (`src/render_items.*`), owned by the app beside the Surveyor and holding
+  a reference to it (owner, 2026-12-21: side by side; the rename here).
+  Until 3b and 3c, RenderItems still drives the step and writes the trees
+  through `trees()`.
+- **Checked:** every terrain baseline's digest and capture identical to
+  2e's on the HD 620; Release and Debug ctest 37/37.
+
 Stages 1 and 2 fix what was seen and put the invariants into the trees'
 API before anything moves, so the later stages move code that already
 can't break them. Stages 3 to 5 are the restructuring; each is a refactor

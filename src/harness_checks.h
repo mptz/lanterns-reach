@@ -15,7 +15,7 @@
 #include "renderer.h"
 #include "scenario.h"
 
-class TerrainView;
+class RenderItems;
 
 // --check-seen (versions.md v0.2.13 acceptance 7; reworked in octree step 6e):
 // from the first frame, the terrain must go quiet within
@@ -29,10 +29,10 @@ public:
     static constexpr double kWithin = 22.0;  // seconds from the first frame (lavapipe at 640×360, alone; v0.2.14 step g: quiet at 17.5–17.9 s in 4 runs)
     static constexpr double kQuiet = 1.0;
     // Once per frame, after the signals.
-    void frame(const TerrainView& view, double now);
+    void frame(const RenderItems& view, double now);
     bool done() const { return quietAt_.has_value() || timedOut_; }
     // The run's exit code, given the loop's.
-    int result(int rc, const TerrainView* view) const;
+    int result(int rc, const RenderItems* view) const;
 
 private:
     std::optional<double> startAt_, quietAt_;

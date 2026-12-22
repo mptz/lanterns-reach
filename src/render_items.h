@@ -67,7 +67,7 @@
 #include "world_query.h"
 #include "worldgen_translation.h"
 
-class TerrainView {
+class RenderItems {
 public:
     // Mark out again when the viewpoint has moved this far since the last
     // plan (a placeholder).
@@ -82,7 +82,10 @@ public:
 
     // Render items from `firstItem` up (the chunk world's are below it).
     // `rules`: the Surveyor's (tests: a smaller 3D sphere).
-    TerrainView(const std::string& seed, const BlockRegistry& registry, std::uint32_t firstItem, SurveyorRules rules = {});
+    // Beside the Surveyor it shows (proposals/surveyor-overhaul.md stage 3a:
+    // the frame and GPU side, owned by the app next to the Surveyor, not by
+    // it); the Surveyor outlives it.
+    RenderItems(Surveyor& surveyor, const BlockRegistry& registry, std::uint32_t firstItem);
 
     // A mesh to upload: a node's slab, or an empty mesh retiring an item.
     struct Upload {
@@ -274,7 +277,7 @@ public:
         Iterator end() const { return Iterator(p_.data() + p_.size()); }
 
     private:
-        friend class TerrainView;
+        friend class RenderItems;
         std::array<const SubCube*, sub_cubes::kOctants> p_{};
     };
     SubCubeSet subCubes(TerrainNodeId id) const {
@@ -427,8 +430,8 @@ private:
     const BlockRegistry& registry_;
     StateTable& states_;
     WorldgenTranslation translation_;
-    Terrain terrain_;
-    Surveyor surveyor_;
+    Surveyor& surveyor_;
+    Terrain& terrain_;  // the Surveyor's trees (until stage 3c, written from here too)
     std::uint32_t nextItem_;
     // Retired item ids, oldest first, each with the update it was retired
     // in: reused only kItemReuseUpdates later, past the seen samples' lag

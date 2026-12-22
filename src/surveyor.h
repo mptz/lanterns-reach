@@ -13,7 +13,7 @@
 //     z = 0 gets coarser 2D than its true distance asks (accepted).
 //   - Column roots: those nearer than the view radius (2¹⁷): at most 3×3,
 //     none at all from more than 2¹⁷ up. Column nodes beyond the radius
-//     are not drawn (TerrainView), so the far edge is round.
+//     are not drawn (RenderItems), so the far edge is round.
 //   - The quadtree, 2D everywhere: a column node splits while its spacing
 //     (its size / 64) is more than the spacing allowed at its nearest
 //     point, but never finer than the 2D's cap. Within the rungs
@@ -56,6 +56,7 @@
 #include <cstdint>
 #include <limits>
 #include <numbers>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -153,7 +154,15 @@ struct PlanStats {
 
 class Surveyor {
 public:
-    Surveyor(Terrain& terrain, SurveyorRules rules = {}) : t_(terrain), rules_(rules) {}
+    // The Surveyor owns the trees (proposals/surveyor-overhaul.md stage 3a):
+    // `seed` is the world seed's string, for the terrain's key provider.
+    explicit Surveyor(const std::string& seed, SurveyorRules rules = {}) : t_(seed), rules_(rules) {}
+    Surveyor(const Surveyor&) = delete;
+    Surveyor& operator=(const Surveyor&) = delete;
+    // The trees. Writable for RenderItems and the tests until stage 3c and
+    // 3d route their changes through the Surveyor's inputs.
+    Terrain& trees() { return t_; }
+    const Terrain& trees() const { return t_; }
     const SurveyorRules& rules() const { return rules_; }
     void setRules(const SurveyorRules& r) { rules_ = r; }  // applied at the next plan
 
@@ -225,7 +234,9 @@ private:
     mutable std::array<std::vector<HeightSlot>, kHeightLevels> heightSamples_;
     mutable int heightLookups_ = 0, heightHits_ = 0;
 
-    Terrain& t_;
+    // Mutable: a height estimate runs the Cartographer (its key cache) from
+    // const planning queries, as through the reference it was before.
+    mutable Terrain t_;
     bool refinementLeft_ = false;
     SurveyorRules rules_;
     WorldPos viewpoint_;
