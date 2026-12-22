@@ -158,6 +158,15 @@ bool unbalanced(const Terrain& t, const TerrainNode& leaf) {
 
 // A land column: in the root at the origin, else the nearest root out that
 // has land (the roots made, if they aren't).
+// The trees written direct, for tests that set up a shape on purpose (the
+// Surveyor's trees are private: stage 4d). Its users are marked
+// "tree-level setup".
+}  // namespace
+struct SurveyorTestAccess {
+    static Terrain& trees(Surveyor& s) { return s.t_; }
+};
+namespace {
+
 // A made column root's samples, as the tree hands them to its visitor (it
 // keeps none; v0.2.16, owner, 2026-12-11).
 struct RootSamples {
@@ -168,7 +177,7 @@ struct RootSamples {
 // `samples`: each root this made, its samples (for the tests that read a
 // root's fields).
 WorldPos landViewpoint(Surveyor& s, std::map<TerrainNodeId, RootSamples>* samples = nullptr) {
-    Terrain& t = s.trees();  // tree-level setup: the roots added direct
+    Terrain& t = SurveyorTestAccess::trees(s);  // tree-level setup
     std::map<TerrainNodeId, RootSamples> made;
     s.setVisitor([&](TerrainNodeId id, const cartographer::NodeData& d) {
         if (d.box().kind == NodeKind::Column && d.box().log2Size == cartographer::kRootLog2 && d.top())
@@ -306,7 +315,7 @@ void checkOctree(const Terrain& t, int* madeOut = nullptr, bool walked = false) 
 
 void testTree() {
     Surveyor tSurveyor("tree test");
-    Terrain& t = tSurveyor.trees();
+    Terrain& t = SurveyorTestAccess::trees(tSurveyor);  // tree-level setup
     const TerrainNodeId r = t.addColumnRoot(0, 0);
     CHECK(t.addColumnRoot(0, 0) == r && t.roots().size() == 1 && !t.node(r).classified());  // added once, a box
     CHECK(fires([&] { (void)t.addColumnRoot(5, 0); }));                                   // off the grid
@@ -373,7 +382,7 @@ void testIndexes() {
     std::size_t most3D = 0, most2D = 0;
     for (int run = 0; run < 4; ++run) {
         Surveyor tSurveyor("index test");
-        Terrain& t = tSurveyor.trees();
+        Terrain& t = SurveyorTestAccess::trees(tSurveyor);  // tree-level setup
         const TerrainNodeId col = t.addColumnRoot(0, 0);
         const TerrainNodeId cube = t.addCubeRoot({NodeKind::Cube, {0, 0, 1 << 13}, 10});
         auto nodesOf = [&](TerrainNodeId root) {
@@ -427,7 +436,7 @@ void testIndexes() {
 // Cartographer result that breaks them; discard's is private.)
 void testFatalChecks() {
     Surveyor tSurveyor("fatal test");
-    Terrain& t = tSurveyor.trees();
+    Terrain& t = SurveyorTestAccess::trees(tSurveyor);  // tree-level setup
     const TerrainNodeId col = t.addColumnRoot(0, 0);
     (void)tSurveyor.build();
     const TerrainNodeId cr = t.addCubeRoot({NodeKind::Cube, {0, 0, 1 << 13}, 10});
@@ -487,7 +496,7 @@ void testQuadtree() {
     flat.threeD = false;
     {
         Surveyor s("far field test");
-        Terrain& t = s.trees();
+        const Terrain& t = s.trees();
         WorldPos vp = landViewpoint(s);
         s.setRules(flat);
         s.setViewpoint(vp);
@@ -511,7 +520,7 @@ void testQuadtree() {
     // At a root corner: the roots meeting there.
     {
         Surveyor s("far field test");
-        Terrain& t = s.trees();
+        const Terrain& t = s.trees();
         s.setRules(flat);
         s.setViewpoint({0.5, 0.5, 0.0});
         (void)planAndBuild(s);
@@ -522,7 +531,7 @@ void testQuadtree() {
     // levelK 128), so no column node is under 512 units.
     {
         Surveyor s("far field test");
-        Terrain& t = s.trees();
+        const Terrain& t = s.trees();
         const WorldPos vp = landViewpoint(s);
 
         s.setViewpoint(vp);
@@ -535,7 +544,7 @@ void testQuadtree() {
     // More than 2¹⁷ up: nothing in view, no roots.
     {
         Surveyor s("far field test");
-        Terrain& t = s.trees();
+        const Terrain& t = s.trees();
 
         s.setViewpoint({1000.0, 1000.0, static_cast<double>(kRoot) + 1.0});
         (void)planAndBuild(s);
@@ -1128,7 +1137,7 @@ void testOctree() {
     SurveyorRules rules;
     rules.rungRadius = 96.0;  // a small sphere: the test's cost
     Surveyor s("3d test");
-    Terrain& t = s.trees();
+    Terrain& t = SurveyorTestAccess::trees(s);  // tree-level setup
     const WorldPos vp = groundViewpoint("3d test");
     s.setRules(rules);
     s.setViewpoint(vp);
@@ -1152,7 +1161,7 @@ void testOctree() {
     // are in air).
     {
         Surveyor hs("3d test");
-        Terrain& high = hs.trees();
+        const Terrain& high = hs.trees();
         hs.setRules(rules);
         hs.setViewpoint({vp.x, vp.y, vp.z + 2000.0});
         BuildStats hb;
@@ -1421,7 +1430,7 @@ void testView() {
     CHECK(requests > 0 && merges > 0 && retired > 0);
     // The same shape as marked out fresh there; the octree as it should be.
     Surveyor fs(seed);
-    Terrain& fresh = fs.trees();
+    const Terrain& fresh = fs.trees();
     fs.setRules(rules);
     fs.setViewpoint(vp);
     (void)fs.plan();
@@ -1710,7 +1719,7 @@ void testRequestCap() {
 // a placeholder tolerance; and its cost.
 void testProbes() {
     Surveyor tSurveyor("probe test");
-    Terrain& t = tSurveyor.trees();
+    Terrain& t = SurveyorTestAccess::trees(tSurveyor);  // tree-level setup
     std::optional<cartographer::ColumnTop> top;
     cartographer::NodeBox topBox;
     tSurveyor.setVisitor([&](TerrainNodeId, const cartographer::NodeData& d) {
@@ -1774,7 +1783,7 @@ void testRungs() {
     SurveyorRules rules;
     rules.hysteresis = 0.0;  // a re-plan is compared with a fresh plan's shape (testHysteresis has its own)
     Surveyor s("rung test");
-    Terrain& t = s.trees();
+    const Terrain& t = s.trees();
     const WorldPos vp = groundViewpoint("rung test");
     s.setRules(rules);
     s.setViewpoint(vp);
@@ -1829,7 +1838,7 @@ void testRungs() {
     s.setViewpoint(vp);
     (void)s.plan();
     Surveyor fs("rung test");
-    Terrain& fresh = fs.trees();
+    const Terrain& fresh = fs.trees();
     fs.setRules(other);
     fs.setViewpoint(vp);
     (void)fs.plan();
@@ -1923,7 +1932,7 @@ void testCoarseBricks() {
     CHECK(meshesRight && meshes > 0);
     // Materials, on Bricks made directly.
     Surveyor ds("coarse test");
-    Terrain& direct = ds.trees();
+    const Terrain& direct = ds.trees();
     ds.setVisitor([&](TerrainNodeId, const cartographer::NodeData& d) {
         const auto* br = d.brick();
         if (!br || d.box().log2Size <= cartographer::kChunkLog2) return;
@@ -2350,7 +2359,7 @@ void testSeaDive() {
     }
     // A shape set up direct, on the Surveyor's trees (tree-level setup,
     // until stage 4 makes it a tree unit test).
-    Terrain& shape = viewSurveyor.trees();
+    Terrain& shape = SurveyorTestAccess::trees(viewSurveyor);  // tree-level setup
     for (TerrainNodeId id : bigBoxLeaves) {
         auto& made = const_cast<TerrainNode&>(t.node(id));
         TerrainNodeTestAccess::unprove(made);
@@ -2384,7 +2393,7 @@ void testMeshExtent() {
                                Place{"01MA3SPVADRW97K0HZCS1SY0W7", WorldPos{544429215.4, -842456055.9, 5.0}}}) {  // open sea (testSeaDive's)
         const char* seed = place.seed;
         Surveyor s(seed);
-        Terrain& t = s.trees();
+        const Terrain& t = s.trees();
         std::vector<std::unique_ptr<Brick<cartographer::WorldgenMaterial>>> bricks;
         s.setVisitor([&](TerrainNodeId, const cartographer::NodeData& d) {
             if (d.box().kind == NodeKind::Cube && d.box().log2Size > cartographer::kChunkLog2 && d.brick() &&
@@ -2481,7 +2490,7 @@ void testUnderground() {
     const WorldPos ground = groundViewpoint("cave test");
     // The drawable cube leaves planned beyond the handover from `at` (not the
     // eager ones): planned by distance there too, as everywhere.
-    auto leavesBeyond = [&](Terrain& t, const WorldPos& at) {
+    auto leavesBeyond = [&](const Terrain& t, const WorldPos& at) {
         int count = 0;
         std::vector<TerrainNodeId> stack(t.cubeRoots().begin(), t.cubeRoots().end());
         while (!stack.empty()) {
@@ -2499,7 +2508,7 @@ void testUnderground() {
     };
     {
         Surveyor s("cave test");
-        Terrain& t = s.trees();
+        const Terrain& t = s.trees();
         s.setRules(rules);
         s.setViewpoint(ground);
         BuildStats b;
@@ -2515,7 +2524,7 @@ void testUnderground() {
         // 3,000 below the ground (the surface beyond the handover, even under
         // the steep ground beside it).
         Surveyor s("cave test");
-        Terrain& t = s.trees();
+        const Terrain& t = s.trees();
         s.setRules(rules);
         const WorldPos deep{ground.x, ground.y, ground.z - 3000.0};
         s.setViewpoint(deep);
@@ -2571,7 +2580,7 @@ void testSolidChunks() {
     // seen to stop at solid chunks: the leaves of a block around it, wanted
     // as the sweep's walks would and made (certain siblings with them).
     Surveyor s("lantern");
-    Terrain& t = s.trees();
+    const Terrain& t = s.trees();
     const WorldPos deep{63598.0, 69632.0, s.heightAt(63598.0, 69632.0) - 478.0};
     s.setRules(rules);
     std::map<std::tuple<std::int64_t, std::int64_t, std::int64_t, int>, bool> bricks;  // made boxes: whether with a Brick
@@ -3586,7 +3595,7 @@ void testStatesOctantNodes() {
     const auto made = drawnCubeNode(rig, vp, cartographer::kChunkLog2 + 1, 260.0);
     CHECK(made.has_value());
     if (!made) return;
-    Terrain& t = rig.surveyor.trees();  // tree-level setup, until stage 4
+    Terrain& t = SurveyorTestAccess::trees(rig.surveyor);  // tree-level setup
     const TerrainNodeId id = *made;
     const NodeBox box = t.node(id).box;
     const std::size_t live = t.liveNodes();
@@ -3791,7 +3800,7 @@ void testStatesPointQuery() {
     Rig rig("states test", stateRules());
     const WorldPos vp = groundViewpoint("states test");
     rig.settle(vp);
-    Terrain& t = rig.surveyor.trees();  // tree-level setup, until stage 4
+    const Terrain& t = rig.surveyor.trees();  // tree-level setup, until stage 4
     const auto ix = static_cast<std::int64_t>(vp.x), iy = static_cast<std::int64_t>(vp.y);
     const PlannedAt outside = t.plannedAt(ix + 100000, iy, 0);
     CHECK(outside.answer == PlannedAnswer::NotPlanned && t.drawnAt(ix + 100000, iy, 0) == kNoTerrainNode);
@@ -4508,7 +4517,7 @@ void testSweepWalk() {
         CHECK(viewSurveyor.want(x, y, z, Why::Sample3D, 0.0) && tr.requestCount() == 1);
         // The plan splits it (a rung nearer): the node an inner one (Full), each
         // child's detail its size's.
-        Terrain& shape = viewSurveyor.trees();  // tree-level setup, until stage 4
+        Terrain& shape = SurveyorTestAccess::trees(viewSurveyor);  // tree-level setup
         const ChildIds& set = shape.addChildren(before.node);
         shape.want(before.node, Detail::Full);
         for (TerrainNodeId c : set) {
@@ -4797,7 +4806,7 @@ void timeFarField() {
         WorldPos at;
     };
     Surveyor probeSurveyor("lantern");
-    Terrain& probe = probeSurveyor.trees();
+    const Terrain& probe = probeSurveyor.trees();
     std::map<TerrainNodeId, RootSamples> rootSamples;
     const WorldPos land = landViewpoint(probeSurveyor, &rootSamples);
     // A coast: a root sample on land next to one at sea.
@@ -4819,7 +4828,7 @@ void timeFarField() {
     const Spot spots[] = {{"land, inside a root", land}, {"a coast", coast}, {"a root corner", {0.5, 0.5, 2.0}}};
     for (const Spot& sp : spots) {
         Surveyor s("lantern");
-        Terrain& t = s.trees();
+        const Terrain& t = s.trees();
         s.setRules(rules);
         s.setViewpoint(sp.at);
         BuildStats b;
@@ -5130,7 +5139,7 @@ void assessOnDemand() {
     SurveyorRules rules;
     rules.threeD = false;
     Surveyor sv(kFarFieldSeed);
-    Terrain& t = sv.trees();
+    const Terrain& t = sv.trees();
     std::map<TerrainNodeId, cartographer::ColumnTop> tops;
     sv.setVisitor([&](TerrainNodeId id, const cartographer::NodeData& d) {
         if (d.top() && d.box().log2Size < cartographer::kRootLog2 && d.top()->top.spacing() > rules.blockSpacingMax)
@@ -5576,7 +5585,7 @@ void time3D() {
                           {"mountains.json's camera", kMountainsSeed, kMountainsCamera}};
     for (const Spot& sp : spots) {
         Surveyor s(sp.seed);
-        Terrain& t = s.trees();
+        const Terrain& t = s.trees();
 
         s.setViewpoint(sp.at);
         const PlanStats st = s.plan();
@@ -5640,7 +5649,7 @@ void diag3D() {
     for (const auto& [seed, vp] : {std::pair<const char*, WorldPos>{kFarFieldSeed, kFarFieldCamera},
                                    std::pair<const char*, WorldPos>{kGround3dSeed, kGround3dCamera}}) {
         Surveyor s(seed);
-        Terrain& t = s.trees();
+        const Terrain& t = s.trees();
         struct Chunk3 {
             NodeBox box;
             int below = 0;

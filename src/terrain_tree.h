@@ -8,40 +8,22 @@
 //   - Structure is the Surveyor's (surveyor.h): it adds roots and children
 //     as boxes only (unmade) and merges nodes away, from the viewpoint and
 //     this metadata alone, with no noise.
-//   - Building is the tree's (build): it makes what is marked out, coarse to
-//     fine, within a time budget, nearest first. Every Cartographer
-//     request is here.
-//       - 2D: every column node marked out, a node's unmade children
-//         together by one request once it is made.
-//       - 3D: the drawable leaves of any rung (chunks, and the coarse
-//         rungs' leaves; v0.2.14) that are eager or requested
-//         (Terrain::request) or a swap's, eager first, then nearest; one request at a time, no separate
-//         share for coarse ones. A wanted leaf's
-//         unmade ancestors are made first, each sibling set's request
-//         masked to the children leading to wanted leaves. The rest of the
-//         octree stays boxes.
+//   - The trees are the Surveyor's, private to it (proposals/surveyor-
+//     overhaul.md stage 4): their operations are tree transitions, each
+//     leaving every invariant and secondary index right when it returns;
+//     building, the goal actors and the wants' policy are the Surveyor's
+//     builder's (terrain_build.h), generation its source's
+//     (terrain_source.h). The trees keep the state those read and write:
+//     the in-flight marks (opaque handles), the want slots, the install
+//     transition.
 //   - A node is metadata only (box, kind, certainty, surface bounds, links).
-//     Its data is handed to a visitor and dropped (a draw node keeps its
+//     Its data goes to the output side and is dropped (a draw node keeps its
 //     occupancy, for the sweep), a root's too (v0.2.16;
 //     owner, 2026-12-11: nothing read a root's kept fields since each
-//     request samples its own, v0.2.15 step f). No request needs another
-//     node's data.
+//     request samples its own, v0.2.15 step f).
 //   - Nodes live in a slab, each holding its children's ids (overhaul stage
 //     2c: no sibling-set object). A node is never evicted while it has
 //     children: merging evicts the deepest first.
-//
-//   - Each request is a goal actor (versions.md v0.2.21; engine/goal-source),
-//     the tree GoalSource's client: registered by the build with the goal
-//     actor making its parent as its dependency, so a chain toward a leaf
-//     runs coarse to fine by its dependencies; meshed in its turn (the pure
-//     half, terrain_node_mesh.h); installed from the in-flight list at the
-//     start of the next update, its target checked by generation, or
-//     dropped. One chain at a time: a target is chosen only when nothing is
-//     runnable.
-//
-// Stand-ins (versions.md, Stand-ins in v0.2): goal actors run inline on the
-// frame thread within a budget until the Dispenser (v0.2.23); the tree
-// derives the keys the Cartographer asks for, as the server would.
 
 #include <array>
 #include <chrono>
@@ -59,11 +41,9 @@
 #include <vector>
 
 #include "chunk_walk.h"
-#include "cartographer/cartographer.h"
+#include "cartographer/grid.h"
 #include "coords.h"
 #include "fatal.h"
-#include "goal_source.h"
-#include "node_meshes.h"
 #include "occupancy.h"
 #include "slab.h"
 

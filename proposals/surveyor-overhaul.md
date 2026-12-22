@@ -915,6 +915,19 @@ measurements recorded, so the overhaul can pause between any two.
 - **Checked:** baselines, the walk and `jump.json` identical to 3f's on
   the HD 620; Release and Debug ctest 37/37.
 
+### Stage 4d, built (2026-12-21): the trees private
+
+- `Surveyor::trees()` is const: nothing outside the Surveyor writes the
+  trees. Tests that set up a shape on purpose (12 sites, marked
+  "tree-level setup") use `SurveyorTestAccess`, a test-only friend.
+- The trees' header includes only the Cartographer's data types
+  (`cartographer/grid.h`: boxes, content, surfaces, node data), not the
+  Cartographer, GoalSource or the view; its description rewritten for
+  what the trees are now.
+- Not yet: the split into a terrain tree and an octree (below).
+- **Checked:** baselines, the walk and `jump.json` identical to 3f's on
+  the HD 620; Release and Debug ctest 37/37.
+
 Stages 1 and 2 fix what was seen and put the invariants into the trees'
 API before anything moves, so the later stages move code that already
 can't break them. Stages 3 to 5 are the restructuring; each is a refactor

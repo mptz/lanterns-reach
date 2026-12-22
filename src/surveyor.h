@@ -106,10 +106,10 @@ public:
     }
     Surveyor(const Surveyor&) = delete;
     Surveyor& operator=(const Surveyor&) = delete;
-    // The trees. Writable only for what stage 4 takes away: RenderItems'
-    // callback registration, and tests that set up a tree shape direct
-    // (marked "tree-level setup"); every other change is an input below.
-    Terrain& trees() { return t_; }
+    friend struct SurveyorTestAccess;  // tests' tree-level setup (tests/test_support.h)
+    // The trees, read only (stage 4d: they are the Surveyor's; every change
+    // is an input below). Tests that set up a tree shape direct use
+    // SurveyorTestAccess (tests/).
     const Terrain& trees() const { return t_; }
 
     // The step (stage 3b; RenderItems::update until then): what no signal
