@@ -165,8 +165,22 @@ class Terrain;
 //     neighbours' and the 2D's too, so an operation also notes the regions
 //     it changed, re-evaluated when the outermost operation returns. The
 //     viewer's part (within reach, nothing drawn over it) is the reader's.
-enum class TreeIndex : std::uint8_t { Make3D, Replace3D, Make2D, OwesProbe };
-inline constexpr std::size_t kTreeIndexes = 4;
+//   Wanted (stage 3c): a node holding a want from a signal or the sweep
+//     (whatever its detail: a want on a node retired since is dropped when
+//     the wants are next resolved).
+enum class TreeIndex : std::uint8_t { Make3D, Replace3D, Make2D, OwesProbe, Wanted };
+inline constexpr std::size_t kTreeIndexes = 5;
+
+enum class Why : std::uint8_t;
+// A want (Terrain::request): why, when a signal last named it, the point it
+// was asked for (the plan may split or merge the node that held it, so it
+// is resolved again to the node the plan has there), when first asked.
+struct TerrainWant {
+    Why why;
+    double seen;  // seconds
+    std::array<std::int64_t, 3> point{};
+    std::chrono::steady_clock::time_point first = std::chrono::steady_clock::now();
+};
 
 struct TerrainNode {
     cartographer::NodeBox box;
@@ -271,7 +285,9 @@ private:
     ChildIds kids_;
     // Its place in each secondary index (kNotIndexed: not in it).
     static constexpr std::uint32_t kNotIndexed = std::numeric_limits<std::uint32_t>::max();
-    std::array<std::uint32_t, kTreeIndexes> indexPos_{kNotIndexed, kNotIndexed, kNotIndexed, kNotIndexed};
+    std::array<std::uint32_t, kTreeIndexes> indexPos_{kNotIndexed, kNotIndexed, kNotIndexed, kNotIndexed, kNotIndexed};
+    // Its want, if a signal or the sweep wants it made (stage 3c: on the node).
+    std::optional<TerrainWant> want_;
     bool split_ = false;
     bool octants_ = false;
     std::uint32_t splitGen_ = 0;
@@ -599,7 +615,7 @@ public:
     std::vector<std::string> validate() const;
     // Drops what no signal has named for kRequestExpiry (owner, 2026-12-04).
     void expireRequests(double now);
-    std::size_t requestCount() const { return requests_.size(); }
+    std::size_t requestCount() const { return indexes_[static_cast<std::size_t>(TreeIndex::Wanted)].size() + orphanWants_.size(); }
     static constexpr double kRequestExpiry = 3.0;      // seconds (a placeholder)
     static constexpr std::size_t kMaxMadeWaits = 4096;  // left undrained (tests), the oldest stay
     static constexpr std::size_t kMaxRequests = 256;    // a placeholder
@@ -845,13 +861,14 @@ private:
     // A want, by the node the plan had at its point when asked (the key) and
     // the point itself: the plan may split or merge that node, so the build
     // asks again which node holds the point (resolveRequests).
-    struct MakeRequest {
-        Why why;
-        double seen;  // when a signal last named it (seconds)
-        std::array<std::int64_t, 3> point{};
-        std::chrono::steady_clock::time_point first = std::chrono::steady_clock::now();  // when first asked
-    };
-    std::map<Key, MakeRequest> requests_;
+    // Wants whose node was freed or reset (a merge, a split), by its box,
+    // until the next resolution places them (resolveRequests); a want for a
+    // box is on the plan's node with that box or here, never both.
+    std::map<Key, TerrainWant> orphanWants_;
+    // The want for a node (adopting an orphan of its box), or none.
+    TerrainWant* wantFor(TerrainNodeId id);
+    void setWant(TerrainNodeId id, std::optional<TerrainWant> w);
+    void orphanWant(TerrainNodeId id);  // before a node is freed or reset
     std::vector<std::uint64_t> madeWaits_;  // takeMadeWaits
     std::optional<double> fixedRequestMs_;   // setFixedRequestMs
     bool requestsStale_ = false;  // the plan's shape changed since they were resolved

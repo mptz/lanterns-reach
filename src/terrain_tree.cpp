@@ -186,12 +186,14 @@ void Terrain::certify(TerrainNodeId id) {
 
 
 bool Terrain::inIndex(TreeIndex k, const TerrainNode& n) const {
+    if (k == TreeIndex::Wanted) return n.live && n.want_.has_value();
     if (!n.live || n.detail() == Detail::None) return false;
     switch (k) {
         case TreeIndex::Make3D: return n.box.kind == NodeKind::Cube && n.atDrawSize() && !n.uniform() && !(n.classified() && n.meshed());
         case TreeIndex::Replace3D:
             return n.box.kind == NodeKind::Cube && !n.isLeaf() && n.atRungSize() && n.classified() && !n.meshed() && !n.uniform();
         case TreeIndex::Make2D: return n.box.kind == NodeKind::Column && !n.isRoot() && !n.classified();
+        case TreeIndex::Wanted: return false;  // above
         case TreeIndex::OwesProbe:
             return n.box.kind == NodeKind::Cube && n.atDrawSize() && !n.classified() && !n.eager() &&
                    stratumOf(n.box) == Stratum::Underground && exposed(n.box);
@@ -263,6 +265,31 @@ std::vector<TerrainNodeId> Terrain::leavesAround(TerrainNodeId id) const {
         if (l != id) out.push_back(l);
     });
     return out;
+}
+
+TerrainWant* Terrain::wantFor(TerrainNodeId id) {
+    TerrainNode& n = nodes_[id];
+    if (!n.want_) {
+        const auto it = orphanWants_.find(key(n.box));
+        if (it == orphanWants_.end()) return nullptr;
+        n.want_ = it->second;
+        orphanWants_.erase(it);
+        touch(id);
+    }
+    return &*n.want_;
+}
+
+void Terrain::setWant(TerrainNodeId id, std::optional<TerrainWant> w) {
+    nodes_[id].want_ = std::move(w);
+    touch(id);
+}
+
+void Terrain::orphanWant(TerrainNodeId id) {
+    TerrainNode& n = nodes_[id];
+    if (!n.want_) return;
+    orphanWants_.emplace(key(n.box), *n.want_);
+    n.want_.reset();
+    touch(id);
 }
 
 void Terrain::settle() {
@@ -380,6 +407,7 @@ void Terrain::resetOctantNode(TerrainNodeId id) {
     const TerrainNodeId parent = n.parent;
     const bool seen = n.seen;
     const std::uint32_t generation = n.generation + 1;  // its data gone: references to it are stale
+    orphanWant(id);
     unindex(id);
     n = TerrainNode{};
     n.generation = generation;
@@ -407,6 +435,7 @@ void Terrain::freeNode(TerrainNodeId id) {
     FATAL_UNLESS(nodes_[id].live && nodes_[id].isLeaf(), "evicting a node that has children");
     if (evicted_) evicted_(id);
     freeOctants(id);
+    orphanWant(id);
     nodes_[id].inFlight = {};  // unlinked: its goal actor's result is dropped at install
     nodes_[id].live = false;
     touch(id);
@@ -893,19 +922,29 @@ std::optional<WalkEnd> Terrain::firstAlong(const WorldPos& from, const glm::dvec
 
 void Terrain::resolveRequests() {
     requestsStale_ = false;
-    std::map<Key, MakeRequest> next;
-    for (const auto& [k, r] : requests_) {
+    // Every want, by the box of the node that held it, in that order (as the
+    // table was), placed on the node the plan now has at its point.
+    std::map<Key, TerrainWant> all = std::move(orphanWants_);
+    orphanWants_.clear();
+    const std::vector<TerrainNodeId> holders = indexed(TreeIndex::Wanted);
+    for (TerrainNodeId id : holders) {
+        all.emplace(key(nodes_[id].box), *nodes_[id].want_);
+        setWant(id, std::nullopt);
+    }
+    for (const auto& [k, r] : all) {
         const PlannedAt p = plannedAt(r.point[0], r.point[1], r.point[2]);
         if (p.answer != PlannedAnswer::Pending) continue;  // made since, or the plan no longer wants it
-        auto [it, fresh] = next.try_emplace(key(p.box), r);
-        if (fresh) continue;
+        TerrainNode& n = nodes_[p.node];
+        if (!n.want_) {
+            setWant(p.node, r);
+            continue;
+        }
         // Two wants for the node the plan now has: the stronger reason, the later renewal.
-        MakeRequest& m = it->second;
+        TerrainWant& m = *n.want_;
         if (m.why == Why::Sweep && r.why != Why::Sweep) m.why = r.why;
         m.seen = std::max(m.seen, r.seen);
         m.first = std::min(m.first, r.first);
     }
-    requests_ = std::move(next);
 }
 
 std::optional<WalkEnd> Terrain::firstVisibleAlong(const WorldPos& from, const glm::dvec3& dir, double reach) const {
@@ -969,26 +1008,29 @@ std::optional<WalkEnd> Terrain::firstVisibleAlong(const WorldPos& from, const gl
 bool Terrain::request(std::int64_t x, std::int64_t y, std::int64_t z, Why why, double now) {
     const PlannedAt p = plannedAt(x, y, z);
     if (p.answer != PlannedAnswer::Pending) return false;
-    const Key k = key(p.box);
-    if (auto it = requests_.find(k); it != requests_.end()) {
-        it->second.seen = now;
-        if (it->second.why == Why::Sweep && why != Why::Sweep) it->second.why = why;  // a signal wants it too: its priority
+    if (TerrainWant* w = wantFor(p.node)) {
+        w->seen = now;
+        if (w->why == Why::Sweep && why != Why::Sweep) w->why = why;  // a signal wants it too: its priority
         return true;
     }
-    if (requests_.size() >= kMaxRequests) return false;
+    if (requestCount() >= kMaxRequests) return false;
     if (why == Why::Sweep) {
         std::size_t sweeping = 0;
-        for (const auto& [k2, r] : requests_) sweeping += r.why == Why::Sweep ? 1 : 0;
+        for (TerrainNodeId id : indexed(TreeIndex::Wanted)) sweeping += nodes_[id].want_->why == Why::Sweep ? 1 : 0;
+        for (const auto& [k2, r] : orphanWants_) sweeping += r.why == Why::Sweep ? 1 : 0;
         if (sweeping >= kMaxSweepRequests) return false;
     }
-    requests_.emplace(k, MakeRequest{why, now, {x, y, z}});
+    setWant(p.node, TerrainWant{why, now, {x, y, z}});
     idle_ = false;  // something to make
     return true;
 }
 
 void Terrain::expireRequests(double now) {
-    for (auto it = requests_.begin(); it != requests_.end();)
-        it = now - it->second.seen > kRequestExpiry ? requests_.erase(it) : std::next(it);
+    const std::vector<TerrainNodeId> holders = indexed(TreeIndex::Wanted);
+    for (TerrainNodeId id : holders)
+        if (now - nodes_[id].want_->seen > kRequestExpiry) setWant(id, std::nullopt);
+    for (auto it = orphanWants_.begin(); it != orphanWants_.end();)
+        it = now - it->second.seen > kRequestExpiry ? orphanWants_.erase(it) : std::next(it);
 }
 
 bool Terrain::splitAlive(const TerrainRequest& g) const {
@@ -1232,29 +1274,33 @@ void Terrain::install(TerrainNodeId c, NodeData& d, NodeMeshes&& m, std::shared_
     meshAsWaterBox(c);
     // Found certain: nothing under it is made, so no want under it can be
     // served (plannedAt reads it now). Dropped, not left to expire.
-    if (n.certain())
-        for (auto it = requests_.begin(); it != requests_.end();) {
+    if (n.certain()) {
+        auto under = [&](const NodeBox& b) { return b.log2Size < n.box.log2Size && cubeContains(n.box, b); };
+        const std::vector<TerrainNodeId> holders = indexed(TreeIndex::Wanted);
+        for (TerrainNodeId id : holders)
+            if (under(nodes_[id].box)) setWant(id, std::nullopt);
+        for (auto it = orphanWants_.begin(); it != orphanWants_.end();) {
             const auto& [x, y, z, log2] = it->first;
-            const bool under = log2 < n.box.log2Size && cubeContains(n.box, NodeBox{NodeKind::Cube, {x, y, z}, log2});
-            it = under ? requests_.erase(it) : std::next(it);
+            it = under(NodeBox{NodeKind::Cube, {x, y, z}, log2}) ? orphanWants_.erase(it) : std::next(it);
         }
+    }
     ++stats.nodesMade;
-    if (remesh) requests_.erase(key(n.box));
+    if (remesh && wantFor(c)) setWant(c, std::nullopt);
     if (remesh) n.unseen = false;  // meshed again for a replacement or a merge: wanted drawn
     if (n.box.log2Size == kChunkLog2 && d.brick()) ++stats.chunksMade;
     if (n.atDrawSize() && !remesh) {
         // What wanted it (the claim check: every leaf made has a reason).
-        const auto w = requests_.find(key(n.box));
-        const Why why = n.eager() ? Why::Eager : w != requests_.end() ? w->second.why : swapping_.count(key(n.box)) ? Why::Swap : Why::Untagged;
+        const TerrainWant* w = wantFor(c);
+        const Why why = n.eager() ? Why::Eager : w ? w->why : swapping_.count(key(n.box)) ? Why::Swap : Why::Untagged;
         swapping_.erase(key(n.box));
         n.unseen = why == Why::Sweep;
         ++madeBy_[static_cast<std::size_t>(why)];
         if (!madeEver_.insert(key(n.box)).second) ++remade_;
-        if (w != requests_.end()) {
+        if (w) {
             if (madeWaits_.size() < kMaxMadeWaits)
                 madeWaits_.push_back(static_cast<std::uint64_t>(
-                    std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - w->second.first).count()));
-            requests_.erase(w);
+                    std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - w->first).count()));
+            setWant(c, std::nullopt);
         }
     }
     deliver(c, d, std::move(m));
@@ -1359,7 +1405,7 @@ bool Terrain::plan3D(BuildStats& stats) {
         // others get probes).
         if (!reachable(id, heldAbove)) continue;
         const TerrainNode& n = nodes_[id];
-        const bool requested = requests_.count(key(n.box)) != 0;
+        const bool requested = wantFor(id) != nullptr;
         const bool swap = heldAbove && !n.eager() && !requested && seenChild(id);
         if (n.eager() || requested || swap) {
             if (swap) swapping_.insert(key(n.box));
@@ -1371,8 +1417,8 @@ bool Terrain::plan3D(BuildStats& stats) {
     // nothing else left to make.
     auto sweepOnly = [&](TerrainNodeId id) {
         if (nodes_[id].eager()) return false;
-        const auto it = requests_.find(key(nodes_[id].box));
-        return it != requests_.end() && it->second.why == Why::Sweep && !swapping_.count(key(nodes_[id].box));
+        const TerrainWant* w = wantFor(id);
+        return w && w->why == Why::Sweep && !swapping_.count(key(nodes_[id].box));
     };
     bool anyOther = false;
     for (TerrainNodeId id : wanted) anyOther = anyOther || !sweepOnly(id);
@@ -1411,7 +1457,7 @@ bool Terrain::plan3D(BuildStats& stats) {
             touch(id);
             dirty3D(id);
             if (reinstall_ && reinstall_(id)) {
-                requests_.erase(key(nodes_[id].box));
+                if (wantFor(id)) setWant(id, std::nullopt);
                 ++stats.reinstalled;
                 any = true;
                 continue;

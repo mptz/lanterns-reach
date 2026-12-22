@@ -803,6 +803,16 @@ measurements recorded, so the overhaul can pause between any two.
   2e's on the HD 620 (the sweep's counts too); Release and Debug ctest
   37/37.
 
+- **Wants on the nodes** (2026-12-21): the wants table (`requests_`, by
+  box) is gone; a want (`TerrainWant`: why, last renewed, the point asked
+  for, first asked) is on the node the plan has at its point, listed by
+  the Wanted index. A want whose node is freed or reset waits, by that
+  node's box, until the next resolution places it at its point
+  (`orphanWants_`; a want for a box is on its node or there, never both),
+  as the table kept it. Every terrain baseline, the walk and `jump.json`
+  give identical digests (the walk and the jump against the previous
+  commit, built again).
+
 Stages 1 and 2 fix what was seen and put the invariants into the trees'
 API before anything moves, so the later stages move code that already
 can't break them. Stages 3 to 5 are the restructuring; each is a refactor
