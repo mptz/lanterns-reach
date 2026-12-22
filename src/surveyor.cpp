@@ -61,64 +61,6 @@ double Surveyor::groundAt(std::int64_t x, std::int64_t y, int log2) const {
     return slot.z;
 }
 
-int Surveyor::markFrontierProbes() {
-    using cartographer::Content;
-    const double reach = rules_.handover;
-    int wanted = 0;
-    std::vector<TerrainNodeId> stack(t_.cubeRoots().begin(), t_.cubeRoots().end());
-    while (!stack.empty()) {
-        const TerrainNodeId id = stack.back();
-        stack.pop_back();
-        const TerrainNode& n = t_.node(id);
-        if (!n.isLeaf()) {
-            // Split since it was flagged: a probe is for a leaf only (its children
-            // are judged on their own).
-            if (n.probeWanted) t_.setProbeWanted(id, false);
-            for (TerrainNodeId c : n.children()) stack.push_back(c);
-            continue;
-        }
-        bool want = false;
-        const double size = static_cast<double>(std::int64_t{1} << n.box.log2Size);
-        if (n.detail() != Detail::None && n.atDrawSize() && !n.classified() && !n.eager() && distanceTo(n.box) <= reach) {
-            // Wholly below the ground its column's samples show, with a margin
-            // for what they miss (above it the 2D shows through a hole).
-            const TerrainNodeId col = t_.columnOver(n.box);
-            if (col != kNoTerrainNode) {
-                const TerrainNode& c = t_.node(col);
-                const double spacing = static_cast<double>(std::int64_t{1} << c.box.log2Size) / cartographer::kGridSamples;
-                want = static_cast<double>(n.box.min.z) + size <= c.surface().low - kProbeMarginSpacings * spacing;
-            }
-            // Nothing drawn there already: a leaf under a held parent (an upgrade
-            // in progress) lies over the parent's drawn mesh, which a whole-leaf
-            // box would hide.
-            if (want) {
-                const std::int64_t h = (std::int64_t{1} << n.box.log2Size) / 2;
-                want = t_.drawnAt(n.box.min.x + h, n.box.min.y + h, n.box.min.z + h) == kNoTerrainNode;
-            }
-            if (want) {
-                // Beside a made node that isn't certain solid: a classified draw
-                // node, or a uniform one's answer (air or water, certain or not).
-                want = false;
-                const std::int64_t x = n.box.min.x, y = n.box.min.y, z = n.box.min.z, s = std::int64_t{1} << n.box.log2Size, h = s / 2;
-                const std::int64_t sides[6][3] = {{x - 1, y + h, z + h}, {x + s, y + h, z + h}, {x + h, y - 1, z + h},
-                                                  {x + h, y + s, z + h}, {x + h, y + h, z - 1}, {x + h, y + h, z + s}};
-                for (const auto& p : sides) {
-                    const PlannedAt at = t_.plannedAt(p[0], p[1], p[2]);
-                    const bool made = at.answer == PlannedAnswer::Empty ||
-                                      (at.answer == PlannedAnswer::Drawn && t_.node(at.node).content() != Content::Solid);
-                    if (made) {
-                        want = true;
-                        break;
-                    }
-                }
-            }
-        }
-        if (n.probeWanted != want) t_.setProbeWanted(id, want);
-        wanted += want ? 1 : 0;
-    }
-    return wanted;
-}
-
 double Surveyor::distanceToGround(std::int64_t x, std::int64_t y, int log2) const {
     const double s = static_cast<double>(std::int64_t{1} << log2);
     const double x0 = static_cast<double>(x), y0 = static_cast<double>(y);

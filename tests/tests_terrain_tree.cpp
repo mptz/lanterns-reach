@@ -2676,8 +2676,8 @@ void testUnseenProbes() {
 // underground scenario's cave, with every install at once, no wanted draw
 // leaf within the 3D's reach that is open to see-through space stands with
 // nothing covering it, as the terrain fills in, settles and the viewpoint
-// moves. Known not to hold: the probe rule tests a leaf's face centres
-// only, and excludes leaves not wholly below the ground with a margin.
+// moves. Underground it holds (stage 2e: the probe rule over whole faces,
+// make before break); the surface stratum waits for cover by the 2D.
 void testCoverage() {
     SurveyorRules rules;
     TerrainView view("01MA16P7R3Z35V2EECHCB2WC8P", registry(), 1, rules);
@@ -2697,7 +2697,10 @@ void testCoverage() {
     for (int step = 1; step <= 8; ++step)
         for (int i = 0; i < 6; ++i) frame(WorldPos{cave.x + 40.0 * step, cave.y, cave.z});
     const TerrainView::Coverage& c = view.coverage();
-    EXPECT_UNTIL("surveyor overhaul stage 2", c.max == 0);
+    // Underground, held since stage 2e; the surface stratum waits for cover
+    // by the 2D (owner, 2026-12-21: with the new design).
+    CHECK(c.maxByStratum[static_cast<std::size_t>(Terrain::Stratum::Underground)] == 0);
+    EXPECT_UNTIL("cover by the 2D (the surface stratum)", c.max == 0);
     std::printf("  coverage: %d leaves uncovered once settled, at most %d (underground %d, surface %d, sky %d) over %ld updates with any\n",
                 settled, c.max, c.maxByStratum[0], c.maxByStratum[1], c.maxByStratum[2], c.updatesWith);
 }
@@ -2718,17 +2721,6 @@ void testFrontierProbes() {
         if (i > 3 && view.settled()) break;
     }
     // Every flagged leaf meets the rule, and every unmade leaf that meets it is flagged.
-    auto madeBeside = [&](const TerrainNode& n) {
-        const std::int64_t x = n.box.min.x, y = n.box.min.y, z = n.box.min.z, s = std::int64_t{1} << n.box.log2Size, h = s / 2;
-        const std::int64_t sides[6][3] = {{x - 1, y + h, z + h}, {x + s, y + h, z + h}, {x + h, y - 1, z + h},
-                                          {x + h, y + s, z + h}, {x + h, y + h, z - 1}, {x + h, y + h, z + s}};
-        for (const auto& p : sides) {
-            const PlannedAt at = t.plannedAt(p[0], p[1], p[2]);
-            if (at.answer == PlannedAnswer::Empty || (at.answer == PlannedAnswer::Drawn && t.node(at.node).content() != cartographer::Content::Solid))
-                return true;
-        }
-        return false;
-    };
     int flagged = 0, probed = 0, wrong = 0, candidates = 0, suppressed = 0, worstWrong = 0;
     TerrainNodeId first = kNoTerrainNode;
     auto scan = [&] {
@@ -2743,28 +2735,24 @@ void testFrontierProbes() {
                 for (TerrainNodeId c : n.children()) stack.push_back(c);
                 continue;
             }
-            const double size = static_cast<double>(std::int64_t{1} << n.box.log2Size);
-            bool rule = false;
             const std::int64_t half = (std::int64_t{1} << n.box.log2Size) / 2;
             const bool drawnOver = t.drawnAt(n.box.min.x + half, n.box.min.y + half, n.box.min.z + half) != kNoTerrainNode;
-            if (n.detail() != Detail::None && n.atDrawSize() && !n.classified() && !n.eager()) {
-                const TerrainNodeId col = t.columnOver(n.box);
-                if (col != kNoTerrainNode) {
-                    const double spacing = static_cast<double>(std::int64_t{1} << t.node(col).box.log2Size) / cartographer::kGridSamples;
-                    rule = static_cast<double>(n.box.min.z) + size <= t.node(col).surface().low - Surveyor::kProbeMarginSpacings * spacing &&
-                           madeBeside(n);
-                }
-            }
+            // The rule (stage 2e): wanted, unmade, not eager, at its draw size,
+            // underground, open through any part of a face.
+            const bool rule = n.detail() != Detail::None && n.atDrawSize() && !n.classified() && !n.eager() &&
+                              t.stratumOf(n.box) == Terrain::Stratum::Underground && t.exposed(n.box);
+            const bool inReach = view.surveyor().distanceTo(n.box) <= view.surveyor().rules().handover;
+            const bool flaggedHere = t.isIndexed(TreeIndex::OwesProbe, id) && inReach && !drawnOver;
             // (The distance limit is the Surveyor's; a leaf past it is flagged for no one.)
             if (rule && drawnOver) ++suppressed;  // over drawn terrain (a held parent's): never flagged
-            if (n.probeWanted) {
+            if (flaggedHere) {
                 ++flagged;
-                wrong += rule && !drawnOver && !n.classified() ? 0 : 1;
+                wrong += rule ? 0 : 1;
                 probed += view.probeOf(id).has_value() ? 1 : 0;
                 if (first == kNoTerrainNode) first = id;
             } else if (rule && !drawnOver) {
                 ++candidates;  // meets the rule, not flagged: only past the handover
-                wrong += view.surveyor().distanceTo(n.box) <= view.surveyor().rules().handover ? 1 : 0;
+                wrong += inReach ? 1 : 0;
             }
         }
         worstWrong = std::max(worstWrong, wrong);
@@ -2789,7 +2777,7 @@ void testFrontierProbes() {
     view.noteSamples({seen::Sample{0, 0, *view.probeOf(first) + 1}}, 0.0);
     CHECK(t.requestCount() == requestsBefore + 1);
     for (int i = 0; i < 80 && (view.probeOf(first).has_value() || !t.node(first).classified()); ++i) frame(last);
-    CHECK(t.node(first).classified() && !t.node(first).probeWanted && !view.probeOf(first).has_value());
+    CHECK(t.node(first).classified() && !t.isIndexed(TreeIndex::OwesProbe, first) && !view.probeOf(first).has_value());
     CHECK(t.madeBy()[static_cast<std::size_t>(Why::Probe)] == byProbeBefore + 1);
     CHECK(view.validate().empty());
     // A flagged leaf the plan splits (the viewpoint moved to it) is flagged no
@@ -2804,7 +2792,7 @@ void testFrontierProbes() {
             const TerrainNode& n = t.node(id);
             if (!n.isLeaf()) {
                 for (TerrainNodeId c : n.children()) stack.push_back(c);
-            } else if (n.probeWanted && view.probeOf(id) && n.box.log2Size > cartographer::kChunkLog2) {
+            } else if (t.isIndexed(TreeIndex::OwesProbe, id) && view.probeOf(id) && n.box.log2Size > cartographer::kChunkLog2) {
                 big = id;
             }
         }
@@ -2816,7 +2804,7 @@ void testFrontierProbes() {
         const double s2 = static_cast<double>(std::int64_t{1} << b.log2Size) / 2;
         const WorldPos at{static_cast<double>(b.min.x) + s2, static_cast<double>(b.min.y) + s2, static_cast<double>(b.min.z) + s2};
         for (int i = 0; i < 6; ++i) frame(at);
-        splitClean = !t.node(big).isLeaf() && !t.node(big).probeWanted && !view.probeOf(big).has_value();
+        splitClean = !t.node(big).isLeaf() && !t.isIndexed(TreeIndex::OwesProbe, big) && !view.probeOf(big).has_value();
         CHECK(splitClean);
         CHECK(view.validate().empty());
     }

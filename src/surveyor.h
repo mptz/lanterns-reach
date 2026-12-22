@@ -181,16 +181,8 @@ public:
     double bandRadius(int leafLog2) const;
     bool wantsSplit2D(std::int64_t x, std::int64_t y, int log2, bool split = false) const;
 
-    // The frontier probes' intent (octree step 6e): sets TerrainNode::probeWanted
-    // on every unmade draw leaf within the handover that lies wholly below the
-    // ground (its covering column's lowest sampled surface less
-    // kProbeMarginSpacings of that column's spacing), is next to a made node
-    // that isn't certain solid (air and mixed ones open onto it), isn't
-    // eager and has nothing drawn over its centre (under a held parent, say);
-    // clears it elsewhere. Cheap (about a hundred leaves in reach); run
-    // after a plan and after nodes are made. Returns how many are wanted.
-    int markFrontierProbes();
-    static constexpr double kProbeMarginSpacings = 3.0;  // the skirt data's undersampling reached 2.6
+    // (The frontier probes' rule is the trees' since overhaul stage 2e:
+    // TreeIndex::OwesProbe, read by the view.)
 
 private:
     // A column node by (x, y, log2).

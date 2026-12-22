@@ -158,8 +158,15 @@ class Terrain;
 //     unmeshed, not uniform (a downgrade's replacement candidates).
 //   Make2D: a column node, not a root, wanted, not classified (made by its
 //     parent's children request).
-enum class TreeIndex : std::uint8_t { Make3D, Replace3D, Make2D };
-inline constexpr std::size_t kTreeIndexes = 3;
+//   OwesProbe (stage 2e): a cube leaf at its draw size, wanted, not eager,
+//     not classified, underground (Terrain::stratumOf), and open to see-
+//     through space through any part of a face (a neighbour across it, made
+//     and not solid, or known empty: Terrain::exposed). Its inputs are its
+//     neighbours' and the 2D's too, so an operation also notes the regions
+//     it changed, re-evaluated when the outermost operation returns. The
+//     viewer's part (within reach, nothing drawn over it) is the reader's.
+enum class TreeIndex : std::uint8_t { Make3D, Replace3D, Make2D, OwesProbe };
+inline constexpr std::size_t kTreeIndexes = 4;
 
 struct TerrainNode {
     cartographer::NodeBox box;
@@ -264,7 +271,7 @@ private:
     ChildIds kids_;
     // Its place in each secondary index (kNotIndexed: not in it).
     static constexpr std::uint32_t kNotIndexed = std::numeric_limits<std::uint32_t>::max();
-    std::array<std::uint32_t, kTreeIndexes> indexPos_{kNotIndexed, kNotIndexed, kNotIndexed};
+    std::array<std::uint32_t, kTreeIndexes> indexPos_{kNotIndexed, kNotIndexed, kNotIndexed, kNotIndexed};
     bool split_ = false;
     bool octants_ = false;
     std::uint32_t splitGen_ = 0;
@@ -277,11 +284,6 @@ public:
     // again as a replacement, installs at once. Not the opposite of `seen`,
     // which is about an octant node.
     bool unseen = false;
-    // The Surveyor's intent (octree step 6e, cube leaves): an unmade draw node
-    // below the ground beside a made one, which the view stands a probe for until
-    // it is made (Surveyor::markFrontierProbes). Recomputed after a plan and
-    // after nodes are made.
-    bool probeWanted = false;
     // `seen` (on an octant node only): a seen sample landed on its sub-cube
     // since its parent was meshed (Terrain::reportSeen). Not the opposite of
     // `unseen`, which is about how a node was made.
@@ -452,8 +454,10 @@ public:
     void reportUnmeshed(TerrainNodeId id) {
         // Its seen octants stay: what was seen of it still was.
         if (id < nodes_.size() && nodes_[id].live) {
+            const Op op(*this);
             nodes_[id].setMeshed(false);
             touch(id);
+            dirty3D(id);
         }
     }
     // Whether a made drawable leaf (anything meshed) lies in the node's
@@ -666,8 +670,15 @@ public:
     std::size_t liveNodes() const { return liveNodes_; }
     std::size_t nodeSlots() const { return nodes_.size(); }  // node ids are below this (tests' walks over every node)
     std::size_t splitNodes() const { return splitNodes_; }  // nodes split by the plan (each with its children)
-    // A secondary index's members (TreeIndex; tests and the build).
+    // A secondary index's members (TreeIndex; tests, the build and the view),
+    // and whether a node is one.
     const std::vector<TerrainNodeId>& indexed(TreeIndex k) const { return indexes_[static_cast<std::size_t>(k)]; }
+    bool isIndexed(TreeIndex k, TerrainNodeId id) const {
+        return id < nodes_.size() && nodes_[id].indexPos_[static_cast<std::size_t>(k)] != TerrainNode::kNotIndexed;
+    }
+    // The cube leaves meeting a node's box widened by a unit (its face
+    // neighbours, and the leaves under it), the node itself excepted.
+    std::vector<TerrainNodeId> leavesAround(TerrainNodeId id) const;
     // The tree's own memory: its slabs.
     std::size_t bytes() const;
     // The Cartographer it asks (the F1 terrain tab: its key cache).
@@ -696,9 +707,13 @@ public:
     // highest and not intersecting it; Surface, otherwise, including when no
     // column node over it is classified yet (it may intersect).
     enum class Stratum : std::uint8_t { Underground, Surface, Sky };
-    static constexpr double kStratumPadSpacings = 3.0;  // the probe rule's margin (Surveyor::kProbeMarginSpacings)
+    static constexpr double kStratumPadSpacings = 3.0;  // the skirt data's undersampling reached 2.6 (the probe rule's margin)
     Stratum stratumOf(const cartographer::NodeBox& b) const;
-    void setProbeWanted(TerrainNodeId id, bool wanted) { nodes_[id].probeWanted = wanted; }
+    // Whether a cube box is open to see-through space through any part of a
+    // face: a point just outside each of its faces' 64-unit cells lies in a
+    // node made and not solid, or known empty (plannedAt). Stage 1 found
+    // the face centres alone miss most holes.
+    bool exposed(const cartographer::NodeBox& b) const;
 private:
     friend struct TerrainRequest;
     cartographer::Result generate(const cartographer::Request& q);
@@ -735,6 +750,30 @@ private:
     void touch(TerrainNodeId id);
     void unindex(TerrainNodeId id);
     std::array<std::vector<TerrainNodeId>, kTreeIndexes> indexes_;
+    // The regions an operation changed, for the indexes that read a node's
+    // surroundings (OwesProbe): a cube node's box widened by a unit (the
+    // leaves whose face neighbours it is), a column node's footprint (the
+    // cube leaves whose stratum it decides). Re-evaluated once, when the
+    // outermost operation returns (`Op`): the indexes hold at every return.
+    struct Region {
+        std::int64_t min[3], max[3];  // half-open
+    };
+    std::vector<Region> dirty_;
+    int opDepth_ = 0;
+    struct Op {
+        Terrain& t;
+        explicit Op(Terrain& terrain) : t(terrain) { ++t.opDepth_; }
+        ~Op() {
+            if (--t.opDepth_ == 0) t.settle();
+        }
+        Op(const Op&) = delete;
+        Op& operator=(const Op&) = delete;
+    };
+    void dirty3D(TerrainNodeId id);
+    void dirtyColumn(TerrainNodeId id);
+    void settle();
+    template <typename F>
+    void forLeavesIn(const Region& r, F&& f) const;
     // The goal actor making a node, if one is in flight.
     SlabHandle makerOf(TerrainNodeId id) const;
     // Runs the best runnable goal actor (the inline executor), a cube

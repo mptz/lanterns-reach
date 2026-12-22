@@ -258,10 +258,15 @@ octant nodes and its children one set, split or not (stage 2b).
     sub-cubes have something to draw.
 16. A sub-cube is fine only if it was seen, its node is always fine, or it has
     no coarse mesh.
-17. A probe stands for a live node that is wanted and not yet installed: an
-    upgrade's for an unmade child whose octant drew something in the parent, a
-    frontier one for a leaf the Surveyor wants one for. It goes once its node is
-    installed, is no longer wanted, or the held mesh it stands on leaves.
+17. A probe stands for a live node that is wanted, until what replaces it
+    covers its box (proposals/surveyor-overhaul.md stage 2e: make before
+    break): an upgrade's for an unmade child whose octant drew something in
+    the parent; a frontier one for a leaf that owes one (TreeIndex::OwesProbe:
+    underground, open through any part of a face, within the 3D's reach,
+    nothing drawn over it). A made node's goes once it is drawn; one made with
+    nothing to draw, once every probe owed around it is installed; a split
+    one's, once every child that owes a probe has one installed; one no
+    longer owed while unmade, at once.
 18. A split cube node that has octant nodes has them as its children.
 
 **Coverage** (proposals/surveyor-overhaul.md, stage 1, 2026-12-21)

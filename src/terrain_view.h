@@ -92,7 +92,7 @@ public:
     };
     struct Stats {
         bool planned = false;  // the Surveyor marked out this call
-        bool frontierScanned = false;  // markFrontierProbes ran this call
+        bool frontierScanned = false;  // the frontier probes were synced this call
         double frontierMs = 0;         // its time
         PlanStats plan;
         BuildStats build;
@@ -459,7 +459,7 @@ private:
     std::map<std::uint32_t, std::uint64_t> firstVersion_;
     std::map<TerrainNodeId, SubCube> held_;  // the same, held off the GPU, for retreat
     std::set<TerrainNodeId> heldNodes_;
-    // A frontier probe (the Surveyor's, TerrainNode::probeWanted): over a leaf's
+    // A frontier probe (TreeIndex::OwesProbe, probeOwed): over a leaf's
     // whole box, for a node no held mesh stands for. An upgrade's probe is a held
     // sub-cube's probeItem; a made node's, a sub-cube's Probe state.
     struct Probe {
@@ -489,9 +489,12 @@ private:
     WorldMesh probeMesh(TerrainNodeId parent, const SubCube& c) const;
     // Probes for an upgrade done: each unmade child whose octant had quads.
     void addProbes(TerrainNodeId parent);
-    // The frontier probes (octree step 6e): a probe for every node the Surveyor wants one
-    // for (TerrainNode::probeWanted), retired where it no longer does.
+    // The frontier probes (octree step 6e; stage 2e): a probe for every leaf
+    // that owes one (probeOwed), dropped where an unmade one no longer does.
     void syncFrontierProbes();
+    // Whether a leaf owes a frontier probe: the trees' index
+    // (TreeIndex::OwesProbe), within the 3D's reach, nothing drawn over it.
+    bool probeOwed(TerrainNodeId id) const;
     static WorldMesh boxMesh(const cartographer::NodeBox& b, const int lo[3], const int hi[3], StateId state, const StateTable& states);
     void retireProbe(TerrainNodeId child);  // its frontier probe or its held octant's
     void retireHeldProbe(TerrainNodeId octant);

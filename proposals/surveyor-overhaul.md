@@ -725,6 +725,39 @@ measurements recorded, so the overhaul can pause between any two.
 - **Checked:** every terrain baseline's digest and capture identical to
   v0.2.22 a's on the HD 620; Release and Debug ctest 37/37.
 
+### Stage 2e, built (2026-12-21): the probe owed, make before break
+
+- **The probe owed is the trees':** `TreeIndex::OwesProbe`, a cube leaf at
+  its draw size, wanted, not eager, unmade, underground (`stratumOf`), open
+  through any part of a face (`Terrain::exposed`, each face's 64-unit
+  cells). Its inputs include neighbours and the 2D, so operations note the
+  regions they changed (a cube node's box widened by a unit, a column
+  node's footprint), and the outermost operation re-evaluates the leaves
+  there as it returns (`Terrain::Op`, `settle`): the index holds at every
+  return. Gone: `TerrainNode::probeWanted`, `setProbeWanted`,
+  `Surveyor::markFrontierProbes` and `kProbeMarginSpacings`.
+- **The view reads it every update** (`TerrainView::probeOwed`: the index,
+  within reach, nothing drawn over the centre: the viewer's part), not
+  only after a plan or a node made; a new probe goes out with that
+  update's meshes, not an update later.
+- **Make before break** (invariant 17 rewritten): a made node's probe goes
+  once the node is drawn (swept again after the draw reports, so in the
+  same frame); one made with nothing to draw, once every probe owed around
+  it is installed; a split node's, once each child owing a probe has one
+  installed.
+- **Measured** (HD 620, `--fixed-clock`): `underground`'s underground
+  holes only in updates 5 to 20 (the world first being made), none from
+  21 to 1,200, 223 leaf-updates against 5,219; sky pixels in the frames of
+  the fill-in (30 to 66) all zero, against up to 15,498. The walk and
+  `jump.json`: underground at most 5 and 4, leaf-updates 148 (from 354)
+  and 12 (from 24). `testCoverage` checks the underground stratum (the
+  surface stratum stays an expected failure, for cover by the 2D).
+- **Baselines:** four digests and captures identical; `standing-mountains`
+  differs in digest, its capture identical: one more node made by a probe
+  (2 against 1), 317 3D items drawn against 315. `underground` holds 67
+  probes against 63 at the end, the same picture.
+- Release and Debug ctest 37/37.
+
 Stages 1 and 2 fix what was seen and put the invariants into the trees'
 API before anything moves, so the later stages move code that already
 can't break them. Stages 3 to 5 are the restructuring; each is a refactor

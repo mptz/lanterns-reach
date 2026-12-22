@@ -479,34 +479,40 @@ WorldMesh TerrainView::probeMesh(TerrainNodeId parent, const SubCube& c) const {
     return boxMesh(b, lo, hi, probeState_, states_);
 }
 
+bool TerrainView::probeOwed(TerrainNodeId id) const {
+    // The trees' part (TreeIndex::OwesProbe), and the viewer's: within the
+    // 3D's reach, nothing drawn over its centre (a held parent's mesh, which
+    // a whole-box probe would hide).
+    if (!terrain_.isIndexed(TreeIndex::OwesProbe, id)) return false;
+    const TerrainNode& n = terrain_.node(id);
+    if (surveyor_.distanceTo(n.box) > surveyor_.rules().handover) return false;
+    const std::int64_t h = (std::int64_t{1} << n.box.log2Size) / 2;
+    return terrain_.drawnAt(n.box.min.x + h, n.box.min.y + h, n.box.min.z + h) == kNoTerrainNode;
+}
+
 void TerrainView::syncFrontierProbes() {
     if (probeState_.value == 0) return;
-    // Retired where the Surveyor no longer wants one (a made node's is retired by
-    // sweepProbes once its meshes are installed).
+    // Dropped where an unmade leaf no longer owes one (out of reach, not
+    // open any more, no longer wanted). A made or split node's probe goes in
+    // sweepProbes, once what replaces it covers it (make before break).
     std::vector<TerrainNodeId> drop;
     for (const auto& [child, p] : frontierProbes_) {
         const TerrainNode& n = terrain_.node(child);
-        if (!n.live || !n.isLeaf() || (!n.probeWanted && !n.classified())) drop.push_back(child);  // a made node's stands until installed; a split one's goes
+        if (!n.live || (n.isLeaf() && !n.classified() && !probeOwed(child))) drop.push_back(child);
     }
     for (TerrainNodeId child : drop) retireProbe(child);
-    // Made where it does, over the node's whole box.
+    // Made for every leaf that owes one, over its whole box, and uploaded
+    // with this update's meshes (stage 2e: not an update later).
     static constexpr int kLo[3] = {0, 0, 0}, kHi[3] = {64, 64, 64};
-    std::vector<TerrainNodeId> stack(terrain_.cubeRoots().begin(), terrain_.cubeRoots().end());
-    while (!stack.empty()) {
-        const TerrainNodeId id = stack.back();
-        stack.pop_back();
+    for (TerrainNodeId id : terrain_.indexed(TreeIndex::OwesProbe)) {
+        if (probeOf(id) || !probeOwed(id)) continue;
         const TerrainNode& n = terrain_.node(id);
-        if (!n.isLeaf()) {
-            for (TerrainNodeId c : n.children()) stack.push_back(c);
-            continue;
-        }
-        if (!n.probeWanted || n.classified() || probeOf(id)) continue;
         const std::uint32_t item = takeItem();
         frontierProbes_[id] = {item, n.parent, false};
         probeChild_[item] = id;
         chunkFlagsDirty_ = true;  // its flags set (chunkFlags)
         firstVersion_[item] = ++versions_[item];
-        pending_.push_back({item, versions_[item], boxMesh(n.box, kLo, kHi, probeState_, states_)});
+        made_.push_back({item, versions_[item], boxMesh(n.box, kLo, kHi, probeState_, states_)});
         drawDirty_ = true;
     }
 }
@@ -561,14 +567,25 @@ void TerrainView::sweepProbes(const Installed& installed) {
     for (const auto& [child, parent] : standing) {
         const TerrainNode& c = terrain_.node(child);
         bool gone = !c.live || c.detail() == Detail::None || c.parent != parent;
-        if (!gone && c.classified()) {
-            // Made: retired once its meshes are installed, or at once if it
-            // has none (air, or meshed empty).
+        // Make before break (stage 2e): a probe goes only once what replaces
+        // it covers its box. Made with meshes: once the node is drawn. Made
+        // with nothing to draw (air, or meshed empty): once every probe owed
+        // around it is installed, since what lies behind it is now in view.
+        // Split: once every child that owes a probe has one installed.
+        auto probeInstalled = [&](TerrainNodeId id) {
+            const std::optional<std::uint32_t> item = probeOf(id);
+            return item && installed(*item) >= firstVersion_.at(*item);
+        };
+        auto owedCovered = [&](const std::vector<TerrainNodeId>& ids) {
+            for (TerrainNodeId id : ids)
+                if (probeOwed(id) && !probeInstalled(id)) return false;
+            return true;
+        };
+        if (!gone && !c.isLeaf()) {
+            gone = owedCovered(std::vector<TerrainNodeId>(c.children().begin(), c.children().end()));
+        } else if (!gone && c.classified()) {
             const auto it = items_.find(child);
-            bool ready = true;
-            if (it != items_.end())
-                for (std::uint32_t item : it->second) ready = ready && installed(item) >= firstVersion_.at(item);
-            gone = ready;
+            gone = it != items_.end() && !it->second.empty() ? c.drawn() : owedCovered(terrain_.leavesAround(child));
         }
         if (gone) done.push_back(child);
     }
@@ -603,14 +620,16 @@ std::vector<std::string> TerrainView::validate() const {
         // 15. seen octants among its non-empty sub-cubes.
         if ((terrain_.seenOctants(id) & ~nonEmpty) != 0) fail("15: a seen octant with nothing to draw", id);
     }
-    // 17 (step 5; unified nodes stage 3b). A probe stands for a live node: an
-    // upgrade's, on a held sub-cube with quads whose octant node is a live child
-    // of the held node (invariant 18); a frontier one (octree step 6e) for a live
-    // leaf the Surveyor wants one for, or made and awaiting its meshes.
+    // 17 (step 5; unified nodes stage 3b; overhaul stage 2e). A probe stands
+    // for a live, wanted node until what replaces it covers its box (make
+    // before break: drawn, or what it opens onto covered): an upgrade's, on a
+    // held sub-cube with quads whose octant node is a live child of the held
+    // node; a frontier one (octree step 6e) for a leaf that owes one, or one
+    // made or split since, its replacement not yet covering it.
     for (const auto& [child, p] : frontierProbes_) {
         const TerrainNode& c = terrain_.node(child);
-        if (!(c.live && c.parent == p.parent && c.isLeaf())) fail("17: a frontier probe for no leaf", child);
-        else if (c.detail() == Detail::None || c.installed()) fail("17: a frontier probe for a node not wanted, or installed", child);
+        if (!(c.live && c.parent == p.parent)) fail("17: a frontier probe for no live node", child);
+        else if (c.detail() == Detail::None) fail("17: a frontier probe for a node not wanted", child);
     }
     for (const auto& [octant, sc] : held_) {
         if (sc.probeItem == 0) continue;
@@ -618,7 +637,7 @@ std::vector<std::string> TerrainView::validate() const {
         const bool ok = c.live && heldNodes_.count(c.parent) != 0 && !terrain_.node(c.parent).isLeaf() && sc.quads > 0 &&
                         probeChild_.count(sc.probeItem) != 0 && probeChild_.at(sc.probeItem) == octant;
         if (!ok) fail("17: a held octant's probe for no live child of a held node, or with no quads", octant);
-        else if (c.detail() == Detail::None || c.installed()) fail("17: a held octant's probe for a node not wanted, or installed", octant);
+        else if (c.detail() == Detail::None) fail("17: a held octant's probe for a node not wanted", octant);
     }
     // The view's own bookkeeping: what it holds is for live nodes, each record
     // in one place (eviction leaves nothing behind).
@@ -721,14 +740,14 @@ std::vector<TerrainView::Upload> TerrainView::update(const WorldPos& viewpoint, 
     stats_.build.nodesMade += landed.nodesMade;
     stats_.build.chunksMade += landed.chunksMade;
     stats_.build.dropped += landed.dropped;
-    // The frontier probes (octree step 6e): the Surveyor's intent after a plan or
-    // after nodes are made (the frontier moves), the view's items from it.
-    if (stats_.planned || stats_.build.nodesMade > 0) {
+    // The frontier probes (octree step 6e; stage 2e): the trees keep which
+    // leaves owe one (TreeIndex::OwesProbe), so this reads that index each
+    // update, whatever changed.
+    {
         const auto scanStart = std::chrono::steady_clock::now();
-        surveyor_.markFrontierProbes();
+        syncFrontierProbes();
         stats_.frontierMs = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - scanStart).count();
         stats_.frontierScanned = true;
-        syncFrontierProbes();
     }
     if (stats_.planned || stats_.build.nodesMade > 0 || stats_.released > 0) syncWaterBoxes();
     if (stats_.planned || stats_.build.nodesMade > 0 || stats_.items > 0 || stats_.retired > 0 || stats_.released > 0) {
@@ -928,6 +947,13 @@ std::vector<std::pair<std::uint32_t, bool>> TerrainView::drawFlags(const Install
             addProbes(id);
         }
     }
+    // A probe whose node this pass reported drawn goes now, not a pass later
+    // (make before break, stage 2e: the node covers its box from this frame).
+    if (!probeChild_.empty()) {
+        const std::size_t before = probeChild_.size();
+        sweepProbes(installed);
+        if (probeChild_.size() != before) drawDirty_ = true;
+    }
     if (countUncovered_) countUncovered(installed);
     if (drawnNodes) *drawnNodes = drawnNodes_;
     return changed;
@@ -936,12 +962,19 @@ std::vector<std::pair<std::uint32_t, bool>> TerrainView::drawFlags(const Install
 void TerrainView::countUncovered(const Installed& installed) {
     using cartographer::Content;
     const double reach = surveyor_.rules().handover;
-    // A face neighbour the viewer can see through (the frontier rule's,
-    // Surveyor::markFrontierProbes): known empty, or drawn and not solid.
+    // A face neighbour the viewer can see through (the probe rule's,
+    // Terrain::exposed): known empty, or drawn and not solid; and not behind
+    // an installed probe of its own (make before break keeps one there until
+    // what it opens onto is covered).
+    auto installedProbe = [&](TerrainNodeId id) {
+        const std::optional<std::uint32_t> item = probeOf(id);
+        return item && installed(*item) >= firstVersion_.at(*item);
+    };
     auto seeThrough = [&](std::int64_t x, std::int64_t y, std::int64_t z) {
         const PlannedAt at = terrain_.plannedAt(x, y, z);
-        return at.answer == PlannedAnswer::Empty ||
-               (at.answer == PlannedAnswer::Drawn && terrain_.node(at.node).content() != Content::Solid);
+        return (at.answer == PlannedAnswer::Empty ||
+                (at.answer == PlannedAnswer::Drawn && terrain_.node(at.node).content() != Content::Solid)) &&
+               !installedProbe(at.node);
     };
     auto probeDrawn = [&](TerrainNodeId id) {
         const std::optional<std::uint32_t> item = probeOf(id);

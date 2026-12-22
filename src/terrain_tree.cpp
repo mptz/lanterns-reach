@@ -159,6 +159,7 @@ void Terrain::meshAsWaterBox(TerrainNodeId id) {
     if (n.box.kind == cartographer::NodeKind::Cube && n.classified() && n.certain() && n.content() == cartographer::Content::Water && n.isLeaf()) {
         n.setMeshed(true);
         touch(id);
+        dirty3D(id);
     }
 }
 
@@ -177,7 +178,9 @@ void Terrain::certify(TerrainNodeId id) {
     if (z0 >= cartographer::terra::kSeaLevel) n.certifyAs(cartographer::Content::Air);
     else if (z1 <= cartographer::terra::kSeaLevel) n.certifyAs(cartographer::Content::Water);
     else return;
+    const Op op(*this);
     touch(id);
+    dirty3D(id);
     meshAsWaterBox(id);
 }
 
@@ -189,8 +192,87 @@ bool Terrain::inIndex(TreeIndex k, const TerrainNode& n) const {
         case TreeIndex::Replace3D:
             return n.box.kind == NodeKind::Cube && !n.isLeaf() && n.atRungSize() && n.classified() && !n.meshed() && !n.uniform();
         case TreeIndex::Make2D: return n.box.kind == NodeKind::Column && !n.isRoot() && !n.classified();
+        case TreeIndex::OwesProbe:
+            return n.box.kind == NodeKind::Cube && n.atDrawSize() && !n.classified() && !n.eager() &&
+                   stratumOf(n.box) == Stratum::Underground && exposed(n.box);
     }
     return false;
+}
+
+bool Terrain::exposed(const NodeBox& b) const {
+    auto seeThrough = [&](std::int64_t x, std::int64_t y, std::int64_t z) {
+        const PlannedAt at = plannedAt(x, y, z);
+        return at.answer == PlannedAnswer::Empty ||
+               (at.answer == PlannedAnswer::Drawn && nodes_[at.node].content() != cartographer::Content::Solid);
+    };
+    const std::int64_t x = b.min.x, y = b.min.y, z = b.min.z, s = std::int64_t{1} << b.log2Size;
+    const std::int64_t cells = std::max<std::int64_t>(1, s >> kChunkLog2), step = s / cells;
+    for (std::int64_t i = 0; i < cells; ++i)
+        for (std::int64_t j = 0; j < cells; ++j) {
+            const std::int64_t u = i * step + step / 2, v = j * step + step / 2;
+            if (seeThrough(x - 1, y + u, z + v) || seeThrough(x + s, y + u, z + v) || seeThrough(x + u, y - 1, z + v) ||
+                seeThrough(x + u, y + s, z + v) || seeThrough(x + u, y + v, z - 1) || seeThrough(x + u, y + v, z + s))
+                return true;
+        }
+    return false;
+}
+
+void Terrain::dirty3D(TerrainNodeId id) {
+    const NodeBox& b = nodes_[id].box;
+    if (b.kind != NodeKind::Cube) return;
+    const std::int64_t s = std::int64_t{1} << b.log2Size;
+    dirty_.push_back({{b.min.x - 1, b.min.y - 1, b.min.z - 1}, {b.min.x + s + 1, b.min.y + s + 1, b.min.z + s + 1}});
+}
+
+void Terrain::dirtyColumn(TerrainNodeId id) {
+    const NodeBox& b = nodes_[id].box;
+    if (b.kind != NodeKind::Column) return;
+    const std::int64_t s = std::int64_t{1} << b.log2Size;
+    constexpr std::int64_t kAll = std::int64_t{1} << 40;
+    dirty_.push_back({{b.min.x, b.min.y, -kAll}, {b.min.x + s, b.min.y + s, kAll}});
+}
+
+template <typename F>
+void Terrain::forLeavesIn(const Region& r, F&& f) const {
+    auto meets = [&](const NodeBox& b) {
+        const std::int64_t s = std::int64_t{1} << b.log2Size;
+        return b.min.x < r.max[0] && b.min.x + s > r.min[0] && b.min.y < r.max[1] && b.min.y + s > r.min[1] && b.min.z < r.max[2] &&
+               b.min.z + s > r.min[2];
+    };
+    std::vector<TerrainNodeId> stack;
+    for (TerrainNodeId root : cubeRoots_)
+        if (meets(nodes_[root].box)) stack.push_back(root);
+    while (!stack.empty()) {
+        const TerrainNodeId id = stack.back();
+        stack.pop_back();
+        const TerrainNode& n = nodes_[id];
+        if (n.isLeaf()) {
+            f(id);
+            continue;
+        }
+        for (TerrainNodeId c : n.children())
+            if (meets(nodes_[c].box)) stack.push_back(c);
+    }
+}
+
+std::vector<TerrainNodeId> Terrain::leavesAround(TerrainNodeId id) const {
+    const NodeBox& b = nodes_[id].box;
+    const std::int64_t s = std::int64_t{1} << b.log2Size;
+    std::vector<TerrainNodeId> out;
+    forLeavesIn({{b.min.x - 1, b.min.y - 1, b.min.z - 1}, {b.min.x + s + 1, b.min.y + s + 1, b.min.z + s + 1}}, [&](TerrainNodeId l) {
+        if (l != id) out.push_back(l);
+    });
+    return out;
+}
+
+void Terrain::settle() {
+    // Each leaf in a changed region re-evaluated once, in the final state.
+    if (dirty_.empty()) return;
+    std::vector<Region> regions;
+    regions.swap(dirty_);
+    std::set<TerrainNodeId> leaves;
+    for (const Region& r : regions) forLeavesIn(r, [&](TerrainNodeId id) { leaves.insert(id); });
+    for (TerrainNodeId id : leaves) touch(id);
 }
 
 void Terrain::touch(TerrainNodeId id) {
@@ -337,6 +419,7 @@ TerrainNodeId Terrain::addColumnRoot(std::int64_t x, std::int64_t y) {
     FATAL_UNLESS((x & mask) == 0 && (y & mask) == 0, "a root off the 2^17 grid");
     for (TerrainNodeId r : roots_)
         if (nodes_[r].box.min.x == x && nodes_[r].box.min.y == y) return r;
+    const Op op(*this);
     const TerrainNodeId id = allocNode();
     nodes_[id].box = {NodeKind::Column, {x, y, 0}, kRootLog2};
     touch(id);
@@ -353,9 +436,11 @@ TerrainNodeId Terrain::addCubeRoot(const NodeBox& cube) {
     FATAL_UNLESS(columnRootOver(cube) != kNoTerrainNode, "a cube root with no column root under it");
     for (TerrainNodeId r : cubeRoots_)
         if (nodes_[r].box == cube) return r;
+    const Op op(*this);
     const TerrainNodeId id = allocNode();
     nodes_[id].box = cube;
     touch(id);
+    dirty3D(id);
     cubeRoots_.push_back(id);
     idle_ = false;
     requestsStale_ = true;
@@ -395,7 +480,10 @@ TerrainNodeId Terrain::columnOver(const NodeBox& b) const {
 void Terrain::removeRoot(TerrainNodeId root) {
     TerrainNode& n = nodes_[root];
     FATAL_UNLESS(n.live && n.isRoot(), "removing a node that isn't a root");
+    const Op op(*this);
     const NodeBox box = n.box;
+    dirty3D(root);
+    dirtyColumn(root);
     merge(root);
     if (box.kind == NodeKind::Column) {
         for (TerrainNodeId c : cubeRoots_) FATAL_UNLESS(!footprintContains(box, nodes_[c].box), "removing a column root under a cube root");
@@ -407,6 +495,8 @@ void Terrain::removeRoot(TerrainNodeId root) {
 }
 
 const ChildIds& Terrain::addChildren(TerrainNodeId id) {
+    const Op op(*this);
+    dirty3D(id);
     const TerrainNode& n = nodes_[id];
     FATAL_UNLESS(n.live && n.isLeaf(), "adding children to a node that has them");
     FATAL_UNLESS(n.box.log2Size > kChunkLog2 && !n.certain(), "adding children to a certain node or a chunk-sized leaf");
@@ -445,6 +535,9 @@ const ChildIds& Terrain::addChildren(TerrainNodeId id) {
 
 void Terrain::merge(TerrainNodeId id) {
     if (nodes_[id].isLeaf()) return;
+    const Op op(*this);
+    dirty3D(id);
+    dirtyColumn(id);
     requestsStale_ = true;
     const bool octants = nodes_[id].octants_;
     const ChildIds kids = nodes_[id].kids_;
@@ -469,7 +562,9 @@ void Terrain::merge(TerrainNodeId id) {
 }
 
 void Terrain::want(TerrainNodeId id, Detail detail, bool eager, bool alwaysFine) {
+    const Op op(*this);
     TerrainNode& n = nodes_[id];
+    if (n.detail() != detail) dirty3D(id);
     FATAL_UNLESS(n.isRoot() || nodes_[n.parent].detail() != Detail::None, "invariant 4: a wanted node under one not wanted");
     const Intent intent = Intent::wanted(detail, eager, alwaysFine);  // invariant 5: no None here
     if (n.detail() != detail) requestsStale_ = true;
@@ -480,6 +575,8 @@ void Terrain::want(TerrainNodeId id, Detail detail, bool eager, bool alwaysFine)
 void Terrain::retire(TerrainNodeId id) {
     FATAL_UNLESS(nodes_[id].box.kind == NodeKind::Cube,
                  "a column node retired (the Surveyor merges column nodes at once; release walks only the cube trees)");
+    const Op op(*this);
+    if (nodes_[id].detail() != Detail::None) dirty3D(id);
     // The node and its subtree (invariant 4: under None, only None).
     std::vector<TerrainNodeId> stack{id};
     while (!stack.empty()) {
@@ -646,10 +743,12 @@ void Terrain::discard(TerrainNodeId chunk) {  // any made leaf
     TerrainNode& n = nodes_[chunk];
     n.unclassify();  // its made state gone (invariant 1, checked there)
     touch(chunk);
+    dirty3D(chunk);
     clearSeen(chunk);  // invariant 15: only while meshed
 }
 
 int Terrain::release(const std::function<bool(TerrainNodeId)>& held) {
+    const Op op(*this);  // the indexes hold when it returns (stage 2e)
     if (!retiring_) return 0;
     int released = 0;
     bool pending = false;  // something retiring is still held
@@ -1013,6 +1112,7 @@ void Terrain::unmark(const TerrainRequest& g) {
 }
 
 void Terrain::installCompleted(BuildStats& stats) {
+    const Op op(*this);  // the indexes hold when it returns (stage 2e)
     // In registration order, so a parent's result lands before its children's.
     for (std::size_t i = 0; i < inFlight_.size();) {
         const SlabHandle h = inFlight_[i];
@@ -1069,6 +1169,7 @@ void Terrain::installResult(TerrainRequest& g, BuildStats& stats) {
             if (n.box.kind == NodeKind::Column) {
                 n.classify(cartographer::Content::Mixed, false, g.data[0].surface());
                 touch(id);
+                dirtyColumn(id);
                 deliver(id, g.data[0], std::move(g.meshes[0]));
                 return;
             }
@@ -1125,6 +1226,8 @@ void Terrain::install(TerrainNodeId c, NodeData& d, NodeMeshes&& m, std::shared_
                  "invariant 7: a cube node above the surface that isn't air or water");
     recordExtremes(n.box, n.surface());
     touch(c);
+    dirty3D(c);
+    dirtyColumn(c);
     certify(c);
     meshAsWaterBox(c);
     // Found certain: nothing under it is made, so no want under it can be
@@ -1306,6 +1409,7 @@ bool Terrain::plan3D(BuildStats& stats) {
             // Held meshes (octree step 5): reinstalled by the view, no request.
             n.setMeshed(true);
             touch(id);
+            dirty3D(id);
             if (reinstall_ && reinstall_(id)) {
                 requests_.erase(key(nodes_[id].box));
                 ++stats.reinstalled;
@@ -1389,6 +1493,7 @@ bool Terrain::makeToward(TerrainNodeId leaf, const std::vector<TerrainNodeId>& w
 }
 
 bool Terrain::makeLeaf(TerrainNodeId leaf, BuildStats& stats) {
+    const Op op(*this);  // the indexes hold when it returns (stage 2e)
     for (int guard = 0; guard < 32 && !nodes_[leaf].classified(); ++guard) {
         // A certain ancestor ends it: nothing below to make.
         for (TerrainNodeId a = leaf; !nodes_[a].isRoot();) {
@@ -1413,6 +1518,7 @@ bool Terrain::registerWanted(BuildStats& stats) {
 }
 
 BuildStats Terrain::build(double budgetMs, double budget3DMs) {
+    const Op op(*this);  // the indexes hold when it returns (stage 2e)
     ZoneScopedN("terrain.build");
     if (requestsStale_) resolveRequests();
     BuildStats stats;
