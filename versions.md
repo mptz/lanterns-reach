@@ -665,11 +665,13 @@ arc 3 or 4.
    baseline beyond run-to-run noise; the owner judges the motion.
 
 ## v0.2.22 — Replanning and cancelling
-- Status: **a done; b to e next**, against the Surveyor's API (paused
-  after a, 2026-12-21, for the Surveyor overhaul: the trees private to the
-  Surveyor, one front door, invariants held by complete transitions; built
-  and settled the same day, `design/surveyor.md`, "Terrain: the trees, the
-  turn and the draw"; its record `attic/surveyor-overhaul.md`). Specified by the owner
+- Status: **CLOSED 2026-12-21** (a to c built; d to v0.2.31, e's
+  splitting measurement and d's controller to v0.2.33; acceptance 3
+  restated by the owner, no full determinism; invariant 9 closed; the
+  motion judged fine by the owner on the HD 620). Paused after a for the
+  Surveyor overhaul, built and settled the same day (`design/surveyor.md`,
+  "Terrain: the trees, the turn and the draw"; its record
+  `attic/surveyor-overhaul.md`). Specified by the owner
   2026-12-20 (lean, as v0.2.21; decisions on ranking, races and the
   install budget added 2026-12-20).
 - **The aim:** the plan registers what it wants and withdraws what it no

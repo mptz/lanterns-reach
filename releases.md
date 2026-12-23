@@ -213,7 +213,7 @@ What still holds from them:
   sequencing changes at rough parity; the stored captures against
   `baseline/captures-1` go to the arc's headless check.
 
-## v0.2.22: replanning and cancelling (in progress)
+## v0.2.22: replanning and cancelling (closed 2026-12-21)
 - **a. Registration from the plan** (complete, owner 2026-12-21): `step2D` and `step3D`'s pick-one
   replaced by a registration pass (`Terrain::registerWanted`: `plan2D`,
   `plan3D`), at the start of each build call and again whenever nothing
@@ -260,3 +260,64 @@ What still holds from them:
   beside a made node that isn't solid (`markFrontierProbes`). a changes
   which leaves wait, and how long.
 - Release and Debug ctest 37/37, no warnings.
+- **The Surveyor overhaul** (paused after a, built and settled the same
+  day; design in `design/surveyor.md`, "Terrain: the trees, the turn and
+  the draw"; record in `attic/surveyor-overhaul.md`): node state as types,
+  octants as the children, secondary indexes, make before break (the
+  underground holes during fill-in gone); one front door (signals, the
+  step, validation and the replan score through the Surveyor); the trees
+  private, two trees (`TerrainTree`, `Octree`) over one store with typed
+  ids; the draw the Surveyor's own (`SurveyorDraw`, the former
+  `RenderItems`), publishing a turn's uploads and a draw pass's changes,
+  the signals as messages. Each step identical on the HD 620.
+- **b. Withdrawal:** before each registration pass, every Pending goal
+  actor leading to nothing wanted is withdrawn (its node gone or reset, or
+  for the 3D no wanted leaf at or under it), the cascade's dependents
+  unmarked and settled; each goal actor withdrawn once, as
+  `model/GoalSource.tla` requires. In-flight marks on the children (owner:
+  what is about a child lives on the child): every node carries the mark
+  of the goal actor making it, a children request keeps a reference to
+  each node it makes, and the parent's children mark and split generation
+  are gone; a chain needing a sibling no one is making registers its own
+  request at once, so nothing waits to be created and no request is
+  replaced. Counters `terrain.goals.{run,withdrawn,abandoned,dropped}`.
+  Tests: the race each way (Pending, claimed, completed), a chain withdrawn
+  under a held parent (no ground point drawn by nobody), a merged set's
+  result dropped, not installed into the reused octants, every goal actor
+  withdrawn mid-build (the trees' state unchanged).
+- **c.** A result withdrawn after it completed (workers only) is dropped at
+  install, its surface extremes kept.
+- **d and e moved** (owner: wait until the pipeline can fill): the install
+  budget to v0.2.31 (inline, an install is 60 to 125 µs, one or two a
+  frame: no burst), its PI controller and the request-splitting
+  measurement to v0.2.33. `terrain.install_us`, `install_frame_us` and
+  `installs_frame` kept.
+- **Acceptance 3 restated** (owner: no full determinism; the terrain
+  follows what was seen): `--goal-order ranked|random:SEED`, the run going
+  on until the terrain is whole and validating at its end. Every standing
+  baseline and the walk, in the ranked order and three random ones, ends
+  whole and valid, nothing remade, nothing in flight; each order repeats
+  by its seed, the digests differ between orders.
+- **Invariant 9 closed** (found by that end-of-run check, older than
+  v0.2.22): proven-air octants given Full by a later plan (a certain node
+  takes the rung at its centre) were meshed leaves not at their rung's
+  size. A certain node is now at its rung's size at any wanted detail, so
+  a proven solid leaf at Full can't be left undrawn. Validation reports
+  name a node's state.
+- **Measured on the HD 620** (`--fixed-clock`, against the tree before b):
+  requests and the frame the whole plan is staged by, b as first built
+  (replacement) and then revised (marks on the children), in
+  `versions.md`; the flat 40 ms a request overstates small requests'
+  cost. Captures as before b but for 3 pixels at 1/255 on
+  `ocean-horizon`; every baseline digest but `underground`'s changes. One
+  `standing-far-field` run of about ten ended with a turned view and
+  another digest and didn't repeat; likely the mouse over the window, as
+  in v0.2.21 g.
+- **Also:** `no 'mosaic'` (the trees' digest is `treesDigest`; the docs say
+  the drawn nodes or the trees' state); the item table's barriers cover
+  the preview ghosts' vertex shader (`ghost.vert` reads it by address);
+  `proposals/adl-n-flicker.md`, what the owner's tests on an Intel ADL-N
+  ruled out.
+- Release and Debug ctest 37/37, no warnings. The owner judged the motion
+  on the HD 620 fine. Criterion 3's stored captures go to the arc's
+  headless check.
