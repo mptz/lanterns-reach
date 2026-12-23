@@ -743,6 +743,25 @@ arc 3 or 4.
     four of the five (underground's is unchanged); their captures are
     identical but for 3 pixels at 1/255 on ocean-horizon. For the owner to
     judge.
+  - **Revised (2026-12-21; owner: what is about a child lives on the
+    child): marks on the children.** The parent's `childrenInFlight` and
+    `splitGen_` are gone: each node carries the mark of the goal actor
+    making it, whether a root, a re-mesh or a children request, and a
+    children request keeps a reference to each node it makes, its result
+    installing only where every one is still alive and marked by it (a
+    merge frees or resets them, a new generation). A chain needing a
+    sibling no one is making registers its own request for it at once,
+    beside one already out for others of the set; replacement and the
+    swap's exception are gone, so nothing waits to be created. Under
+    `--fixed-clock` (a flat 40 ms a request, whatever it makes) more,
+    smaller requests show as a slower fill: against b as first built,
+    requests 184→196, 188→187, 216→225, 189→209, 161→176 on the five
+    baselines, staged by frame 58→68, 42→32, 49→60, 56→74, 74→90, about
+    where they were before b; standing-far-field made 157→147 nodes by
+    frame 1200 and draws its near hill coarser in the capture (it reaches
+    b's picture by about frame 4800). How a request's cost grows with the
+    children it makes is step e's measurement; the flat charge overstates
+    the cost of small requests.
 - **c. Unwanted results dropped at install,** their surface extremes kept.
 - **d. A budget on installs a frame,** so a burst of results after a jump
   doesn't move the stall from generation to installation: a time (ms), at

@@ -3518,14 +3518,14 @@ void testStatesMergedSetDropped() {
     (void)s.want(kb.min.x + h, kb.min.y + h, kb.min.z + h, Why::Sample3D, rig.now);
     BuildStats st;
     (void)SurveyorTestAccess::registerWanted(s, st);
-    const SlabHandle set = t.node(*coarse).childrenInFlight;
+    const SlabHandle set = t.node(kids[0]).inFlight;  // on the child (v0.2.22 b)
     CHECK(set.valid());
     if (!set.valid()) return;
     // Run until it has completed (and whatever ranks before it), nothing installed.
     while (SurveyorTestAccess::stateOf(s, set) != GoalState::Completed && SurveyorTestAccess::runOne(s, st)) {
     }
     const bool completed = SurveyorTestAccess::stateOf(s, set) == GoalState::Completed;
-    const std::uint32_t split = t.splitGeneration(*coarse);
+    const std::uint32_t generation = t.node(kids[0]).generation;
     SurveyorTestAccess::plan(s, vp);  // merged: nothing under it made
     const bool merged = t.node(*coarse).isLeaf();
     SurveyorTestAccess::plan(s, overTop(box));  // split again: the same octant nodes, a new split
@@ -3540,10 +3540,10 @@ void testStatesMergedSetDropped() {
         rig.install();
         rig.flags();
     }
-    CHECK(completed && merged && again == kids && t.splitGeneration(*coarse) != split && installed.dropped >= 1 && made == 0);
-    std::printf("  states, a merged set's result: completed %s, merged and split again (the same %zu nodes, split %u to %u), "
+    CHECK(completed && merged && again == kids && t.node(kids[0]).generation != generation && installed.dropped >= 1 && made == 0);
+    std::printf("  states, a merged set's result: completed %s, merged and split again (the same %zu nodes, a child's generation %u to %u), "
                 "%d result(s) dropped at install, %d of the children made\n",
-                completed ? "yes" : "no", again.size(), split, t.splitGeneration(*coarse), installed.dropped, made);
+                completed ? "yes" : "no", again.size(), generation, t.node(kids[0]).generation, installed.dropped, made);
 }
 
 // The swap per octant (octree, unified nodes stage 3): an upgrade whose

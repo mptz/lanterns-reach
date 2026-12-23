@@ -69,33 +69,30 @@ std::vector<std::string> TerrainBuilder::validate() const {
             const TerrainRequest& g = requestGoals_.get(h);
             listed.insert({h.index, h.generation});
             if (g.withdrawn() || g.state() == GoalState::Unregistered) out.emplace_back("in flight: an entry withdrawn or unregistered");
-            if (g.kind == TerrainRequest::Kind::Children) {
-                if (splitAlive(g) && !(t_.node(g.target.id).childrenInFlight == h) && g.state() != GoalState::Completed &&
-                    g.state() != GoalState::Abandoned)
-                    out.emplace_back("in flight: a children request's entry not its parent's mark");
-            } else if (t_.alive(g.target) && !(t_.node(g.target.id).inFlight == h) && g.state() != GoalState::Completed &&
-                       g.state() != GoalState::Abandoned) {
-                out.emplace_back("in flight: a node's entry not its mark");
-            }
+            if (g.state() == GoalState::Completed || g.state() == GoalState::Abandoned) continue;
+            // Each node it makes, alive, carries its mark (one gone, or
+            // reset by a merge, the entry is withdrawn at the next pass).
+            const std::vector<NodeRef> targets = g.kind == TerrainRequest::Kind::Children ? g.made : std::vector<NodeRef>{g.target};
+            for (const NodeRef& r : targets)
+                if (t_.alive(r) && !(t_.node(r.id).inFlight == h)) out.emplace_back("in flight: a node its entry makes without its mark");
         }
-        auto marked = [&](SlabHandle h, bool set, std::uint32_t id) {
-            if (!h.valid()) return;
+        // Every mark names an entry of the list that makes that node.
+        for (std::uint32_t i = 0; i < t_.nodeSlots(); ++i) {
+            const SlabHandle h = t_.node(i).inFlight;
+            if (!h.valid()) continue;
+            if (!t_.node(i).live) {
+                out.emplace_back("in flight: a freed node with a mark");
+                continue;
+            }
             if (!listed.count({h.index, h.generation})) {
                 out.emplace_back("in flight: a mark not in the list");
-                return;
+                continue;
             }
             const TerrainRequest& g = requestGoals_.get(h);
-            if ((g.kind == TerrainRequest::Kind::Children) != set || g.target.id != id)
-                out.emplace_back("in flight: a mark naming another target's goal actor");
-        };
-        for (std::uint32_t i = 0; i < t_.nodeSlots(); ++i)
-            if (t_.node(i).live) {
-                marked(t_.node(i).inFlight, false, i);
-                marked(t_.node(i).childrenInFlight, true, i);
-                if (t_.node(i).childrenInFlight.valid() && t_.node(i).isLeaf()) out.emplace_back("in flight: an unsplit node with a children mark");
-            } else if (t_.node(i).inFlight.valid() || t_.node(i).childrenInFlight.valid()) {
-                out.emplace_back("in flight: a freed node with a mark");
-            }
+            bool names = g.kind != TerrainRequest::Kind::Children && g.target.id == i;
+            for (const NodeRef& r : g.made) names = names || (r.id == i && t_.alive(r));
+            if (!names) out.emplace_back("in flight: a mark naming a goal actor that doesn't make the node");
+        }
     }
     return out;
 }
@@ -206,21 +203,14 @@ void TerrainBuilder::expireRequests(double now) {
     t_.dropOrphanWantsIf([&](const Key&, const TerrainWant& w) { return now - w.seen > kRequestExpiry; });
 }
 
-bool TerrainBuilder::splitAlive(const TerrainRequest& g) const {
-    // The parent alive, still split by the split the request was made for.
-    return t_.alive(g.target) && !t_.node(g.target.id).isLeaf() && t_.splitGeneration(g.target.id) == g.split;
+bool TerrainBuilder::childrenCurrent(const TerrainRequest& g) const {
+    if (!t_.alive(g.target) || t_.node(g.target.id).isLeaf()) return false;
+    for (const NodeRef& r : g.made)
+        if (!t_.alive(r) || !(t_.node(r.id).inFlight == g.self)) return false;
+    return true;
 }
 
-SlabHandle TerrainBuilder::makerOf(TerrainNodeId id) const {
-    if (t_.node(id).inFlight.valid()) return t_.node(id).inFlight;
-    if (t_.node(id).isRoot() || t_.cubes().isOctant(id)) return {};
-    const TerrainNode& p = t_.node(t_.node(id).parent);
-    if (!p.childrenInFlight.valid()) return {};
-    const TerrainRequest& g = requestGoals_.get(p.childrenInFlight);
-    for (std::size_t k = 0; k < p.children().size(); ++k)
-        if (p.children()[k] == id && (!g.mask || (g.mask & (1u << k)))) return p.childrenInFlight;
-    return {};
-}
+SlabHandle TerrainBuilder::makerOf(TerrainNodeId id) const { return t_.node(id).inFlight; }
 
 SlabHandle TerrainBuilder::registerRequest(TerrainRequest::Kind kind, TerrainNodeId target, SlabHandle dep, GoalPriority rank,
                                     const NodeBox& rankBox) {
@@ -232,7 +222,6 @@ SlabHandle TerrainBuilder::registerRequest(TerrainRequest::Kind kind, TerrainNod
     g.target = t_.ref(target);
     g.sweep = sweepStep_;
     g.rankBox = rankBox;
-    g.rank = rank;
     if (draw_) g.meshInputs.emplace(draw_->meshInputs());
     ClientTurn turn;
     GoalActor* deps[] = {dep.valid() ? &requestGoals_.get(dep) : nullptr};
@@ -276,14 +265,12 @@ SlabHandle TerrainBuilder::registerChildren(TerrainNodeId id, std::uint32_t mask
     const TerrainNode& n = t_.node(id);
     FATAL_UNLESS((n.classified() ? !n.certain() : dep.valid()) && !n.isLeaf(),
                  "making the children of a node not made (or being made), certain or without them");
-    FATAL_UNLESS(!n.childrenInFlight.valid(), "a node's children registered twice");
     if (n.box.kind == NodeKind::Column) rank = Rank::k2D;
     const SlabHandle h = registerRequest(TerrainRequest::Kind::Children, id, dep, rank, rankBox);
     TerrainRequest& g = requestGoals_.get(h);
     g.q = Request{Dimension::Terra, n.box, Produce::Children};
     g.q.childMask = mask;
     g.mask = mask;
-    g.split = t_.splitGeneration(id);
     // Coarse Bricks when a child being made is a coarse leaf (v0.2.14 step
     // b). The request then builds them for every child above chunk size it
     // makes, so an inner sibling may get one it doesn't need.
@@ -291,10 +278,12 @@ SlabHandle TerrainBuilder::registerChildren(TerrainNodeId id, std::uint32_t mask
     for (std::size_t k = 0; k < kids.size(); ++k) {
         if (mask && !(mask & (1u << k))) continue;
         const TerrainNode& c = t_.node(kids[k]);
+        FATAL_UNLESS(!c.inFlight.valid(), "a child registered while another goal actor makes it");
         if (c.isLeaf() && isCoarse(c.detail())) g.q.coarseBricks = true;
         g.atRung.push_back(c.atRungSize());
+        g.made.push_back(t_.ref(kids[k]));
     }
-    t_.setChildrenMark(id, h);
+    for (const NodeRef& r : g.made) t_.setMark(r.id, h);
     return h;
 }
 
@@ -321,11 +310,9 @@ bool TerrainBuilder::runOne(BuildStats& stats, bool cube) {
 }
 
 void TerrainBuilder::unmark(const TerrainRequest& g) {
-    if (g.kind == TerrainRequest::Kind::Children) {
-        if (g.target.id < t_.nodeSlots() && t_.node(g.target.id).childrenInFlight == g.self) t_.setChildrenMark(g.target.id, {});
-    } else if (g.target.id < t_.nodeSlots() && t_.node(g.target.id).inFlight == g.self) {
-        t_.setMark(g.target.id, {});
-    }
+    const std::vector<NodeRef> targets = g.kind == TerrainRequest::Kind::Children ? g.made : std::vector<NodeRef>{g.target};
+    for (const NodeRef& r : targets)
+        if (r.id < t_.nodeSlots() && t_.node(r.id).inFlight == g.self) t_.setMark(r.id, {});
 }
 
 void TerrainBuilder::installCompleted(BuildStats& stats) {
@@ -339,8 +326,9 @@ void TerrainBuilder::installCompleted(BuildStats& stats) {
             ++i;
             continue;
         }
-        unmark(g);
+        // Checked against its marks, then unmarked.
         if (st == GoalState::Completed) installResult(g, stats);
+        unmark(g);
         inFlight_.erase(inFlight_.begin() + static_cast<std::ptrdiff_t>(i));
         settled_.push_back(h);
     }
@@ -396,25 +384,17 @@ void TerrainBuilder::installResult(TerrainRequest& g, BuildStats& stats) {
             install(id, g.data[0], std::move(g.meshes[0]), g.occupancy[0], stats);
             return;
         case TerrainRequest::Kind::Children: {
-            if (!splitAlive(g) || !n.classified() || n.certain()) return dropResult(g, stats);
-            const std::vector<TerrainNodeId> kids = n.children();  // install may move the slab
+            if (!childrenCurrent(g) || !n.classified() || n.certain()) return dropResult(g, stats);
             bool coarse = false;
-            std::size_t next = 0;
-            for (std::size_t k = 0; k < kids.size(); ++k) {
-                if (g.mask && !(g.mask & (1u << k))) continue;
-                const TerrainNode& c = t_.node(kids[k]);
-                FATAL_UNLESS(next < g.data.size() && g.data[next].box() == c.box, "a request's data not in its children's order");
-                if (c.classified() || c.atRungSize() != g.atRung[next]) return dropResult(g, stats);
+            for (std::size_t k = 0; k < g.made.size(); ++k) {
+                const TerrainNode& c = t_.node(g.made[k].id);
+                FATAL_UNLESS(k < g.data.size() && g.data[k].box() == c.box, "a request's data not in its children's order");
+                if (c.classified() || c.atRungSize() != g.atRung[k]) return dropResult(g, stats);
                 coarse = coarse || (c.isLeaf() && isCoarse(c.detail()));
-                ++next;
             }
             if (coarse != g.q.coarseBricks) return dropResult(g, stats);
-            next = 0;
-            for (std::size_t k = 0; k < kids.size(); ++k) {
-                if (g.mask && !(g.mask & (1u << k))) continue;
-                install(kids[k], g.data[next], std::move(g.meshes[next]), g.occupancy[next], stats);
-                ++next;
-            }
+            for (std::size_t k = 0; k < g.made.size(); ++k)
+                install(g.made[k].id, g.data[k], std::move(g.meshes[k]), g.occupancy[k], stats);
             return;
         }
     }
@@ -460,7 +440,6 @@ std::vector<std::pair<TerrainNodeId, std::uint32_t>> TerrainBuilder::candidates2
     for (TerrainNodeId c : t_.indexed(TreeIndex::Make2D)) parents.insert(t_.node(c).parent);
     for (TerrainNodeId id : parents) {
         const TerrainNode& n = t_.node(id);
-        if (n.childrenInFlight.valid()) continue;  // being made
         bool reachable = true;
         for (TerrainNodeId a = id;; a = t_.node(a).parent) {
             reachable = reachable && t_.node(a).classified() && !t_.node(a).certain();
@@ -470,7 +449,8 @@ std::vector<std::pair<TerrainNodeId, std::uint32_t>> TerrainBuilder::candidates2
         const ChildIds& kids = n.children();
         std::uint32_t mask = 0;
         for (std::size_t k = 0; k < kids.size(); ++k)
-            if (t_.node(kids[k]).detail() != Detail::None && !t_.node(kids[k]).classified()) mask |= 1u << k;
+            if (t_.node(kids[k]).detail() != Detail::None && !t_.node(kids[k]).classified() && !t_.node(kids[k]).inFlight.valid())
+                mask |= 1u << k;  // each child no one is making (v0.2.22 b: a set may be made by several)
         if (mask) sets.push_back({id, mask});
     }
     std::sort(sets.begin(), sets.end(), [&](const auto& a, const auto& b) { return key(t_.node(a.first).box) < key(t_.node(b.first).box); });
@@ -618,15 +598,13 @@ bool TerrainBuilder::plan3D(BuildStats& stats, Candidates3D found) {
         // the frame's budget spreads them); the eager and requested leaves
         // with the siblings that lead to other wanted ones.
         const bool swapOnly = swapping_.count(key(n.box)) > 0;
-        // (A swap's chain never replaces a set in flight: that would merge
-        // the children it makes one at a time; it waits, as before.)
-        any = swapOnly ? makeToward(id, {}, rank) || any : makeToward(id, wanted, rank, &stats) || any;
+        any = makeToward(id, swapOnly ? std::vector<TerrainNodeId>{} : wanted, rank) || any;
     }
     sweepStep_ = false;
     return any;
 }
 
-bool TerrainBuilder::makeToward(TerrainNodeId leaf, const std::vector<TerrainNodeId>& wanted, GoalPriority rank, BuildStats* stats) {
+bool TerrainBuilder::makeToward(TerrainNodeId leaf, const std::vector<TerrainNodeId>& wanted, GoalPriority rank) {
     const NodeBox& leafBox = t_.node(leaf).box;
     // The column root under it first (the cube work waits for the 2D's
     // root: its surface bounds).
@@ -666,26 +644,13 @@ bool TerrainBuilder::makeToward(TerrainNodeId leaf, const std::vector<TerrainNod
             continue;
         }
         const TerrainNodeId p = t_.node(a).parent;
-        // Its set already being made without it (v0.2.22 b): replaced if
-        // still Pending, the new goal actor making both masks, of the higher
-        // class, ranked by the nearer box; claimed or done, this chain waits
-        // for that one's install (correct whichever way: nothing assumes it
-        // is still Pending past this read).
+        // It and the siblings leading to other wanted leaves, of those no
+        // goal actor is making (each child carries its maker's mark, v0.2.22
+        // b): a set partly out gets a second request beside the first.
         std::uint32_t mask = 0;
-        GoalPriority linkRank = rank;
-        NodeBox linkBox = leafBox;
-        if (const SlabHandle old = t_.node(p).childrenInFlight; old.valid()) {
-            TerrainRequest& o = requestGoals_.get(old);
-            if (o.state() != GoalState::Pending || o.withdrawn() || !stats) return any;
-            mask = o.mask;
-            linkRank = std::max(rank, o.rank);
-            if (rankCost(o) < leafD) linkBox = o.rankBox;
-            withdraw(o, *stats);
-            ++stats->replaced;
-        }
         const std::vector<TerrainNodeId>& kids = t_.node(p).children();
         for (std::size_t k = 0; k < kids.size(); ++k) {
-            if (t_.node(kids[k]).classified()) continue;
+            if (t_.node(kids[k]).classified() || t_.node(kids[k]).inFlight.valid()) continue;
             if (kids[k] == a) mask |= 1u << k;
             for (TerrainNodeId w : wanted)
                 if (cubeContains(t_.node(kids[k]).box, t_.node(w).box)) {
@@ -693,7 +658,7 @@ bool TerrainBuilder::makeToward(TerrainNodeId leaf, const std::vector<TerrainNod
                     break;
                 }
         }
-        above = registerChildren(p, mask, above, linkRank, linkBox);
+        above = registerChildren(p, mask, above, rank, leafBox);
         any = true;
     }
     return any;
@@ -710,11 +675,10 @@ bool TerrainBuilder::stillWanted(const TerrainRequest& g, const std::set<Terrain
         case TerrainRequest::Kind::Mesh:
             return t_.alive(g.target) && wanted.count(g.target.id) > 0;
         case TerrainRequest::Kind::Children: {
-            if (!splitAlive(g) || t_.node(g.target.id).certain()) return false;
+            if (!childrenCurrent(g) || t_.node(g.target.id).certain()) return false;
             if (column) return true;  // the 2D's sets: wanted while split
-            const ChildIds& kids = t_.node(g.target.id).children();
-            for (std::size_t k = 0; k < kids.size(); ++k)
-                if ((!g.mask || (g.mask & (1u << k))) && leadsTo.count(kids[k])) return true;
+            for (const NodeRef& r : g.made)
+                if (leadsTo.count(r.id)) return true;
             return false;
         }
     }

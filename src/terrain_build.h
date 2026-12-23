@@ -49,10 +49,9 @@ struct BuildStats {
     int reinstalled = 0;        // meshed again from the view's held meshes (octree step 5), no request
     int dropped = 0;            // results whose target had changed or gone by their install (v0.2.21 d)
     // Goal actors withdrawn before they ran (v0.2.22 b): by the plan (what
-    // they lead to no longer wanted, or their target gone), and as the old
-    // half of a replacement; and their Pending dependents the cascade
-    // abandoned with them.
-    int withdrawn = 0, replaced = 0, abandoned = 0;
+    // they lead to no longer wanted, or their target gone); and their
+    // Pending dependents the cascade abandoned with them.
+    int withdrawn = 0, abandoned = 0;
     double milliseconds = 0;    // in requests
     bool idle = false;          // nothing marked out is left to make
 };
@@ -67,15 +66,17 @@ struct TerrainRequest final : GoalActor {
     enum class Kind : std::uint8_t { Root, Mesh, Children };
     Kind kind = Kind::Root;
     NodeRef target;  // the root, the re-meshed node, or the children's parent
-    std::uint32_t split = 0;  // Children: the parent's split they belong to (Terrain::splitGeneration)
     std::uint32_t mask = 0;  // Children: which of the set's nodes (0: all)
+    // Children: each node it makes, in order, by reference (v0.2.22 b): each
+    // carries this goal actor's mark while it is out, and its result installs
+    // only where every one is still alive and marked so.
+    std::vector<NodeRef> made;
     cartographer::Request q;
     std::vector<bool> atRung;  // per node made, in order: meshed as a draw node (TerrainNode::atRungSize)
     bool sweep = false;        // made toward only the sweep's wanted (charged to its credit)
     // Ranked when pulled by its distance from the focus (v0.2.22 a): the box
     // of the nearest wanted node it leads to (the 2D's in plan).
     cartographer::NodeBox rankBox;
-    GoalPriority rank = 0;  // its class (TerrainBuilder::Rank), kept for a replacement
     // Its data, readable once Completed.
     std::vector<cartographer::NodeData> data;
     std::vector<NodeMeshes> meshes;
@@ -215,8 +216,9 @@ private:
     void withdraw(TerrainRequest& g, BuildStats& stats);
     std::vector<std::pair<TerrainNodeId, std::uint32_t>> candidates2D() const;  // (node, mask): mask 0, a root
     bool sweepOnlyWant(TerrainNodeId id, const std::set<Key>& swapping) const;
-    // Whether a children request's parent is still split by its split.
-    bool splitAlive(const TerrainRequest& g) const;
+    // Whether every node a children request makes is still alive and marked
+    // by it (none merged away, reset or made by another since).
+    bool childrenCurrent(const TerrainRequest& g) const;
     // The goal actor making a node, if one is in flight.
     SlabHandle makerOf(TerrainNodeId id) const;
     // Runs the best runnable goal actor (the inline executor), a cube
@@ -241,11 +243,10 @@ private:
     // leading to it or to `wanted`, attaching to the goal actors already
     // making a node on the way. Stops (for a later pass) at a set already
     // in flight without the child it needs. True if it registered anything.
-    // A set in flight without the child it needs, Pending, is replaced
-    // (v0.2.22 b): the old goal actor withdrawn (its dependents with it) and
-    // a new one registered for both masks, in one pass. Only with `stats`
-    // (none: the chain waits for that set's install, as a swap's does).
-    bool makeToward(TerrainNodeId leaf, const std::vector<TerrainNodeId>& wanted, GoalPriority rank, BuildStats* stats = nullptr);
+    // Each child is marked by the goal actor making it (v0.2.22 b), so a
+    // chain needing a sibling no one is making registers its own request
+    // for it at once, beside one already out for others of the set.
+    bool makeToward(TerrainNodeId leaf, const std::vector<TerrainNodeId>& wanted, GoalPriority rank);
     void resolveRequests();  // the wants placed at the nodes the plan now has
 
     Terrain& t_;

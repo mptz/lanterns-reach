@@ -70,8 +70,8 @@ struct EngineMetrics {
     telemetry::StatId planUs, requestToMadeUs, frontierScanUs;  // the terrain's plans, requests and frontier scans
     telemetry::CounterId plans;
     // The build's goal actors (v0.2.22 b): requests run, withdrawn before
-    // running (by the plan, or replaced), abandoned with them, results dropped at install.
-    telemetry::CounterId requests, withdrawn, replaced, abandoned, dropped;
+    // running (by the plan), abandoned with them, results dropped at install.
+    telemetry::CounterId requests, withdrawn, abandoned, dropped;
     telemetry::CounterId rebuilds, allocs, growths;
     telemetry::GaugeId faces, poolRanges, poolBuffers, poolOccupancy, poolContiguity, memoryUsage, memoryBudget;
     telemetry::GaugeId wanted;                           // the terrain's wanted set
@@ -100,7 +100,6 @@ struct EngineMetrics {
                 .plans = r.counter("terrain.plans", "count"),
                 .requests = r.counter("terrain.goals.run", "count"),
                 .withdrawn = r.counter("terrain.goals.withdrawn", "count"),
-                .replaced = r.counter("terrain.goals.replaced", "count"),
                 .abandoned = r.counter("terrain.goals.abandoned", "count"),
                 .dropped = r.counter("terrain.goals.dropped", "count"),
                 .rebuilds = r.counter("mesh.rebuilds", "count"),
@@ -339,7 +338,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
             }
             if (st.frontierScanned) reg.record(metrics.frontierScanUs, telemetry::microseconds(st.frontierMs / 1000.0));
             for (const auto& [c, n] : {std::pair{metrics.requests, st.build.requests}, std::pair{metrics.withdrawn, st.build.withdrawn},
-                                       std::pair{metrics.replaced, st.build.replaced}, std::pair{metrics.abandoned, st.build.abandoned},
+                                       std::pair{metrics.abandoned, st.build.abandoned},
                                        std::pair{metrics.dropped, st.build.dropped}})
                 if (n > 0) reg.add(c, static_cast<std::uint64_t>(n));
             // The signals it handled first (stage 5b: the last frame's).

@@ -284,8 +284,8 @@ private:
     // Its children, held whether or not it is split (stage 2c: in the node,
     // no sibling-set object): planned while `split_`; octants (carrying
     // sub-cube state: it was meshed) while `octants_`, live while it is
-    // unsplit too. `splitGen_` moves on at each split and merge, so a request
-    // out for one split's children is dropped after another.
+    // unsplit too. (A request out for children is checked against each
+    // child it makes, by the child's own mark and generation: v0.2.22 b.)
     ChildIds kids_;
     // Its place in each secondary index (kNotIndexed: not in it).
     static constexpr std::uint32_t kNotIndexed = std::numeric_limits<std::uint32_t>::max();
@@ -294,7 +294,6 @@ private:
     std::optional<TerrainWant> want_;
     bool split_ = false;
     bool octants_ = false;
-    std::uint32_t splitGen_ = 0;
     inline static const ChildIds kNoChildren{};
 
 public:
@@ -321,8 +320,6 @@ public:
     // children only then.
     bool isLeaf() const { return !split_; }
     const ChildIds& children() const { return split_ ? kids_ : kNoChildren; }
-    // The goal actor making some of its children, if one is in flight (v0.2.21).
-    SlabHandle childrenInFlight;
     // Classified and uniform (air, water or solid) at its level: nothing to
     // draw there, but it still splits by distance.
     bool uniform() const { return classified() && content() != cartographer::Content::Mixed; }
@@ -347,8 +344,11 @@ public:
                detail() == Detail::Full;
     }
     std::uint32_t generation = 0;  // its slot's: kept across reuse, moved on at each
-    // The goal actor making it, if one is in flight (a root's, or a re-mesh's;
-    // a child's is its set's): the tree's index to it, not its owner (v0.2.21).
+    // The goal actor making it, if one is in flight (a root's, a re-mesh's, or
+    // a children request's that makes it among its siblings): the tree's index
+    // to it, not its owner (v0.2.21). On the node itself, never on its parent
+    // (v0.2.22 b; owner, 2026-12-21: what is about a child lives on the
+    // child), so siblings can be made by different goal actors at once.
     SlabHandle inFlight;
 };
 
@@ -586,8 +586,6 @@ public:
     void clearRequestsStale() { requestsStale_ = false; }
     // The in-flight marks: opaque handles, the builder's goal actors'.
     void setMark(TerrainNodeId id, SlabHandle h) { nodes_[id].inFlight = h; }
-    void setChildrenMark(TerrainNodeId id, SlabHandle h) { nodes_[id].childrenInFlight = h; }
-    std::uint32_t splitGeneration(TerrainNodeId id) const { return nodes_[id].splitGen_; }
     // Made for no sighting (TerrainNode::unseen).
     void setUnseen(TerrainNodeId id, bool unseen) { nodes_[id].unseen = unseen; }
     // A result installed (the install transition): a cube or column node

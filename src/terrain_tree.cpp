@@ -514,8 +514,8 @@ const ChildIds& Terrain::addChildren(TerrainNodeId id) {
     const NodeBox box = n.box;
     // Its meshes stay (v0.2.16 b4: held): the view draws it until its
     // children cover its area, then drops them (reportUnmeshed).
-    // Its octant nodes, if it was meshed, become the children (a fresh
-    // split: splitGen moves on).
+    // Its octant nodes, if it was meshed, become the children (each fresh:
+    // its generation moves on, so a request out for it is dropped).
     TerrainNode& p = nodes_[id];
     if (p.octants_) {
         std::size_t k = 0;
@@ -534,7 +534,6 @@ const ChildIds& Terrain::addChildren(TerrainNodeId id) {
         }
     }
     p.split_ = true;
-    ++p.splitGen_;
     ++splitNodes_;
     touch(id);
     for (TerrainNodeId c : p.kids_) touch(c);
@@ -556,9 +555,9 @@ void Terrain::merge(TerrainNodeId id) {
         else freeNode(c);
     }
     TerrainNode& n = nodes_[id];
-    n.childrenInFlight = {};  // unlinked: its goal actor's result is dropped at install
+    // (A request out for its children is dropped at install: each child it
+    // makes was freed or reset, a new generation.)
     n.split_ = false;
-    ++n.splitGen_;  // a request out for these children is dropped
     --splitNodes_;
     // Its octant nodes stay, as its octants (the view's sub-cube state);
     // planned children only are gone.
