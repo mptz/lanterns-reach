@@ -617,9 +617,16 @@ std::vector<std::string> Terrain::validate() const {
         }
     }
     auto fail = [&](const char* what, const TerrainNode& n) {
-        char line[160];
-        std::snprintf(line, sizeof line, "%s (node log2 %d at %lld %lld %lld)", what, n.box.log2Size, static_cast<long long>(n.box.min.x),
-                      static_cast<long long>(n.box.min.y), static_cast<long long>(n.box.min.z));
+        // The node's state too, so a report says what it was, not only where.
+        static const char* const kDetail[] = {"None", "Full", "Coarse2", "Coarse4", "Coarse8", "Coarse16"};
+        static const char* const kContent[] = {"mixed", "air", "water", "solid"};
+        const auto d = static_cast<std::size_t>(n.detail()), c = static_cast<std::size_t>(n.content());
+        char line[256];
+        std::snprintf(line, sizeof line, "%s (node log2 %d at %lld %lld %lld: %s, %s%s%s, %s%s%s)", what, n.box.log2Size,
+                      static_cast<long long>(n.box.min.x), static_cast<long long>(n.box.min.y), static_cast<long long>(n.box.min.z),
+                      d < 6 ? kDetail[d] : "?", n.classified() ? (c < 4 ? kContent[c] : "?") : "unmade", n.proven() ? " proven" : "",
+                      n.eager() ? ", eager" : "", n.drawn() ? "drawn" : n.installed() ? "installed" : n.meshed() ? "meshed" : "not meshed",
+                      n.isLeaf() ? ", a leaf" : ", split", !n.isRoot() && nodes_[n.parent].octants_ ? ", an octant" : "");
         out.emplace_back(line);
     };
     auto walk = [&](TerrainNodeId root) {
@@ -658,8 +665,9 @@ std::vector<std::string> Terrain::validate() const {
                 if (n.classified() && static_cast<double>(n.box.min.z) >= n.surface().high && n.content() != cartographer::Content::Air &&
                     n.content() != cartographer::Content::Water)
                     fail("7: above the surface, neither air nor water", n);
-                // 9. meshed only at its rung's size (a draw node or a
-                // replacement), a water box, held (split), or retiring.
+                // 9. meshed only at its rung's size (a draw node, a certain
+                // leaf at any size, or a replacement), a water box, held
+                // (split), or retiring.
                 if (n.meshed() && n.detail() != Detail::None && !n.atRungSize() && !n.waterBox() && n.isLeaf()) fail("9: meshed but not drawable", n);
                 // 15 (octree). seen octants only on a cube node with its data
                 // (what was seen of it stays seen while it is held, merged

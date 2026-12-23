@@ -835,10 +835,18 @@ arc 3 or 4.
      order is repeatable by its seed; the digests differ between orders
      (underground's random:2 matches ranked). Every standing baseline in
      every order ends whole, valid, nothing remade, nothing in flight. The
-     walk ends with invariant 9 broken in every order, ranked too (four
-     lines, "meshed but not drawable", 128-unit nodes), and so does the
-     tree before b: an existing fault the end-of-run check found, not
-     this release's (to be looked into).
+     walk ended with invariant 9 broken in every order, ranked too, and so
+     did the tree before b: four 128-unit octants of proven air, meshed as
+     Coarse2 draw nodes, then given Full by a later plan (a certain node
+     takes the rung at its centre, `Surveyor::markCubes`) and, being
+     certain, never split. `atRungSize` already held for a certain node
+     at any coarse detail whatever its size, but not at Full, which also
+     asked for 64 units. Fixed by construction (owner, 2026-12-21: close
+     it before v0.2.22): a certain node is at its rung's size at any wanted
+     detail, so it is a draw node at its own size. Benign for air (nothing
+     drawn); a proven solid leaf at Full would have been left undrawn,
+     which no scenario reaches yet. Digests and captures identical; the
+     walk now ends valid in all four orders.
 4. The measurements (e) recorded; the owner judges the motion on the HD
    620.
 

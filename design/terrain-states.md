@@ -237,7 +237,10 @@ octant nodes and its children one set, split or not (stage 2b).
 **Drawing**
 
 9. A cube node is meshed only if it is a draw node, a water box, held, or
-   retiring until its release.
+   retiring until its release. A certain leaf is a draw node at any size
+   (v0.2.22): it never splits, and the plan gives it the rung at its
+   centre, which may be finer than its size (Full on proven air near the
+   viewer).
 10. The 2D: no drawn column node has a drawn ancestor except a held one, and
     once nothing is held each root's area is covered by drawn column nodes
     exactly once.

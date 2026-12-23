@@ -327,13 +327,16 @@ public:
     bool certain() const { return uniform() && proven(); }
     // At its rung's size: a cube node whose size is the one its detail draws
     // as one mesh, a chunk at Full or a coarse node at its coarse detail
-    // (the Surveyor sets a coarse detail only on a node of that size). A
-    // draw node (design/terrain-states.md) is one not split further; one
-    // still split is a downgrade's replacement, meshed while its children
-    // retire (v0.2.16 b4).
+    // (the Surveyor sets a coarse detail only on a node of that size); or a
+    // certain node at any wanted detail (v0.2.22: it never splits, so it is
+    // drawn at its own size, and the plan gives it the rung at its centre,
+    // which may be finer than its size: a water box at Full, proven air or
+    // solid near the viewer). A draw node (design/terrain-states.md) is one
+    // not split further; one still split is a downgrade's replacement,
+    // meshed while its children retire (v0.2.16 b4).
     bool atRungSize() const {
-        return box.kind == cartographer::NodeKind::Cube &&
-               ((detail() == Detail::Full && box.log2Size == cartographer::kChunkLog2) || isCoarse(detail()));
+        return box.kind == cartographer::NodeKind::Cube && detail() != Detail::None &&
+               (certain() || (detail() == Detail::Full && box.log2Size == cartographer::kChunkLog2) || isCoarse(detail()));
     }
     bool atDrawSize() const { return isLeaf() && atRungSize(); }
     // Open sea at full detail (v0.2.14 step f; owner, 2026-12-05): an
