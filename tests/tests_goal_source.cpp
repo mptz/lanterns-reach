@@ -121,6 +121,46 @@ void testCascade() {
     CHECK(p.slab.live() == 0 && src.registered() == 0);
 }
 
+// Correct whichever way a race goes (versions.md v0.2.22 b; owner,
+// 2026-12-20): the client reads a goal actor Pending, decides to withdraw
+// it, and before the withdrawal it is still Pending, claimed, or claimed and
+// completed. Each way, the withdrawal is legal, its Pending dependent is
+// abandoned, nothing it published is lost or half-made (a Running one ends
+// Abandoned and publishes nothing; a Completed one stays Completed, its data
+// readable until freed), and every goal actor is freed through the cleanup.
+void testWithdrawRaces() {
+    for (int outcome = 0; outcome < 3; ++outcome) {
+        Pool p;
+        GoalSource src;
+        ClientTurn t;
+        Step& g = p.make("g");
+        Step& dep = p.make("dependent");
+        src.registerGoal(t, g, {}, 0);
+        GoalActor* d[] = {&g};
+        src.registerGoal(t, dep, d, 0);
+        CHECK(g.state() == GoalState::Pending);  // the client's read
+        GoalActor* claimed = outcome >= 1 ? src.pull(noCost) : nullptr;  // a worker, between the read and the withdrawal
+        CHECK(outcome == 0 || claimed == &g);
+        if (outcome == 2) src.run(g);
+        src.withdraw(t, g);
+        CHECK(g.withdrawn() && dep.state() == GoalState::Abandoned);
+        if (outcome == 1) {
+            CHECK(g.state() == GoalState::Running);
+            src.run(g);  // the turn ends withdrawn: Abandoned, nothing published
+            CHECK(g.state() == GoalState::Abandoned);
+        }
+        CHECK(g.state() == (outcome == 2 ? GoalState::Completed : GoalState::Abandoned));
+        CHECK((p.log == (outcome == 0 ? std::vector<std::string>{} : std::vector<std::string>{"g"})));
+        CHECK(src.runnable() == 0);
+        GoalCleanup cl(src, p.freer());
+        src.withdraw(t, dep);
+        cl.add(g);
+        cl.add(dep);
+        cl.run();
+        CHECK(p.slab.live() == 0 && src.registered() == 0);
+    }
+}
+
 // A dependency ranks with its Pending dependents (no inversion); among
 // equals the client's cost decides; a turn that abandons itself ends
 // Abandoned with its dependents.
@@ -262,6 +302,7 @@ void testRandomOrder() {
 void runGoalSourceTests() {
     testChainOrder();
     testCascade();
+    testWithdrawRaces();
     testPriorityAndFailure();
     testGoalChecks();
     testRandomOrder();

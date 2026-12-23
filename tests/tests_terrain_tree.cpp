@@ -164,6 +164,18 @@ bool unbalanced(const Terrain& t, const TerrainNode& leaf) {
 }  // namespace
 struct SurveyorTestAccess {
     static Terrain& trees(Surveyor& s) { return s.t_; }
+    // The build's pieces, for interleavings the step never makes inline
+    // (v0.2.22: a result completed while the plan changes, as with workers).
+    static bool registerWanted(Surveyor& s, BuildStats& st) { return s.b_.registerWanted(st); }
+    static bool runOne(Surveyor& s, BuildStats& st) { return s.b_.runOne(st); }
+    static GoalState stateOf(Surveyor& s, SlabHandle h) { return s.b_.requestGoals_.get(h).state(); }
+    static void installCompleted(Surveyor& s, BuildStats& st) { s.b_.installCompleted(st); }
+    // A plan alone, as the step makes it (the draw told, between the plan and the build).
+    static void plan(Surveyor& s, const WorldPos& at) {
+        s.setViewpoint(at);
+        (void)s.plan();
+        if (s.draw_) s.draw_->planned();
+    }
 };
 namespace {
 
@@ -3439,6 +3451,101 @@ void testStatesUpgradeCandidates() {
                 u->children.size(), u->eager.size(), u->seen.size(), u->unseen.size(), probed, u->made, points, undrawn);
 }
 
+// v0.2.22 acceptance 2 (withdrawal, b): an upgrade's swap under way (its
+// children's chains registered, some made, a little a frame), then the
+// viewpoint goes back so the plan no longer wants them: the chains still out
+// are withdrawn, and no ground point in the node is drawn by nobody at any
+// step (the held parent draws what its children don't), the system valid
+// throughout (Rig::flags).
+void testStatesWithdrawnUnderHeld() {
+    Rig rig("states test", upgradeRules());
+    const WorldPos vp = groundViewpoint("states test");
+    rig.settle(vp);
+    const auto coarse = drawnCubeNode(rig, vp, cartographer::kChunkLog2 + 1, 260.0);
+    CHECK(coarse.has_value());
+    if (!coarse) return;
+    const NodeBox box = rig.view.terrain().node(*coarse).box;
+    const WorldPos near = overTop(box);
+    const auto points = groundIn(rig, box);
+    std::uint8_t withQuads = 0;
+    const auto sc = rig.view.subCubes(*coarse);
+    for (int o = 0; o < 8; ++o) withQuads = static_cast<std::uint8_t>(withQuads | ((*sc)[static_cast<std::size_t>(o)].quads > 0 ? 1u << o : 0u));
+    rig.see(*coarse, withQuads);
+    int withdrawn = 0, abandoned = 0, worst = 0, steps = 0;
+    auto step = [&](const WorldPos& at) {
+        rig.receive(rig.view.update(at, 4.0, 1.0));
+        withdrawn += rig.view.stats().build.withdrawn;
+        abandoned += rig.view.stats().build.abandoned;
+        rig.now += 1.0 / 60.0;
+        rig.install();
+        rig.flags();
+        worst = std::max(worst, rig.undrawn(points));
+        ++steps;
+    };
+    for (int i = 0; i < 3; ++i) step(near);
+    const bool underWay = !rig.view.terrain().node(*coarse).isLeaf() && rig.surveyor.requestsInFlight() > 0;
+    for (int i = 0; i < 2000; ++i) {
+        step(vp);
+        if (rig.view.settled() && rig.pending.empty()) break;
+    }
+    CHECK(underWay && withdrawn > 0 && worst == 0 && rig.surveyor.requestsInFlight() == 0);
+    std::printf("  states, withdrawn under a held parent: %d goal actors withdrawn (%d more abandoned with them) over %d steps; at most %d of %zu "
+                "ground points drawn by nobody\n",
+                withdrawn, abandoned, steps, worst, points.size());
+}
+
+// v0.2.22 acceptance 2 (b, c): a cube node's children completed while the
+// plan merges the node and splits it again (the same octant nodes, a new
+// split; with workers a result can land so): the result is dropped at
+// install, not installed into the nodes reused, and the system is valid at
+// the steps after.
+void testStatesMergedSetDropped() {
+    Rig rig("states test", upgradeRules());
+    const WorldPos vp = groundViewpoint("states test");
+    rig.settle(vp);
+    const auto coarse = drawnCubeNode(rig, vp, cartographer::kChunkLog2 + 1, 260.0);
+    CHECK(coarse.has_value());
+    if (!coarse) return;
+    Surveyor& s = rig.surveyor;
+    const Terrain& t = s.trees();
+    const NodeBox box = t.node(*coarse).box;
+    SurveyorTestAccess::plan(s, overTop(box));
+    CHECK(!t.node(*coarse).isLeaf());
+    if (t.node(*coarse).isLeaf()) return;
+    const std::vector<TerrainNodeId> kids(t.node(*coarse).children().begin(), t.node(*coarse).children().end());
+    const NodeBox kb = t.node(kids[0]).box;
+    const std::int64_t h = (std::int64_t{1} << kb.log2Size) / 2;
+    (void)s.want(kb.min.x + h, kb.min.y + h, kb.min.z + h, Why::Sample3D, rig.now);
+    BuildStats st;
+    (void)SurveyorTestAccess::registerWanted(s, st);
+    const SlabHandle set = t.node(*coarse).childrenInFlight;
+    CHECK(set.valid());
+    if (!set.valid()) return;
+    // Run until it has completed (and whatever ranks before it), nothing installed.
+    while (SurveyorTestAccess::stateOf(s, set) != GoalState::Completed && SurveyorTestAccess::runOne(s, st)) {
+    }
+    const bool completed = SurveyorTestAccess::stateOf(s, set) == GoalState::Completed;
+    const std::uint32_t split = t.splitGeneration(*coarse);
+    SurveyorTestAccess::plan(s, vp);  // merged: nothing under it made
+    const bool merged = t.node(*coarse).isLeaf();
+    SurveyorTestAccess::plan(s, overTop(box));  // split again: the same octant nodes, a new split
+    const std::vector<TerrainNodeId> again(t.node(*coarse).children().begin(), t.node(*coarse).children().end());
+    BuildStats installed;
+    SurveyorTestAccess::installCompleted(s, installed);
+    int made = 0;
+    for (TerrainNodeId c : again) made += t.node(c).classified() ? 1 : 0;
+    // Then the step as usual: the system valid (Rig::flags, at every step).
+    for (int i = 0; i < 4; ++i) {
+        rig.update(overTop(box));
+        rig.install();
+        rig.flags();
+    }
+    CHECK(completed && merged && again == kids && t.splitGeneration(*coarse) != split && installed.dropped >= 1 && made == 0);
+    std::printf("  states, a merged set's result: completed %s, merged and split again (the same %zu nodes, split %u to %u), "
+                "%d result(s) dropped at install, %d of the children made\n",
+                completed ? "yes" : "no", again.size(), split, t.splitGeneration(*coarse), installed.dropped, made);
+}
+
 // The swap per octant (octree, unified nodes stage 3): an upgrade whose
 // children are made one at a time, a little building a frame. While some
 // children cover their octants and others don't, the held node shows its mesh
@@ -4729,6 +4836,8 @@ void runTerrainStatesTests() {
     testStatesUpgradeDowngrade();
     testStatesUpgradeCandidates();
     testStatesSwapPerOctant();
+    testStatesWithdrawnUnderHeld();
+    testStatesMergedSetDropped();
     testStatesLeftToFeedback();
     testStatesEvictHeld();
     testStatesOctantNodes();

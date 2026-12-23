@@ -48,6 +48,11 @@ struct BuildStats {
     int nodesMade = 0, chunksMade = 0;
     int reinstalled = 0;        // meshed again from the view's held meshes (octree step 5), no request
     int dropped = 0;            // results whose target had changed or gone by their install (v0.2.21 d)
+    // Goal actors withdrawn before they ran (v0.2.22 b): by the plan (what
+    // they lead to no longer wanted, or their target gone), and as the old
+    // half of a replacement; and their Pending dependents the cascade
+    // abandoned with them.
+    int withdrawn = 0, replaced = 0, abandoned = 0;
     double milliseconds = 0;    // in requests
     bool idle = false;          // nothing marked out is left to make
 };
@@ -70,6 +75,7 @@ struct TerrainRequest final : GoalActor {
     // Ranked when pulled by its distance from the focus (v0.2.22 a): the box
     // of the nearest wanted node it leads to (the 2D's in plan).
     cartographer::NodeBox rankBox;
+    GoalPriority rank = 0;  // its class (TerrainBuilder::Rank), kept for a replacement
     // Its data, readable once Completed.
     std::vector<cartographer::NodeData> data;
     std::vector<NodeMeshes> meshes;
@@ -88,6 +94,7 @@ private:
 
 class TerrainBuilder {
 public:
+    friend struct SurveyorTestAccess;  // tests: a pass and runs without the step (tests/)
     TerrainBuilder(Terrain& trees, TerrainSource& source) : t_(trees), source_(source) {}
     ~TerrainBuilder();  // withdraws and frees the goal actors still out
     TerrainBuilder(const TerrainBuilder&) = delete;
@@ -197,6 +204,15 @@ private:
         std::set<Key> swapping;  // the swap's wants among them
     };
     Candidates3D candidates3D() const;
+    // Withdrawal (v0.2.22 b): before each registration pass, every Pending
+    // goal actor that leads to nothing wanted any more is withdrawn (its
+    // target gone or its split changed; for the 3D, no wanted leaf at or
+    // under what it makes; the cascade takes its Pending dependents).
+    // `withdraw` withdraws one and settles what that abandoned (unmarked,
+    // so the pass can register again).
+    void withdrawUnwanted(const Candidates3D& found, BuildStats& stats);
+    bool stillWanted(const TerrainRequest& g, const std::set<TerrainNodeId>& leadsTo, const std::set<TerrainNodeId>& wanted) const;
+    void withdraw(TerrainRequest& g, BuildStats& stats);
     std::vector<std::pair<TerrainNodeId, std::uint32_t>> candidates2D() const;  // (node, mask): mask 0, a root
     bool sweepOnlyWant(TerrainNodeId id, const std::set<Key>& swapping) const;
     // Whether a children request's parent is still split by its split.
@@ -219,13 +235,17 @@ private:
     // then the 3D's. True if it registered (or reinstalled) anything.
     bool registerWanted(BuildStats& stats);
     bool plan2D();
-    bool plan3D(BuildStats& stats);
+    bool plan3D(BuildStats& stats, Candidates3D found);
     // The chain toward a leaf, registered at once: its topmost unmade
     // ancestor's request, then each sibling set down, masked to the children
     // leading to it or to `wanted`, attaching to the goal actors already
     // making a node on the way. Stops (for a later pass) at a set already
     // in flight without the child it needs. True if it registered anything.
-    bool makeToward(TerrainNodeId leaf, const std::vector<TerrainNodeId>& wanted, GoalPriority rank);
+    // A set in flight without the child it needs, Pending, is replaced
+    // (v0.2.22 b): the old goal actor withdrawn (its dependents with it) and
+    // a new one registered for both masks, in one pass. Only with `stats`
+    // (none: the chain waits for that set's install, as a swap's does).
+    bool makeToward(TerrainNodeId leaf, const std::vector<TerrainNodeId>& wanted, GoalPriority rank, BuildStats* stats = nullptr);
     void resolveRequests();  // the wants placed at the nodes the plan now has
 
     Terrain& t_;

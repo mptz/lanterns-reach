@@ -499,6 +499,7 @@ private:
     // installed again; a node evicted (before its id is free for reuse).
     friend class Surveyor;
     friend class TerrainBuilder;
+    friend struct SurveyorTestAccess;  // tests: a plan alone, as the step tells the draw
     void planned() { dropUnseenFine(); }
     NodeMeshInputs meshInputs() const;
     void installMeshes(TerrainNodeId id, const cartographer::NodeData& d, NodeMeshes&& m) { installNodeMeshes(id, d.box(), std::move(m)); }

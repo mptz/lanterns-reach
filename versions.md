@@ -705,6 +705,44 @@ arc 3 or 4.
     the client's read and its withdrawal, for each outcome. A withdrawal
     exact on Pending (checked under the mutex) waits until wasted work is
     measured with workers.
+  - **Built (2026-12-21).** Before each registration pass, every Pending
+    goal actor that leads to nothing wanted is withdrawn (its target gone
+    or its split changed; for the 3D, no wanted leaf at or under what it
+    makes), the cascade taking its Pending dependents, which are unmarked
+    and settled so the pass can register again. A chain finding its set
+    Pending without the child it needs replaces it (both masks, the higher
+    class, the nearer rank box); a swap's chain doesn't (it makes its
+    children one at a time; it waits, as before). Every goal actor is
+    withdrawn once (the settle path skips those the plan withdrew), as
+    `model/GoalSource.tla` and `design/goal-source.md` require. Counters
+    `terrain.goals.{run,withdrawn,replaced,abandoned,dropped}`.
+  - **Tests:** a GoalSource case for each way the race can go (still
+    Pending, claimed, completed: `testWithdrawRaces`); state cases for a
+    chain withdrawn under a held parent (no ground point drawn by nobody)
+    and a merged set's completed result dropped, not installed into the
+    reused octant nodes.
+  - **Measured** on the HD 620, `--fixed-clock`, against the same tree
+    before b (which reproduces 3f's digests): requests run, leaves made,
+    goal actors withdrawn (of them replaced), abandoned with them, results
+    dropped, the frame the whole plan was staged by, and holes (walk and
+    jump, `--count-uncovered`):
+
+    | scenario | requests | leaves made | withdrawn (replaced) | abandoned | dropped | staged by frame | holes max |
+    |---|---|---|---|---|---|---|---|
+    | ocean-horizon | 193 → 184 | 127 → 127 | 9 (8) | 11 | 1 → 0 | 66 → 58 | |
+    | standing-far-field | 195 → 188 | 153 → 157 | 9 (9) | 4 | 0 → 0 | 52 → 42 | |
+    | standing-ground-3d | 221 → 216 | 176 → 175 | 10 (8) | 4 | 2 → 0 | 57 → 49 | |
+    | standing-mountains | 203 → 189 | 194 → 194 | 18 (16) | 9 | 2 → 0 | 71 → 56 | |
+    | underground | 174 → 161 | 100 → 100 | 14 (14) | 6 | 0 → 0 | 87 → 74 | |
+    | walk | 338 → 306 | 282 → 285 | 108 (102) | 5 | 5 → 0 | 61 → 47 | 130 → 131 |
+    | jump | 243 → 233 | 224 → 230 | 16 (14) | 19 | 2 → 0 | 44 → 35 | 171 → 170 |
+
+    Replacement does most of it: sets made with every child wanted in one
+    request in place of two or more, so 5 to 32 fewer requests and the
+    plan staged 8 to 15 frames sooner. The baselines' digests change for
+    four of the five (underground's is unchanged); their captures are
+    identical but for 3 pixels at 1/255 on ocean-horizon. For the owner to
+    judge.
 - **c. Unwanted results dropped at install,** their surface extremes kept.
 - **d. A budget on installs a frame,** so a burst of results after a jump
   doesn't move the stall from generation to installation: a time (ms), at

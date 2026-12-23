@@ -232,6 +232,7 @@ SlabHandle TerrainBuilder::registerRequest(TerrainRequest::Kind kind, TerrainNod
     g.target = t_.ref(target);
     g.sweep = sweepStep_;
     g.rankBox = rankBox;
+    g.rank = rank;
     if (draw_) g.meshInputs.emplace(draw_->meshInputs());
     ClientTurn turn;
     GoalActor* deps[] = {dep.valid() ? &requestGoals_.get(dep) : nullptr};
@@ -357,7 +358,7 @@ void TerrainBuilder::retireSettled() {
             ++i;
             continue;
         }
-        goals_.withdraw(turn, g);
+        if (!g.withdrawn()) goals_.withdraw(turn, g);  // once each (withdrawn already: by the plan, v0.2.22 b)
         cleanup.add(g);
         settled_.erase(settled_.begin() + static_cast<std::ptrdiff_t>(i));
     }
@@ -552,7 +553,7 @@ TerrainBuilder::Candidates3D TerrainBuilder::candidates3D() const {
     return out;
 }
 
-bool TerrainBuilder::plan3D(BuildStats& stats) {
+bool TerrainBuilder::plan3D(BuildStats& stats, Candidates3D found) {
     // The leaves wanted: unmade drawable leaves of any rung that are eager,
     // or that a request (sample, probe, sweep) wants, not under a certain node; the
     // eager ones first (owner, 2026-12-04: the Surveyor's must-load).
@@ -562,7 +563,6 @@ bool TerrainBuilder::plan3D(BuildStats& stats) {
     // downgrade's replacement (below).
     // The swap's wants are found again each call (a swap abandoned, its parent
     // merged or retiring, leaves none behind to tag a later node of that box).
-    Candidates3D found = candidates3D();
     swapping_ = std::move(found.swapping);
     const std::vector<TerrainNodeId>& wanted = found.wanted;
     if (wanted.empty()) return false;
@@ -618,13 +618,15 @@ bool TerrainBuilder::plan3D(BuildStats& stats) {
         // the frame's budget spreads them); the eager and requested leaves
         // with the siblings that lead to other wanted ones.
         const bool swapOnly = swapping_.count(key(n.box)) > 0;
-        any = makeToward(id, swapOnly ? std::vector<TerrainNodeId>{} : wanted, rank) || any;
+        // (A swap's chain never replaces a set in flight: that would merge
+        // the children it makes one at a time; it waits, as before.)
+        any = swapOnly ? makeToward(id, {}, rank) || any : makeToward(id, wanted, rank, &stats) || any;
     }
     sweepStep_ = false;
     return any;
 }
 
-bool TerrainBuilder::makeToward(TerrainNodeId leaf, const std::vector<TerrainNodeId>& wanted, GoalPriority rank) {
+bool TerrainBuilder::makeToward(TerrainNodeId leaf, const std::vector<TerrainNodeId>& wanted, GoalPriority rank, BuildStats* stats) {
     const NodeBox& leafBox = t_.node(leaf).box;
     // The column root under it first (the cube work waits for the 2D's
     // root: its surface bounds).
@@ -664,11 +666,24 @@ bool TerrainBuilder::makeToward(TerrainNodeId leaf, const std::vector<TerrainNod
             continue;
         }
         const TerrainNodeId p = t_.node(a).parent;
-        // Its set already being made without it: this chain waits for that
-        // one's install (a replacement is v0.2.22 b's).
-        if (t_.node(p).childrenInFlight.valid()) return any;
-        const std::vector<TerrainNodeId>& kids = t_.node(p).children();
+        // Its set already being made without it (v0.2.22 b): replaced if
+        // still Pending, the new goal actor making both masks, of the higher
+        // class, ranked by the nearer box; claimed or done, this chain waits
+        // for that one's install (correct whichever way: nothing assumes it
+        // is still Pending past this read).
         std::uint32_t mask = 0;
+        GoalPriority linkRank = rank;
+        NodeBox linkBox = leafBox;
+        if (const SlabHandle old = t_.node(p).childrenInFlight; old.valid()) {
+            TerrainRequest& o = requestGoals_.get(old);
+            if (o.state() != GoalState::Pending || o.withdrawn() || !stats) return any;
+            mask = o.mask;
+            linkRank = std::max(rank, o.rank);
+            if (rankCost(o) < leafD) linkBox = o.rankBox;
+            withdraw(o, *stats);
+            ++stats->replaced;
+        }
+        const std::vector<TerrainNodeId>& kids = t_.node(p).children();
         for (std::size_t k = 0; k < kids.size(); ++k) {
             if (t_.node(kids[k]).classified()) continue;
             if (kids[k] == a) mask |= 1u << k;
@@ -678,10 +693,76 @@ bool TerrainBuilder::makeToward(TerrainNodeId leaf, const std::vector<TerrainNod
                     break;
                 }
         }
-        above = registerChildren(p, mask, above, rank, leafBox);
+        above = registerChildren(p, mask, above, linkRank, linkBox);
         any = true;
     }
     return any;
+}
+
+bool TerrainBuilder::stillWanted(const TerrainRequest& g, const std::set<TerrainNodeId>& leadsTo,
+                                 const std::set<TerrainNodeId>& wanted) const {
+    const bool column = g.q.box.kind == NodeKind::Column;
+    switch (g.kind) {
+        case TerrainRequest::Kind::Root:
+            // The 2D's roots are all wanted while unmade; a cube root while a
+            // wanted leaf is in it.
+            return t_.alive(g.target) && !t_.node(g.target.id).classified() && (column || leadsTo.count(g.target.id) > 0);
+        case TerrainRequest::Kind::Mesh:
+            return t_.alive(g.target) && wanted.count(g.target.id) > 0;
+        case TerrainRequest::Kind::Children: {
+            if (!splitAlive(g) || t_.node(g.target.id).certain()) return false;
+            if (column) return true;  // the 2D's sets: wanted while split
+            const ChildIds& kids = t_.node(g.target.id).children();
+            for (std::size_t k = 0; k < kids.size(); ++k)
+                if ((!g.mask || (g.mask & (1u << k))) && leadsTo.count(kids[k])) return true;
+            return false;
+        }
+    }
+    return false;
+}
+
+void TerrainBuilder::withdraw(TerrainRequest& g, BuildStats& stats) {
+    // Withdrawn (Pending: Abandoned at once, with every Pending dependent by
+    // the cascade); then everything Abandoned is unmarked and settled, so
+    // the pass can register again where it is still wanted, and freed
+    // through the cleanup once nothing depends on it (retireSettled).
+    {
+        ClientTurn turn;
+        goals_.withdraw(turn, g);
+    }
+    ++stats.withdrawn;
+    for (std::size_t i = 0; i < inFlight_.size();) {
+        TerrainRequest& a = requestGoals_.get(inFlight_[i]);
+        if (a.state() != GoalState::Abandoned) {
+            ++i;
+            continue;
+        }
+        if (&a != &g) ++stats.abandoned;
+        unmark(a);
+        settled_.push_back(inFlight_[i]);
+        inFlight_.erase(inFlight_.begin() + static_cast<std::ptrdiff_t>(i));
+    }
+}
+
+void TerrainBuilder::withdrawUnwanted(const Candidates3D& found, BuildStats& stats) {
+    // The wanted leaves and every node above them: what a goal actor may
+    // lead to and still be wanted.
+    const std::set<TerrainNodeId> wanted(found.wanted.begin(), found.wanted.end());
+    std::set<TerrainNodeId> leadsTo;
+    for (TerrainNodeId w : found.wanted)
+        for (TerrainNodeId a = w; leadsTo.insert(a).second && !t_.node(a).isRoot();) a = t_.node(a).parent;
+    // Found first, then withdrawn: a withdrawal changes the list.
+    std::vector<SlabHandle> unwanted;
+    for (SlabHandle h : inFlight_) {
+        const TerrainRequest& g = requestGoals_.get(h);
+        if (g.state() == GoalState::Pending && !g.withdrawn() && !stillWanted(g, leadsTo, wanted)) unwanted.push_back(h);
+    }
+    for (SlabHandle h : unwanted) {
+        // Abandoned by an earlier one's cascade: settled with it already.
+        TerrainRequest& g = requestGoals_.get(h);
+        if (g.state() == GoalState::Pending && !g.withdrawn()) withdraw(g, stats);
+    }
+    if (!unwanted.empty()) retireSettled();
 }
 
 bool TerrainBuilder::makeLeaf(TerrainNodeId leaf, BuildStats& stats) {
@@ -702,10 +783,14 @@ bool TerrainBuilder::makeLeaf(TerrainNodeId leaf, BuildStats& stats) {
 }
 
 bool TerrainBuilder::registerWanted(BuildStats& stats) {
+    // What is no longer wanted is withdrawn first (v0.2.22 b), so the pass
+    // registers against what is left.
+    Candidates3D found = candidates3D();
+    withdrawUnwanted(found, stats);
     bool any = plan2D();
     // The 3D waits for the 2D's roots under it (makeToward), not for the
     // whole 2D: the pull ranks the 2D's first.
-    any = plan3D(stats) || any;
+    any = plan3D(stats, std::move(found)) || any;
     return any;
 }
 
