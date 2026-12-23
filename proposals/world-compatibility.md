@@ -38,6 +38,33 @@ rule:
   tree's own certification from recorded surface extremes depends on what
   was made before, so it is reported, as a warning, not compared.)
 
+**Bounds across levels.** Every made node keeps its surface's range over
+its footprint (`SurfaceBounds`: low and high as its level sampled them,
+exact at spacing 1), and that is pure data too, so it can be checked
+between a node and its made descendants, in the two runs' trees merged
+(a box's data being equal in both where both have it):
+
+- **An exact parent** (spacing 1): every descendant's range lies within
+  it, with no room; outside it is a conflict.
+- **A sampled parent:** a finer level sees peaks and troughs between the
+  parent's samples, so a descendant may reach past the parent's range by
+  a margin in the parent's sample spacings. The margin is the one the
+  strata already rely on (`Terrain::kStratumPadSpacings`, 3 spacings: the
+  undersampling measured reached 2.6; v0.2.15 i ruled out bounds from the
+  generator's formulas). Past the margin, it is reported as a finding with
+  its size in spacings: either the margin is too small, and the strata
+  misplace nodes by the same error, or the data is wrong. Within it, the
+  overshoots' distribution (in spacings, by level) is reported, so the
+  margin is measured on every comparison rather than once.
+- **Column nodes against cube nodes:** the same check between a column
+  node's range and the cube nodes over its footprint (invariant 7's
+  "nothing solid above the surface" with the margin), where the 3D's
+  bounds come from the 2D's surface.
+
+This part needs only one run: it is a check of a world's consistency
+across its levels of detail, and two runs' trees merged make the same
+check over more nodes.
+
 Nothing else is compared: which nodes exist, their intent, what is drawn,
 seen or wanted all follow what was seen and differ legitimately.
 
