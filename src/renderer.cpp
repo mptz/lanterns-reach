@@ -872,9 +872,12 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
                                       A2::eShaderStorageWrite);
                 before[n++] = barrier(itemStates_->get(), S2::eComputeShader, A2::eShaderStorageWrite, S2::eComputeShader | S2::eClear,
                                       A2::eShaderStorageRead | A2::eShaderStorageWrite | A2::eTransferWrite);
+                // The table's readers: the mesh pipelines' vertex fetch (per
+                // instance), the compute passes, and the preview ghosts'
+                // vertex shader (through its address, ghost.vert).
                 if (changes)
-                    before[n++] = barrier(itemTable_->get(), S2::eVertexAttributeInput | S2::eComputeShader, A2::eNone, S2::eCopy,
-                                          A2::eTransferWrite);
+                    before[n++] = barrier(itemTable_->get(), S2::eVertexAttributeInput | S2::eVertexShader | S2::eComputeShader,
+                                          A2::eNone, S2::eCopy, A2::eTransferWrite);
                 c.pipelineBarrier2(vk::DependencyInfo{.bufferMemoryBarrierCount = n, .pBufferMemoryBarriers = before});
             }
             if (!statesCleared_) {
@@ -889,7 +892,8 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
             recordTableChanges(frame, c);
             if (!tableCopies_.empty()) {
                 const vk::BufferMemoryBarrier2 copied =
-                    barrier(itemTable_->get(), S2::eCopy, A2::eTransferWrite, S2::eComputeShader | S2::eVertexAttributeInput,
+                    barrier(itemTable_->get(), S2::eCopy, A2::eTransferWrite,
+                            S2::eComputeShader | S2::eVertexAttributeInput | S2::eVertexShader,
                             A2::eShaderStorageRead | A2::eVertexAttributeRead);
                 c.pipelineBarrier2(vk::DependencyInfo{.bufferMemoryBarrierCount = 1, .pBufferMemoryBarriers = &copied});
             }

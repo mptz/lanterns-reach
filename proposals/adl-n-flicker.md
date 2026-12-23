@@ -46,25 +46,28 @@ Self-occlusion was ruled out earlier on reading: `meshBounds`
 a mesh can't reach outside the box it is tested by (and culling off didn't
 change anything anyway).
 
-## Found on the way: barriers short of the spec
+## Found on the way: a barrier short of the spec (fixed)
 
-Not this bug (widening them changed nothing), but violations of the spec
-to fix on their own. Synchronisation validation can't see them: these
-buffers are read through buffer device addresses (`buffer_reference`),
-which the layer doesn't track.
+Not this bug (widening every buffer barrier changed nothing). Two gaps
+were reported on a first reading; a check against the shaders
+(2026-12-21) kept one:
 
-- **The mesh pool's copies** (`src/renderer.cpp`, the barrier after
-  `copies_` and `moves_`): made visible to the vertex shader only
-  (`eVertexShader`, `eShaderStorageRead`). The fragment shaders read the
-  same quads and payloads through `quad.glsl`: `gbuffer.frag`,
-  `gbuffer_cutout.frag`, `translucent.frag`.
-- **The item table's copy** (the "draws" pass, after
-  `recordTableChanges`): made visible to `eComputeShader |
-  eVertexAttributeInput`. The G-buffer and surface shaders read the table
-  through `draw_items.glsl` in their vertex and fragment stages, which
-  `eVertexAttributeInput` (fixed-function vertex fetch) doesn't cover. The
-  barrier before the copy has the same gap for the earlier reads.
-- Other copy sites in the renderer are unchecked for the same gap.
+- **The item table's copy** (the "draws" pass, around
+  `recordTableChanges`): the mesh pipelines read the table as per-instance
+  vertex attributes, which the barriers covered, but the preview ghosts'
+  vertex shader (`ghost.vert`) reads it through its buffer address, a
+  vertex-shader storage read neither barrier named. Fixed: the barrier
+  before the copy waits for `eVertexShader` too, and the one after makes
+  the copy visible to it. Synchronisation validation can't see this kind
+  of gap: buffer-address reads aren't tracked by the layer.
+- **The mesh pool's copies: no gap.** Only vertex shaders read the pool
+  (`gbuffer.vert`, `surface.vert`, `translucent.vert`, the line shaders);
+  the fragment shaders include `quad.glsl` for its types and read nothing
+  through it. The barrier's `eVertexShader` scope is right.
+- The renderer's other copies are the capture and probe read-backs and a
+  one-time texture upload, not checked in depth.
+- **Checked:** baselines, the walk and `jump.json` identical on the HD 620;
+  Release and Debug ctest 37/37.
 
 ## The hunt
 

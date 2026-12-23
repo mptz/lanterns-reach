@@ -23,5 +23,5 @@ those win. Current behaviour is in the code and `releases.md`.
 
 Today:
 - `adl-n-flicker.md`: terrain flickering on Intel ADL-N (Gen12, ANV) while
-  standing still; what is ruled out, two barrier gaps found, and the hunt
+  standing still; what is ruled out, a barrier gap found and fixed, and the hunt
   (opened 2026-12-21; being investigated).
