@@ -25,6 +25,11 @@ struct RunOptions {
     bool digestTerrain = false;   // --digest-terrain: the terrain's mosaic and mesh digests logged at exit (v0.2.21 g)
     bool countUncovered = false;  // --count-uncovered: the terrain's holes each frame (attic/surveyor-overhaul.md stage 1)
     bool captureNow = false;      // --capture-now: capture at the last frame without waiting for the terrain
+    // --goal-order ranked|random:SEED: the terrain's goal actors pulled as
+    // ranked (the default) or in a seeded random order; either way the run
+    // goes on until the terrain is whole before its digest (v0.2.22
+    // acceptance 3).
+    std::optional<std::optional<std::uint64_t>> goalOrder;
 };
 
 // Runs the scenario; returns the exit code (non-zero on validation errors,

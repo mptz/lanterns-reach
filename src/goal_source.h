@@ -110,8 +110,8 @@ public:
     GoalActor* pull(const std::function<double(const GoalActor&)>& cost,
                     const std::function<bool(const GoalActor&)>& eligible = nullptr);
     // Claims a runnable goal actor chosen at random (for tests of order
-    // independence).
-    GoalActor* pullRandom(std::mt19937_64& rng);
+    // independence), among those `eligible` accepts if given.
+    GoalActor* pullRandom(std::mt19937_64& rng, const std::function<bool(const GoalActor&)>& eligible = nullptr);
     // Runs a pulled goal actor's turn, then ends it: Completed (its
     // dependents' counts drop, those at 0 becoming runnable), or Abandoned if
     // it was withdrawn or abandoned itself.

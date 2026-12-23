@@ -294,10 +294,11 @@ double TerrainBuilder::rankCost(const TerrainRequest& g) const {
 bool TerrainBuilder::runOne(BuildStats& stats, bool cube) {
     // Ranked against the focus as it is now (v0.2.22 a): the class, then
     // the nearest; cube requests only while the 3D's share allows.
-    GoalActor* a = goals_.pull([this](const GoalActor& x) { return rankCost(static_cast<const TerrainRequest&>(x)); },
-                               [cube](const GoalActor& x) {
-                                   return cube || static_cast<const TerrainRequest&>(x).q.box.kind == NodeKind::Column;
-                               });
+    const auto allowed = [cube](const GoalActor& x) {
+        return cube || static_cast<const TerrainRequest&>(x).q.box.kind == NodeKind::Column;
+    };
+    GoalActor* a = randomOrder_ ? goals_.pullRandom(*randomOrder_, allowed)
+                                : goals_.pull([this](const GoalActor& x) { return rankCost(static_cast<const TerrainRequest&>(x)); }, allowed);
     lastRunSweep_ = false;
     if (!a) return false;
     TerrainRequest& g = static_cast<TerrainRequest&>(*a);

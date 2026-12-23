@@ -413,6 +413,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
             terrainSurveyor.emplace(seed, terrainRules);
             terrainView = &terrainSurveyor->enableDrawing(registry, 1);  // render item 0 is the chunk world's
             if (opt.fixedClock) terrainView->setFixedRequestMs(40.0);
+            if (opt.goalOrder && *opt.goalOrder) terrainSurveyor->setRandomGoalOrder(**opt.goalOrder);
             if (opt.digestTerrain) terrainView->setDigesting(true);
             if (opt.countUncovered) terrainView->setCountingUncovered(true);  // about a cube request's mean (31 to 48 ms on the HD 620)
             // Without camera.pos, a random start, standing on it, as ? does
@@ -439,8 +440,8 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                 // kTerrainWaitFrames past the scenario's frames.
                 constexpr long kTerrainWaitFrames = 3000;
                 const bool terrainWhole = !terrainView || (terrainView->settled() && terrainQueue.empty());
-                if (runFrames && frame >= *runFrames && !opt.capture.empty() && !opt.captureNow && !terrainWhole &&
-                    frame < *runFrames + kTerrainWaitFrames) {
+                const bool waitWhole = (!opt.capture.empty() && !opt.captureNow) || opt.goalOrder.has_value();
+                if (runFrames && frame >= *runFrames && waitWhole && !terrainWhole && frame < *runFrames + kTerrainWaitFrames) {
                     // drawing on
                 } else if (runFrames && frame >= *runFrames) {
                     if (opt.capture.empty()) break;

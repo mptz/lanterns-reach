@@ -20,6 +20,7 @@
 #include <map>
 #include <memory>
 #include <optional>
+#include <random>
 #include <set>
 #include <string>
 #include <vector>
@@ -115,6 +116,10 @@ public:
     // the build's budget and the sweep's credit then count requests, so a run
     // makes the same nodes in the same frames whatever the machine's load).
     void setFixedRequestMs(std::optional<double> ms) { fixedRequestMs_ = ms; }
+    // Runnable goal actors pulled in a random order from `seed`, in place
+    // of by class and distance (v0.2.22 acceptance 3: what the tree ends
+    // with mustn't depend on the order; the 3D's share still applies).
+    void setRandomOrder(std::uint64_t seed) { randomOrder_.emplace(seed); }
     // Makes what is marked out: the 2D first (within `budgetMs` of
     // requests), then the 3D (within what is left, and `budget3DMs`). A
     // request is never cut short, so a call may overrun by one.
@@ -269,6 +274,7 @@ private:
     bool lastRunCube_ = false;   // and a cube request (the 3D's share)
     std::vector<std::uint64_t> madeWaits_;  // takeMadeWaits
     std::optional<double> fixedRequestMs_;   // setFixedRequestMs
+    std::optional<std::mt19937_64> randomOrder_;  // setRandomOrder
     std::array<int, kWhyCount> madeBy_{};
     std::set<Key> swapping_;  // draw nodes wanted to complete a swap (Why::Swap)
     bool sweepStep_ = false;  // the last 3D step made toward only the sweep's wanted

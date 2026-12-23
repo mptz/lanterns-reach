@@ -30,6 +30,9 @@
 //   --count-uncovered    count the terrain's holes at each frame (SurveyorDraw::Coverage: wanted
 //                        leaves within the 3D's reach that the viewer can see into, with nothing
 //                        covering them), as terrain.uncovered.* gauges and logged at the end
+//   --goal-order ORDER   ranked (the default pull) or random:SEED (the terrain's runnable goal
+//                        actors pulled in a seeded random order); either way the run goes on
+//                        until the terrain is whole before its digest (v0.2.22 acceptance 3)
 //   --capture-now        with --capture: capture at the scenario's last frame, not waiting
 //                        for the terrain to be whole (frames of it filling in)
 //   --check-seen         a terrain scenario: after it settles, the terrain
@@ -123,6 +126,12 @@ CommandLine parseCommandLine(int argc, char** argv) {
         else if (a == "--digest-terrain") c.run.digestTerrain = true;
         else if (a == "--count-uncovered") c.run.countUncovered = true;
         else if (a == "--capture-now") c.run.captureNow = true;
+        else if (a == "--goal-order") {
+            const std::string v = value();
+            if (v == "ranked") c.run.goalOrder.emplace(std::nullopt);
+            else if (v.rfind("random:", 0) == 0) c.run.goalOrder.emplace(std::stoull(v.substr(7)));
+            else usage("--goal-order takes ranked or random:SEED");
+        }
         else if (a == "--check-quads") c.run.checkQuads = true;
         else if (a == "--inject-fault") c.run.fault = value();
         else if (a == "--blocks") c.blocksDir = value();

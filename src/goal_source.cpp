@@ -85,9 +85,12 @@ GoalActor* GoalSource::pull(const std::function<double(const GoalActor&)>& cost,
     return best;
 }
 
-GoalActor* GoalSource::pullRandom(std::mt19937_64& rng) {
-    if (runnable_.empty()) return nullptr;
-    GoalActor* g = runnable_[std::uniform_int_distribution<std::size_t>(0, runnable_.size() - 1)(rng)];
+GoalActor* GoalSource::pullRandom(std::mt19937_64& rng, const std::function<bool(const GoalActor&)>& eligible) {
+    std::vector<GoalActor*> from;
+    for (GoalActor* x : runnable_)
+        if (!eligible || eligible(*x)) from.push_back(x);
+    if (from.empty()) return nullptr;
+    GoalActor* g = from[std::uniform_int_distribution<std::size_t>(0, from.size() - 1)(rng)];
     FATAL_UNLESS(!g->withdrawn(), "goal source: a withdrawn goal actor pulled");
     unrun(*g);
     g->state_.store(GoalState::Running, std::memory_order_release);
