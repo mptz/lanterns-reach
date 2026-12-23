@@ -859,6 +859,97 @@ arc 3 or 4.
 4. The measurements (e) recorded; the owner judges the motion on the HD
    620.
 
+## v0.2.23 — The Dispenser with one worker in lockstep
+- Status: **SPECIFIED, for the owner's review** (2026-12-21). Planned
+  lean, from `attic/goals-for-worldgen.md` (arc 3 validates the baton and
+  the actor model between today's planning and the Cartographer only,
+  single-threaded in effect).
+- **The aim:** the terrain's goal actors' turns run on a worker thread,
+  pulled through the Dispenser from the GoalSource, in strict alternation
+  with the frame thread, so the source interface, the root actor, halts and
+  the worker marker exist before arc 4 lets threads overlap.
+- **Decided while planning (owner, 2026-12-21):**
+  - **Verification:** exact equality only for each node's generated data;
+    the rest by invariants and metrics; lockstep a debugging
+    configuration, repeatable in practice, not by promise, audited at each
+    arc's cleanup (`sim/concurrency-model`, "Determinism and
+    verification"). This release's digest equality with the inline
+    executor is a refactor check only.
+  - **Priority: no policy change.** The terrain's classes (2D, eager,
+    signals and swaps, sweep) become its advertised priority on the
+    Dispenser's scale; the distance to the viewpoint stays the ranking
+    within the source, at the pull. Ageing is specified and has nothing to
+    do with one source. The sweep's credit, which holds its work back when
+    it is created, becomes plain lowest-class work with workers that can
+    fill (v0.2.31).
+
+### Scope
+- **a. The halts' TLA+ model first** (`model/Halts.tla`, beside
+  GoalSource's and QSBR's): one level, System halting a source's subtree
+  with a continuation. The halt flag the Dispenser's (a halted source is
+  never pulled); the subtree's in-flight count; the continuation run once
+  the count is zero, as a later turn of System; `resume` consuming the
+  token; a halt during a turn, a second halt, resume before quiet.
+  Properties: nothing dispatched under a halt; the continuation only when
+  quiet; every halt's continuation eventually runs while turns end
+  (liveness); resume restores pulling.
+- **b. The Dispenser and its source interface** (`engine/dispenser`):
+  `DispenserSource` (`pullBatch(Budget)`, `returnRemainder`, `advertise`),
+  a batch of one goal actor (no batching); GoalSource a private source,
+  registered under its parent's node; System the root actor, created by
+  `start`, its published state polled (running, paused, shut down). One
+  source: the terrain's. The inline executor's `GoalSource::pull` and
+  `run` become the source's `pullBatch` and the worker's turn.
+- **c. One worker in lockstep:** a thread and a baton (two binary
+  semaphores). Where the build runs a goal actor today, the frame thread
+  hands the baton over for a counted share of one turn (the inline
+  executor's pace: the build still decides when, within its budget, and
+  installs what completed) and takes it back; the threads never overlap.
+  The request's time measured on the worker and charged to the build's
+  budget (`--fixed-clock`: the fixed 40 ms, as now).
+- **d. The worker marker** in place of `cartographer::EntryScope`: a
+  thread-local mark the Dispenser sets around a turn, which the
+  Cartographer's entry check reads (`invariant/cartographer/worker-turns-only`
+  as specified). Tests and the dump tool, which call the Cartographer
+  directly, take a test-only marker; the frame thread can no longer call it.
+- **e. Shutdown and pause through System:** shutdown is an intention to
+  System: its turn halts the terrain's source, its continuation (once
+  quiet) stops the worker, which exits; the app polls System's state. Pause
+  halts the source and resume resumes it (a developer key and a scenario
+  event, so a test can drive both).
+- **f. Types without new runtime checks:** passkeys for the turns a call
+  may come from (`GoalTurn`, `ClientTurn`, a `ParentTurn` for halts), and
+  `ActorOwned<T>` naming what an actor owns, as types; header gates
+  (`tools/check_includes.py` rules) so the Dispenser's internals are
+  included only by the Dispenser and its sources.
+- **g. A ThreadSanitizer build** (a preset), run over the lockstep tests
+  and a terrain scenario, so the handoff's happens-before edges are
+  checked from the first release with two threads.
+
+### Acceptance criteria
+1. Build and `ctest` pass, Release and Debug, no warnings; the TSan build's
+   lockstep tests and one terrain scenario report nothing.
+2. The halts' model passes its properties, with an expected-failure variant
+   for each (e.g. pulling a halted source; the continuation before quiet).
+3. Refactor check, on `--fixed-clock` on the HD 620: the terrain baselines,
+   the walk and `jump.json` give the same digests and captures through the
+   worker as inline (as far as runs repeat); each node's data equal to its
+   inline regeneration on a sample of made nodes.
+4. Shutdown mid-build exits cleanly (every goal actor withdrawn and freed,
+   the worker joined); pause stops making within one turn and resume
+   continues to whole; the system valid at the end (`Surveyor::validate`).
+5. `tools/frame_baseline.sh` on the HD 620: the handoff's overhead against
+   v0.2.20's baseline measured and small; the owner judges the motion.
+
+### Open, for the owner
+- **The counted share:** one turn a handoff (the inline pace, for the
+  refactor check), or as many as the build's budget allows per handoff?
+- **Pause:** what it pauses for a player, the terrain's making only (the
+  plan and the draw go on), or the world's whole step?
+- **The marker for tests:** a test-only marker type (tests and the dump tool
+  call the Cartographer directly), or those calls going through a
+  one-turn lockstep worker too?
+
 ## Roadmap beyond v0.2 (direction, 2026-10-30)
 - **Note (2026-11-10):** the v0.4 and v0.5 bullets predate
   `sim/concurrency-model` (outboxes and reserve-then-commit are superseded by
