@@ -390,8 +390,11 @@ step by step:
   hold-time statistics, sync validation. *Claim: the frame thread never
   waits behind work.*
 - **v0.2.33 Priorities and ageing:** priorities by distance and render
-  class, ageing, rate caps; splitting requests if v0.2.22's measurements
-  say so. *Claim: fast flight keeps frame time steady, and terrain degrades
+  class, ageing, rate caps; whether requests split (how wide masks are,
+  one 8-child request against eight 1-child ones, measured with workers;
+  moved from v0.2.22 e, owner 2026-12-21); the install budget's PI
+  controller on the frame thread's time (moved from v0.2.22 d, owner
+  2026-12-21). *Claim: fast flight keeps frame time steady, and terrain degrades
   to coarser levels rather than gaps.*
 - **v0.2.34 Operations: concurrency telemetry:** per-source and per-class
   wait times, lock hold times and contention, worker utilisation. *Claim:
@@ -764,17 +767,26 @@ arc 3 or 4.
     the cost of small requests.
 - **c. Unwanted results dropped at install,** their surface extremes kept.
 - **d. A budget on installs a frame,** so a burst of results after a jump
-  doesn't move the stall from generation to installation: a time (ms), at
-  least one install a frame, set by a PI controller on the frame thread's
-  time against a set point (owner, 2026-12-20: closed loop, not a fixed
-  budget; no derivative term, frame times being noisy). Frozen at a fixed
-  value under `--fixed-clock`, so runs repeat. What installs cost is
-  measured first. The 4 ms build budget stays fixed until workers make the
+  doesn't move the stall from generation to installation: a fixed time
+  (ms), at least one install a frame (owner, 2026-12-21: fixed for now;
+  the closed loop waits for arc 4). What installs cost is measured first,
+  to set it. The 4 ms build budget stays fixed until workers make the
   frame thread's share controllable.
-- **e. Measured:** how wide masks are, and one 8-child request against
-  eight 1-child ones, to decide whether requests split (v0.2.33); goal
-  actors registered, pulled, withdrawn before running, and run then
-  dropped, at `jump.json` and the walk.
+  - **Moved to arc 4 (v0.2.33; owner, 2026-12-21):** the PI controller setting the
+    budget from the frame thread's time against a set point (owner,
+    2026-12-20: closed loop, no derivative term, frozen under
+    `--fixed-clock`). Installs are the Surveyor's own frame-thread work,
+    not pulled through the GoalSource, so the budget is their only meter;
+    a controller earns its tuning once workers make the frame thread's
+    share something to control.
+- **e. Measured:** goal actors registered, run, withdrawn before running
+  (and abandoned with them), and results dropped at install, at
+  `jump.json` and the walk (the `terrain.goals.*` counters).
+  - **Moved to v0.2.33 (owner, 2026-12-21: measurement and tuning on one
+    thread would be invalidated by real concurrency):** how wide masks are,
+    and one 8-child request against eight 1-child ones, deciding whether
+    requests split, measured with workers. The `--fixed-clock` charge stays
+    flat (a tool for repeatable runs, not a cost model).
 
 ### Acceptance criteria
 1. Build + `ctest` pass as v0.2.21's.
