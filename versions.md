@@ -317,13 +317,14 @@ single-threaded, then turns in lockstep:
   runnable goal actors run in (a random-order run gives identical digests),
   and coarse to fine falls out of the dependencies.* `engine/goal-source`,
   `world/surveyor`.
-- **v0.2.22 Replanning and cancelling** (detailed below): the plan
-  registers what it wants and withdraws what it no longer does, before a
-  request starts and between a chain's links; finished but unwanted results
-  dropped at install; a budget on installs a frame; the width of masks and
-  the cost of split requests measured. *Claim: replanning never redoes
-  completed work it keeps, and withdrawing every goal actor leaves only
-  what the tree keeps.* `engine/goal-source`, `world/surveyor`.
+- **v0.2.22 Replanning and cancelling** (detailed below; closed
+  2026-12-21): the plan registers what it wants and withdraws what it no
+  longer does, before a request starts and between a chain's links, each
+  child marked by the goal actor making it; finished but unwanted results
+  dropped at install (the install budget moved to v0.2.31, the split
+  requests' cost to v0.2.33). *Claim: replanning never redoes completed
+  work it keeps, and withdrawing every goal actor leaves only what the
+  tree keeps.* `engine/goal-source`, `world/surveyor`.
 - **v0.2.23 The Dispenser with one worker in lockstep:** the baton between
   the frame thread and one worker, GoalSource as its source, System as the
   root actor owning it, with one level of halts for shutdown and pause (the
