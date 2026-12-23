@@ -313,7 +313,7 @@ What still holds from them:
   `standing-far-field` run of about ten ended with a turned view and
   another digest and didn't repeat; likely the mouse over the window, as
   in v0.2.21 g.
-- **Also:** `no 'mosaic'` (the trees' digest is `treesDigest`; the docs say
+- **Also:** no "mosaic" (the trees' digest is `treesDigest`; the docs say
   the drawn nodes or the trees' state); the item table's barriers cover
   the preview ghosts' vertex shader (`ghost.vert` reads it by address);
   `proposals/adl-n-flicker.md`, what the owner's tests on an Intel ADL-N
