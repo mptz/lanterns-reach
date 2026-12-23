@@ -760,12 +760,23 @@ arc 3 or 4.
     smaller requests show as a slower fill: against b as first built,
     requests 184→196, 188→187, 216→225, 189→209, 161→176 on the five
     baselines, staged by frame 58→68, 42→32, 49→60, 56→74, 74→90, about
-    where they were before b; standing-far-field made 157→147 nodes by
-    frame 1200 and draws its near hill coarser in the capture (it reaches
-    b's picture by about frame 4800). How a request's cost grows with the
-    children it makes is step e's measurement; the flat charge overstates
-    the cost of small requests.
+    where they were before b. The captures are b's (standing-far-field's
+    digest moves, its picture doesn't). How a request's cost grows with
+    the children it makes is v0.2.33's measurement; the flat charge
+    overstates the cost of small requests.
+  - **A run that didn't repeat:** one standing-far-field run of eight on
+    this tree (and none of the 25 before) ended with another digest and a
+    coarser near hill in its capture; seven runs since, three of them
+    beside a compile, repeat. Unexplained; acceptance 3's repeated runs
+    under random orders are where it would show again.
 - **c. Unwanted results dropped at install,** their surface extremes kept.
+  - **Built (2026-12-21).** Already in place from v0.2.21 d: a result
+    whose target changed or went (a node's own mark and generation, since
+    b) is dropped, its surface extremes kept. Added: a result whose goal
+    actor was withdrawn after it completed (only workers allow it) is
+    dropped the same way. A state case withdraws one after its run and
+    checks it is dropped, the child left unmade and unmarked. Nothing
+    changes inline: digests and captures identical to b's.
 - **d. A budget on installs a frame,** so a burst of results after a jump
   doesn't move the stall from generation to installation: a fixed time
   (ms), at least one install a frame (owner, 2026-12-21: fixed for now;

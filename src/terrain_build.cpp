@@ -326,8 +326,13 @@ void TerrainBuilder::installCompleted(BuildStats& stats) {
             ++i;
             continue;
         }
-        // Checked against its marks, then unmarked.
-        if (st == GoalState::Completed) installResult(g, stats);
+        // Checked against its marks, then unmarked. One withdrawn after it
+        // completed (v0.2.22 c: the plan stopped wanting it while it ran,
+        // which only workers allow) is dropped, its surface extremes kept.
+        if (st == GoalState::Completed) {
+            if (g.withdrawn()) dropResult(g, stats);
+            else installResult(g, stats);
+        }
         unmark(g);
         inFlight_.erase(inFlight_.begin() + static_cast<std::ptrdiff_t>(i));
         settled_.push_back(h);

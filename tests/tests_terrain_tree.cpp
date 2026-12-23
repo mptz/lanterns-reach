@@ -170,6 +170,7 @@ struct SurveyorTestAccess {
     static bool runOne(Surveyor& s, BuildStats& st) { return s.b_.runOne(st); }
     static GoalState stateOf(Surveyor& s, SlabHandle h) { return s.b_.requestGoals_.get(h).state(); }
     static void installCompleted(Surveyor& s, BuildStats& st) { s.b_.installCompleted(st); }
+    static void withdraw(Surveyor& s, SlabHandle h, BuildStats& st) { s.b_.withdraw(s.b_.requestGoals_.get(h), st); }
     // A plan alone, as the step makes it (the draw told, between the plan and the build).
     static void plan(Surveyor& s, const WorldPos& at) {
         s.setViewpoint(at);
@@ -3546,6 +3547,48 @@ void testStatesMergedSetDropped() {
                 completed ? "yes" : "no", again.size(), generation, t.node(kids[0]).generation, installed.dropped, made);
 }
 
+// v0.2.22 c: a goal actor withdrawn after it completed (the plan stopped
+// wanting what it makes while it ran, as with workers): its result is
+// dropped at install, nothing made from it, and the system valid after.
+void testStatesWithdrawnResultDropped() {
+    Rig rig("states test", upgradeRules());
+    const WorldPos vp = groundViewpoint("states test");
+    rig.settle(vp);
+    const auto coarse = drawnCubeNode(rig, vp, cartographer::kChunkLog2 + 1, 260.0);
+    CHECK(coarse.has_value());
+    if (!coarse) return;
+    Surveyor& s = rig.surveyor;
+    const Terrain& t = s.trees();
+    const NodeBox box = t.node(*coarse).box;
+    SurveyorTestAccess::plan(s, overTop(box));
+    CHECK(!t.node(*coarse).isLeaf());
+    if (t.node(*coarse).isLeaf()) return;
+    const std::vector<TerrainNodeId> kids(t.node(*coarse).children().begin(), t.node(*coarse).children().end());
+    const NodeBox kb = t.node(kids[0]).box;
+    const std::int64_t h = (std::int64_t{1} << kb.log2Size) / 2;
+    (void)s.want(kb.min.x + h, kb.min.y + h, kb.min.z + h, Why::Sample3D, rig.now);
+    BuildStats st;
+    (void)SurveyorTestAccess::registerWanted(s, st);
+    const SlabHandle g = t.node(kids[0]).inFlight;
+    CHECK(g.valid());
+    if (!g.valid()) return;
+    while (SurveyorTestAccess::stateOf(s, g) != GoalState::Completed && SurveyorTestAccess::runOne(s, st)) {
+    }
+    const bool completed = SurveyorTestAccess::stateOf(s, g) == GoalState::Completed;
+    SurveyorTestAccess::withdraw(s, g, st);
+    BuildStats installed;
+    SurveyorTestAccess::installCompleted(s, installed);
+    const bool kept = !t.node(kids[0]).classified() && !t.node(kids[0]).inFlight.valid();
+    for (int i = 0; i < 4; ++i) {  // then the step as usual: valid (Rig::flags)
+        rig.update(overTop(box));
+        rig.install();
+        rig.flags();
+    }
+    CHECK(completed && installed.dropped >= 1 && kept);
+    std::printf("  states, a result withdrawn after it completed: %d dropped at install, the child left unmade and unmarked %s\n",
+                installed.dropped, kept ? "yes" : "no");
+}
+
 // The swap per octant (octree, unified nodes stage 3): an upgrade whose
 // children are made one at a time, a little building a frame. While some
 // children cover their octants and others don't, the held node shows its mesh
@@ -4838,6 +4881,7 @@ void runTerrainStatesTests() {
     testStatesSwapPerOctant();
     testStatesWithdrawnUnderHeld();
     testStatesMergedSetDropped();
+    testStatesWithdrawnResultDropped();
     testStatesLeftToFeedback();
     testStatesEvictHeld();
     testStatesOctantNodes();
