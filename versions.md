@@ -339,8 +339,9 @@ single-threaded, then turns in lockstep:
   "Determinism and verification"). `engine/dispenser`.
 - **v0.2.24 Reclamation (global QSBR):** first, checking a world at idle
   (`proposals/world-compatibility.md`; owner, 2026-12-21): one tree in
-  depth (seams, bounds across levels, content against the surface, too
-  costly to run as we go), and two runs' trees compared (compatible where
+  depth from what nodes keep (bounds across levels, content against the
+  surface and the sea, meshes in their nodes; too costly to run as we go;
+  seams when nodes keep data, arc 5), and two runs' trees compared (compatible where
   they agree on every node both made, conflicting where equal detail
   disagrees). Then grace periods, quiescent points at
   the worker's turns' and the frame's ends, `retire` and cleanup actors;

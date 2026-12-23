@@ -26,7 +26,7 @@ Today:
   standing still; what is ruled out, a barrier gap found and fixed, and the hunt
   (opened 2026-12-21; being investigated).
 - `world-compatibility.md`: checking a world at idle: one tree in depth
-  (seams, bounds across levels, content against the surface, too costly to
-  run as we go) and two runs' trees compared (compatible: the same world
+  (bounds across levels, content against the surface, too costly to run
+  as we go; seams once nodes keep data) and two runs' trees compared (compatible: the same world
   at different detail; conflicting: equal detail, different data)
   (drafted 2026-12-21; placed as v0.2.24's first step).

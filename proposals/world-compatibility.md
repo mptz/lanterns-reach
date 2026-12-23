@@ -4,7 +4,8 @@ Status: **for review, placed** (drafted 2026-12-21 at the owner's
 request, while planning v0.2.23; owner, the same day: after v0.2.23,
 within arc 3; a tree walk when idle, not a record of every install; split
 into checks of one tree too costly to run as we go, and comparisons
-between two trees). Placed as v0.2.24's first step, before reclamation,
+between two trees; nothing regenerated for them, so checks of the data
+itself wait for nodes that keep it). Placed as v0.2.24's first step, before reclamation,
 so QSBR's changes are checked by it.
 
 ## Why
@@ -75,18 +76,16 @@ measurement reported with its distribution. Failures exit non-zero.
 Some of these are cheap enough to become invariants in `validate`
 (water boxes; the limits); which, is a decision when this is built.
 
-**From the data (regenerated at idle):** nodes keep no samples or Bricks,
-so these regenerate the made nodes they check, through goal actors on the
-worker as any request (from v0.2.23 the frame thread can't call the
-Cartographer), all of them or a sample when the count makes it costly.
-- **Seams.** Siblings share their boundary samples, so surface heights at
-  shared points agree exactly between neighbours at one level; across a
-  level step (2:1) within the margin. A disagreement is a visible crack,
-  the most valuable check here.
-- **Volume across levels:** a parent's coarse Brick is sampled at its own
-  spacing, not downsampled, so it needn't equal its children; its solid
-  fraction against theirs, within a tolerance, is measured by level: how
-  faithful coarse terrain is to fine.
+**From the data, where nodes keep it: later, not regenerated** (owner,
+2026-12-21: no regeneration at idle for checks). Nodes keep no samples
+or Bricks today, so these wait for the nodes that will keep data: those
+simulated or about to be (arc 5's Vicinities). Then, over the nodes that
+have it:
+- **Seams:** neighbours at one level agree exactly at shared boundary
+  samples, and across a level step (2:1) within the margin; a disagreement
+  is a visible crack.
+- **Volume across levels:** a parent's solid fraction against its
+  children's, within a tolerance, measured by level.
 - **Occupancy:** the sweep's line-of-sight grid recomputed from the Brick
   equals the one the node keeps.
 
@@ -131,9 +130,11 @@ node both made, and may differ only in which nodes they made.
 
 ## What they close and what they don't
 
-- **Part 1 catches** cracks at seams, nodes placed in the wrong stratum
-  (and a margin too small), content contradicting the surface or the sea,
-  coarse terrain drifting from fine, meshes outside their nodes.
+- **Part 1 catches** nodes placed in the wrong stratum (and a margin too
+  small), bounds and content contradicting each other across levels or
+  against the surface and the sea, meshes outside their nodes; with nodes
+  that keep data, later, cracks at seams and coarse terrain drifting from
+  fine.
 - **Part 2 catches** a result installed into the wrong node or a reused
   id (as long as it is still there at idle); a stale or torn result from a
   race; an impure key cache; a SIMD path or compiler setting that changes
@@ -142,17 +143,12 @@ node both made, and may differ only in which nodes they made.
   those stay with the invariants and metrics.
 - **Against sampled regeneration** (`design/cartographer.md`, "Checks"),
   which tests purity inside one run under varied context: part 2 sees
-  where data landed and costs no regeneration; part 1's data checks are a
-  regeneration of their own, so they test purity too where they compare a
-  node's regenerated data with its kept digest.
+  where data landed and costs no regeneration.
 
 ## Cost and risks
 
-- **Part 2 and part 1's metadata checks: small,** about a day: the digest
-  field, the walk, the writer, a Python comparer, the checks over the walk.
-- **Part 1's data checks: more,** a few days: regeneration through goal
-  actors at idle, the seam comparison along shared edges, the volume
-  measure.
+- **Small,** about a day: the digest field, the walk, the writer, a Python
+  comparer, the metadata checks over the walk.
 - **A finding may be legitimate design:** a request built by two routes
   may differ by design (a coarse Brick built for an inner sibling that
   didn't need it), so the rule compares only the parts both have, and any
@@ -162,7 +158,7 @@ node both made, and may differ only in which nodes they made.
 ## Placement
 
 v0.2.24's first step (owner, 2026-12-21: after v0.2.23, within arc 3),
-before reclamation. Part 2 and part 1's metadata checks first (two lockstep
-runs, and lockstep against inline, on the baselines and the walk); part 1's
-data checks after, since they need the worker that v0.2.23 brings. Then
-every later step's configurations are checked the same way.
+before reclamation: two lockstep runs, and lockstep against inline, on the
+baselines and the walk; then every later step's configurations checked the
+same way. Part 1's data checks with the first nodes that keep data (arc 5),
+over those nodes.
