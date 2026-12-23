@@ -11,6 +11,7 @@
 #include "fatal.h"
 #include "occupancy.h"
 #include "profiling.h"
+#include "surveyor_draw.h"
 #include "terrain_source.h"
 
 using namespace cartographer;
@@ -231,8 +232,7 @@ SlabHandle TerrainBuilder::registerRequest(TerrainRequest::Kind kind, TerrainNod
     g.target = t_.ref(target);
     g.sweep = sweepStep_;
     g.rankBox = rankBox;
-    if (output_)
-        if (const std::optional<NodeMeshInputs> in = output_->meshInputs()) g.meshInputs.emplace(*in);
+    if (draw_) g.meshInputs.emplace(draw_->meshInputs());
     ClientTurn turn;
     GoalActor* deps[] = {dep.valid() ? &requestGoals_.get(dep) : nullptr};
     goals_.registerGoal(turn, g, std::span<GoalActor* const>(deps, dep.valid() ? 1 : 0), rank);
@@ -371,7 +371,7 @@ void TerrainBuilder::dropResult(TerrainRequest& g, BuildStats& stats) {
 }
 
 void TerrainBuilder::deliver(TerrainNodeId id, NodeData& d, NodeMeshes&& m) {
-    if (output_) output_->installMeshes(id, d, std::move(m));
+    if (draw_) draw_->installMeshes(id, d, std::move(m));
     else if (visitor_) visitor_(id, d);
 }
 
@@ -603,7 +603,7 @@ bool TerrainBuilder::plan3D(BuildStats& stats) {
             if (n.inFlight.valid()) continue;  // being meshed
             // Held meshes (octree step 5): reinstalled by the view, no request.
             t_.setMeshed(id, true);
-            if (output_ && output_->reinstall(id)) {
+            if (draw_ && draw_->reinstall(id)) {
                 if (t_.wantFor(id)) t_.setWant(id, std::nullopt);
                 ++stats.reinstalled;
                 any = true;

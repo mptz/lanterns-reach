@@ -4,6 +4,7 @@
 
 #include <cstdint>
 
+#include "cartographer/request.h"
 #include "far_tolerance.h"
 
 struct SurveyorRules {

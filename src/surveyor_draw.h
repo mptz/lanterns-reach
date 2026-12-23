@@ -67,7 +67,7 @@
 #include "world_query.h"
 #include "worldgen_translation.h"
 
-class RenderItems final : public SurveyorOutput {
+class SurveyorDraw {
 public:
     // The lowest top the 2D can draw (units): the lowest the surface can be
     // (terra::kSurfaceFloor, declared), less half the coarsest column spacing (a top
@@ -79,10 +79,9 @@ public:
     // Beside the Surveyor it shows (proposals/surveyor-overhaul.md stage 3a:
     // the frame and GPU side, owned by the app next to the Surveyor, not by
     // it); the Surveyor outlives it.
-    RenderItems(Surveyor& surveyor, const BlockRegistry& registry, std::uint32_t firstItem);
-    ~RenderItems() { surveyor_.setOutput(nullptr); }
-    RenderItems(const RenderItems&) = delete;
-    RenderItems& operator=(const RenderItems&) = delete;
+    SurveyorDraw(Surveyor& surveyor, const BlockRegistry& registry, std::uint32_t firstItem);
+    SurveyorDraw(const SurveyorDraw&) = delete;
+    SurveyorDraw& operator=(const SurveyorDraw&) = delete;
 
     // A mesh to upload: a node's slab, or an empty mesh retiring an item.
     struct Upload {
@@ -252,7 +251,7 @@ public:
         Iterator end() const { return Iterator(p_.data() + p_.size()); }
 
     private:
-        friend class RenderItems;
+        friend class SurveyorDraw;
         std::array<const SubCube*, sub_cubes::kOctants> p_{};
     };
     SubCubeSet subCubes(TerrainNodeId id) const {
@@ -359,7 +358,7 @@ public:
     bool holds(TerrainNodeId id) const { return heldNodes_.count(id) != 0; }
     // The view's invariants (design/terrain-states.md, 14 and 15's second
     // half): what is broken, a line each. Tests and dev views call it.
-    std::vector<std::string> validate() const override;
+    std::vector<std::string> validate() const;
     // The items the view owns: each node's, and the probes'. Any other item's
     // latest upload is an empty mesh (tests: retiring an item reaches the
     // renderer).
@@ -456,12 +455,19 @@ private:
     // is empty), else coarse; each switch a new version of the same item.
     void refreshSubCubes(double now);
     void dropUnseenFine();
-    // SurveyorOutput (stages 3b, 4c).
-    void planned() override { dropUnseenFine(); }  // between the plan and the build
-    std::optional<NodeMeshInputs> meshInputs() const override;
-    void installMeshes(TerrainNodeId id, const cartographer::NodeData& d, NodeMeshes&& m) override { installNodeMeshes(id, d.box(), std::move(m)); }
-    bool reinstall(TerrainNodeId id) override;
-    void evicted(TerrainNodeId id) override;
+    // The Surveyor's step and build call these directly (stage 5a: the
+    // draw is the Surveyor's own part, no longer an output interface):
+    // planned (between the plan and the build: the fine meshes the plan no
+    // longer keeps fine dropped); what meshing reads (copied into each
+    // request as it is made); a node's meshes to install; held meshes
+    // installed again; a node evicted (before its id is free for reuse).
+    friend class Surveyor;
+    friend class TerrainBuilder;
+    void planned() { dropUnseenFine(); }
+    NodeMeshInputs meshInputs() const;
+    void installMeshes(TerrainNodeId id, const cartographer::NodeData& d, NodeMeshes&& m) { installNodeMeshes(id, d.box(), std::move(m)); }
+    bool reinstall(TerrainNodeId id);
+    void evicted(TerrainNodeId id);
     // A sub-cube's distance from the viewpoint, by its centre, and the fine
     // reach of its node's band.
     double subCubeDistance(const TerrainNode& n, int octant) const;

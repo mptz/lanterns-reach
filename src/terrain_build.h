@@ -28,11 +28,11 @@
 #include "goal_source.h"
 #include "node_meshes.h"
 #include "slab.h"
-#include "surveyor_output.h"
 #include "terrain_node_mesh.h"
 #include "terrain_tree.h"
 
 class TerrainSource;
+class SurveyorDraw;
 namespace occupancy {
 struct Grid;
 }
@@ -99,7 +99,7 @@ public:
     // and (octree step 5) whether held meshes can be installed again before
     // a classified node is meshed again (merged back, a downgrade's
     // replacement), so it is meshed without a request.
-    void setOutput(SurveyorOutput* out) { output_ = out; }
+    void setDraw(SurveyorDraw* draw) { draw_ = draw; }  // the Surveyor's draw (stage 5a), if any
     // A fixed cost for every request, in place of the time it takes (--fixed-clock:
     // the build's budget and the sweep's credit then count requests, so a run
     // makes the same nodes in the same frames whatever the machine's load).
@@ -231,7 +231,7 @@ private:
     Terrain& t_;
     TerrainSource& source_;
     Visitor visitor_;
-    SurveyorOutput* output_ = nullptr;
+    SurveyorDraw* draw_ = nullptr;
     // The goal actors (v0.2.21): the source, their slab (the builder owns
     // them), those in flight in registration order (install scans it), and
     // those installed or dropped but still a dependency of one not yet run.

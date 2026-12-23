@@ -33,7 +33,7 @@
 #include "profiling.h"
 #include "renderer.h"
 #include "scene.h"
-#include "render_items.h"
+#include "surveyor_draw.h"
 #include "telemetry.h"
 #include "texture.h"
 #include "tools.h"
@@ -133,8 +133,8 @@ struct EngineMetrics {
     }
 };
 
-static_assert(RenderItems::kTerrain2D == Renderer::kTerrain2D && RenderItems::kTerrainInReach == Renderer::kTerrainInReach &&
-                  RenderItems::kTerrain2DProbe == Renderer::kTerrain2DProbe,
+static_assert(SurveyorDraw::kTerrain2D == Renderer::kTerrain2D && SurveyorDraw::kTerrainInReach == Renderer::kTerrainInReach &&
+                  SurveyorDraw::kTerrain2DProbe == Renderer::kTerrain2DProbe,
               "the terrain kinds' bits (octree step 6a)");
 
 // --gpu-report: each timed pass's mean over the run window (after the warm-up).
@@ -300,13 +300,13 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
         constexpr double kTerrainBudgetMs = 4.0;
         // The terrain: the Surveyor and, beside it, its render items (stage 3a).
         std::optional<Surveyor> terrainSurveyor;
-        std::optional<RenderItems> terrainView;
+        SurveyorDraw* terrainView = nullptr;  // the Surveyor's draw (proposals/surveyor-overhaul.md stage 5a)
         std::string worldSeed;  // the terrain's (world.seed, or the run's random one)
         SurveyorRules terrainRules;  // terrain.rungRadius, handover and reach3D, then the F3 Terrain tab
-        std::deque<RenderItems::Upload> terrainQueue;
+        std::deque<SurveyorDraw::Upload> terrainQueue;
         bool terrainStaged = false;  // logged once, when the first whole plan's meshes are all staged
         long uncoveredFirst = -1, uncoveredLast = -1;  // --count-uncovered: the first and last frames with holes
-        RenderItems::Stats terrainTotals;  // 3D chunks meshed, over every pass
+        SurveyorDraw::Stats terrainTotals;  // 3D chunks meshed, over every pass
         std::vector<TerrainNodeId> terrainDrawn;  // the drawn nodes, for Right Alt+N
         // World time (one world per engine for now): seconds since the run
         // began, or (--fixed-clock) the frame count at 60 a second. The terrain
@@ -317,14 +317,14 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
         Sun sun(sc.sun.value_or(SunSettings{}));  // render.sun; moving unless a scenario fixes it
         auto updateTerrain = [&](double budgetMs, double budget3DMs) {
             const double t0 = glfwGetTime();
-            for (RenderItems::Upload& u : terrainView->update(camera.position, budgetMs, budget3DMs, worldNow()))
+            for (SurveyorDraw::Upload& u : terrainView->update(camera.position, budgetMs, budget3DMs, worldNow()))
                 terrainQueue.push_back(std::move(u));
             reg.record(metrics.terrainUpdateUs, telemetry::microseconds(glfwGetTime() - t0));
             terrainTotals.chunks += terrainView->stats().chunks;
             terrainTotals.chunkQuads += terrainView->stats().chunkQuads;
             terrainTotals.chunkMeshMs += terrainView->stats().chunkMeshMs + terrainView->stats().subCubeMs;
             terrainTotals.subCubeMs += terrainView->stats().subCubeMs;
-            const RenderItems::Stats& st = terrainView->stats();
+            const SurveyorDraw::Stats& st = terrainView->stats();
             if (st.planned) {
                 reg.add(metrics.plans);
                 reg.record(metrics.planUs, telemetry::microseconds(st.plan.milliseconds / 1000.0));
@@ -385,7 +385,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
             const std::string& seed = worldSeed = sc.randomSeed ? ulid() : sc.seed;
             LOG_INFO(World, "terrain seed \"%s\"", seed.c_str());
             terrainSurveyor.emplace(seed, terrainRules);
-            terrainView.emplace(*terrainSurveyor, registry, 1);  // render item 0 is the chunk world's
+            terrainView = &terrainSurveyor->enableDrawing(registry, 1);  // render item 0 is the chunk world's
             if (opt.fixedClock) terrainView->setFixedRequestMs(40.0);
             if (opt.digestTerrain) terrainView->setDigesting(true);
             if (opt.countUncovered) terrainView->setCountingUncovered(true);  // about a cube request's mean (31 to 48 ms on the HD 620)
@@ -640,10 +640,10 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                     if (opt.checkSeen) seenCheck.frame(*terrainView, worldNow());
                     reg.set(metrics.wanted, static_cast<double>(terrainSurveyor->requestCount()));
                     if (opt.countUncovered) {
-                        const RenderItems::Coverage& cov = terrainView->coverage();
+                        const SurveyorDraw::Coverage& cov = terrainView->coverage();
                         reg.set(metrics.uncovered, cov.uncovered);
                         reg.set(metrics.uncoveredMax, cov.max);
-                        for (std::size_t k = 0; k < RenderItems::Coverage::kStrata; ++k)
+                        for (std::size_t k = 0; k < SurveyorDraw::Coverage::kStrata; ++k)
                             reg.set(metrics.uncoveredMaxByStratum[k], cov.maxByStratum[k]);
                         reg.set(metrics.uncoveredLeafUpdates, static_cast<double>(cov.leafUpdates));
                         reg.set(metrics.uncoveredUpdates, static_cast<double>(cov.updatesWith));
@@ -652,7 +652,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                     }
                     for (std::size_t w = 0; w < kWhyCount; ++w) reg.set(metrics.madeBy[w], terrainSurveyor->madeBy()[w]);
                     {
-                        const RenderItems::SubCubeStats st = terrainView->subCubeStats();
+                        const SurveyorDraw::SubCubeStats st = terrainView->subCubeStats();
                         reg.set(metrics.subCoarse, st.coarse);
                         reg.set(metrics.subFine, st.fine);
                         reg.set(metrics.subLocked, st.locked);
@@ -736,7 +736,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                     views.drawn(Feature::EditSet);
                 }
                 if (views.shown(Screen::Stats)) {
-                    std::function<RenderItems::Memory()> terrainMemory;
+                    std::function<SurveyorDraw::Memory()> terrainMemory;
                     if (terrainView)
                         terrainMemory = [&] { return terrainView->memory([&](std::uint32_t item) { return renderer.itemBytes(item); }); };
                     statsScreen(views, ctx, camera, frameOpts, in, terrainMemory);
@@ -806,9 +806,9 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
             fatal("device lost (VK_ERROR_DEVICE_LOST)");
         }
         if (soak && !soak->report(renderer)) rc = 1;
-        if (opt.checkSeen) seenRc = seenCheck.result(0, terrainView ? &*terrainView : nullptr);
+        if (opt.checkSeen) seenRc = seenCheck.result(0, terrainView);
         if (opt.countUncovered && terrainView) {  // proposals/surveyor-overhaul.md stage 1
-            const RenderItems::Coverage& cov = terrainView->coverage();
+            const SurveyorDraw::Coverage& cov = terrainView->coverage();
             LOG_INFO(Engine, "terrain holes: at most %d leaves uncovered (underground %d, surface %d, sky %d), %ld leaf-updates "
                              "(%ld, %ld, %ld), %ld updates with any, frames %ld to %ld",
                      cov.max, cov.maxByStratum[0], cov.maxByStratum[1], cov.maxByStratum[2], cov.leafUpdates, cov.leafUpdatesByStratum[0],

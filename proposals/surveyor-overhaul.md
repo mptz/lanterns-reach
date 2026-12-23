@@ -964,6 +964,29 @@ measurements recorded, so the overhaul can pause between any two.
 - **Checked:** baselines, the walk and `jump.json` identical to 3f's on
   the HD 620; Release and Debug ctest 37/37.
 
+### Stage 5a, built (2026-12-21): the draw is the Surveyor's
+
+Stage 5's published structures (owner, 2026-12-21: the agent's default):
+per-turn deltas for the GPU side, a read-only snapshot for tools and
+overlays, and the item-to-node map kept in the Surveyor. Handing them to
+other threads (QSBR) waits for v0.2.30.
+
+- What decides a node's meshes, items and draw state (the former
+  `RenderItems`: sub-cubes, held meshes, probes, water boxes, the draw
+  rule, coverage and digests) is now `SurveyorDraw`
+  (`src/surveyor_draw.{h,cpp}`), owned by the Surveyor and made once by
+  `Surveyor::enableDrawing(registry, firstItem)`. The app and the tests
+  reach it through the Surveyor; nothing outside constructs one.
+- `SurveyorOutput` is gone: the step and the build call the draw directly
+  (planned, mesh inputs, installs, held meshes reinstalled, evictions),
+  and `Surveyor::validate` includes its checks.
+- What stays outside is the passive part: the app moves the uploads, draw
+  flags, chunk flags and terrain kinds into the renderer and reads back
+  installs and samples. Steps 5b and 5c make those one batch out and
+  queued messages in.
+- **Checked:** baselines, the walk and `jump.json` identical to 3f's on
+  the HD 620; Release and Debug ctest 37/37.
+
 Stages 1 and 2 fix what was seen and put the invariants into the trees'
 API before anything moves, so the later stages move code that already
 can't break them. Stages 3 to 5 are the restructuring; each is a refactor

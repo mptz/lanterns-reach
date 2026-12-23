@@ -330,11 +330,11 @@ std::string kib(std::uint64_t bytes) {
 
 // F1's terrain tab (v0.2.18 c): memory by tree and node size, the
 // Cartographer's requests, then the terrain's metrics.
-void terrainTab(const std::function<RenderItems::Memory()>& terrainMemory) {
+void terrainTab(const std::function<SurveyorDraw::Memory()>& terrainMemory) {
     telemetry::Registry& reg = telemetry::registry();
     // Memory: worked out by walking the trees, at most twice a second while
     // the tab shows.
-    static RenderItems::Memory memory;
+    static SurveyorDraw::Memory memory;
     static double memoryAt = -1.0;
     if (terrainMemory && (memoryAt < 0.0 || ImGui::GetTime() - memoryAt >= 0.5)) {
         memory = terrainMemory();
@@ -346,8 +346,8 @@ void terrainTab(const std::function<RenderItems::Memory()>& terrainMemory) {
         for (const char* h : {"tree", "size", "cell", "nodes", "records", "occupancy", "fine", "coarse", "probes", "VRAM"})
             ImGui::TableSetupColumn(h);
         ImGui::TableHeadersRow();
-        RenderItems::MemoryRow total;
-        for (const RenderItems::MemoryRow& r : memory.rows) {
+        SurveyorDraw::MemoryRow total;
+        for (const SurveyorDraw::MemoryRow& r : memory.rows) {
             const bool cube = r.kind == cartographer::NodeKind::Cube;
             ImGui::TableNextRow();
             ImGui::TableNextColumn();
@@ -429,7 +429,7 @@ void terrainTab(const std::function<RenderItems::Memory()>& terrainMemory) {
 
 // F1: the stats dashboard over the registry, a tab per subsystem.
 void statsScreen(DevViews& views, const VkContext& ctx, const Camera& camera, const FrameOptions& frame,
-                 const IntentionFrame& input, const std::function<RenderItems::Memory()>& terrainMemory) {
+                 const IntentionFrame& input, const std::function<SurveyorDraw::Memory()>& terrainMemory) {
     views.drawn(Screen::Stats);
     ImGui::SetNextWindowPos(ImVec2(10.0f, 10.0f), ImGuiCond_FirstUseEver);
     ImGui::SetNextWindowBgAlpha(0.75f);
@@ -844,7 +844,7 @@ void boundsOverlay(const ChunkId& chunk, std::vector<DebugLine>& lines) {
     boxEdges(cellCorner(chunkOrigin(chunk.coord)), kChunkSize, {0.9f, 0.5f, 0.1f}, lines);
 }
 
-void terrainNodesOverlay(const RenderItems& view, const std::vector<TerrainNodeId>& drawn, std::vector<DebugLine>& lines) {
+void terrainNodesOverlay(const SurveyorDraw& view, const std::vector<TerrainNodeId>& drawn, std::vector<DebugLine>& lines) {
     const Terrain& t = view.terrain();
     for (TerrainNodeId id : drawn) {
         const TerrainNode& n = t.node(id);

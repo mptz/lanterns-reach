@@ -27,7 +27,7 @@
 //                        each request a fixed 40 ms of the build's budget:
 //                        the terrain made, and captures, repeat exactly
 //   --digest-terrain     the terrain's mosaic and mesh digests logged at the run's end (a check)
-//   --count-uncovered    count the terrain's holes at each frame (RenderItems::Coverage: wanted
+//   --count-uncovered    count the terrain's holes at each frame (SurveyorDraw::Coverage: wanted
 //                        leaves within the 3D's reach that the viewer can see into, with nothing
 //                        covering them), as terrain.uncovered.* gauges and logged at the end
 //   --capture-now        with --capture: capture at the scenario's last frame, not waiting

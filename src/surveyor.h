@@ -13,7 +13,7 @@
 //     z = 0 gets coarser 2D than its true distance asks (accepted).
 //   - Column roots: those nearer than the view radius (2¹⁷): at most 3×3,
 //     none at all from more than 2¹⁷ up. Column nodes beyond the radius
-//     are not drawn (RenderItems), so the far edge is round.
+//     are not drawn (SurveyorDraw), so the far edge is round.
 //   - The quadtree, 2D everywhere: a column node splits while its spacing
 //     (its size / 64) is more than the spacing allowed at its nearest
 //     point, but never finer than the 2D's cap. Within the rungs
@@ -55,6 +55,7 @@
 #include <array>
 #include <cstdint>
 #include <limits>
+#include <memory>
 #include <numbers>
 #include <optional>
 
@@ -65,7 +66,6 @@
 
 #include "coords.h"
 #include "far_tolerance.h"
-#include "surveyor_output.h"
 #include "surveyor_rules.h"
 #include "terrain_build.h"
 #include "terrain_source.h"
@@ -93,17 +93,15 @@ struct StepStats {
     BuildStats build;  // with what landed before it counted in
 };
 
+class BlockRegistry;
+class SurveyorDraw;
+
 class Surveyor {
 public:
     // The Surveyor owns the trees (proposals/surveyor-overhaul.md stage 3a):
     // `seed` is the world seed's string, for the terrain's key provider.
-    explicit Surveyor(const std::string& seed, SurveyorRules rules = {}) : source_(seed), b_(t_, source_), rules_(rules) {
-        // A node evicted: the output side drops what it holds for it, before
-        // its id is free for reuse (stage 4c; generation-tagged deltas in 5).
-        t_.setEvictVisitor([this](TerrainNodeId id) {
-            if (output_) output_->evicted(id);
-        });
-    }
+    explicit Surveyor(const std::string& seed, SurveyorRules rules = {});
+    ~Surveyor();
     Surveyor(const Surveyor&) = delete;
     Surveyor& operator=(const Surveyor&) = delete;
     friend struct SurveyorTestAccess;  // tests' tree-level setup (tests/test_support.h)
@@ -112,7 +110,7 @@ public:
     // SurveyorTestAccess (tests/).
     const Terrain& trees() const { return t_; }
 
-    // The step (stage 3b; RenderItems::update until then): what no signal
+    // The step (stage 3b; SurveyorDraw::update until then): what no signal
     // renewed expires (given `now`, seconds), what has landed is installed,
     // what is retiring and no longer drawn is released, the Surveyor plans
     // when the replan score reaches 1 (movement and, with refinement held
@@ -120,13 +118,17 @@ public:
     // sweep's credit accrues, and the trees build within `budgetMs` (the 3D
     // within `budget3DMs` of it too).
     StepStats advance(const WorldPos& viewpoint, double budgetMs, double budget3DMs, std::optional<double> now);
-    void setOutput(SurveyorOutput* out) {
-        output_ = out;
-        b_.setOutput(out);
-    }
+    // The Surveyor's draw (stage 5a; surveyor_draw.h): what each node's
+    // meshes are, which render items hold them and which are drawn, made
+    // once (tests and tools without one get the visitor's data instead).
+    // `firstItem`: the first render item it may use (the chunk world's are
+    // below it).
+    SurveyorDraw& enableDrawing(const BlockRegistry& registry, std::uint32_t firstItem);
+    SurveyorDraw* draw() { return draw_.get(); }
+    const SurveyorDraw* draw() const { return draw_.get(); }
 
     // ---- Inputs (stage 3c): the signals and the output side's feedback,
-    // translated to nodes by RenderItems; the trees are changed only here.
+    // translated to nodes by SurveyorDraw; the trees are changed only here.
     // A node wanted made at a point, for `why` (Terrain::request).
     bool want(std::int64_t x, std::int64_t y, std::int64_t z, Why why, double now) { return b_.request(x, y, z, why, now); }
     // A probe seen: the node it stands for wanted made (octree step 5).
@@ -290,13 +292,15 @@ private:
 
     // Mutable: a height estimate runs the Cartographer (its key cache) from
     // const planning queries.
+    // Declared before the trees and the build so it outlives them: their
+    // teardown may still evict (~Surveyor resets it first, so none reaches it).
+    std::unique_ptr<SurveyorDraw> draw_;
     mutable TerrainSource source_;
     mutable Terrain t_;
     TerrainBuilder b_;  // the build (stage 4b): after the trees, so destroyed first
     bool refinementLeft_ = false;
     SurveyorRules rules_;
     WorldPos viewpoint_;
-    SurveyorOutput* output_ = nullptr;
     std::optional<WorldPos> planViewpoint_;  // the viewpoint it last planned at
     std::optional<double> plannedTime_;      // when, if the step was given the time
     std::optional<double> lastStepAt_;       // the last step's `now`, for the sweep's credit

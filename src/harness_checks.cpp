@@ -1,6 +1,6 @@
 #include "harness_checks.h"
 #include "log.h"
-#include "render_items.h"
+#include "surveyor_draw.h"
 
 #include <array>
 #include <cmath>
@@ -102,7 +102,7 @@ int AbsorbanceCheck::result(int rc) const {
     return failures_ ? 1 : rc;
 }
 
-void SeenCheck::frame(const RenderItems& view, double now) {
+void SeenCheck::frame(const SurveyorDraw& view, double now) {
     if (done()) return;
     if (!startAt_) {
         startAt_ = now;
@@ -120,7 +120,7 @@ void SeenCheck::frame(const RenderItems& view, double now) {
     if (now - *startAt_ > kWithin) timedOut_ = true;
 }
 
-int SeenCheck::result(int rc, const RenderItems* view) const {
+int SeenCheck::result(int rc, const SurveyorDraw* view) const {
     if (!view) {
         LOG_INFO(World, "FAIL seen check: the scenario has no terrain");
         return 1;

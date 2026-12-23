@@ -32,7 +32,7 @@
 #include "worldgen_translation.h"
 #include "terrain_tree.h"
 #include "sub_cubes.h"
-#include "render_items.h"
+#include "surveyor_draw.h"
 #include "test_support.h"
 
 namespace {
@@ -1234,11 +1234,11 @@ void testView() {
     // (the hysteresis's own test is testHysteresis).
     rules.hysteresis = 0.0;
     Surveyor viewSurveyor(seed, rules);
-    RenderItems view(viewSurveyor, registry(), 1);
+    SurveyorDraw& view = viewSurveyor.enableDrawing(registry(), 1);
     std::map<std::uint32_t, std::uint64_t> installed;  // the renderer's side
     std::map<std::uint32_t, bool> drawn;
     std::vector<TerrainNodeId> drawnNodes;
-    std::vector<RenderItems::Upload> queue;
+    std::vector<SurveyorDraw::Upload> queue;
     auto installSome = [&](std::size_t n) {
         std::size_t k = 0;
         for (; k < queue.size() && k < n; ++k) {
@@ -1249,7 +1249,7 @@ void testView() {
     };
     int keptChecks = 0, keptWrong = 0;
     auto applyFlags = [&] {
-        const RenderItems::Installed inst = [&](std::uint32_t item) {
+        const SurveyorDraw::Installed inst = [&](std::uint32_t item) {
             const auto it = installed.find(item);
             return it == installed.end() ? std::uint64_t{0} : it->second;
         };
@@ -1360,7 +1360,7 @@ void testView() {
         }
     };
     // The first frame: the 2D in full, installed.
-    for (RenderItems::Upload& u : view.update(vp, std::numeric_limits<double>::infinity(), 0.0)) queue.push_back(std::move(u));
+    for (SurveyorDraw::Upload& u : view.update(vp, std::numeric_limits<double>::infinity(), 0.0)) queue.push_back(std::move(u));
     installSome(queue.size());
     applyFlags();
     check();
@@ -1372,7 +1372,7 @@ void testView() {
     for (int step = 0; step < 40; ++step) {
         vp.x += 50.0;
         for (int f = 0; f < 4; ++f, ++frames) {
-            for (RenderItems::Upload& u : view.update(vp, 1.0)) queue.push_back(std::move(u));
+            for (SurveyorDraw::Upload& u : view.update(vp, 1.0)) queue.push_back(std::move(u));
             requests += view.stats().build.requests;
             merges += view.stats().plan.merges;
             released += view.stats().released;
@@ -1384,7 +1384,7 @@ void testView() {
     }
     // Settle and install.
     while (!view.settled()) {
-        for (RenderItems::Upload& u : view.update(vp, 1.0)) queue.push_back(std::move(u));
+        for (SurveyorDraw::Upload& u : view.update(vp, 1.0)) queue.push_back(std::move(u));
         requests += view.stats().build.requests;
         ++frames;
     }
@@ -1392,7 +1392,7 @@ void testView() {
     applyFlags();
     check();
     // One more update: what retiring isn't drawn now is released.
-    for (RenderItems::Upload& u : view.update(vp, 1.0)) queue.push_back(std::move(u));
+    for (SurveyorDraw::Upload& u : view.update(vp, 1.0)) queue.push_back(std::move(u));
     installSome(queue.size());
     applyFlags();
     check();
@@ -1402,14 +1402,14 @@ void testView() {
     // At the ground there, so the eager chunks have a surface to make.
     vp = {vp.x + 2048.0, vp.y, viewSurveyor.heightAt(vp.x + 2048.0, vp.y) + 2.0};
     for (int i = 0; i < 400 && !(view.settled() && queue.empty() && i > 2); ++i) {
-        for (RenderItems::Upload& u : view.update(vp, 1.0)) queue.push_back(std::move(u));
+        for (SurveyorDraw::Upload& u : view.update(vp, 1.0)) queue.push_back(std::move(u));
         released += view.stats().released;
         installSome(20);
         applyFlags();
         check();
     }
     for (int i = 0; i < 3; ++i) {  // the last releases, after the swaps
-        for (RenderItems::Upload& u : view.update(vp, 1.0)) queue.push_back(std::move(u));
+        for (SurveyorDraw::Upload& u : view.update(vp, 1.0)) queue.push_back(std::move(u));
         released += view.stats().released;
         installSome(queue.size());
         applyFlags();
@@ -1462,15 +1462,15 @@ void testView() {
 }
 
 // No 2D below the surface's lowest point (versions.md v0.2.13 step b,
-// acceptance 6): from just below RenderItems::lowest2DTop no column node is
+// acceptance 6): from just below SurveyorDraw::lowest2DTop no column node is
 // drawn; just above (no replan, within kReplanDistance) they are again.
-// J's aim (RenderItems::groundAlong): straight down lands on the ground
+// J's aim (SurveyorDraw::groundAlong): straight down lands on the ground
 // below; a slanting ray's hit is on the ray and on the ground, with the ray
 // above the ground before it; nothing upward, nor from under the ground.
 void testGroundAlong() {
     SurveyorRules rules;
     Surveyor viewSurveyor("aim test", rules);
-    RenderItems view(viewSurveyor, registry(), 1);
+    SurveyorDraw& view = viewSurveyor.enableDrawing(registry(), 1);
     const double x = 1000.0, y = 2000.0, g = view.standingHeight(x, y);
     const auto down = view.groundAlong({x, y, g + 3000.0}, {0.0, 0.0, -1.0});
     CHECK(down && std::abs(down->x - x) < 1e-9 && std::abs(down->y - y) < 1e-9 && std::abs(down->z - g) < 1e-9);
@@ -1500,8 +1500,8 @@ void testBelow2D() {
     SurveyorRules rules;
     rules.rungRadius = 96.0;
     Surveyor viewSurveyor("below test", rules);
-    RenderItems view(viewSurveyor, registry(), 1);
-    const double z = RenderItems::lowest2DTop();
+    SurveyorDraw& view = viewSurveyor.enableDrawing(registry(), 1);
+    const double z = SurveyorDraw::lowest2DTop();
     CHECK(z < -600.0);
     std::map<std::uint32_t, std::uint64_t> installed;
     auto columnsDrawn = [&] {
@@ -1516,10 +1516,10 @@ void testBelow2D() {
         for (TerrainNodeId id : nodes) n += view.terrain().node(id).box.kind == NodeKind::Column;
         return n;
     };
-    for (const RenderItems::Upload& u : view.update({0.0, 0.0, z - 1.0})) installed[u.item] = std::max(installed[u.item], u.version);
+    for (const SurveyorDraw::Upload& u : view.update({0.0, 0.0, z - 1.0})) installed[u.item] = std::max(installed[u.item], u.version);
     CHECK(viewSurveyor.idle());
     CHECK(columnsDrawn() == 0);
-    for (const RenderItems::Upload& u : view.update({0.0, 0.0, z + 1.0})) installed[u.item] = std::max(installed[u.item], u.version);
+    for (const SurveyorDraw::Upload& u : view.update({0.0, 0.0, z + 1.0})) installed[u.item] = std::max(installed[u.item], u.version);
     CHECK(!view.stats().planned);
     CHECK(columnsDrawn() > 0);
     std::printf("  no 2D below z = %.0f (the declared floor %.0f)\n", z, cartographer::terra::kSurfaceFloor);
@@ -1532,7 +1532,7 @@ void testSignals() {
     SurveyorRules rules;
     rules.rungRadius = 96.0;
     Surveyor viewSurveyor("signal test", rules);
-    RenderItems view(viewSurveyor, registry(), 1);
+    SurveyorDraw& view = viewSurveyor.enableDrawing(registry(), 1);
     const WorldPos vp = groundViewpoint("signal test");
     (void)view.update(vp);
     const Terrain& t = view.terrain();
@@ -1616,7 +1616,7 @@ void testRegisteredAtOnce() {
     SurveyorRules rules;
     rules.rungRadius = 96.0;
     Surveyor viewSurveyor("signal test", rules);
-    RenderItems view(viewSurveyor, registry(), 1);
+    SurveyorDraw& view = viewSurveyor.enableDrawing(registry(), 1);
     const WorldPos vp = groundViewpoint("signal test");
     for (int i = 0; i < 20 && !view.settled(); ++i) (void)view.update(vp);
     const Terrain& t = view.terrain();
@@ -1688,7 +1688,7 @@ void testRegisteredAtOnce() {
 // to expire.
 void testRequestCap() {
     Surveyor viewSurveyor("signal test");
-    RenderItems view(viewSurveyor, registry(), 1);
+    SurveyorDraw& view = viewSurveyor.enableDrawing(registry(), 1);
     (void)view.update(groundViewpoint("signal test"), 0.0);
     const Terrain& t = view.terrain();
     int candidates = 0, accepted = 0;
@@ -1849,12 +1849,12 @@ void testHighAbove() {
     SurveyorRules rules;
     rules.rungRadius = 96.0;  // the eager chunks are what is made: a small sphere
     Surveyor viewSurveyor("tile test", rules);
-    RenderItems view(viewSurveyor, registry(), 1);
+    SurveyorDraw& view = viewSurveyor.enableDrawing(registry(), 1);
     const WorldPos vp = groundViewpoint("tile test");
     (void)view.update(vp);
     CHECK(view.stats().build.chunksMade > 0);  // at the ground, the eager chunks
     Surveyor highSurveyor("tile test", rules);
-    RenderItems high(highSurveyor, registry(), 1);
+    SurveyorDraw& high = highSurveyor.enableDrawing(registry(), 1);
     const double ground = highSurveyor.heightAt(vp.x, vp.y);
     (void)high.update({vp.x, vp.y, ground + 3000.0});
     CHECK(high.stats().planned && high.stats().build.chunksMade == 0);
@@ -1903,7 +1903,7 @@ void testCoarseBricks() {
     SurveyorRules rules;
     rules.rungRadius = 96.0;
     Surveyor viewSurveyor("coarse test", rules);
-    RenderItems view(viewSurveyor, registry(), 1);
+    SurveyorDraw& view = viewSurveyor.enableDrawing(registry(), 1);
     const WorldPos vp = groundViewpoint("coarse test");
     (void)view.update(vp);
     const Terrain& t = view.terrain();
@@ -1915,8 +1915,8 @@ void testCoarseBricks() {
     int meshes = 0;
     for (std::size_t r = 0; r < 3; ++r)
         for (TerrainNodeId id : leaves[r]) {
-            const std::vector<RenderItems::Upload> ups = view.makeLeaf(id);
-            for (const RenderItems::Upload& u : ups) {
+            const std::vector<SurveyorDraw::Upload> ups = view.makeLeaf(id);
+            for (const SurveyorDraw::Upload& u : ups) {
                 if (u.mesh.quads.empty() && u.mesh.translucentQuads.empty()) continue;
                 ++meshes;
                 const NodeBox& b = t.node(id).box;
@@ -1974,7 +1974,7 @@ void testCoarseSignals() {
     SurveyorRules rules;
     rules.rungRadius = 96.0;
     Surveyor viewSurveyor("coarse signal test", rules);
-    RenderItems view(viewSurveyor, registry(), 1);
+    SurveyorDraw& view = viewSurveyor.enableDrawing(registry(), 1);
     const WorldPos vp = groundViewpoint("coarse signal test");
     (void)view.update(vp);
     CHECK(view.settled());  // the eager chunks and nothing else
@@ -2093,7 +2093,7 @@ void testMotion() {
     SurveyorRules rules;
     rules.rungRadius = 96.0;
     Surveyor viewSurveyor("motion test", rules);
-    RenderItems view(viewSurveyor, registry(), 1);
+    SurveyorDraw& view = viewSurveyor.enableDrawing(registry(), 1);
     const WorldPos a = groundViewpoint("motion test");
     const WorldPos b{a.x + 256.0, a.y, a.z};
     const Terrain& t = view.terrain();
@@ -2226,7 +2226,7 @@ void testMotion() {
 // cell size; none at a coarser rung has one; far away, none is left.
 void testWaterBoxes() {
     Surveyor viewSurveyor("lantern");
-    RenderItems view(viewSurveyor, registry(), 1);
+    SurveyorDraw& view = viewSurveyor.enableDrawing(registry(), 1);
     const Terrain& t = view.terrain();
     // Deep sea near (79362, 31911): the nearest point (on a 2,048-unit
     // grid) with the floor more than 200 down, so the chunks under
@@ -2243,7 +2243,7 @@ void testWaterBoxes() {
     std::map<std::uint32_t, WorldMesh> meshes;
     auto settle = [&](const WorldPos& p) {
         for (int i = 0; i < 200; ++i) {
-            for (RenderItems::Upload& u : view.update(p)) meshes[u.item] = std::move(u.mesh);
+            for (SurveyorDraw::Upload& u : view.update(p)) meshes[u.item] = std::move(u.mesh);
             if (view.settled() && i > 1) break;
         }
     };
@@ -2306,7 +2306,7 @@ struct TerrainNodeTestAccess {
 void testSeaDive() {
     // The world and place where it was found: open sea, diving from eye height.
     Surveyor viewSurveyor("01MA3SPVADRW97K0HZCS1SY0W7");
-    RenderItems view(viewSurveyor, registry(), 1);
+    SurveyorDraw& view = viewSurveyor.enableDrawing(registry(), 1);
     const Terrain& t = view.terrain();
     const WorldPos vp{544429215.4, -842456055.9, 5.0};
     double now = 0;
@@ -2635,7 +2635,7 @@ void testUnseenProbes() {
     SurveyorRules rules;
     rules.rungRadius = 96.0;
     Surveyor viewSurveyor("lantern", rules);
-    RenderItems view(viewSurveyor, registry(), 1);
+    SurveyorDraw& view = viewSurveyor.enableDrawing(registry(), 1);
     const Terrain& t = view.terrain();
     const WorldPos deep{63598.0, 69632.0, viewSurveyor.heightAt(63598.0, 69632.0) - 478.0};
     (void)view.update(deep);
@@ -2669,17 +2669,17 @@ void testUnseenProbes() {
         (n.unseen ? unseenNodes : seenNodes) += 1;
         if (n.unseen && !n.alwaysFine()) solidUnseen += solid ? 1 : 0;
         if (!n.unseen) solidSeen += solid ? 1 : 0;
-        for (const RenderItems::SubCube& c : *sc) {
+        for (const SurveyorDraw::SubCube& c : *sc) {
             if (c.quads == 0) continue;
             if (n.alwaysFine()) {
-                fineSeed += c.mesh == RenderItems::SubMesh::Fine ? 1 : 0;
-                wrong += c.mesh != RenderItems::SubMesh::Fine ? 1 : 0;
+                fineSeed += c.mesh == SurveyorDraw::SubMesh::Fine ? 1 : 0;
+                wrong += c.mesh != SurveyorDraw::SubMesh::Fine ? 1 : 0;
             } else if (n.unseen) {
-                probes += c.mesh == RenderItems::SubMesh::Probe ? 1 : 0;
-                wrong += c.mesh != RenderItems::SubMesh::Probe ? 1 : 0;
+                probes += c.mesh == SurveyorDraw::SubMesh::Probe ? 1 : 0;
+                wrong += c.mesh != SurveyorDraw::SubMesh::Probe ? 1 : 0;
                 if (target == kNoTerrainNode) target = id;
             } else {
-                wrong += c.mesh == RenderItems::SubMesh::Probe ? 1 : 0;
+                wrong += c.mesh == SurveyorDraw::SubMesh::Probe ? 1 : 0;
             }
         }
     }
@@ -2694,14 +2694,14 @@ void testUnseenProbes() {
     for (int o = 0; o < 8; ++o) {
         if (sc[static_cast<std::size_t>(o)].quads == 0) continue;
         if (octant < 0) octant = o;
-        before += sc[static_cast<std::size_t>(o)].mesh == RenderItems::SubMesh::Probe ? 1 : 0;
+        before += sc[static_cast<std::size_t>(o)].mesh == SurveyorDraw::SubMesh::Probe ? 1 : 0;
     }
     seen::Sample sample;
     sample.item = sc[static_cast<std::size_t>(octant)].item + 1;
     view.noteSamples({sample}, 1.0);
     int left = 0;
-    for (const RenderItems::SubCube& c : *view.subCubes(target)) left += c.mesh == RenderItems::SubMesh::Probe ? 1 : 0;
-    CHECK(left == before - 1 && view.subCubes(target)->at(static_cast<std::size_t>(octant)).mesh != RenderItems::SubMesh::Probe);
+    for (const SurveyorDraw::SubCube& c : *view.subCubes(target)) left += c.mesh == SurveyorDraw::SubMesh::Probe ? 1 : 0;
+    CHECK(left == before - 1 && view.subCubes(target)->at(static_cast<std::size_t>(octant)).mesh != SurveyorDraw::SubMesh::Probe);
     CHECK(view.subCubeStats().subProbes == probes - 1);
     CHECK(viewSurveyor.validate().empty());
     std::printf("  unseen probes: %d nodes made for the sweep (%d solid) at %d sub-cube probes, %d for a sighting (%d solid) installed, %d always fine at fine; "
@@ -2723,7 +2723,7 @@ void testUnseenProbes() {
 void testCoverage() {
     SurveyorRules rules;
     Surveyor viewSurveyor("01MA16P7R3Z35V2EECHCB2WC8P", rules);
-    RenderItems view(viewSurveyor, registry(), 1);
+    SurveyorDraw& view = viewSurveyor.enableDrawing(registry(), 1);
     view.setCountingUncovered(true);
     const WorldPos cave{-871766501.5, -783496808.3, 4098.6};
     auto frame = [&](const WorldPos& at) {
@@ -2738,7 +2738,7 @@ void testCoverage() {
     const int settled = view.coverage().uncovered;
     for (int step = 1; step <= 8; ++step)
         for (int i = 0; i < 6; ++i) frame(WorldPos{cave.x + 40.0 * step, cave.y, cave.z});
-    const RenderItems::Coverage& c = view.coverage();
+    const SurveyorDraw::Coverage& c = view.coverage();
     // Underground, held since stage 2e; the surface stratum waits for cover
     // by the 2D (owner, 2026-12-21: with the new design).
     CHECK(c.maxByStratum[static_cast<std::size_t>(Terrain::Stratum::Underground)] == 0);
@@ -2750,7 +2750,7 @@ void testCoverage() {
 void testFrontierProbes() {
     SurveyorRules rules;
     Surveyor viewSurveyor("01MA16P7R3Z35V2EECHCB2WC8P", rules);
-    RenderItems view(viewSurveyor, registry(), 1);
+    SurveyorDraw& view = viewSurveyor.enableDrawing(registry(), 1);
     const Terrain& t = view.terrain();
     const WorldPos cave{-871766501.5, -783496808.3, 4098.6};
     // The renderer installs and draws what the view gives it: drawFlags reports it back.
@@ -2863,7 +2863,7 @@ void testTwoDProbeKind() {
     SurveyorRules rules;
     rules.rungRadius = 96.0;
     Surveyor viewSurveyor("lantern", rules);
-    RenderItems view(viewSurveyor, registry(), 1);
+    SurveyorDraw& view = viewSurveyor.enableDrawing(registry(), 1);
     const WorldPos vp = groundViewpoint("lantern");
     for (int i = 0; i < 60; ++i) {
         (void)view.update(vp);
@@ -2882,7 +2882,7 @@ void testTwoDProbeKind() {
         if (!n.isLeaf())
             for (TerrainNodeId c : n.children()) stack.push_back(c);
         const std::uint8_t kind = view.terrainKind(id);
-        const bool inReach = (kind & RenderItems::kTerrainInReach) != 0, probe = (kind & RenderItems::kTerrain2DProbe) != 0;
+        const bool inReach = (kind & SurveyorDraw::kTerrainInReach) != 0, probe = (kind & SurveyorDraw::kTerrain2DProbe) != 0;
         const bool finest = static_cast<double>(std::int64_t{1} << n.box.log2Size) / cartographer::kGridSamples <= cap;
         if (probe) ++flagged, sizes.insert(n.box.log2Size);
         else if (inReach) ++inReachOther;
@@ -2891,7 +2891,7 @@ void testTwoDProbeKind() {
     CHECK(cap == 8.0 && flagged > 0 && inReachOther > 0 && wrong == 0 && sizes == std::set<int>{9});
     rules.threeD = false;
     Surveyor flatSurveyor("lantern", rules);
-    RenderItems flat(flatSurveyor, registry(), 1);
+    SurveyorDraw& flat = flatSurveyor.enableDrawing(registry(), 1);
     for (int i = 0; i < 20; ++i) (void)flat.update(vp);
     bool none = true;
     std::vector<TerrainNodeId> st(flat.terrain().columns().roots().begin(), flat.terrain().columns().roots().end());
@@ -2901,7 +2901,7 @@ void testTwoDProbeKind() {
         const TerrainNode& n = flat.terrain().node(id);
         if (!n.isLeaf())
             for (TerrainNodeId c : n.children()) st.push_back(c);
-        none = none && (flat.terrainKind(id) & RenderItems::kTerrain2DProbe) == 0;
+        none = none && (flat.terrainKind(id) & SurveyorDraw::kTerrain2DProbe) == 0;
     }
     CHECK(none);
     std::printf("  2D probe kind: %d column nodes flagged, all of size 512 (the cap); %d other in-reach nodes not; none with 3D off\n", flagged,
@@ -2922,7 +2922,7 @@ namespace {
 // Ground points (just inside the ground) on a 32-unit grid, within a
 // distance of the viewpoint (to the point): where fill3D and the cases ask
 // for the 3D, in place of v0.2.14's 3D tiles.
-std::vector<std::array<double, 3>> groundWithin(RenderItems& view, const WorldPos& vp, double reach) {
+std::vector<std::array<double, 3>> groundWithin(SurveyorDraw& view, const WorldPos& vp, double reach) {
     std::vector<std::array<double, 3>> out;
     const auto c = [](double v) { return std::floor(v / 32.0) * 32.0 + 16.0; };
     for (double y = c(vp.y - reach); y <= vp.y + reach; y += 32.0)
@@ -2936,15 +2936,15 @@ std::vector<std::array<double, 3>> groundWithin(RenderItems& view, const WorldPo
 
 struct Rig {
     Surveyor surveyor;  // beside its render items (stage 3a)
-    RenderItems view;
+    SurveyorDraw& view;
     std::map<std::uint32_t, std::uint64_t> installed;
-    std::vector<RenderItems::Upload> pending;
+    std::vector<SurveyorDraw::Upload> pending;
     std::vector<TerrainNodeId> drawnNodes;
     double now = 0.0;
     int requests = 0;  // Cartographer requests since the counter was cleared
     int reinstalled = 0;  // nodes meshed from the view's held meshes (octree step 5)
 
-    Rig(const std::string& seed, const SurveyorRules& rules) : surveyor(seed, rules), view(surveyor, registry(), 1) {}
+    Rig(const std::string& seed, const SurveyorRules& rules) : surveyor(seed, rules), view(surveyor.enableDrawing(registry(), 1)) {}
     const Terrain& terrain() const { return surveyor.trees(); }
     int violations = 0;  // the trees' invariants broken, over every update (b8)
     ~Rig() { CHECK(violations == 0); CHECK(leaks == 0); }
@@ -2955,8 +2955,8 @@ struct Rig {
     std::map<std::uint32_t, std::pair<std::uint64_t, bool>> latest;
     int leaks = 0;
     // An update's uploads, into the renderer's queue and its model.
-    void receive(std::vector<RenderItems::Upload>&& ups) {
-        for (RenderItems::Upload& u : ups) {
+    void receive(std::vector<SurveyorDraw::Upload>&& ups) {
+        for (SurveyorDraw::Upload& u : ups) {
             auto& l = latest[u.item];
             if (u.version >= l.first) l = {u.version, !u.mesh.empty()};
             pending.push_back(std::move(u));
@@ -2987,7 +2987,7 @@ struct Rig {
         now += 1.0 / 60.0;
     }
     void install() {
-        for (const RenderItems::Upload& u : pending) {
+        for (const SurveyorDraw::Upload& u : pending) {
             std::uint64_t& v = installed[u.item];
             v = std::max(v, u.version);
         }
@@ -3208,7 +3208,7 @@ void testStatesBeyondReach() {
 // Cases 2 and 4 (octree step 6a): a column node partly under the drawn
 // 3D is drawn, at its true height (no sinking); where both trees draw one
 // point of the ground, the column node's items are the 2D in the reach
-// (RenderItems::terrainKind), so the renderer draws them after the 3D, in
+// (SurveyorDraw::terrainKind), so the renderer draws them after the 3D, in
 // the second G-buffer pass, only where the 3D drew nothing (the stencil;
 // the GPU side is checked on captures).
 void testStatesBoth() {
@@ -3226,7 +3226,7 @@ void testStatesBoth() {
     }
     CHECK(partly > 0);  // case 2
     int both = 0, notInReach = 0;
-    constexpr std::uint8_t kInReach2D = RenderItems::kTerrain2D | RenderItems::kTerrainInReach;
+    constexpr std::uint8_t kInReach2D = SurveyorDraw::kTerrain2D | SurveyorDraw::kTerrainInReach;
     for (const auto& p : rig.surface(vp, 900.0, 24.0)) {
         const auto [twoD, threeD] = rig.drawers(p[0], p[1], p[2]);
         if (twoD == 0 || threeD == 0) continue;
@@ -3282,7 +3282,7 @@ void testStatesAboveGround() {
 void testStatesBelow2D() {
     Rig rig("states test", stateRules());
     const WorldPos ground = groundViewpoint("states test");
-    const WorldPos deep{ground.x, ground.y, RenderItems::lowest2DTop() - 10.0};
+    const WorldPos deep{ground.x, ground.y, SurveyorDraw::lowest2DTop() - 10.0};
     rig.settle(deep);
     int twoD = 0;
     for (TerrainNodeId id : rig.drawnNodes) twoD += rig.view.terrain().node(id).box.kind == NodeKind::Column ? 1 : 0;
@@ -3512,7 +3512,7 @@ void testStatesLeftToFeedback() {
 // meshes held off the GPU with probes for its unmade children, then the
 // viewpoint moved far enough for every root there to go. The held meshes,
 // the probes and the items go with the nodes: the view holds nothing for a
-// node not live (RenderItems::validate, each frame), and every item it gave
+// node not live (SurveyorDraw::validate, each frame), and every item it gave
 // up was handed an empty mesh (the rig's renderer model).
 void testStatesEvictHeld() {
     Rig rig("states test", upgradeRules());
@@ -3521,14 +3521,14 @@ void testStatesEvictHeld() {
     if (!u) return;
     int probes = 0;
     for (TerrainNodeId c : u->unseen) probes += rig.view.probeOf(c) ? 1 : 0;
-    const RenderItems::SubCubeStats before = rig.view.subCubeStats();
+    const SurveyorDraw::SubCubeStats before = rig.view.subCubeStats();
     CHECK(rig.view.holds(u->parent) && probes > 0 && before.held > 0);
     const WorldPos far{u->near.x + 400000.0, u->near.y, u->near.z};
     rig.settle(far);
     // settle stops once nothing is left to make; what retired is released at
     // the start of the next updates (release runs each update in the game).
     for (int i = 0; i < 10; ++i) rig.update(far), rig.install(), rig.flags();
-    const RenderItems::SubCubeStats after = rig.view.subCubeStats();
+    const SurveyorDraw::SubCubeStats after = rig.view.subCubeStats();
     const TerrainNode& p = rig.view.terrain().node(u->parent);
     const bool gone = !p.live || !(p.box.min == u->box.min && p.box.log2Size == u->box.log2Size);
     CHECK(gone && after.held == 0 && rig.leaks == 0 && rig.violations == 0);
@@ -3902,10 +3902,10 @@ void testStatesSeenOctants() {
                 std::size_t withQuads = 0;
                 bool ok = true;
                 const std::vector<std::uint32_t> items = rig.view.itemsOf(id);
-                for (const RenderItems::SubCube& c : *sc) {
+                for (const SurveyorDraw::SubCube& c : *sc) {
                     if (c.quads == 0) continue;
                     ++withQuads;
-                    ok = ok && c.mesh == RenderItems::SubMesh::Fine && std::find(items.begin(), items.end(), c.item) != items.end();
+                    ok = ok && c.mesh == SurveyorDraw::SubMesh::Fine && std::find(items.begin(), items.end(), c.item) != items.end();
                 }
                 itemsRight += ok && withQuads == items.size() ? 1 : 0;
             }
@@ -3956,9 +3956,9 @@ void testStatesCoarseFirst() {
             const TerrainNode& n = t.node(id);
             if (const auto sc = rig.view.subCubes(id))
                 for (int o = 0; o < 8; ++o) {
-                    const RenderItems::SubCube& c = (*sc)[static_cast<std::size_t>(o)];
+                    const SurveyorDraw::SubCube& c = (*sc)[static_cast<std::size_t>(o)];
                     if (c.quads == 0) continue;
-                    if (c.mesh == RenderItems::SubMesh::Coarse) {
+                    if (c.mesh == SurveyorDraw::SubMesh::Coarse) {
                         ++coarse;
                         alwaysFineCoarse += n.alwaysFine() ? 1 : 0;
                         if (!pick && id == *made) pick = std::pair{id, o};
@@ -3977,12 +3977,12 @@ void testStatesCoarseFirst() {
     const auto [id, o] = *pick;
     const std::uint32_t item = rig.view.subCubes(id)->at(static_cast<std::size_t>(o)).item;
     rig.see(id, static_cast<std::uint8_t>(1u << o));
-    const bool switched = rig.view.subCubes(id)->at(static_cast<std::size_t>(o)).mesh == RenderItems::SubMesh::Fine;
+    const bool switched = rig.view.subCubes(id)->at(static_cast<std::size_t>(o)).mesh == SurveyorDraw::SubMesh::Fine;
     rig.update(vp);  // the fine mesh handed out
     rig.flags();     // not installed yet: the coarse one still drawn
     const bool drawnBefore = rig.drawn(id);
     bool newVersion = false;
-    for (const RenderItems::Upload& u : rig.pending) newVersion = newVersion || u.item == item;
+    for (const SurveyorDraw::Upload& u : rig.pending) newVersion = newVersion || u.item == item;
     rig.install();
     rig.flags();
     CHECK(switched && drawnBefore && newVersion && rig.drawn(id));
@@ -4017,10 +4017,10 @@ void testStatesRetreat() {
         }
     if (sc)
         for (int o = 0; o < 8; ++o) {
-            const RenderItems::SubCube& c = (*sc)[static_cast<std::size_t>(o)];
+            const SurveyorDraw::SubCube& c = (*sc)[static_cast<std::size_t>(o)];
             if (c.quads == 0) continue;
             ++withQuads;
-            withItems += c.item != 0 && c.mesh != RenderItems::SubMesh::None && rig.installed[c.item] > 0 ? 1 : 0;
+            withItems += c.item != 0 && c.mesh != SurveyorDraw::SubMesh::None && rig.installed[c.item] > 0 ? 1 : 0;
         }
     std::uint8_t seenMask = 0;
     for (TerrainNodeId c : u->seen) seenMask = static_cast<std::uint8_t>(seenMask | (1u << rig.view.terrain().cubes().octantIndexOf(rig.view.terrain().cube(c))));
@@ -4040,19 +4040,19 @@ std::optional<std::pair<TerrainNodeId, int>> coarseSubCube(Rig& rig, const World
     const auto sc = rig.view.subCubes(*made);
     if (!sc) return std::nullopt;
     for (int o = 0; o < 8; ++o) {
-        const RenderItems::SubCube& c = (*sc)[static_cast<std::size_t>(o)];
-        if (c.quads > 0 && c.mesh == RenderItems::SubMesh::Coarse && !c.locked) return std::pair{*made, o};
+        const SurveyorDraw::SubCube& c = (*sc)[static_cast<std::size_t>(o)];
+        if (c.quads > 0 && c.mesh == SurveyorDraw::SubMesh::Coarse && !c.locked) return std::pair{*made, o};
     }
     return std::nullopt;
 }
 // A sub-cube's state (octree step 5b), and a read-back with no samples at
 // `now` (what brings the sub-cubes to what they want).
-const RenderItems::SubCube& subCube(const Rig& rig, TerrainNodeId id, int o) { return rig.view.subCubes(id)->at(static_cast<std::size_t>(o)); }
+const SurveyorDraw::SubCube& subCube(const Rig& rig, TerrainNodeId id, int o) { return rig.view.subCubes(id)->at(static_cast<std::size_t>(o)); }
 void quietAt(Rig& rig, double now) {
     rig.now = now;
     rig.view.noteSamples({}, now);
 }
-bool isFine(const Rig& rig, TerrainNodeId id, int o) { return subCube(rig, id, o).mesh == RenderItems::SubMesh::Fine; }
+bool isFine(const Rig& rig, TerrainNodeId id, int o) { return subCube(rig, id, o).mesh == SurveyorDraw::SubMesh::Fine; }
 
 // Case 27 (octree step 5b): coarsening by timeout. A seen sub-cube is fine;
 // unseen just under its timeout, still fine; seen again, its clock starts
@@ -4082,7 +4082,7 @@ void testStatesCoarsen() {
     const bool coarseAfter = !isFine(rig, id, o);
     rig.update(vp);  // the coarse mesh handed out
     bool newVersion = false;
-    for (const RenderItems::Upload& u : rig.pending) newVersion = newVersion || u.item == subCube(rig, id, o).item;
+    for (const SurveyorDraw::Upload& u : rig.pending) newVersion = newVersion || u.item == subCube(rig, id, o).item;
     rig.install();
     const long coarsened = rig.view.subCubeStats().coarsened - coarsenedBefore;
     // Always fine: unseen for minutes, none coarse.
@@ -4096,10 +4096,10 @@ void testStatesCoarsen() {
             stack.pop_back();
             const TerrainNode& node = t.node(n);
             if (const auto sc = rig.view.subCubes(n); sc && node.alwaysFine())
-                for (const RenderItems::SubCube& c : *sc) {
+                for (const SurveyorDraw::SubCube& c : *sc) {
                     if (c.quads == 0) continue;
                     ++alwaysFine;
-                    alwaysFineCoarse += c.mesh == RenderItems::SubMesh::Coarse ? 1 : 0;
+                    alwaysFineCoarse += c.mesh == SurveyorDraw::SubMesh::Coarse ? 1 : 0;
                 }
             if (!node.isLeaf())
                 for (TerrainNodeId c : node.children()) stack.push_back(c);
@@ -4185,7 +4185,7 @@ void testStatesFineReach() {
         r.fineReach = reach / half;
         rig.view.setRules(r);
     };
-    const RenderItems::SubCubeStats before = rig.view.subCubeStats();
+    const SurveyorDraw::SubCubeStats before = rig.view.subCubeStats();
     reachAt(d / (1 + 2 * h));  // beyond (1 + h) × the reach: locked
     rig.see(id, bit);
     const bool lockedCoarse = !isFine(rig, id, o) && subCube(rig, id, o).locked;
@@ -4201,7 +4201,7 @@ void testStatesFineReach() {
     reachAt(d / (1 + 2 * h));  // well beyond: coarse
     rig.see(id, bit);
     const bool coarseAgain = !isFine(rig, id, o) && subCube(rig, id, o).locked;
-    const RenderItems::SubCubeStats after = rig.view.subCubeStats();
+    const SurveyorDraw::SubCubeStats after = rig.view.subCubeStats();
     rig.update(vp);
     rig.install();
     rig.flags();
@@ -4229,7 +4229,7 @@ void testStatesSample2D() {
     const WorldPos vp = groundViewpoint("states test");
     rig.settle(vp);
     const Terrain& t = rig.view.terrain();
-    constexpr std::uint8_t kInReach2D = RenderItems::kTerrain2D | RenderItems::kTerrainInReach;
+    constexpr std::uint8_t kInReach2D = SurveyorDraw::kTerrain2D | SurveyorDraw::kTerrainInReach;
     int tried = 0, took = 0, made = 0;
     const int before = rig.surveyor.madeBy()[static_cast<std::size_t>(Why::Sample2D)];
     for (double r = 200.0; r <= 900.0 && tried < 4; r += 100.0)
@@ -4333,7 +4333,7 @@ void testSweep() {
     SurveyorRules rules;
     rules.rungRadius = 96.0;
     Surveyor viewSurveyor("signal test", rules);
-    RenderItems view(viewSurveyor, registry(), 1);
+    SurveyorDraw& view = viewSurveyor.enableDrawing(registry(), 1);
     const WorldPos vp = groundViewpoint("signal test");
     (void)view.update(vp);
     const Terrain& t = view.terrain();
@@ -4449,7 +4449,7 @@ void testSweepWalk() {
     SurveyorRules rules;
     rules.rungRadius = 96.0;
     Surveyor viewSurveyor("signal test", rules);
-    RenderItems view(viewSurveyor, registry(), 1);
+    SurveyorDraw& view = viewSurveyor.enableDrawing(registry(), 1);
     const WorldPos vp = groundViewpoint("signal test");
     (void)view.update(vp);
     const Terrain& tr = view.terrain();
@@ -4661,7 +4661,7 @@ void testStatesAirAbove() {
                 pairs, bad, unproven);
 }
 
-// The F1 terrain tab's memory table (v0.2.18 c; RenderItems::memory)
+// The F1 terrain tab's memory table (v0.2.18 c; SurveyorDraw::memory)
 // against a walk of its own through the view's public reads: per tree and
 // size, the live nodes, their records and occupancy, the sub-cube meshes
 // under each cube node, fine and coarse, and every render item (counted 1
@@ -4676,27 +4676,27 @@ void testTerrainMemory() {
     for (TerrainNodeId id = 0; id < static_cast<TerrainNodeId>(rig.view.terrain().nodeSlots()) && seenNodes < 20; ++id)
         if (rig.view.terrain().node(id).live && rig.view.subCubes(id)) rig.see(id, 0xff), ++seenNodes;
     rig.settle(vp);
-    const RenderItems::SubCubeStats st = rig.view.subCubeStats();
+    const SurveyorDraw::SubCubeStats st = rig.view.subCubeStats();
     CHECK(st.held == 0);  // nothing held: a walk of the drawn sub-cubes sees every mesh
-    const RenderItems::Memory m = rig.view.memory([](std::uint32_t) { return std::uint64_t{1}; });
-    std::map<std::pair<int, int>, RenderItems::MemoryRow> want;
+    const SurveyorDraw::Memory m = rig.view.memory([](std::uint32_t) { return std::uint64_t{1}; });
+    std::map<std::pair<int, int>, SurveyorDraw::MemoryRow> want;
     auto meshBytes = [](const WorldMesh& w) { return 8 * (w.quads.size() + w.translucentQuads.size() + w.cutoutQuads.size()); };
     std::uint64_t items = 0;
     for (TerrainNodeId id = 0; id < static_cast<TerrainNodeId>(rig.view.terrain().nodeSlots()); ++id) {
         const TerrainNode& n = rig.view.terrain().node(id);
         if (!n.live) continue;
-        RenderItems::MemoryRow& r = want[{n.box.kind == NodeKind::Column ? 0 : 1, n.box.log2Size}];
+        SurveyorDraw::MemoryRow& r = want[{n.box.kind == NodeKind::Column ? 0 : 1, n.box.log2Size}];
         ++r.nodes;
         r.recordBytes += sizeof(TerrainNode);
         r.occupancyBytes += n.occupancy() ? sizeof(*n.occupancy()) : 0;
         if (const auto sc = rig.view.subCubes(id))
-            for (const RenderItems::SubCube& c : sc) r.fineBytes += meshBytes(c.fine), r.coarseBytes += meshBytes(c.coarse);
+            for (const SurveyorDraw::SubCube& c : sc) r.fineBytes += meshBytes(c.fine), r.coarseBytes += meshBytes(c.coarse);
         items += rig.view.itemsOf(id).size();
     }
     bool rows = m.rows.size() == want.size();
     std::uint64_t vram = 0, fine = 0;
     int probes = 0;
-    for (const RenderItems::MemoryRow& r : m.rows) {
+    for (const SurveyorDraw::MemoryRow& r : m.rows) {
         const auto it = want.find({r.kind == NodeKind::Column ? 0 : 1, r.log2Size});
         rows = rows && it != want.end() && it->second.nodes == r.nodes && it->second.recordBytes == r.recordBytes &&
                it->second.occupancyBytes == r.occupancyBytes && it->second.fineBytes == r.fineBytes &&
@@ -4856,7 +4856,7 @@ void timeDrawnFarField(std::int64_t blockSpacingMax) {
     SurveyorRules rules;
     rules.blockSpacingMax = blockSpacingMax;
     Surveyor viewSurveyor(kFarFieldSeed, rules);
-    RenderItems view(viewSurveyor, registry(), 1);
+    SurveyorDraw& view = viewSurveyor.enableDrawing(registry(), 1);
     struct Size {
         std::size_t quads = 0, triangles = 0, bytes = 0;
     };
@@ -4864,7 +4864,7 @@ void timeDrawnFarField(std::int64_t blockSpacingMax) {
     std::map<std::uint32_t, std::uint64_t> installed;
     const auto t0 = std::chrono::steady_clock::now();
     for (int i = 0; i < 400; ++i) {
-        for (const RenderItems::Upload& u : view.update(vp)) {
+        for (const SurveyorDraw::Upload& u : view.update(vp)) {
             const WorldMesh& m = u.mesh;
             const MeshDescriptor d{.counts = {static_cast<std::uint32_t>(m.quads.size()), static_cast<std::uint32_t>(m.translucentQuads.size()),
                                               static_cast<std::uint32_t>(m.cutoutQuads.size()),
@@ -4958,11 +4958,11 @@ CrackReport assessCracks(const std::string& seedOrEmpty, const WorldPos& at, boo
     const WorldPos vp = seedOrEmpty.empty() ? kFarFieldCamera : at;
     SurveyorRules rules;
     Surveyor viewSurveyor(seed, rules);
-    RenderItems view(viewSurveyor, registry(), 1);
+    SurveyorDraw& view = viewSurveyor.enableDrawing(registry(), 1);
     std::map<std::uint32_t, WorldMesh> meshes;  // by item, the latest
     std::map<std::uint32_t, std::uint64_t> installed;
     for (int i = 0; i < 400; ++i) {
-        for (RenderItems::Upload& u : view.update(vp)) {
+        for (SurveyorDraw::Upload& u : view.update(vp)) {
             installed[u.item] = std::max(installed[u.item], u.version);
             meshes[u.item] = std::move(u.mesh);
         }
@@ -5312,7 +5312,7 @@ void timeReplan() {
     const WorldPos start = groundViewpoint("lantern");
     for (const Speed& sp : speeds) {
         Surveyor viewSurveyor("lantern");
-        RenderItems view(viewSurveyor, registry(), 1);
+        SurveyorDraw& view = viewSurveyor.enableDrawing(registry(), 1);
         WorldPos vp = start;
         (void)view.update(vp);
         const double seconds = 1600.0 / sp.unitsPerSecond < 60.0 ? 1600.0 / sp.unitsPerSecond : 60.0;
@@ -5327,7 +5327,7 @@ void timeReplan() {
             const auto t0 = std::chrono::steady_clock::now();
             (void)view.update(vp, 4.0);
             const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
-            const RenderItems::Stats& st = view.stats();
+            const SurveyorDraw::Stats& st = view.stats();
             unsettled += view.settled() ? 0 : 1;
             if (!st.planned && st.build.requests == 0) continue;
             if (std::getenv("BEACON_REPLAN_TRACE"))
@@ -5375,7 +5375,7 @@ void timeSwaps(double hysteresis) {
         SurveyorRules rules;
         if (hysteresis >= 0.0) rules.hysteresis = hysteresis;
         Surveyor viewSurveyor(kGround3dSeed, rules);
-        RenderItems view(viewSurveyor, registry(), 1);
+        SurveyorDraw& view = viewSurveyor.enableDrawing(registry(), 1);
         WorldPos vp = start;
         std::size_t made = 0, retired = 0;
         int merges = 0, splits = 0;
@@ -5422,15 +5422,15 @@ void timeSwaps(double hysteresis) {
 void timeDrawPass() {
     const WorldPos start = kGround3dCamera;
     Surveyor viewSurveyor(kGround3dSeed);
-    RenderItems view(viewSurveyor, registry(), 1);
+    SurveyorDraw& view = viewSurveyor.enableDrawing(registry(), 1);
     std::map<std::uint32_t, std::uint64_t> installed;
-    const RenderItems::Installed inst = [&](std::uint32_t item) {
+    const SurveyorDraw::Installed inst = [&](std::uint32_t item) {
         const auto it = installed.find(item);
         return it == installed.end() ? std::uint64_t{0} : it->second;
     };
     WorldPos vp = start;
     auto step = [&] {
-        for (const RenderItems::Upload& u : view.update(vp)) installed[u.item] = std::max(installed[u.item], u.version);
+        for (const SurveyorDraw::Upload& u : view.update(vp)) installed[u.item] = std::max(installed[u.item], u.version);
     };
     for (int i = 0; i < 4000; ++i) {
         step();
@@ -5476,17 +5476,17 @@ void timeDrawPass() {
 void timeHeld() {
     const WorldPos start = kGround3dCamera;
     Surveyor viewSurveyor(kGround3dSeed);
-    RenderItems view(viewSurveyor, registry(), 1);
+    SurveyorDraw& view = viewSurveyor.enableDrawing(registry(), 1);
     std::map<std::uint32_t, std::uint64_t> installed;
     std::map<std::uint32_t, std::size_t> bytes;  // each item's latest mesh
-    const RenderItems::Installed inst = [&](std::uint32_t item) {
+    const SurveyorDraw::Installed inst = [&](std::uint32_t item) {
         const auto it = installed.find(item);
         return it == installed.end() ? std::uint64_t{0} : it->second;
     };
     WorldPos vp = start;
     std::vector<TerrainNodeId> drawn;
     auto frame = [&] {
-        for (const RenderItems::Upload& u : view.update(vp)) {
+        for (const SurveyorDraw::Upload& u : view.update(vp)) {
             installed[u.item] = std::max(installed[u.item], u.version);
             const WorldMesh& m = u.mesh;
             bytes[u.item] = 8 * (m.quads.size() + m.translucentQuads.size() + m.cutoutQuads.size()) + 8 * m.surfaceVertices.size() +
@@ -5608,7 +5608,7 @@ void time3D() {
     {
         const WorldPos vp = kFarFieldCamera;
         Surveyor viewSurveyor(kFarFieldSeed);
-        RenderItems view(viewSurveyor, registry(), 1);
+        SurveyorDraw& view = viewSurveyor.enableDrawing(registry(), 1);
         (void)view.update(vp);
         const auto leaves = coarseLeaves(view.terrain(), vp, 16);
         std::printf("coarse rungs at far-field.json's camera (the 16 nearest leaves of each, made directly):\n");
@@ -5619,7 +5619,7 @@ void time3D() {
             double ms = 0;
             std::size_t quads = 0;
             for (TerrainNodeId id : leaves[r]) {
-                for (const RenderItems::Upload& u : view.makeLeaf(id)) quads += u.mesh.quads.size() + u.mesh.translucentQuads.size();
+                for (const SurveyorDraw::Upload& u : view.makeLeaf(id)) quads += u.mesh.quads.size() + u.mesh.translucentQuads.size();
                 requests += view.stats().build.requests;
                 ms += view.stats().build.milliseconds;
                 made += view.terrain().node(id).classified() && !view.itemsOf(id).empty();
@@ -5630,11 +5630,11 @@ void time3D() {
     }
 }
 
-// The standing height (RenderItems::standingHeight: the ground, or the
+// The standing height (SurveyorDraw::standingHeight: the ground, or the
 // sea's top) at each point, a line each: for placing scenario cameras.
 void printStandingHeights(const std::string& seed, const std::vector<std::pair<double, double>>& points) {
     Surveyor viewSurveyor(seed);
-    RenderItems view(viewSurveyor, registry(), 1);
+    SurveyorDraw& view = viewSurveyor.enableDrawing(registry(), 1);
     for (const auto& [x, y] : points) std::printf("%.1f %.1f %.1f\n", x, y, view.standingHeight(x, y));
 }
 

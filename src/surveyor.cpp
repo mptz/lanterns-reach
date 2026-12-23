@@ -14,6 +14,7 @@
 #include "cartographer/terrain.h"
 #include "far_tolerance.h"
 #include "profiling.h"
+#include "surveyor_draw.h"
 
 #include <glm/geometric.hpp>
 
@@ -428,6 +429,26 @@ double Surveyor::replanScore(const WorldPos& viewpoint, std::optional<double> no
     return score;
 }
 
+Surveyor::Surveyor(const std::string& seed, SurveyorRules rules) : source_(seed), b_(t_, source_), rules_(rules) {
+    // A node evicted: the draw drops what it holds for it, before its id is
+    // free for reuse (stage 4c; a direct call since 5a).
+    t_.setEvictVisitor([this](TerrainNodeId id) {
+        if (draw_) draw_->evicted(id);
+    });
+}
+
+Surveyor::~Surveyor() {
+    b_.setDraw(nullptr);
+    draw_.reset();
+}
+
+SurveyorDraw& Surveyor::enableDrawing(const BlockRegistry& registry, std::uint32_t firstItem) {
+    FATAL_UNLESS(!draw_, "the Surveyor's draw: enabled twice");
+    draw_ = std::make_unique<SurveyorDraw>(*this, registry, firstItem);
+    b_.setDraw(draw_.get());
+    return *draw_;
+}
+
 StepStats Surveyor::advance(const WorldPos& viewpoint, double budgetMs, double budget3DMs, std::optional<double> now) {
     StepStats st;
     if (now) b_.expireRequests(*now);  // what no sample or sweep has renewed
@@ -444,7 +465,7 @@ StepStats Surveyor::advance(const WorldPos& viewpoint, double budgetMs, double b
         st.planned = true;
         planViewpoint_ = viewpoint;
         plannedTime_ = now;
-        if (output_) output_->planned();
+        if (draw_) draw_->planned();
     }
     // The sweep's requests are built against a credit that accrues at its
     // share of each frame (Terrain::accrueSweepCredit).
@@ -534,7 +555,7 @@ std::vector<std::string> Surveyor::validate() const {
     // Every want on a live node of a cube tree (the Wanted index's members).
     for (TerrainNodeId id : t_.indexed(TreeIndex::Wanted))
         if (!t_.node(id).live || t_.node(id).box.kind != cartographer::NodeKind::Cube) out.emplace_back("surveyor: a want on a node not a live cube node");
-    if (output_)
-        for (std::string& line : output_->validate()) out.push_back(std::move(line));
+    if (draw_)
+        for (std::string& line : draw_->validate()) out.push_back(std::move(line));
     return out;
 }

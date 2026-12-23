@@ -19,7 +19,7 @@
 #include "chunk.h"
 #include "intentions.h"
 #include "renderer.h"
-#include "render_items.h"
+#include "surveyor_draw.h"
 #include "translucency.h"
 #include "vk_context.h"
 
@@ -43,10 +43,10 @@ void hud(const Game& game, const std::optional<RayHit>& target, const std::array
 void crosshair();
 // The screens (F1 stats, F3 tuning, F4 inspector, F5 launcher) and the
 // legend Right Alt draws (dev_views.h). Each marks itself drawn in `views`.
-// `terrainMemory`: the terrain tab's memory table (RenderItems::memory), or
+// `terrainMemory`: the terrain tab's memory table (SurveyorDraw::memory), or
 // none without terrain; asked at most twice a second while the tab shows.
 void statsScreen(DevViews& views, const VkContext& ctx, const Camera& camera, const FrameOptions& frame,
-                 const IntentionFrame& input, const std::function<RenderItems::Memory()>& terrainMemory);
+                 const IntentionFrame& input, const std::function<SurveyorDraw::Memory()>& terrainMemory);
 // `terrain`: the terrain's rules (the Terrain tab's rung radii), or none;
 // `terrainChanged` is set when a radius is changed (on the slider's release).
 void tuningScreen(DevViews& views, LightingSettings& ls, Sun& sun, double now, std::size_t lightCount, OitSettings& oit, HazeSettings& haze,
@@ -64,7 +64,7 @@ void boundsOverlay(const ChunkId& chunk, std::vector<DebugLine>& lines);
 // 3D, the octree): a column node's box from its surface's lowest to its
 // highest (to sea level where under it) in cyan, a drawn cube node's box in
 // magenta.
-void terrainNodesOverlay(const RenderItems& view, const std::vector<TerrainNodeId>& drawn, std::vector<DebugLine>& lines);
+void terrainNodesOverlay(const SurveyorDraw& view, const std::vector<TerrainNodeId>& drawn, std::vector<DebugLine>& lines);
 // The preview outline: a cell's 12 edges, just outside its faces.
 void outlineCell(const CellPos& c, const glm::vec3& color, std::vector<DebugLine>& lines);
 void editSetOverlay(Game& game, const PlannedEdit& plan);

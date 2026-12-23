@@ -1,6 +1,6 @@
 // The terrain as the game shows it (render_items.h).
 
-#include "render_items.h"
+#include "surveyor_draw.h"
 
 #include <algorithm>
 #include <chrono>
@@ -24,21 +24,20 @@
 #include "occupancy.h"
 #include "profiling.h"
 
-RenderItems::RenderItems(Surveyor& surveyor, const BlockRegistry& registry, std::uint32_t firstItem)
+SurveyorDraw::SurveyorDraw(Surveyor& surveyor, const BlockRegistry& registry, std::uint32_t firstItem)
     : registry_(registry),
       states_(registry.states()),
       translation_(cartographer::terra::palette(), registry.states()),
       surveyor_(surveyor),
       terrain_(std::as_const(surveyor).trees()),
       nextItem_(firstItem) {
-    surveyor_.setOutput(this);
     // The probes' block (octree step 5, stage 1: opaque magenta).
     if (const auto t = registry_.find("probe")) probeState_ = registry_.state(*t, orient::kIdentity);
 }
 
-std::optional<NodeMeshInputs> RenderItems::meshInputs() const { return NodeMeshInputs{registry_, states_, translation_, surveyor_.rules()}; }
+NodeMeshInputs SurveyorDraw::meshInputs() const { return NodeMeshInputs{registry_, states_, translation_, surveyor_.rules()}; }
 
-bool RenderItems::reinstall(TerrainNodeId id) {
+bool SurveyorDraw::reinstall(TerrainNodeId id) {
     // Held meshes reinstalled (octree step 5): a downgrade's replacement,
     // or a node merged back, whose sub-cubes the view holds.
     if (heldNodes_.count(id) == 0) return false;
@@ -59,7 +58,7 @@ bool RenderItems::reinstall(TerrainNodeId id) {
     return true;
 }
 
-void RenderItems::evicted(TerrainNodeId id) {
+void SurveyorDraw::evicted(TerrainNodeId id) {
     meshHashes_.erase(id);
     eraseCubes(subCubes_, subCubeNodes_, id);
     eraseCubes(held_, heldNodes_, id);
@@ -71,7 +70,7 @@ void RenderItems::evicted(TerrainNodeId id) {
     reported_.erase(id);
 }
 
-void RenderItems::installNodeMeshes(TerrainNodeId id, const cartographer::NodeBox& box, NodeMeshes&& m) {
+void SurveyorDraw::installNodeMeshes(TerrainNodeId id, const cartographer::NodeBox& box, NodeMeshes&& m) {
     stats_.meshMs += m.columnMs;
     if (m.chunkMeshed) {
         stats_.chunkMeshMs += m.chunkMs;
@@ -141,7 +140,7 @@ void RenderItems::installNodeMeshes(TerrainNodeId id, const cartographer::NodeBo
     installSubCubes(id, std::move(sc), meshes, which);
 }
 
-void RenderItems::installSubCubes(TerrainNodeId id, SubCubes&& sc, std::vector<WorldMesh>& meshes, const std::vector<int>& which) {
+void SurveyorDraw::installSubCubes(TerrainNodeId id, SubCubes&& sc, std::vector<WorldMesh>& meshes, const std::vector<int>& which) {
     addItems(id, meshes);
     const std::vector<std::uint32_t>& items = items_[id];
     for (std::size_t k = 0; k < which.size(); ++k) sc[static_cast<std::size_t>(which[k])].item = items[items.size() - which.size() + k];
@@ -150,7 +149,7 @@ void RenderItems::installSubCubes(TerrainNodeId id, SubCubes&& sc, std::vector<W
     chunks_[{b.min.x, b.min.y}].insert(id);
 }
 
-bool RenderItems::dropItems(TerrainNodeId id) {
+bool SurveyorDraw::dropItems(TerrainNodeId id) {
     const cartographer::NodeBox& b = terrain_.node(id).box;
     if (const auto c = chunks_.find({b.min.x, b.min.y}); c != chunks_.end()) {
         c->second.erase(id);
@@ -163,7 +162,7 @@ bool RenderItems::dropItems(TerrainNodeId id) {
     return true;
 }
 
-void RenderItems::addItems(TerrainNodeId id, std::vector<WorldMesh>& meshes) {
+void SurveyorDraw::addItems(TerrainNodeId id, std::vector<WorldMesh>& meshes) {
     std::vector<std::uint32_t>& items = items_[id];
     for (WorldMesh& m : meshes) {
         const std::uint32_t item = takeItem();
@@ -177,7 +176,7 @@ void RenderItems::addItems(TerrainNodeId id, std::vector<WorldMesh>& meshes) {
     drawDirty_ = true;
 }
 
-RenderItems::SubCubes RenderItems::takeCubes(CubeMap& map, std::set<TerrainNodeId>& nodes, TerrainNodeId node) {
+SurveyorDraw::SubCubes SurveyorDraw::takeCubes(CubeMap& map, std::set<TerrainNodeId>& nodes, TerrainNodeId node) {
     SubCubes out;
     if (nodes.count(node) == 0) return out;
     const std::array<TerrainNodeId, 8>& octants = *terrain_.cubes().octantsIfAny(terrain_.cube(node));
@@ -192,13 +191,13 @@ RenderItems::SubCubes RenderItems::takeCubes(CubeMap& map, std::set<TerrainNodeI
     return out;
 }
 
-void RenderItems::putCubes(CubeMap& map, std::set<TerrainNodeId>& nodes, TerrainNodeId node, SubCubes&& cubes) {
+void SurveyorDraw::putCubes(CubeMap& map, std::set<TerrainNodeId>& nodes, TerrainNodeId node, SubCubes&& cubes) {
     const std::array<TerrainNodeId, 8>& octants = surveyor_.octantsOf(node);
     for (std::size_t k = 0; k < sub_cubes::kOctants; ++k) map[octants[k]] = std::move(cubes[k]);
     nodes.insert(node);
 }
 
-void RenderItems::eraseCubes(CubeMap& map, std::set<TerrainNodeId>& nodes, TerrainNodeId node) {
+void SurveyorDraw::eraseCubes(CubeMap& map, std::set<TerrainNodeId>& nodes, TerrainNodeId node) {
     if (nodes.count(node) == 0) return;
     if (&map == &held_)
         for (TerrainNodeId octant : *terrain_.cubes().octantsIfAny(terrain_.cube(node))) retireHeldProbe(octant);
@@ -206,7 +205,7 @@ void RenderItems::eraseCubes(CubeMap& map, std::set<TerrainNodeId>& nodes, Terra
     for (TerrainNodeId octant : *terrain_.cubes().octantsIfAny(terrain_.cube(node))) map.erase(octant);
 }
 
-TerrainNodeId RenderItems::octantOfItem(std::uint32_t item) const {
+TerrainNodeId SurveyorDraw::octantOfItem(std::uint32_t item) const {
     const auto node = itemNode_.find(item);
     if (node == itemNode_.end() || subCubeNodes_.count(node->second) == 0) return kNoTerrainNode;
     for (TerrainNodeId octant : *terrain_.cubes().octantsIfAny(terrain_.cube(node->second))) {
@@ -216,7 +215,7 @@ TerrainNodeId RenderItems::octantOfItem(std::uint32_t item) const {
     return kNoTerrainNode;
 }
 
-void RenderItems::noteSamples(const std::vector<seen::Sample>& samples, double now) {
+void SurveyorDraw::noteSamples(const std::vector<seen::Sample>& samples, double now) {
     for (const seen::Sample& s : samples) {
         if (s.item == 0) continue;
         const std::uint32_t item = s.item - 1;
@@ -244,7 +243,7 @@ void RenderItems::noteSamples(const std::vector<seen::Sample>& samples, double n
     refreshSubCubes(now);
 }
 
-void RenderItems::requestFromSamples(const WorldPos& camera, const glm::mat4& invViewProj, std::uint32_t width, std::uint32_t height,
+void SurveyorDraw::requestFromSamples(const WorldPos& camera, const glm::mat4& invViewProj, std::uint32_t width, std::uint32_t height,
                                      const std::vector<seen::Sample>& samples, double now) {
     ZoneScopedN("terrain.view.requestFromSamples");
     sampleStats_ = {};
@@ -294,7 +293,7 @@ void RenderItems::requestFromSamples(const WorldPos& camera, const glm::mat4& in
     sampleStats_.milliseconds = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
 }
 
-double RenderItems::subCubeDistance(const TerrainNode& n, int octant) const {
+double SurveyorDraw::subCubeDistance(const TerrainNode& n, int octant) const {
     const double q = static_cast<double>(std::int64_t{1} << n.box.log2Size) / 4;
     const glm::dvec3 centre(static_cast<double>(n.box.min.x) + q * ((octant & 1) != 0 ? 3 : 1),
                             static_cast<double>(n.box.min.y) + q * ((octant & 2) != 0 ? 3 : 1),
@@ -303,18 +302,18 @@ double RenderItems::subCubeDistance(const TerrainNode& n, int octant) const {
     return std::sqrt(glm::dot(d, d));
 }
 
-double RenderItems::fineReach(const TerrainNode& n) const {
+double SurveyorDraw::fineReach(const TerrainNode& n) const {
     return surveyor_.rules().fineReach * surveyor_.bandRadius(n.box.log2Size) / 2;
 }
 
-void RenderItems::switchMesh(SubCube& c, SubMesh to) {
+void SurveyorDraw::switchMesh(SubCube& c, SubMesh to) {
     c.mesh = to;
     pending_.push_back({c.item, ++versions_[c.item], to == SubMesh::Fine ? c.fine : c.coarse});
     inFlight_.insert(c.item);
     if (to == SubMesh::Fine) ++switches_;
 }
 
-void RenderItems::dropUnseenFine() {
+void SurveyorDraw::dropUnseenFine() {
     // A node no longer always fine (the plan moved its eager chunks): its
     // sub-cubes fine only for that, never seen, go coarse now (invariant 16),
     // not at the next readback, and it counts as no timeout.
@@ -328,7 +327,7 @@ void RenderItems::dropUnseenFine() {
     }
 }
 
-void RenderItems::refreshSubCubes(double now) {
+void SurveyorDraw::refreshSubCubes(double now) {
     const SurveyorRules& rules = surveyor_.rules();
     for (TerrainNodeId id : subCubeNodes_) {
         const TerrainNode& n = terrain_.node(id);
@@ -369,7 +368,7 @@ void RenderItems::refreshSubCubes(double now) {
     }
 }
 
-RenderItems::Memory RenderItems::memory(const std::function<std::uint64_t(std::uint32_t item)>& itemBytes) const {
+SurveyorDraw::Memory SurveyorDraw::memory(const std::function<std::uint64_t(std::uint32_t item)>& itemBytes) const {
     using cartographer::NodeKind;
     // Rows by (kind, size): column then cube, largest first.
     std::map<std::pair<int, int>, MemoryRow> rows;
@@ -415,7 +414,7 @@ RenderItems::Memory RenderItems::memory(const std::function<std::uint64_t(std::u
     return out;
 }
 
-RenderItems::SubCubeStats RenderItems::subCubeStats() const {
+SurveyorDraw::SubCubeStats SurveyorDraw::subCubeStats() const {
     SubCubeStats st;
     for (const auto& [octant, c] : subCubes_) {
         st.coarse += c.mesh == SubMesh::Coarse ? 1 : 0, st.fine += c.mesh == SubMesh::Fine ? 1 : 0;
@@ -437,7 +436,7 @@ RenderItems::SubCubeStats RenderItems::subCubeStats() const {
     return st;
 }
 
-WorldMesh RenderItems::boxMesh(const cartographer::NodeBox& b, const int lo[3], const int hi[3], StateId state, const StateTable& states) {
+WorldMesh SurveyorDraw::boxMesh(const cartographer::NodeBox& b, const int lo[3], const int hi[3], StateId state, const StateTable& states) {
     WorldMesh m;
     m.origin = {static_cast<double>(b.min.x), static_cast<double>(b.min.y), static_cast<double>(b.min.z)};
     m.cellLog2 = b.log2Size - cartographer::kChunkLog2;
@@ -456,7 +455,7 @@ WorldMesh RenderItems::boxMesh(const cartographer::NodeBox& b, const int lo[3], 
     return m;
 }
 
-WorldMesh RenderItems::probeMesh(TerrainNodeId parent, const SubCube& c) const {
+WorldMesh SurveyorDraw::probeMesh(TerrainNodeId parent, const SubCube& c) const {
     const cartographer::NodeBox& b = terrain_.node(parent).box;
     const MeshBounds bounds = meshBounds(c.fine);
     if (bounds.empty()) {
@@ -474,7 +473,7 @@ WorldMesh RenderItems::probeMesh(TerrainNodeId parent, const SubCube& c) const {
     return boxMesh(b, lo, hi, probeState_, states_);
 }
 
-bool RenderItems::probeOwed(TerrainNodeId id) const {
+bool SurveyorDraw::probeOwed(TerrainNodeId id) const {
     // The trees' part (TreeIndex::OwesProbe), and the viewer's: within the
     // 3D's reach, nothing drawn over its centre (a held parent's mesh, which
     // a whole-box probe would hide).
@@ -485,7 +484,7 @@ bool RenderItems::probeOwed(TerrainNodeId id) const {
     return terrain_.cubes().drawnAt(n.box.min.x + h, n.box.min.y + h, n.box.min.z + h) == kNoTerrainNode;
 }
 
-void RenderItems::syncFrontierProbes() {
+void SurveyorDraw::syncFrontierProbes() {
     if (probeState_.value == 0) return;
     // Dropped where an unmade leaf no longer owes one (out of reach, not
     // open any more, no longer wanted). A made or split node's probe goes in
@@ -512,7 +511,7 @@ void RenderItems::syncFrontierProbes() {
     }
 }
 
-void RenderItems::addProbes(TerrainNodeId parent) {
+void SurveyorDraw::addProbes(TerrainNodeId parent) {
     const TerrainNode& p = terrain_.node(parent);
     if (heldNodes_.count(parent) == 0 || p.isLeaf() || probeState_.value == 0) return;
     const std::array<TerrainNodeId, 8>& octants = *terrain_.cubes().octantsIfAny(terrain_.cube(parent));
@@ -535,7 +534,7 @@ void RenderItems::addProbes(TerrainNodeId parent) {
     drawDirty_ = true;
 }
 
-void RenderItems::retireProbe(TerrainNodeId child) {
+void SurveyorDraw::retireProbe(TerrainNodeId child) {
     if (const auto it = frontierProbes_.find(child); it != frontierProbes_.end()) {
         probeChild_.erase(it->second.item);
         retire(it->second.item);
@@ -544,7 +543,7 @@ void RenderItems::retireProbe(TerrainNodeId child) {
     retireHeldProbe(child);
 }
 
-void RenderItems::retireHeldProbe(TerrainNodeId octant) {
+void SurveyorDraw::retireHeldProbe(TerrainNodeId octant) {
     if (const auto h = held_.find(octant); h != held_.end() && h->second.probeItem != 0) {
         probeChild_.erase(h->second.probeItem);
         retire(h->second.probeItem);
@@ -553,7 +552,7 @@ void RenderItems::retireHeldProbe(TerrainNodeId octant) {
     }
 }
 
-void RenderItems::sweepProbes(const Installed& installed) {
+void SurveyorDraw::sweepProbes(const Installed& installed) {
     std::vector<TerrainNodeId> done;
     std::vector<std::pair<TerrainNodeId, TerrainNodeId>> standing;  // (node, the node its probe's mesh is held under, or none)
     for (const auto& [child, p] : frontierProbes_) standing.emplace_back(child, p.parent);
@@ -587,7 +586,7 @@ void RenderItems::sweepProbes(const Installed& installed) {
     for (TerrainNodeId child : done) retireProbe(child);
 }
 
-std::vector<std::string> RenderItems::validate() const {
+std::vector<std::string> SurveyorDraw::validate() const {
     std::vector<std::string> out;
     auto fail = [&](const char* what, TerrainNodeId id) {
         const cartographer::NodeBox& b = terrain_.node(id).box;
@@ -662,7 +661,7 @@ std::vector<std::string> RenderItems::validate() const {
     return out;
 }
 
-void RenderItems::retire(std::uint32_t item) {
+void SurveyorDraw::retire(std::uint32_t item) {
     made_.push_back({item, ++versions_[item], WorldMesh{}});  // an empty mesh
     freeItems_.emplace_back(item, updates_);
     inFlight_.erase(item);  // hidden at once; its empty mesh needn't be watched
@@ -670,7 +669,7 @@ void RenderItems::retire(std::uint32_t item) {
     ++stats_.retired;
 }
 
-std::uint32_t RenderItems::takeItem() {
+std::uint32_t SurveyorDraw::takeItem() {
     if (!freeItems_.empty() && freeItems_.front().second + kItemReuseUpdates <= updates_) {
         const std::uint32_t item = freeItems_.front().first;
         freeItems_.pop_front();
@@ -679,13 +678,13 @@ std::uint32_t RenderItems::takeItem() {
     return nextItem_++;
 }
 
-double RenderItems::lowest2DTop() {
+double SurveyorDraw::lowest2DTop() {
     static const double top = cartographer::terra::kSurfaceFloor -
                               0.5 * static_cast<double>((std::int64_t{1} << cartographer::kRootLog2) / cartographer::kGridSamples);
     return top;
 }
 
-std::vector<RenderItems::Upload> RenderItems::update(const WorldPos& viewpoint, double budgetMs, double budget3DMs,
+std::vector<SurveyorDraw::Upload> SurveyorDraw::update(const WorldPos& viewpoint, double budgetMs, double budget3DMs,
                                                     std::optional<double> now) {
     ZoneScopedN("terrain.view.update");
     ++updates_;
@@ -728,7 +727,7 @@ std::vector<RenderItems::Upload> RenderItems::update(const WorldPos& viewpoint, 
 
 
 
-void RenderItems::syncWaterBoxes() {
+void SurveyorDraw::syncWaterBoxes() {
     ZoneScopedN("terrain.view.waterBoxes");
     const StateId water = translation_.state(cartographer::terra::kWater);
     const MeshContext context{registry_, states_};
@@ -758,7 +757,7 @@ void RenderItems::syncWaterBoxes() {
     }
 }
 
-std::uint8_t RenderItems::terrainKind(TerrainNodeId id) const {
+std::uint8_t SurveyorDraw::terrainKind(TerrainNodeId id) const {
     const cartographer::NodeBox& b = terrain_.node(id).box;
     if (b.kind != cartographer::NodeKind::Column) return 0;
     // In the reach where its footprint meets a cube root's (the 3D's extent).
@@ -776,7 +775,7 @@ std::uint8_t RenderItems::terrainKind(TerrainNodeId id) const {
     return kTerrain2D;
 }
 
-std::vector<std::pair<std::uint32_t, std::uint8_t>> RenderItems::chunkFlags() {
+std::vector<std::pair<std::uint32_t, std::uint8_t>> SurveyorDraw::chunkFlags() {
     std::vector<std::pair<std::uint32_t, std::uint8_t>> out;
     if (!chunkFlagsDirty_) return out;
     chunkFlagsDirty_ = false;
@@ -795,7 +794,7 @@ std::vector<std::pair<std::uint32_t, std::uint8_t>> RenderItems::chunkFlags() {
     return out;
 }
 
-std::vector<std::pair<std::uint32_t, bool>> RenderItems::drawFlags(const Installed& installed, std::vector<TerrainNodeId>* drawnNodes) {
+std::vector<std::pair<std::uint32_t, bool>> SurveyorDraw::drawFlags(const Installed& installed, std::vector<TerrainNodeId>* drawnNodes) {
     ZoneScopedN("terrain.view.drawFlags");
     if (!probeChild_.empty()) {
         const std::size_t before = probeChild_.size();
@@ -863,7 +862,7 @@ std::vector<std::pair<std::uint32_t, bool>> RenderItems::drawFlags(const Install
     return changed;
 }
 
-void RenderItems::countUncovered(const Installed& installed) {
+void SurveyorDraw::countUncovered(const Installed& installed) {
     using cartographer::Content;
     const double reach = surveyor_.rules().handover;
     // A face neighbour the viewer can see through (the probe rule's,
@@ -939,7 +938,7 @@ void RenderItems::countUncovered(const Installed& installed) {
     }
 }
 
-std::vector<std::pair<std::uint32_t, bool>> RenderItems::drawFlagsFull(const Installed& installed,
+std::vector<std::pair<std::uint32_t, bool>> SurveyorDraw::drawFlagsFull(const Installed& installed,
                                                                        std::vector<TerrainNodeId>* drawnNodes) const {
     std::map<TerrainNodeId, NodeDraw> nodes;
     auto out = computeDrawFlags(installed, &nodes, nullptr);
@@ -951,7 +950,7 @@ std::vector<std::pair<std::uint32_t, bool>> RenderItems::drawFlagsFull(const Ins
     return out;
 }
 
-std::vector<std::pair<std::uint32_t, bool>> RenderItems::computeDrawFlags(const Installed& installed,
+std::vector<std::pair<std::uint32_t, bool>> SurveyorDraw::computeDrawFlags(const Installed& installed,
                                                                           std::map<TerrainNodeId, NodeDraw>* nodeState,
                                                                           std::vector<TerrainNodeId>* drop) const {
     std::vector<std::pair<std::uint32_t, bool>> out;
@@ -1122,7 +1121,7 @@ std::vector<std::pair<std::uint32_t, bool>> RenderItems::computeDrawFlags(const 
     return out;
 }
 
-std::optional<WorldPos> RenderItems::groundAlong(const WorldPos& from, const glm::dvec3& dir) {
+std::optional<WorldPos> SurveyorDraw::groundAlong(const WorldPos& from, const glm::dvec3& dir) {
     const double len = glm::length(dir);
     if (!(len > 0.0)) return std::nullopt;
     const glm::dvec3 d = dir / len;
@@ -1154,7 +1153,7 @@ std::optional<WorldPos> RenderItems::groundAlong(const WorldPos& from, const glm
     }
 }
 
-std::uint64_t RenderItems::meshDigest() const {
+std::uint64_t SurveyorDraw::meshDigest() const {
     std::vector<std::array<std::uint64_t, 6>> rows;
     for (const auto& [id, h] : meshHashes_) {
         const cartographer::NodeBox& b = terrain_.node(id).box;

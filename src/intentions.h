@@ -34,7 +34,7 @@ enum class IntentionKind : std::uint8_t {
     TogglePreview,    // Q (input/preview-mode)
     CycleMode,        // M: the held container's placement mode (for now)
     RotateGhost,      // orientation context: arg +1 = wheel up, −1 = wheel down; secondary = Shift (tip axis)
-    JumpToAim,        // J: to the terrain under the crosshairs (RenderItems::groundAlong), if any
+    JumpToAim,        // J: to the terrain under the crosshairs (SurveyorDraw::groundAlong), if any
     Teleport,         // ? (Shift + /): to a random (x, y) within ±Camera::kTeleportReach
     Land,             // =: set the camera down at Camera::kEyeHeight above the surface below it
     ToggleLamp,       // L: a light at the camera on or off, to see in caves
