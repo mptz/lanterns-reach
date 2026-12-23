@@ -171,6 +171,12 @@ struct SurveyorTestAccess {
     static GoalState stateOf(Surveyor& s, SlabHandle h) { return s.b_.requestGoals_.get(h).state(); }
     static void installCompleted(Surveyor& s, BuildStats& st) { s.b_.installCompleted(st); }
     static void withdraw(Surveyor& s, SlabHandle h, BuildStats& st) { s.b_.withdraw(s.b_.requestGoals_.get(h), st); }
+    // Every goal actor in flight withdrawn (each once; the cascade's settled).
+    static void withdrawAll(Surveyor& s, BuildStats& st) {
+        for (const SlabHandle h : std::vector<SlabHandle>(s.b_.inFlight_))
+            if (s.b_.requestGoals_.alive(h) && !s.b_.requestGoals_.get(h).withdrawn()) s.b_.withdraw(s.b_.requestGoals_.get(h), st);
+        s.b_.installCompleted(st);
+    }
     // A plan alone, as the step makes it (the draw told, between the plan and the build).
     static void plan(Surveyor& s, const WorldPos& at) {
         s.setViewpoint(at);
@@ -3589,6 +3595,46 @@ void testStatesWithdrawnResultDropped() {
                 installed.dropped, kept ? "yes" : "no");
 }
 
+// v0.2.22 acceptance 3: withdrawing every goal actor in flight, mid-build
+// (an upgrade's chains and the signals' out), leaves the tree's mosaic as it
+// was and nothing marked; the build then makes what is still wanted, with
+// nothing made twice, and the system valid at each step (Rig::flags).
+void testStatesWithdrawAll() {
+    Rig rig("states test", upgradeRules());
+    const WorldPos vp = groundViewpoint("states test");
+    rig.settle(vp);
+    const auto coarse = drawnCubeNode(rig, vp, cartographer::kChunkLog2 + 1, 260.0);
+    CHECK(coarse.has_value());
+    if (!coarse) return;
+    const NodeBox box = rig.view.terrain().node(*coarse).box;
+    const WorldPos near = overTop(box);
+    rig.see(*coarse, 0xff);
+    auto step = [&](const WorldPos& at) {
+        rig.receive(rig.view.update(at, 4.0, 1.0));
+        rig.now += 1.0 / 60.0;
+        rig.install();
+        rig.flags();
+    };
+    for (int i = 0; i < 3; ++i) step(near);
+    const std::size_t out = rig.surveyor.requestsInFlight();
+    const std::uint64_t before = rig.view.mosaicDigest();
+    BuildStats st;
+    SurveyorTestAccess::withdrawAll(rig.surveyor, st);
+    const std::uint64_t after = rig.view.mosaicDigest();
+    int marked = 0;
+    const Terrain& t = rig.surveyor.trees();
+    for (std::uint32_t i = 0; i < t.nodeSlots(); ++i) marked += t.node(i).live && t.node(i).inFlight.valid() ? 1 : 0;
+    const int remadeBefore = rig.surveyor.remade();
+    for (int i = 0; i < 2000; ++i) {
+        step(near);
+        if (rig.view.settled() && rig.pending.empty()) break;
+    }
+    CHECK(out > 0 && before == after && marked == 0 && rig.surveyor.requestsInFlight() == 0 && rig.surveyor.remade() == remadeBefore);
+    std::printf("  states, every goal actor withdrawn: %zu out, %d withdrawn (%d abandoned with them); the mosaic %s, %d nodes marked after; "
+                "settled again with %d remade\n",
+                out, st.withdrawn, st.abandoned, before == after ? "unchanged" : "CHANGED", marked, rig.surveyor.remade() - remadeBefore);
+}
+
 // The swap per octant (octree, unified nodes stage 3): an upgrade whose
 // children are made one at a time, a little building a frame. While some
 // children cover their octants and others don't, the held node shows its mesh
@@ -4882,6 +4928,7 @@ void runTerrainStatesTests() {
     testStatesWithdrawnUnderHeld();
     testStatesMergedSetDropped();
     testStatesWithdrawnResultDropped();
+    testStatesWithdrawAll();
     testStatesLeftToFeedback();
     testStatesEvictHeld();
     testStatesOctantNodes();

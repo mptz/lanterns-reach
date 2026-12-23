@@ -818,15 +818,27 @@ arc 3 or 4.
 2. New state-model cases: a chain withdrawn under a held parent leaves no
    hole; a result for a merged set is dropped, not installed into a reused
    id.
-3. Withdrawing every goal actor leaves the mosaic digest of what the tree
-   keeps; replanning never remakes a node it kept (`Terrain::remade`).
-   On `--fixed-clock`, the standing baselines and the walk give identical
-   digests under three random orders of runnable goal actors (moved from
-   v0.2.21, owner 2026-12-20: only here are several runnable at once),
-   each run building until idle before its digest (owner, 2026-12-20). The
-   order of making changes throughout (several chains ranked at pull), so
-   the terrain baselines' changes are listed and judged by the owner, as
-   in v0.2.21.
+3. Withdrawing every goal actor leaves the mosaic of what the tree keeps;
+   standing still never remakes a node (`Terrain::remade`). Under three
+   random orders of runnable goal actors (`--goal-order random:SEED`, on
+   `--fixed-clock`), the standing baselines and the walk reach a whole
+   terrain with the system valid (`Surveyor::validate` at the end) and
+   nothing remade standing still. Their digests may differ (owner,
+   2026-12-21: the terrain follows what was seen, so a different order
+   puts different terrain on screen and the signals ask for different
+   nodes; arc 3's lockstep is about one thread, not full determinism,
+   which the system doesn't promise). The terrain baselines' changes are
+   listed and judged by the owner, as in v0.2.21.
+   - **Checked (2026-12-21, HD 620):** `testStatesWithdrawAll` withdraws 35
+     goal actors mid-build (9 more abandoned with them): the mosaic
+     unchanged, nothing marked, settled again with nothing remade. Each
+     order is repeatable by its seed; the digests differ between orders
+     (underground's random:2 matches ranked). Every standing baseline in
+     every order ends whole, valid, nothing remade, nothing in flight. The
+     walk ends with invariant 9 broken in every order, ranked too (four
+     lines, "meshed but not drawable", 128-unit nodes), and so does the
+     tree before b: an existing fault the end-of-run check found, not
+     this release's (to be looked into).
 4. The measurements (e) recorded; the owner judges the motion on the HD
    620.
 

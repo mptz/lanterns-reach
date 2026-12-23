@@ -838,6 +838,13 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                      cov.max, cov.maxByStratum[0], cov.maxByStratum[1], cov.maxByStratum[2], cov.leafUpdates, cov.leafUpdatesByStratum[0],
                      cov.leafUpdatesByStratum[1], cov.leafUpdatesByStratum[2], cov.updatesWith, uncoveredFirst, uncoveredLast);
         }
+        if (opt.goalOrder && terrainSurveyor) {  // v0.2.22 acceptance 3: valid, and nothing made twice
+            const std::vector<std::string> broken = terrainSurveyor->validate();
+            for (std::size_t i = 0; i < broken.size() && i < 3; ++i) LOG_ERROR(World, "terrain: invariant broken: %s", broken[i].c_str());
+            LOG_INFO(World, "terrain: at the end, %zu invariants broken, %d leaves remade, %zu goal actors in flight", broken.size(),
+                     terrainSurveyor->remade(), terrainSurveyor->requestsInFlight());
+            if (!broken.empty()) rc = 1;
+        }
         if (opt.digestTerrain && terrainView)  // at the run's end (v0.2.21 g)
             LOG_INFO(Engine, "terrain digest: mosaic %016llx meshes %016llx", static_cast<unsigned long long>(terrainView->mosaicDigest()),
                      static_cast<unsigned long long>(terrainView->meshDigest()));
