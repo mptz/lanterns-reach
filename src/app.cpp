@@ -624,10 +624,13 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                     }
                     ZoneScopedN("terrain draw flags");
                     terrainView->setShown(!views.on(Feature::No2D), !views.on(Feature::No3D));
-                    for (const auto& [item, drawn] : terrainView->drawFlags(
-                             [&](std::uint32_t item) { return renderer.installedVersion(item); },
-                             views.on(Feature::TerrainNodes) ? &terrainDrawn : nullptr))
-                        renderer.setDrawn(item, drawn);
+                    // The draw pass's batch (stage 5c): applied as given.
+                    const SurveyorDraw::DrawDelta delta = terrainView->drawPass(
+                        [&](std::uint32_t item) { return renderer.installedVersion(item); },
+                        views.on(Feature::TerrainNodes) ? &terrainDrawn : nullptr);
+                    for (const auto& [item, drawn] : delta.drawn) renderer.setDrawn(item, drawn);
+                    for (const auto& [item, flags] : delta.chunkFlags) renderer.setChunkFlag(item, flags);
+                    for (const auto& [item, kind] : delta.kinds) renderer.setTerrainKind(item, kind);
                     // The seen samples (seen_samples.h): the latest readback's.
                     // Each 3D node's seen octants (octree plan step 3), a probe's node
                     // asked for, their requests (octree step 6a); then the background
@@ -636,8 +639,6 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                     if (std::optional<Renderer::SampleBatch> gp = renderer.takeSamples())
                         terrainView->seen({gp->camera, gp->invViewProj, gp->width, gp->height, std::move(gp->samples), worldNow()});
                     terrainView->sweepFrom(camera.position, worldNow());
-                    for (const auto& [item, flags] : terrainView->chunkFlags()) renderer.setChunkFlag(item, flags);
-                    for (const auto& [item, kind] : terrainView->terrainKinds()) renderer.setTerrainKind(item, kind);
                     if (opt.checkSeen) seenCheck.frame(*terrainView, worldNow());
                     reg.set(metrics.wanted, static_cast<double>(terrainSurveyor->requestCount()));
                     if (opt.countUncovered) {

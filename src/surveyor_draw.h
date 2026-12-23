@@ -143,6 +143,22 @@ public:
         shown3D_ = threeD;
     }
     std::vector<std::pair<std::uint32_t, bool>> drawFlags(const Installed& installed, std::vector<TerrainNodeId>* drawnNodes = nullptr);
+    // The draw pass's published batch (proposals/surveyor-overhaul.md stage
+    // 5c): after the turn's uploads are staged, given what is installed, the
+    // items whose drawn state changed (drawFlags), then the items' chunk
+    // flags and terrain kinds where they changed (chunkFlags, terrainKinds).
+    // The GPU side applies it as given and reports back by item (`installed`).
+    struct DrawDelta {
+        std::vector<std::pair<std::uint32_t, bool>> drawn;
+        std::vector<std::pair<std::uint32_t, std::uint8_t>> chunkFlags, kinds;
+    };
+    DrawDelta drawPass(const Installed& installed, std::vector<TerrainNodeId>* drawnNodes = nullptr) {
+        DrawDelta d;
+        d.drawn = drawFlags(installed, drawnNodes);
+        d.chunkFlags = chunkFlags();
+        d.kinds = terrainKinds();
+        return d;
+    }
     // The draw state worked out in full, every item (tests: the kept state
     // must always equal it).
     std::vector<std::pair<std::uint32_t, bool>> drawFlagsFull(const Installed& installed,

@@ -1006,6 +1006,28 @@ other threads (QSBR) waits for v0.2.30.
 - **Checked:** baselines (digests and captures), the walk and `jump.json`
   identical to 3f's on the HD 620; Release and Debug ctest 37/37.
 
+### Stage 5c, built (2026-12-21): the draw pass as one batch
+
+- `SurveyorDraw::drawPass(installed)` publishes the frame's draw changes as
+  one `DrawDelta`: the items whose drawn state changed, then the chunk
+  flags and terrain kinds where they changed. The app applies it as given;
+  the turn's batch is `update`'s uploads. Each frame is now two published
+  batches out (the turn's uploads, the draw pass's changes) and messages
+  in (the seen samples, the sweep), with the installs read by item.
+- Evictions reach the GPU side as an item's newer version with an empty
+  mesh, and a retired id is reused only `kItemReuseUpdates` turns later,
+  past the seen samples' lag: the version is the item's generation, and
+  the wait stands in for one on the GPU's bare ids (v0.2.21 e). Nothing
+  further was needed for stage 5.
+- The tools' snapshot is the draw's and the trees' const API (the F1
+  tabs, the node overlay, the harness checks, the tests), read in place
+  between turns on the one thread; QSBR hand-over waits for v0.2.30.
+- **Stage 5's claims:** identical behaviour, and the Surveyor's step makes
+  no call into a view (there is none left: the draw is the Surveyor's, and
+  what is outside only applies batches and sends messages).
+- **Checked:** baselines (digests and captures), the walk and `jump.json`
+  identical to 3f's on the HD 620; Release and Debug ctest 37/37.
+
 Stages 1 and 2 fix what was seen and put the invariants into the trees'
 API before anything moves, so the later stages move code that already
 can't break them. Stages 3 to 5 are the restructuring; each is a refactor
