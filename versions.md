@@ -385,6 +385,10 @@ step by step:
   stalls the frame (the worst frames beat the v0.2.20 baseline's), and
   once quiet the terrain's digests match lockstep's (tried; narrowed or
   dropped if keeping it doesn't pay, owner 2026-12-20).* `deps/tooling`.
+  The install budget a frame, moved from v0.2.22 d (owner, 2026-12-21):
+  a fixed time, at least one install a frame, sized from the bursts
+  workers produce (`terrain.install_us`, `install_frame_us`,
+  `installs_frame`).
 - **v0.2.32 Concurrent meshing to the GPU:** goal actors writing meshes
   straight into staging, the descriptor vector under real concurrency, lock
   hold-time statistics, sync validation. *Claim: the frame thread never
@@ -777,12 +781,13 @@ arc 3 or 4.
     dropped the same way. A state case withdraws one after its run and
     checks it is dropped, the child left unmade and unmarked. Nothing
     changes inline: digests and captures identical to b's.
-- **d. A budget on installs a frame,** so a burst of results after a jump
-  doesn't move the stall from generation to installation: a fixed time
-  (ms), at least one install a frame (owner, 2026-12-21: fixed for now;
-  the closed loop waits for arc 4). What installs cost is measured first,
-  to set it. The 4 ms build budget stays fixed until workers make the
-  frame thread's share controllable.
+- **d. A budget on installs a frame:** **moved to v0.2.31** (owner,
+  2026-12-21: wait until the pipeline can fill before throttling). A burst
+  of results after a jump would move the stall from generation to
+  installation; inline, none forms (measured below), so the budget, a
+  fixed time with at least one install a frame, is sized and built with
+  the workers that produce bursts. The counters stay. The 4 ms build budget
+  stays fixed until workers make the frame thread's share controllable.
   - **Moved to arc 4 (v0.2.33; owner, 2026-12-21):** the PI controller setting the
     budget from the frame thread's time against a set point (owner,
     2026-12-20: closed loop, no derivative term, frozen under
