@@ -55,6 +55,12 @@ seen or wanted all follow what was seen and differ legitimately.
   proof, surface bounds, the Brick, the grids, with the level of detail
   (the request's `coarseBricks` and the node's rung) as part of the key.
   The walk regenerates nothing.
+- **Validated first:** the walk runs right after a full invariant check
+  (`Surveyor::validate`: the trees, the indexes, the Surveyor's state and
+  the draw's), so a record is only ever of a valid world. A failed check
+  is written into the header with its lines, the run exits non-zero, and
+  the comparer refuses the record: compatibility between invalid worlds
+  means nothing.
 - **Written:** `--write-world FILE` at the run's end, after waiting for the
   terrain to be whole as `--goal-order` runs do: a header naming what must
   match for the rule to apply (the seed, the generator version, the
