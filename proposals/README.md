@@ -25,3 +25,7 @@ Today:
 - `adl-n-flicker.md`: terrain flickering on Intel ADL-N (Gen12, ANV) while
   standing still; what is ruled out, a barrier gap found and fixed, and the hunt
   (opened 2026-12-21; being investigated).
+- `world-compatibility.md`: comparing two runs' terrain as compatible (the
+  same world at different detail) or conflicting (equal detail, different
+  data), from a record of every node installed (drafted 2026-12-21; for
+  review).
