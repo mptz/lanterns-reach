@@ -1,6 +1,7 @@
 # The Surveyor overhaul: the trees private, one front door, invariants held on every change
 
-Status: **decided, being built** (drafted 2026-12-21 at the owner's
+Status: **built, stages 1 to 5** (2026-12-21; to settle: its design into
+`design/` and the document to `attic/`, at the owner's word) (drafted 2026-12-21 at the owner's
 request, after v0.2.22 a; reviewed and agreed by the owner the same day).
 Work is driven from this proposal's stages, departing from `versions.md`'s
 sequence: v0.2.22 is paused after a, and b to e resume against the
