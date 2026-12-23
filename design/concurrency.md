@@ -743,23 +743,40 @@ lost one is a nuisance, not a duplication route.
   needs correctness by construction: conservation and "in exactly one place"
   hold whatever the thread timing. Whether it needs determinism is
   its own question (`sim/exact-core`).
-- **Lockstep mode, the reference for tests and reproducing bugs**: one
+- **What verification relies on** (owner, 2026-12-21, after v0.2.22
+  showed the terrain's whole state depends on the order of making):
+  - **Exact: each node's generated data.** Generation stays pure, so a
+    node's data is a function of its key alone, whatever the order, the
+    thread or the path that led to it, under any number of workers.
+    Checked by regenerating made nodes inline and comparing.
+  - **Everything else by invariants and metrics, not equality:** which
+    nodes exist and what is drawn follow what was seen, so they differ
+    with the order of making (v0.2.22, `--goal-order`). Pass or fail: the
+    system valid (`Surveyor::validate`), nothing remade standing still,
+    nothing left in flight; measured, against limits or for the owner's
+    judgement: holes, frames until whole, wasted work (withdrawn and
+    dropped against run), frame-time tails. Comparisons run on the same
+    GPU. Edits and conserved state: conservation and "in exactly one
+    place" hold whatever the timing; whether they need equality across
+    configurations is `sim/exact-core`'s question.
+  - **Digests** of the trees' state and the meshes stay a check on
+    demand (never in play) for refactors, where nothing should move.
+- **Lockstep mode: a debugging configuration, not a reference.** One
   worker in strict alternation with the frame thread (in headless tests, a
   test-driver thread), specified in `engine/dispenser` ("Lockstep mode"),
-  with the frame thread's side in `engine/frame-thread`. What verification
-  relies on:
-  - **Lockstep versus N workers:** exact (digest) equality for generation,
-    edits and conserved state; convergence, invariants and the absence of
-    persistent glitches for soft simulation (`data/content-digest`).
+  with the frame thread's side in `engine/frame-thread`: a defined order
+  between the threads for reading a bug, and real threads for
+  ThreadSanitizer. Under `--fixed-clock` its runs repeat in practice, but
+  nothing promises it: the terrain is driven by the GPU's readbacks of
+  what was seen, which land when the GPU finishes, and making them land
+  at reproducible points would thread determinism through the renderer
+  (owner: fundamentally at odds with visibility-driven generation). A run
+  that doesn't repeat is tolerated, not a bug. **Audited periodically**
+  (owner, 2026-12-21): at each arc's cleanup, whether the complexity
+  lockstep adds (the baton, counted shares, inputs published at the
+  handoff) still pays for what it is used for; dropped if not.
   - Not to be confused with lockstep networking (`net/lockstep`, out of
     scope): this is two threads in one process.
-- **Generation stays pure,** so lockstep versus N-worker equivalence holds
-  exactly for generation alone (no simulation running): each node's
-  generated data. For the terrain's whole state (which nodes exist, what is
-  drawn) it is tried, not committed (owner, 2026-12-20): digests on demand,
-  never in play; lockstep kept as the replay reference; with workers the
-  converged state's equality narrowed or dropped if keeping it doesn't pay,
-  since maintaining determinism is likely more trouble than it's worth.
 - **ThreadSanitizer** stress scenarios (streaming, edits while streaming,
   simulation with edits), and debug checks: no write to a chunk outside its
   own turn; at most one turn per chunk; every read validated.

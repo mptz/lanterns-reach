@@ -330,10 +330,13 @@ single-threaded, then turns in lockstep:
   root actor owning it, with one level of halts for shutdown and pause (the
   halts' TLA+ model written first); the worker marker in place of the
   Cartographer's entry guard; header gates; passkeys and `ActorOwned` as
-  types. The two threads never overlap. *Claim: terrain built through the
-  worker in lockstep is identical to the inline executor's, frame by frame
-  on `--fixed-clock`, and its overhead against the v0.2.20 baseline is
-  measured and small.* `engine/dispenser`.
+  types. The two threads never overlap. *Claim: moving the inline
+  executor's turns onto the worker changes nothing (as a refactor check:
+  the same digests on `--fixed-clock`, as far as runs repeat), and its
+  overhead against the v0.2.20 baseline is measured and small.* From here
+  equality between configurations is asked only of each node's data; the
+  rest is invariants and metrics (owner, 2026-12-21; `sim/concurrency-model`,
+  "Determinism and verification"). `engine/dispenser`.
 - **v0.2.24 Reclamation (global QSBR):** grace periods, quiescent points at
   the worker's turns' and the frame's ends, `retire` and cleanup actors;
   goal actors, node records, sibling sets and render item ids freed after a
@@ -344,7 +347,9 @@ single-threaded, then turns in lockstep:
   requests run then withdrawn); grace-period age and pending cleanups.
   *Claim: the terrain's goal actors and reclamation can be inspected live.*
   `engine/telemetry`, `engine/goal-source`, `engine/dispenser`.
-- **v0.2.26 Cleanup of arc 3:** contents decided when it starts.
+- **v0.2.26 Cleanup of arc 3:** contents decided when it starts; the
+  first audit of lockstep mode (owner, 2026-12-21: whether its complexity
+  still pays; `sim/concurrency-model`).
 
 **Arc 4 — Concurrency** (v0.2.30–v0.2.35), real workers, parallelising
 step by step:
@@ -405,7 +410,8 @@ step by step:
   wait times, lock hold times and contention, worker utilisation. *Claim:
   a stall can be attributed from telemetry alone.* `engine/telemetry`,
   `engine/dispenser`.
-- **v0.2.35 Cleanup of arc 4:** contents decided when it starts.
+- **v0.2.35 Cleanup of arc 4:** contents decided when it starts; lockstep
+  mode audited again.
 
 **Arc 5 — Chunks in a Vicinity** (v0.2.40–v0.2.46):
 - **v0.2.40 Preparation for the Vicinity:** contents decided when it starts.

@@ -623,22 +623,24 @@ client owns. One per World.
   sends them exit items and joins them (cold).
 
 ## Lockstep mode
-The reference configuration for tests and reproducing bugs is one worker
-in strict alternation with the frame thread (or a test driver), passing a
+A debugging configuration (owner, 2026-12-21: not a reference; what
+verification relies on is `sim/concurrency-model`'s "Determinism and
+verification", which also says when lockstep is audited): one worker in
+strict alternation with the frame thread (or a test driver), passing a
 baton (two binary semaphores, or a condition variable with a turn flag):
 - **a baton, not just a mutex:** a mutex alone gives exclusion but lets
   the OS pick the order;
 - the worker runs a **counted** share of turns per handoff (a fixed number,
   or until the ready set is empty), never a timed one, chosen by the
-  Dispenser's seeded draw, so runs are reproducible; intentions are tagged
-  with base ticks and viewpoints are published at the handoff, so inputs
-  land at reproducible points;
+  Dispenser's seeded draw; intentions are tagged with base ticks and
+  viewpoints are published at the handoff, so the frame thread's inputs
+  land at defined points (the GPU's readbacks don't: runs repeat in
+  practice, not by promise);
 - the frame thread still runs no turn, so every check stays unconditional,
   and the threads are real, so ThreadSanitizer still sees the handoff's
   happens-before edges;
-- lockstep versus N workers: exact (digest) equality for generation,
-  edits and conserved state; convergence and invariants for soft
-  simulation (`sim/concurrency-model`, `data/content-digest`). Selected
+- lockstep versus N workers: each node's generated data exactly equal;
+  the rest by invariants and metrics (`sim/concurrency-model`). Selected
   only by tests or a debug flag; play always has at least one
   free-running worker.
 
