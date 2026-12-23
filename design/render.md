@@ -125,8 +125,8 @@ bandwidth where it buys material richness and image quality.
 ## render/terrain — Terrain is drawn from the one tree: real blocks near, coarse blocks to the handover, a block-shaded surface beyond
 
 - Decision: terrain is drawn from the one tree of terrain nodes that spans
-  the view (`world/surveyor`, `world/world-trees`): each node of the
-  mosaic is drawn from the mesh pool through render items
+  the view (`world/surveyor`, `world/world-trees`): each node drawn is
+  drawn from the mesh pool through render items
   (`render/gpu-driven`), as blocks (real or coarse) or as a surface by its
   distance (the rungs and the handover, below). A column node is one item;
   a cube node is several (per octant, a sub-cube with a fine and a coarse
@@ -136,7 +136,7 @@ bandwidth where it buys material richness and image quality.
   not decimated from full detail; extracted geometry is preferred over
   impostors, which need a horizon far enough to be convincing. This entry
   collects what is drawn where; the data is `world/octave-pyramid`'s, the
-  planning (which nodes exist, the mosaic, when a node is 3D)
+  planning (which nodes exist, which are drawn, when a node is 3D)
   `world/surveyor`'s.
 - **The look: real blocks near, coarse blocks to the handover, a
   block-shaded surface beyond** (the first version,
@@ -169,7 +169,7 @@ bandwidth where it buys material richness and image quality.
     (about 30 chunk footprints per 64 units travelled, every few seconds
     at a sprint) costs 16× less per area in 2D and 64× less per volume in
     3D beyond 500 units; full detail need keep up only within about 250.
-    The rungs also sit near the mosaic's level rule (about 8 px between
+    The rungs also sit near the 2D's level rule (about 8 px between
     samples) instead of being an exception to it across the band.
   - **What a coarse block costs in fidelity:** a 4-unit block stands for
     64 cells, so one-block steps, thin walls, trees and paths vanish or
@@ -189,7 +189,7 @@ bandwidth where it buys material richness and image quality.
     viewers move, `world/surveyor`) is drawn as real blocks too. Raising
     the simulation distance (128, 256 or 512 blocks) raises the real-block
     radius with it, and each coarser rung stays at least as far out as the
-    one inside it; changing a setting re-plans the mosaic, like a viewer
+    one inside it; changing a setting re-plans the trees, like a viewer
     moving. The placeholders above suit the default of 256 blocks.
   - **Comparison A, dropped (owner, 2026-12-04):** rung radii of zero would
     give real blocks out to the handover (about 1.6 px per block at 1,000
@@ -218,7 +218,7 @@ bandwidth where it buys material richness and image quality.
   Fields, Bricks and coarse Bricks exist during the generation turn that
   meshes them and are then dropped (`world/surveyor`); the roots keep none
   either. Every column node keeps its mesh while it exists, ancestors of
-  the mosaic included, so coarsening is instant and an ancestor is drawn
+  the drawn nodes included, so coarsening is instant and an ancestor is drawn
   while its children generate. A split cube node's meshes are different:
   its octants stay drawn until each child replaces them, then the view
   keeps them off the GPU so that a retreat reinstalls them at once

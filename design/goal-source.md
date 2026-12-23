@@ -206,7 +206,7 @@ Transitions, all under GoalSource's mutex:
   including goal actors a cascade abandoned.
 - **`when()` is for prompt nudges,** and never blocks: the World asks for
   a follow-up turn once a sibling set's meshes have completed (to swap the
-  mosaic) *[not reached: the view swaps today, the 2D when all four children
+  parent's drawing for its children's) *[not reached: the view swaps today, the 2D when all four children
   are installed and the 3D per octant for the seen children,
   `world/world-trees`]*, and a Vicinity once a join's data is ready; otherwise the client
   just looks on its next turn.
@@ -376,7 +376,7 @@ private:
 ## Clients
 | Client | Goal actor | Its dependencies |
 |---|---|---|
-| terrain | a mesh per node of the desired mosaic (the 2D's; a cube node is its octants' sub-cubes, `world/world-trees`) | the sibling set holding the node |
+| terrain | a mesh per node to be drawn (the 2D's; a cube node is its octants' sub-cubes, `world/world-trees`) | the sibling set holding the node |
 | refinement | a node's children (four, or the seen ones of eight), as a sibling set (`world/octave-pyramid`, `world/world-trees`) | the sibling set holding the parent |
 | seed keys | a key region, made once and shared, owned by the World | none, or coarser regions |
 | joining | chunk C as an actor in Vicinity V | its full-detail data, from its chunk blob or its leaf |

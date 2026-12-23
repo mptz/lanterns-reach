@@ -171,7 +171,7 @@ What still holds from them:
   window on the owner's screen); run again, identical.
 - Release and Debug ctest 37/37, no warnings.
 - **g. Digests on demand** (`--digest-terrain`, logged at the run's end;
-  never computed in play): `Terrain::mosaicDigest` (every live node of both
+  never computed in play): `Terrain::mosaicDigest` (now `treesDigest`; every live node of both
   trees in box order: kind, box, intent, classification, surface, leaf,
   octant, meshed, drawn; no ids) and `TerrainView::meshDigest` (each live
   node's meshes hashed as they're installed, with digesting on: a 3D node's
@@ -233,7 +233,7 @@ What still holds from them:
   g runs): four captures identical, `ocean-horizon` differing faintly under
   the water (8/255, the scenario whose made-by counts already vary with the
   readback). Every digest differs: a capture waits for the terrain to be
-  whole (`kTerrainWaitFrames`), so these are settled mosaics, and what
+  whole (`kTerrainWaitFrames`), so these digests are of settled terrain, and what
   settles differs with the order of making. Made-by and 3D items drawn at the
   end:
 

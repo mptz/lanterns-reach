@@ -846,7 +846,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
             if (!broken.empty()) rc = 1;
         }
         if (opt.digestTerrain && terrainView)  // at the run's end (v0.2.21 g)
-            LOG_INFO(Engine, "terrain digest: mosaic %016llx meshes %016llx", static_cast<unsigned long long>(terrainView->mosaicDigest()),
+            LOG_INFO(Engine, "terrain digest: trees %016llx meshes %016llx", static_cast<unsigned long long>(terrainView->treesDigest()),
                      static_cast<unsigned long long>(terrainView->meshDigest()));
         if (opt.gpuReport) gpuReport();
         LOG_INFO(Engine, "telemetry: %u metrics, %.0f KiB; merging took %.1f us a frame on average", reg.size(),

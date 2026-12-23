@@ -954,7 +954,7 @@ std::size_t Terrain::bytes() const {
 }
 
 
-std::uint64_t Terrain::mosaicDigest() const {
+std::uint64_t Terrain::treesDigest() const {
     std::vector<std::array<std::uint64_t, 6>> rows;
     auto bits = [](double v) {
         std::uint64_t u;

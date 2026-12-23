@@ -466,8 +466,8 @@ the handover; may be skipped, or deferred until after real worldgen
   machines, decide whether to build the arc, detail it.
 - **v0.2.61 Rungs beyond the handover:** 2- and 4-unit blocks kept at
   about 1–2 px out to about 6,000 units, from column nodes' heights and
-  cube nodes' coarse Bricks (superclass blocks), with the mosaic finer
-  than its level rule in that band. *Claim: block size on screen stays
+  cube nodes' coarse Bricks (superclass blocks), with the drawn nodes finer
+  than the level rule in that band. *Claim: block size on screen stays
   within about 1–2 px from the handover out to the last rung.*
 - **v0.2.62 Height-field ray-marching:** the rungs, and real blocks
   further out, drawn without geometry, against meshes. *Claim: the same
@@ -536,7 +536,7 @@ mobs; multiple dimensions; multiplayer; height-field ray-marching
   debug generation checks and stress tests that would catch a use after
   free.
 - **e. Determinism under concurrency:** the claim for terrain, e.g. for a
-  viewpoint path on `--fixed-clock`, once quiet, the same mosaic and mesh
+  viewpoint path on `--fixed-clock`, once quiet, the same trees' and mesh
   digests in lockstep and with N workers; withdrawing everything leaves
   only what the tree keeps. What makes it checkable (the terrain
   baselines, digests).
@@ -640,7 +640,7 @@ arc 3 or 4.
   within today's budget, ranked when pulled as today's build chooses
   (eager, then nearest the viewpoint, the sweep last on its credit).
 - **g. Digests on demand** (owner, 2026-12-20: a check, not a commitment):
-  a mosaic digest (live nodes of both trees in box order, their detail,
+  a digest of the trees' state (live nodes of both trees in box order, their detail,
   classification and the drawn set) and a mesh digest (per node box and
   octant, the held fine and coarse quads), from a flag and in
   `tools/terrain_baseline.sh`'s output; never computed in play.
@@ -818,7 +818,7 @@ arc 3 or 4.
 2. New state-model cases: a chain withdrawn under a held parent leaves no
    hole; a result for a merged set is dropped, not installed into a reused
    id.
-3. Withdrawing every goal actor leaves the mosaic of what the tree keeps;
+3. Withdrawing every goal actor leaves the trees' state as it was;
    standing still never remakes a node (`Terrain::remade`). Under three
    random orders of runnable goal actors (`--goal-order random:SEED`, on
    `--fixed-clock`), the standing baselines and the walk reach a whole
@@ -830,7 +830,7 @@ arc 3 or 4.
    which the system doesn't promise). The terrain baselines' changes are
    listed and judged by the owner, as in v0.2.21.
    - **Checked (2026-12-21, HD 620):** `testStatesWithdrawAll` withdraws 35
-     goal actors mid-build (9 more abandoned with them): the mosaic
+     goal actors mid-build (9 more abandoned with them): the trees' state
      unchanged, nothing marked, settled again with nothing remade. Each
      order is repeatable by its seed; the digests differ between orders
      (underground's random:2 matches ranked). Every standing baseline in

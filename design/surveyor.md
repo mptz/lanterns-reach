@@ -287,7 +287,7 @@ contracts, invariants and open questions.
   exist as nodes, but only the seen ones are made on an upgrade (owner,
   2026-12-12; `design/world-trees.md`, "Decisions"; `design/terrain-states.md`,
   "The upgrade"; the Cartographer's `Request::childMask` makes a subset), since siblings share internal aprons and
-  evaluate 2D fields once per footprint; the mosaic needs all of them whenever
+  evaluate 2D fields once per footprint; the drawing needs all of them whenever
   a parent is refined for drawing, and where only a chain is needed (the
   server case: a server's Vicinities and their halo) the unused siblings cost about
   1.3–1.7× at the leaf level, counted by telemetry (siblings computed but
@@ -299,8 +299,8 @@ contracts, invariants and open questions.
   only huge trees continue across chunks, as soft simulation
   (`worldgen/feature-continuations`). A sibling set deep in the tree runs only
   after its ancestors, coarse to fine by construction; siblings never wait on
-  each other. The Surveyor registers a mesh goal actor for each node of the
-  desired mosaic, depending on the node's sibling set, and the chunks its
+  each other. The Surveyor registers a mesh goal actor for each node to be
+  drawn, depending on the node's sibling set, and the chunks its
   Vicinities need; replanning is registering what is new and withdrawing what
   is no longer wanted, the tree's own index deduplicating. Evicting a node
   is unlinking its sibling set from the tree, then `withdraw`, which
@@ -319,15 +319,14 @@ contracts, invariants and open questions.
   64-unit square from chunk-sized nodes sampled at full detail, and propagated
   up to 2^13 (`design/cartographer.md`), so whether a node is proven depends on what
   was made before, not on the viewpoint alone.)
-- **Residency centres on the mosaic.** The **mosaic** is the set of tree
-  nodes currently drawn: a boundary across the tree such that every
-  point in view is covered by exactly one node, fine near the viewer and
-  coarse far away, each node drawn at its own level (in the 3D, as eight
-  sub-cubes, each fine or coarse). Desired residency is a
-  mosaic plus the ancestors of its nodes (a node is never evicted while it
-  has resident descendants), and the delta is how the mosaic changes
-  between planning turns; as a viewpoint moves, the mosaic refines ahead of
-  it and coarsens behind it. **Refine by
+- **Residency centres on the drawn nodes:** a boundary across the tree
+  such that every point in view is covered by exactly one node, fine near
+  the viewer and coarse far away, each node drawn at its own level (in the
+  3D, as eight sub-cubes, each fine or coarse). Desired residency is the
+  nodes to be drawn plus their ancestors (a node is never evicted while it
+  has resident descendants), and the delta is how they change between
+  planning turns; as a viewpoint moves, the drawn nodes refine ahead of it
+  and coarsen behind it. **Refine by
   replacing, never by carving out** (the "chunked LOD" approach), and
   coarsening is the reverse. For the quadtree all its four children are
   generated while the parent is still drawn, then the parent's render item
@@ -363,7 +362,7 @@ contracts, invariants and open questions.
   the edge (`sim/vicinity`: the body waits), as
   Bedrock Realms stalls players who move faster than terrain, rather than
   letting physics run with no world around it (traditional Minecraft
-  Java). Velocity-led read-ahead keeps the mosaic refined ahead of a fast
+  Java). Velocity-led read-ahead keeps the drawn nodes refined ahead of a fast
   mover so the stall is rare; the planner bounds how many swaps it issues
   per turn.
 - **Survey profiles, per dimension:** which terrain is resident at what
@@ -787,8 +786,8 @@ These mechanisms check the invariants below; each invariant's
   - **Enforced:** fatal check: asserts and counters.
 - **`invariant/surveyor/ancestors-first`** — No terrain-node node is
   generated or installed unless its parent exists, and the quadtree's
-  nodes in the mosaic cover the 2D view with no overlaps, each node's
-  neighbours within one level of it (2:1). The octree's mosaic overlaps by
+  drawn nodes cover the 2D view with no overlaps, each node's
+  neighbours within one level of it (2:1). The octree's drawn nodes overlap by
   design (the 2D and the 3D both draw, the stencil decides; a held parent
   overlaps its children while a swap is in progress); its rules are
   invariants 10 to 13 of `design/terrain-states.md`.
@@ -810,7 +809,7 @@ These mechanisms check the invariants below; each invariant's
   as for chunks, the swap rate, and the cleave halt rate a fast mover
   causes.
 - **Multiplayer:** the server's tree as the union of every viewpoint's
-  needs and each client's own Surveyor and mosaic; what the server sends per
+  needs and each client's own Surveyor and drawn nodes; what the server sends per
   client (keys, or composed fields for edited areas and clients without keys);
   tracking which tier keys each client holds; whether clients generate at
   all (`net/replication`).

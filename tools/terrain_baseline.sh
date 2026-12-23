@@ -10,7 +10,7 @@
 # the sweep's credit and the timeouts made runs differ now and then, a whole
 # foreground at times. coast.json is left out: its water differed run to run.)
 #
-# Each run also logs the terrain's digests (--digest-terrain: the mosaic's and
+# Each run also logs the terrain's digests (--digest-terrain: the trees' state's and
 # the meshes', versions.md v0.2.21 g), printed below with the chunks made, so
 # a change that moves nothing shows equal digests as well as equal pictures.
 #
@@ -33,6 +33,6 @@ for t in sorted(glob.glob(sys.argv[1] + "/*.tel")):
     m = {x["name"]: x for x in json.load(open(t))["metrics"]}
     made = {k.split(".")[-1]: int(m[k].get("total", m[k].get("value", 0))) for k in m if k.startswith("terrain.made_by.")}
     print("%-20s made %s 3D items drawn at the end %s" % (os.path.basename(t)[:-4], made, m.get("render.drawn.items_3d", {}).get("value")))
-    d = re.search(r"terrain digest: (mosaic \S+ meshes \S+)", open(t[:-4] + ".log", errors="replace").read())
+    d = re.search(r"terrain digest: (trees \S+ meshes \S+)", open(t[:-4] + ".log", errors="replace").read())
     print("%-20s %s" % ("", d.group(1) if d else "no digest"))
 PY

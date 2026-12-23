@@ -2,7 +2,7 @@
 // (versions.md v0.2.12, "Two trees"): the store (roots, children as boxes,
 // building, merges, what is kept), the Surveyor's quadtree (coverage, detail
 // by distance and the cap, 2:1 balance), the octree (only what may show
-// the surface is made: the eager seed), and the view (the mosaic, the 2D stencilled
+// the surface is made: the eager seed), and the view (what is drawn, the 2D stencilled
 // under 3D). Its own ctest entry (terrain_tree). Registered through
 // beacon_tests.cpp.
 
@@ -3596,7 +3596,7 @@ void testStatesWithdrawnResultDropped() {
 }
 
 // v0.2.22 acceptance 3: withdrawing every goal actor in flight, mid-build
-// (an upgrade's chains and the signals' out), leaves the tree's mosaic as it
+// (an upgrade's chains and the signals' out), leaves the trees' state as it
 // was and nothing marked; the build then makes what is still wanted, with
 // nothing made twice, and the system valid at each step (Rig::flags).
 void testStatesWithdrawAll() {
@@ -3617,10 +3617,10 @@ void testStatesWithdrawAll() {
     };
     for (int i = 0; i < 3; ++i) step(near);
     const std::size_t out = rig.surveyor.requestsInFlight();
-    const std::uint64_t before = rig.view.mosaicDigest();
+    const std::uint64_t before = rig.view.treesDigest();
     BuildStats st;
     SurveyorTestAccess::withdrawAll(rig.surveyor, st);
-    const std::uint64_t after = rig.view.mosaicDigest();
+    const std::uint64_t after = rig.view.treesDigest();
     int marked = 0;
     const Terrain& t = rig.surveyor.trees();
     for (std::uint32_t i = 0; i < t.nodeSlots(); ++i) marked += t.node(i).live && t.node(i).inFlight.valid() ? 1 : 0;
@@ -3630,7 +3630,7 @@ void testStatesWithdrawAll() {
         if (rig.view.settled() && rig.pending.empty()) break;
     }
     CHECK(out > 0 && before == after && marked == 0 && rig.surveyor.requestsInFlight() == 0 && rig.surveyor.remade() == remadeBefore);
-    std::printf("  states, every goal actor withdrawn: %zu out, %d withdrawn (%d abandoned with them); the mosaic %s, %d nodes marked after; "
+    std::printf("  states, every goal actor withdrawn: %zu out, %d withdrawn (%d abandoned with them); the trees' state %s, %d nodes marked after; "
                 "settled again with %d remade\n",
                 out, st.withdrawn, st.abandoned, before == after ? "unchanged" : "CHANGED", marked, rig.surveyor.remade() - remadeBefore);
 }

@@ -8,7 +8,7 @@
 //     budget a frame.
 //   - Evicted nodes' items are retired (an empty mesh, a newer version) and
 //     their ids reused.
-//   - The quadtree's mosaic follows what is on the GPU: a leaf is drawn once
+//   - What the quadtree draws follows what is on the GPU: a leaf is drawn once
 //     its meshes are installed; a parent stays drawn until all its
 //     children's are, then the swap happens in one frame. Merging is
 //     immediate: the parent kept its mesh (world/surveyor).
@@ -169,11 +169,11 @@ public:
     // Terrain::takeMadeWaits, for the telemetry.
     std::vector<std::uint64_t> takeMadeWaits() { return surveyor_.takeMadeWaits(); }
     const Surveyor& surveyor() const { return surveyor_; }
-    // Digests of the terrain (versions.md v0.2.21 g): the mosaic's
-    // (Terrain::mosaicDigest) and the meshes' (each live node's meshes as
+    // Digests of the terrain (versions.md v0.2.21 g): the trees'
+    // (Terrain::treesDigest) and the meshes' (each live node's meshes as
     // installed, in box order; needs setDigesting before anything is made).
     void setDigesting(bool on) { digesting_ = on; }
-    std::uint64_t mosaicDigest() const { return terrain_.mosaicDigest(); }
+    std::uint64_t treesDigest() const { return terrain_.treesDigest(); }
     std::uint64_t meshDigest() const;
     // Makes one drawable leaf now, with no budget, and returns the meshes
     // made (tests and timing tools; Terrain::makeLeaf).
