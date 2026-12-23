@@ -1,8 +1,10 @@
 # Comparing two runs' terrain for compatibility
 
-Status: **for review** (drafted 2026-12-21 at the owner's request, while
-planning v0.2.23). Not a roadmap step yet; if taken, it fits v0.2.23's
-acceptance criterion 3 and every later comparison between configurations.
+Status: **for review, placed** (drafted 2026-12-21 at the owner's
+request, while planning v0.2.23; owner, the same day: after v0.2.23,
+within arc 3, and a tree walk when idle, not a record of every install).
+Placed as v0.2.24's first step, before reclamation, so QSBR's changes are
+checked by it.
 
 ## Why
 
@@ -39,34 +41,42 @@ rule:
 Nothing else is compared: which nodes exist, their intent, what is drawn,
 seen or wanted all follow what was seen and differ legitimately.
 
-## The record
+## The record: a walk of the trees when idle
 
-- **Written at install, not at the end:** nodes keep only metadata, and a
-  walk evicts nodes it made, so each run records every node data it
-  installs, as it installs it (behind a flag, as `--digest-terrain` is,
-  never in play): the box, the level of detail (the request's
-  `coarseBricks` and the node's rung), and a digest of each part of the
-  data present (classification and the Cartographer's proof, surface
-  bounds, the Brick, the grids). A box installed twice in one run with
-  different data is already a conflict inside the run.
-- **A header** naming what must match for the rule to apply: the seed, the
-  generator version, the binary's build id and the SIMD level
-  (`invariant/cartographer/same-machine-determinism`). Records with
-  different headers are compared only for coverage.
+- **What the question is:** did these two runs build compatible worlds?
+  So the record is the trees as they stand once the run is idle (nothing
+  in flight, nothing left to make), walked in box order, not a history:
+  what a run made and evicted on the way isn't part of its world.
+- **What the walk reads:** nodes keep only metadata between turns, not
+  their data, so each made node keeps one more field, a digest of the data
+  it was installed from (set at install, behind the same flag as
+  `--digest-terrain`, never in play; 8 bytes a node). The digest covers
+  each part of the data present: classification and the Cartographer's
+  proof, surface bounds, the Brick, the grids, with the level of detail
+  (the request's `coarseBricks` and the node's rung) as part of the key.
+  The walk regenerates nothing.
+- **Written:** `--write-world FILE` at the run's end, after waiting for the
+  terrain to be whole as `--goal-order` runs do: a header naming what must
+  match for the rule to apply (the seed, the generator version, the
+  binary's build id, the SIMD level:
+  `invariant/cartographer/same-machine-determinism`), then one line a made
+  node (box, level of detail, digest, the Cartographer's proven content if
+  any). Records with different headers are compared only for coverage.
 - **The meshes too,** optionally: meshing a node reads only its data and
   the mesh inputs (`meshTerrainNode`, cells outside read as air), so a
   node's meshes are as pure as its data given the rules; their digest
-  (`SurveyorDraw`'s mesh hashes) goes beside the data's, under a hash of
-  the rules.
-- **Size:** a few hashes per node, a few thousand nodes per scenario: tens
-  of KiB. A run writes it with `--write-world FILE`; `tools/compare_worlds.py
-  A B` prints the verdict (compatible, or each conflict with its box and
-  part), the coverage, and exits non-zero on a conflict.
+  (`SurveyorDraw`'s mesh hashes, already per node) goes beside the data's,
+  under a hash of the rules.
+- **Size and the comparer:** a line per made node, a few thousand per
+  scenario: tens of KiB. `tools/compare_worlds.py A B` prints the verdict
+  (compatible, or each conflict with its box and part), the coverage, and
+  exits non-zero on a conflict.
 
 ## What it closes and what it doesn't
 
-- **Catches:** a result installed into the wrong node or a reused id; a
-  stale or torn result from a race; a key cache or key provider that isn't
+- **Catches:** a result installed into the wrong node or a reused id, as
+  long as it is still there when the run goes idle; a stale or torn result
+  from a race; a key cache or key provider that isn't
   pure; a SIMD path or a compiler setting that changes output; a request
   that yields different data by the route it took (a root's request
   against a re-mesh, a mask with or without a sibling's coarse Brick).
@@ -75,16 +85,15 @@ seen or wanted all follow what was seen and differ legitimately.
   the determinism rule doesn't promise.
 - **Against sampled regeneration** (`design/cartographer.md`, "Checks"):
   that checks purity inside one run by regenerating a sample under varied
-  context. This checks a whole run's installs against another run's, so
-  it also sees where data landed, and it costs no regeneration. They
-  complement each other; v0.2.23's "a sample of made nodes regenerated"
-  check could be this instead.
+  context. This checks a whole idle world against another run's, so it
+  also sees where data landed, and it costs no regeneration. They
+  complement each other.
 
 ## Cost and risks
 
-- **Small:** a digest per installed node behind a flag (the mesh hashing
-  already does this), a writer at the run's end, a Python comparer. Perhaps
-  a day.
+- **Small:** a digest field per node set at install behind a flag (the
+  mesh hashing already does the same in the draw), the walk and writer at
+  the run's end, a Python comparer. Perhaps a day.
 - **A conflict found by it may be legitimate design,** not a bug: if the
   same box at the same level can be produced by two routes that differ by
   design (a coarse Brick built for an inner sibling that didn't need it),
@@ -94,9 +103,9 @@ seen or wanted all follow what was seen and differ legitimately.
 - **Same machine only,** by the determinism rule; a Mac run against a
   Linux run can only be compared for coverage.
 
-## Decision asked
+## Placement
 
-Whether to build it, and where: as part of v0.2.23 (in place of the
-sampled-regeneration check in criterion 3, and as the comparison for the
-refactor check where digests don't repeat), or as its own small step
-before it.
+v0.2.24's first step (owner, 2026-12-21: after v0.2.23, within arc 3),
+before reclamation: two lockstep runs, and a lockstep run against an
+inline one, compared at idle on the baselines and the walk, then every
+later step's configurations compared the same way.

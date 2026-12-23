@@ -337,7 +337,11 @@ single-threaded, then turns in lockstep:
   equality between configurations is asked only of each node's data; the
   rest is invariants and metrics (owner, 2026-12-21; `sim/concurrency-model`,
   "Determinism and verification"). `engine/dispenser`.
-- **v0.2.24 Reclamation (global QSBR):** grace periods, quiescent points at
+- **v0.2.24 Reclamation (global QSBR):** first, comparing two runs'
+  worlds when idle (`proposals/world-compatibility.md`; owner,
+  2026-12-21): a tree walk at idle, each made node's data digest, two runs
+  compatible where they agree on every node both made, conflicting where
+  equal detail disagrees. Then grace periods, quiescent points at
   the worker's turns' and the frame's ends, `retire` and cleanup actors;
   goal actors, node records, sibling sets and render item ids freed after a
   grace period. *Claim: nothing is freed while borrowed (generation checks

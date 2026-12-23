@@ -27,5 +27,5 @@ Today:
   (opened 2026-12-21; being investigated).
 - `world-compatibility.md`: comparing two runs' terrain as compatible (the
   same world at different detail) or conflicting (equal detail, different
-  data), from a record of every node installed (drafted 2026-12-21; for
-  review).
+  data), from a walk of the trees when idle (drafted 2026-12-21; placed
+  as v0.2.24's first step).
