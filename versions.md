@@ -790,6 +790,15 @@ arc 3 or 4.
     not pulled through the GoalSource, so the budget is their only meter;
     a controller earns its tuning once workers make the frame thread's
     share something to control.
+  - **Measured first (2026-12-21, HD 620, walk and `jump.json`, fixed and
+    real clock; `terrain.install_us`, `install_frame_us`,
+    `installs_frame`):** an install (the tree's transition and the draw's
+    install of its meshes) takes 60 µs on the walk and 125 µs on the jump
+    on average, at most 0.4 and 0.95 ms; a frame installs one result, at
+    most two, at most 1.2 ms in all. The inline executor runs about one
+    request a frame and installs it at the next choice, so no burst forms;
+    a budget of any useful size would never bind until workers complete
+    several results while the frame thread is busy.
 - **e. Measured:** goal actors registered, run, withdrawn before running
   (and abandoned with them), and results dropped at install, at
   `jump.json` and the walk (the `terrain.goals.*` counters).

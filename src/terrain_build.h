@@ -52,6 +52,9 @@ struct BuildStats {
     // they lead to no longer wanted, or their target gone); and their
     // Pending dependents the cascade abandoned with them.
     int withdrawn = 0, abandoned = 0;
+    // Results installed or dropped (v0.2.22 d), each one's time (the tree's
+    // transition and the draw's install of its meshes), in microseconds.
+    std::vector<std::uint32_t> installUs;
     double milliseconds = 0;    // in requests
     bool idle = false;          // nothing marked out is left to make
 };

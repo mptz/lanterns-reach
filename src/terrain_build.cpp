@@ -330,8 +330,11 @@ void TerrainBuilder::installCompleted(BuildStats& stats) {
         // completed (v0.2.22 c: the plan stopped wanting it while it ran,
         // which only workers allow) is dropped, its surface extremes kept.
         if (st == GoalState::Completed) {
+            const auto t0 = std::chrono::steady_clock::now();
             if (g.withdrawn()) dropResult(g, stats);
             else installResult(g, stats);
+            stats.installUs.push_back(static_cast<std::uint32_t>(
+                std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - t0).count()));
         }
         unmark(g);
         inFlight_.erase(inFlight_.begin() + static_cast<std::ptrdiff_t>(i));

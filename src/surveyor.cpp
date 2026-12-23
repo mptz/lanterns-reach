@@ -483,6 +483,7 @@ StepStats Surveyor::advance(const WorldPos& viewpoint, double budgetMs, double b
     st.build.nodesMade += landed.nodesMade;
     st.build.chunksMade += landed.chunksMade;
     st.build.dropped += landed.dropped;
+    st.build.installUs.insert(st.build.installUs.end(), landed.installUs.begin(), landed.installUs.end());
     return st;
 }
 

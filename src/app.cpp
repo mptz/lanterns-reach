@@ -68,6 +68,7 @@ constexpr double kMouseSensitivity = 0.0025;  // radians per pixel; chosen by ey
 struct EngineMetrics {
     telemetry::StatId frameUs, rebuildUs, mergeUs, sampleUs, sweepUs, terrainUpdateUs;
     telemetry::StatId planUs, requestToMadeUs, frontierScanUs;  // the terrain's plans, requests and frontier scans
+    telemetry::StatId installUs, installFrameUs, installsFrame;  // each result's install, and a frame's (v0.2.22 d)
     telemetry::CounterId plans;
     // The build's goal actors (v0.2.22 b): requests run, withdrawn before
     // running (by the plan), abandoned with them, results dropped at install.
@@ -97,6 +98,9 @@ struct EngineMetrics {
                 .planUs = r.stat("terrain.plan_us", "us"),
                 .requestToMadeUs = r.stat("terrain.request_to_made_us", "us"),
                 .frontierScanUs = r.stat("terrain.frontier_scan_us", "us"),
+                .installUs = r.stat("terrain.install_us", "us"),
+                .installFrameUs = r.stat("terrain.install_frame_us", "us"),
+                .installsFrame = r.stat("terrain.installs_frame", "count"),
                 .plans = r.counter("terrain.plans", "count"),
                 .requests = r.counter("terrain.goals.run", "count"),
                 .withdrawn = r.counter("terrain.goals.withdrawn", "count"),
@@ -341,6 +345,12 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                                        std::pair{metrics.abandoned, st.build.abandoned},
                                        std::pair{metrics.dropped, st.build.dropped}})
                 if (n > 0) reg.add(c, static_cast<std::uint64_t>(n));
+            if (!st.build.installUs.empty()) {
+                std::uint64_t frameUs = 0;
+                for (std::uint32_t us : st.build.installUs) reg.record(metrics.installUs, us), frameUs += us;
+                reg.record(metrics.installFrameUs, frameUs);
+                reg.record(metrics.installsFrame, st.build.installUs.size());
+            }
             // The signals it handled first (stage 5b: the last frame's).
             if (terrainView->samplesHandled())
                 reg.record(metrics.sampleUs, telemetry::microseconds(terrainView->sampleStats().milliseconds / 1000.0));
