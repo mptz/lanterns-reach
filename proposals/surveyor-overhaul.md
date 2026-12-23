@@ -987,6 +987,25 @@ other threads (QSBR) waits for v0.2.30.
 - **Checked:** baselines, the walk and `jump.json` identical to 3f's on
   the HD 620; Release and Debug ctest 37/37.
 
+### Stage 5b, built (2026-12-21): the signals as messages
+
+- A frame's read-back of seen samples and its sweep are messages
+  (`SurveyorDraw::seen`, `sweepFrom`, each with its `now`), queued and
+  handled in order at the start of the next update, the Surveyor's turn,
+  before anything else in it. They used to run at the end of the frame
+  that read them back; nothing between there and the next turn reads what
+  they change (the chunk flags and terrain kinds don't depend on them, and
+  their uploads were handed out at the next update already).
+- The samples' and the sweep's timings are recorded after the turn that
+  handled them (`samplesHandled`, `swept`), so they land a frame later in
+  telemetry. `--check-seen` reads the state a frame behind the signals.
+- The draw's per-frame inputs that stay direct calls: the installs
+  (`drawFlags`' query of the renderer, read at the draw pass) and the shown
+  trees (dev features). Both are the GPU side's state, read where it is
+  current.
+- **Checked:** baselines (digests and captures), the walk and `jump.json`
+  identical to 3f's on the HD 620; Release and Debug ctest 37/37.
+
 Stages 1 and 2 fix what was seen and put the invariants into the trees'
 API before anything moves, so the later stages move code that already
 can't break them. Stages 3 to 5 are the restructuring; each is a refactor

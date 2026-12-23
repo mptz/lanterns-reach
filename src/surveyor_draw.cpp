@@ -684,9 +684,25 @@ double SurveyorDraw::lowest2DTop() {
     return top;
 }
 
+void SurveyorDraw::handleInbox() {
+    samplesHandled_ = swept_ = false;
+    for (auto& m : std::exchange(inbox_, {})) {
+        if (SeenBatch* b = std::get_if<SeenBatch>(&m)) {
+            noteSamples(b->samples, b->now);
+            requestFromSamples(b->camera, b->invViewProj, b->width, b->height, b->samples, b->now);
+            samplesHandled_ = true;
+        } else {
+            const SweepFrom& sw = std::get<SweepFrom>(m);
+            surveyor_.sweep(sw.camera, sw.now);
+            swept_ = true;
+        }
+    }
+}
+
 std::vector<SurveyorDraw::Upload> SurveyorDraw::update(const WorldPos& viewpoint, double budgetMs, double budget3DMs,
                                                     std::optional<double> now) {
     ZoneScopedN("terrain.view.update");
+    handleInbox();  // the last frame's signals, first (stage 5b)
     ++updates_;
     const bool below = viewpoint.z < lowest2DTop();
     if (below != below2D_) drawDirty_ = true;

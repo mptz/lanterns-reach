@@ -50,6 +50,7 @@
 #include <set>
 #include <string>
 #include <utility>
+#include <variant>
 #include <vector>
 
 #include <glm/mat4x4.hpp>
@@ -262,6 +263,25 @@ public:
         for (std::size_t k = 0; k < sub_cubes::kOctants; ++k) set.p_[k] = &subCubes_.at((*octants)[k]);
         return set;
     }
+    // The frame's signals, as messages (proposals/surveyor-overhaul.md stage
+    // 5b): queued, and handled in order at the start of the next update,
+    // the Surveyor's turn, before anything else in it. A read-back's seen
+    // samples (noteSamples, then requestFromSamples, at the `now` given);
+    // the background sweep from a camera (Surveyor::sweep).
+    struct SeenBatch {
+        WorldPos camera;
+        glm::mat4 invViewProj{1.0f};
+        std::uint32_t width = 0, height = 0;
+        std::vector<seen::Sample> samples;
+        double now = 0.0;
+    };
+    void seen(SeenBatch batch) { inbox_.emplace_back(std::move(batch)); }
+    void sweepFrom(const WorldPos& camera, double now) { inbox_.emplace_back(SweepFrom{camera, now}); }
+    // What the last update handled of them (telemetry): a read-back's
+    // samples, a sweep.
+    bool samplesHandled() const { return samplesHandled_; }
+    bool swept() const { return swept_; }
+    // Pieces of the turn, for tests that drive one mechanism alone:
     // The seen samples of a read-back (seen_samples.h; octree plan steps 2, 4
     // and 5), at `now` (seconds): a sample on a sub-cube's item marks it seen
     // (its octant node, Terrain::reportSeen); a sample on a probe requests the
@@ -490,6 +510,13 @@ private:
     void retireHeldProbe(TerrainNodeId octant);
     // Probes whose child is drawn, gone or empty: retired.
     void sweepProbes(const Installed& installed);
+    struct SweepFrom {
+        WorldPos camera;
+        double now;
+    };
+    std::vector<std::variant<SeenBatch, SweepFrom>> inbox_;
+    bool samplesHandled_ = false, swept_ = false;
+    void handleInbox();
     Stats stats_;
     bool below2D_ = false;  // the last viewpoint is below lowest2DTop
     WorldPos viewpoint_{};  // the last update's

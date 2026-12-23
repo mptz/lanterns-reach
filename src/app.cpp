@@ -330,6 +330,11 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                 reg.record(metrics.planUs, telemetry::microseconds(st.plan.milliseconds / 1000.0));
             }
             if (st.frontierScanned) reg.record(metrics.frontierScanUs, telemetry::microseconds(st.frontierMs / 1000.0));
+            // The signals it handled first (stage 5b: the last frame's).
+            if (terrainView->samplesHandled())
+                reg.record(metrics.sampleUs, telemetry::microseconds(terrainView->sampleStats().milliseconds / 1000.0));
+            if (terrainView->swept() && terrainSurveyor->sweepStats().rays > 0)
+                reg.record(metrics.sweepUs, telemetry::microseconds(terrainSurveyor->sweepStats().milliseconds / 1000.0));
             for (std::uint64_t us : terrainView->takeMadeWaits()) reg.record(metrics.requestToMadeUs, us);
         };
         if (sc.generator == "toy") {
@@ -624,17 +629,13 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                              views.on(Feature::TerrainNodes) ? &terrainDrawn : nullptr))
                         renderer.setDrawn(item, drawn);
                     // The seen samples (seen_samples.h): the latest readback's.
-                    if (std::optional<Renderer::SampleBatch> gp = renderer.takeSamples()) {
-                        // Each 3D node's seen octants (octree plan step 3), and a probe's node asked for.
-                        terrainView->noteSamples(gp->samples, worldNow());
-                        // Their requests (octree step 6a).
-                        terrainView->requestFromSamples(gp->camera, gp->invViewProj, gp->width, gp->height, gp->samples, worldNow());
-                        reg.record(metrics.sampleUs, telemetry::microseconds(terrainView->sampleStats().milliseconds / 1000.0));
-                    }
-                    // The background sweep (octree step 6d).
-                    terrainSurveyor->sweep(camera.position, worldNow());
-                    if (terrainSurveyor->sweepStats().rays > 0)
-                        reg.record(metrics.sweepUs, telemetry::microseconds(terrainSurveyor->sweepStats().milliseconds / 1000.0));
+                    // Each 3D node's seen octants (octree plan step 3), a probe's node
+                    // asked for, their requests (octree step 6a); then the background
+                    // sweep (octree step 6d): messages, handled at the start of the
+                    // Surveyor's next turn (proposals/surveyor-overhaul.md stage 5b).
+                    if (std::optional<Renderer::SampleBatch> gp = renderer.takeSamples())
+                        terrainView->seen({gp->camera, gp->invViewProj, gp->width, gp->height, std::move(gp->samples), worldNow()});
+                    terrainView->sweepFrom(camera.position, worldNow());
                     for (const auto& [item, flags] : terrainView->chunkFlags()) renderer.setChunkFlag(item, flags);
                     for (const auto& [item, kind] : terrainView->terrainKinds()) renderer.setTerrainKind(item, kind);
                     if (opt.checkSeen) seenCheck.frame(*terrainView, worldNow());
