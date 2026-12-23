@@ -127,7 +127,7 @@ private:
     std::uint8_t n_ = 0;
 };
 
-// The Surveyor's intent for a node (proposals/surveyor-overhaul.md stage
+// The Surveyor's intent for a node (attic/surveyor-overhaul.md stage
 // 2a): wanted at a detail, perhaps eager and always fine, or retiring. Built
 // only as one of the two, so a retiring node can't be eager or always fine
 // (invariant 5: unrepresentable).
@@ -151,7 +151,7 @@ private:
 class Terrain;
 class TerrainSource;
 
-// The trees' secondary indexes (proposals/surveyor-overhaul.md stage 2d):
+// The trees' secondary indexes (attic/surveyor-overhaul.md stage 2d):
 // for each state the build acts on, the nodes in it now, kept by the tree's
 // operations, so nothing walks the trees to find work. Each is a predicate
 // over the node's own state (Terrain::inIndex); conditions on ancestors are
@@ -313,7 +313,7 @@ public:
 
     bool isRoot() const { return parent == kNoTerrainNode; }
     // Its children (half-size nodes of its kind), held in the node whether
-    // or not the plan has split it (proposals/surveyor-overhaul.md stages 2b
+    // or not the plan has split it (attic/surveyor-overhaul.md stages 2b
     // and 2c, finishing the octree's unified nodes): a cube node's eight
     // octant nodes are made when it is meshed (Terrain::octantsOf) and are
     // its children when it splits; a column node's four exist only split.

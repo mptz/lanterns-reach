@@ -371,7 +371,7 @@ void testTree() {
     CHECK(t.columns().roots().empty() && t.liveNodes() == 0 && t.splitNodes() == 0);
 }
 
-// The secondary indexes (proposals/surveyor-overhaul.md stage 2d), a tree
+// The secondary indexes (attic/surveyor-overhaul.md stage 2d), a tree
 // unit test (the trees alone, no Surveyor, Cartographer or GPU): random sequences of the tree's operations (split, merge, want,
 // retire) on a terrain tree and an octree, nothing made; after each, every
 // index equals its predicate over every node (Terrain::validate's exact
@@ -2714,7 +2714,7 @@ void testUnseenProbes() {
 // lies wholly below its column's lowest sampled surface (less the margin), beside
 // a made node that isn't certain solid, and for no other; one retired once its
 // node is made and installed.
-// Invariant 19, coverage (proposals/surveyor-overhaul.md stage 1): in the
+// Invariant 19, coverage (attic/surveyor-overhaul.md stage 1): in the
 // underground scenario's cave, with every install at once, no wanted draw
 // leaf within the 3D's reach that is open to see-through space stands with
 // nothing covering it, as the terrain fills in, settles and the viewpoint
@@ -3667,7 +3667,7 @@ void testStatesOneRung() {
 }
 
 
-// The replan score (proposals/surveyor-overhaul.md stage 3e; owner,
+// The replan score (attic/surveyor-overhaul.md stage 3e; owner,
 // 2026-12-21): movement and time add up while refinement is held back, so
 // half the distance and half the wait together replan, where the either-or
 // rule waited; settled, time adds nothing.

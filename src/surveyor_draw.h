@@ -77,7 +77,7 @@ public:
 
     // Render items from `firstItem` up (the chunk world's are below it).
     // `rules`: the Surveyor's (tests: a smaller 3D sphere).
-    // Beside the Surveyor it shows (proposals/surveyor-overhaul.md stage 3a:
+    // Beside the Surveyor it shows (attic/surveyor-overhaul.md stage 3a:
     // the frame and GPU side, owned by the app next to the Surveyor, not by
     // it); the Surveyor outlives it.
     SurveyorDraw(Surveyor& surveyor, const BlockRegistry& registry, std::uint32_t firstItem);
@@ -143,7 +143,7 @@ public:
         shown3D_ = threeD;
     }
     std::vector<std::pair<std::uint32_t, bool>> drawFlags(const Installed& installed, std::vector<TerrainNodeId>* drawnNodes = nullptr);
-    // The draw pass's published batch (proposals/surveyor-overhaul.md stage
+    // The draw pass's published batch (attic/surveyor-overhaul.md stage
     // 5c): after the turn's uploads are staged, given what is installed, the
     // items whose drawn state changed (drawFlags), then the items' chunk
     // flags and terrain kinds where they changed (chunkFlags, terrainKinds).
@@ -279,7 +279,7 @@ public:
         for (std::size_t k = 0; k < sub_cubes::kOctants; ++k) set.p_[k] = &subCubes_.at((*octants)[k]);
         return set;
     }
-    // The frame's signals, as messages (proposals/surveyor-overhaul.md stage
+    // The frame's signals, as messages (attic/surveyor-overhaul.md stage
     // 5b): queued, and handled in order at the start of the next update,
     // the Surveyor's turn, before anything else in it. A read-back's seen
     // samples (noteSamples, then requestFromSamples, at the `now` given);
@@ -360,7 +360,7 @@ public:
         std::size_t keyRegions = 0, keyBytes = 0;
     };
     Memory memory(const std::function<std::uint64_t(std::uint32_t item)>& itemBytes) const;
-    // Holes (proposals/surveyor-overhaul.md stage 1; invariant 19,
+    // Holes (attic/surveyor-overhaul.md stage 1; invariant 19,
     // design/terrain-states.md): wanted draw leaves within the 3D's reach,
     // exposed (some neighbour across a face, anywhere on it, lets the viewer
     // see into them: made and not solid, or known empty), with nothing

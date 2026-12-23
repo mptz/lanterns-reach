@@ -22,9 +22,6 @@ here.
 those win. Current behaviour is in the code and `releases.md`.
 
 Today:
-- `surveyor-overhaul.md`: the trees private to the Surveyor, one front door
-  for signals, planning and outputs, and the terrain's invariants held on
-  every change (decided 2026-12-21; stages 1 to 5 built, to settle).
 - `adl-n-flicker.md`: terrain flickering on Intel ADL-N (Gen12, ANV) while
   standing still; what is ruled out, two barrier gaps found, and the hunt
   (opened 2026-12-21; being investigated).

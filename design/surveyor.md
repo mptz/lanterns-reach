@@ -381,6 +381,72 @@ contracts, invariants and open questions.
   unload) has a hysteresis band, so a viewpoint near a boundary doesn't
   thrash.
 
+## Terrain: the trees, the turn and the draw
+
+Built by the Surveyor overhaul (2026-12-21; its stages, measurements and
+decisions are in `attic/surveyor-overhaul.md`). This is the terrain part
+of the Surveyor as it stands; the rest of this file is its design for the
+whole residency plan.
+
+**Layers.** One component decides; those around it are passive (owner,
+2026-12-21, option A).
+
+| Part | Owns | Doesn't |
+|---|---|---|
+| The trees (`Terrain`, `src/terrain_tree.h`) | the terrain tree (quadtree, `TerrainTree`) and the octree (`Octree`) over one node store, with typed `ColumnId` and `CubeId`; each node's state as types (stage, made state, intent), a cube node's octant nodes as its children; the invariants; secondary indexes (`TreeIndex`) | plan, build, keep timing or budgets, call the Cartographer, call out |
+| The Surveyor (`src/surveyor.h`) | the trees, private to it; the plan and the replan score; the build (`TerrainBuilder`: goal actors, installs, the sweep's credit); the terrain's source (`TerrainSource`); its draw | the renderer's state |
+| Its draw (`SurveyorDraw`, `src/surveyor_draw.h`) | each node's meshes (sub-cubes, held meshes, probes, water boxes), the render items and their versions, the item-to-node map, the draw rule, coverage and digests | GPU objects |
+| The GPU side (the app's frame loop) | applying what the draw publishes; reading back installs and samples | deciding anything |
+
+**The trees' API: complete transitions.** Every tree operation is a
+semantic update that leaves every invariant and index right when it
+returns; inside a call a change may be multi-step, which is safe because
+only the Surveyor calls the trees. What an invariant implies (a probe
+owed, a parent held) is derived state the trees keep. The secondary
+indexes (`Make3D`, `Replace3D`, `Make2D`, `OwesProbe`, `Wanted`) are
+level-triggered: a node is in one exactly while its predicate holds, so
+work is found without walking the trees. The Surveyor's own state is
+timing, planning and organisation over them, never authoritative. Wants
+live on nodes; a want for a node not yet in the tree is kept by box.
+
+**A frame.**
+1. *The turn* (`SurveyorDraw::update`, which runs `Surveyor::advance`):
+   the last frame's messages first (the seen samples, the sweep); wants
+   no signal renewed expire; results that landed are installed; retiring
+   nodes no longer drawn are released; the Surveyor plans when the replan
+   score reaches 1 (movement over `kReplanDistance`, plus, while
+   refinement is held back, time over `kRefineWait`); the build runs
+   within its budgets. It publishes the turn's uploads (meshes, and empty
+   meshes retiring items).
+2. *The draw pass* (`drawPass`), after the uploads are staged: given the
+   renderer's installed versions by item, it publishes one batch: the
+   items whose drawn state changed, their chunk flags and terrain kinds.
+   Each node's installed and drawn go back to the trees inside it.
+3. *Messages* for the next turn: the read-back's seen samples
+   (`seen`: translated from items to nodes inside the draw) and the
+   sweep (`sweepFrom`).
+
+An item's version is its generation; a retired id is reused only
+`kItemReuseUpdates` turns later, past the seen samples' lag.
+
+**Checks.** `Surveyor::validate` is the system's validity: the trees'
+invariants and indexes, the Surveyor's state against them, and the draw's.
+Tests are of two kinds: the trees' unit tests on a bare `Terrain`, and
+integration tests through the Surveyor's API, reading its const trees and
+asking it to validate (tree-level setups through `SurveyorTestAccess`).
+The invariants, the strata (underground, surface, sky) and coverage
+(invariant 19) are `design/terrain-states.md`'s.
+
+**Threads.** One, for now: everything above runs on the frame thread, and
+tools read the draw's and the trees' const API between turns. When
+planning or the draw moves off it (v0.2.30), the batches and a snapshot
+for tools are what crosses, handed over or read under QSBR; the trees
+stay private.
+
+**Open:** typed children and typed ids in the build's and the draw's
+maps; cover by the 2D and the surface stratum (`testCoverage` waits on
+it); the second hole mechanism (sky rays at installed probes).
+
 ## Contracts (the actor convention)
 - **The World's turn** does the compute through it, on turn-only state
   (`ActorOwned<…, WorldTurn>`): viewpoints into desired residency, the

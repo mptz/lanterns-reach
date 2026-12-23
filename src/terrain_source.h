@@ -1,5 +1,5 @@
 #pragma once
-// The terrain's source (proposals/surveyor-overhaul.md stage 4a): the
+// The terrain's source (attic/surveyor-overhaul.md stage 4a): the
 // Cartographer and the server's key provider for one world seed, owned by
 // the Surveyor. A request is generated, and a height estimated, with the
 // keys it lacks derived and given at once (a missing key is a fact, not a

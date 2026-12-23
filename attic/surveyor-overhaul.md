@@ -1,13 +1,11 @@
 # The Surveyor overhaul: the trees private, one front door, invariants held on every change
 
-Status: **built, stages 1 to 5** (2026-12-21; to settle: its design into
-`design/` and the document to `attic/`, at the owner's word) (drafted 2026-12-21 at the owner's
-request, after v0.2.22 a; reviewed and agreed by the owner the same day).
-Work is driven from this proposal's stages, departing from `versions.md`'s
-sequence: v0.2.22 is paused after a, and b to e resume against the
-Surveyor's API once the overhaul is done. Authoritative design stays in
-`design/surveyor.md` and `design/terrain-states.md` until decisions here
-move there, stage by stage.
+Status: **settled, in the attic** (2026-12-21, at the owner's word).
+Stages 1 to 5 were built; the design as built is in `design/surveyor.md`
+("Terrain: the trees, the turn and the draw"), the invariants, strata and
+coverage in `design/terrain-states.md`, and the open items there. Kept for
+its stages' records and measurements and the decisions as they were made;
+not authoritative.
 
 ## Why now
 
@@ -1143,3 +1141,7 @@ overhaul covers its terrain part, and the rest stays as designed.
   work aims at making invalid tree states unrepresentable, measured by
   tests removed or not added; ownership enforcement matters less, the
   trees being encapsulated in the Surveyor.
+- **2026-12-21 (agent, stage 5a; reversible): `RenderItems` retired as a
+  name.** With the draw decided in the Surveyor, the class that held the
+  meshes and items became the Surveyor's own `SurveyorDraw`; the passive
+  GPU side is the app's frame loop, with no class of its own.

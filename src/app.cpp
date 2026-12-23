@@ -300,7 +300,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
         constexpr double kTerrainBudgetMs = 4.0;
         // The terrain: the Surveyor and, beside it, its render items (stage 3a).
         std::optional<Surveyor> terrainSurveyor;
-        SurveyorDraw* terrainView = nullptr;  // the Surveyor's draw (proposals/surveyor-overhaul.md stage 5a)
+        SurveyorDraw* terrainView = nullptr;  // the Surveyor's draw (attic/surveyor-overhaul.md stage 5a)
         std::string worldSeed;  // the terrain's (world.seed, or the run's random one)
         SurveyorRules terrainRules;  // terrain.rungRadius, handover and reach3D, then the F3 Terrain tab
         std::deque<SurveyorDraw::Upload> terrainQueue;
@@ -635,7 +635,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                     // Each 3D node's seen octants (octree plan step 3), a probe's node
                     // asked for, their requests (octree step 6a); then the background
                     // sweep (octree step 6d): messages, handled at the start of the
-                    // Surveyor's next turn (proposals/surveyor-overhaul.md stage 5b).
+                    // Surveyor's next turn (attic/surveyor-overhaul.md stage 5b).
                     if (std::optional<Renderer::SampleBatch> gp = renderer.takeSamples())
                         terrainView->seen({gp->camera, gp->invViewProj, gp->width, gp->height, std::move(gp->samples), worldNow()});
                     terrainView->sweepFrom(camera.position, worldNow());
@@ -809,7 +809,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
         }
         if (soak && !soak->report(renderer)) rc = 1;
         if (opt.checkSeen) seenRc = seenCheck.result(0, terrainView);
-        if (opt.countUncovered && terrainView) {  // proposals/surveyor-overhaul.md stage 1
+        if (opt.countUncovered && terrainView) {  // attic/surveyor-overhaul.md stage 1
             const SurveyorDraw::Coverage& cov = terrainView->coverage();
             LOG_INFO(Engine, "terrain holes: at most %d leaves uncovered (underground %d, surface %d, sky %d), %ld leaf-updates "
                              "(%ld, %ld, %ld), %ld updates with any, frames %ld to %ld",

@@ -1,5 +1,5 @@
 #pragma once
-// The Surveyor's rules (proposals/surveyor-overhaul.md stage 4c: their own
+// The Surveyor's rules (attic/surveyor-overhaul.md stage 4c: their own
 // header, so the pure half of meshing reads them without the Surveyor).
 
 #include <cstdint>

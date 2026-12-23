@@ -1,5 +1,5 @@
 #pragma once
-// The Surveyor's builder (proposals/surveyor-overhaul.md stage 4b): what
+// The Surveyor's builder (attic/surveyor-overhaul.md stage 4b): what
 // the plan and the signals want made, as goal actors (versions.md v0.2.21;
 // engine/goal-source), registered, ranked, run within budgets by the inline
 // executor and installed; the wants' policy (caps, expiry, resolution

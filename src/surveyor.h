@@ -98,7 +98,7 @@ class SurveyorDraw;
 
 class Surveyor {
 public:
-    // The Surveyor owns the trees (proposals/surveyor-overhaul.md stage 3a):
+    // The Surveyor owns the trees (attic/surveyor-overhaul.md stage 3a):
     // `seed` is the world seed's string, for the terrain's key provider.
     explicit Surveyor(const std::string& seed, SurveyorRules rules = {});
     ~Surveyor();

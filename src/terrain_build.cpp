@@ -1,4 +1,4 @@
-// The Surveyor's builder (src/terrain_build.h; proposals/surveyor-overhaul.md
+// The Surveyor's builder (src/terrain_build.h; attic/surveyor-overhaul.md
 // stage 4b): moved from the trees with the goal actors and the wants'
 // policy.
 #include "terrain_build.h"

@@ -3,7 +3,7 @@
 Three parts work on the quadtree (column nodes, the 2D) and the octree (cube
 nodes, the 3D): `Terrain` holds the trees, the `Surveyor` decides what should
 exist at what detail, and its draw (`SurveyorDraw`, the Surveyor's own part
-since proposals/surveyor-overhaul.md stage 5a) holds the meshes and decides what
+since attic/surveyor-overhaul.md stage 5a) holds the meshes and decides what
 is drawn; the GPU side only applies what it publishes. Their overlap, the 2D and the 3D's especially, has been a main source of
 bugs (owner, 2026-12-09). This file is the model the three share, so states,
 transitions and the draw rule can be checked one by one.
@@ -205,7 +205,7 @@ State combinations that must never exist (owner, 2026-12-09: invalid states,
 not the trees' structure). Cheap ones are fatal checks in every build at the
 transition that could break them; whole-tree walks run in tests only, after
 every update. Where a node's types can't hold the bad state, the invariant
-needs neither (proposals/surveyor-overhaul.md stage 2a): 1, the stage
+needs neither (attic/surveyor-overhaul.md stage 2a): 1, the stage
 (meshed, installed, drawn) held inside the made state; 2, content and proof
 one value; 5, intent built only as wanted or retiring; 18, a cube node's
 octant nodes and its children one set, split or not (stage 2b).
@@ -260,7 +260,7 @@ octant nodes and its children one set, split or not (stage 2b).
 16. A sub-cube is fine only if it was seen, its node is always fine, or it has
     no coarse mesh.
 17. A probe stands for a live node that is wanted, until what replaces it
-    covers its box (proposals/surveyor-overhaul.md stage 2e: make before
+    covers its box (attic/surveyor-overhaul.md stage 2e: make before
     break): an upgrade's for an unmade child whose octant drew something in
     the parent; a frontier one for a leaf that owes one (TreeIndex::OwesProbe:
     underground, open through any part of a face, within the 3D's reach,
@@ -270,7 +270,7 @@ octant nodes and its children one set, split or not (stage 2b).
     longer owed while unmade, at once.
 18. A split cube node that has octant nodes has them as its children.
 
-**Coverage** (proposals/surveyor-overhaul.md, stage 1, 2026-12-21)
+**Coverage** (attic/surveyor-overhaul.md, stage 1, 2026-12-21)
 
 19. Within the 3D's reach, a wanted draw leaf open to see-through space
     (some neighbour across a face, anywhere on it, is made and not solid,
