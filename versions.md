@@ -353,6 +353,10 @@ step by step:
   terrain's bookkeeping for goal actors (registration, the in-flight marks
   and list): the tree, as from v0.2.21, or the Surveyor (owner,
   2026-12-20: expected to be the Surveyor's job).
+  If the Surveyor leaves the frame thread, the draw pass's installed query
+  (`SurveyorDraw::drawPass` reading the renderer's installed versions)
+  becomes a message by item, like the seen samples (owner, 2026-12-21;
+  `attic/surveyor-overhaul.md`, the last decision).
   - **Hi-Z pyramid timing and refinement** (owner, 2026-12-11; placed here
     2026-12-20): the pyramid is 1.51 ms of the 10.16 ms perf-1080p baseline
     on the HD 620, and almost nothing is occluded at ground views; decide

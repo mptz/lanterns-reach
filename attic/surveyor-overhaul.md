@@ -1141,7 +1141,27 @@ overhaul covers its terrain part, and the rest stays as designed.
   work aims at making invalid tree states unrepresentable, measured by
   tests removed or not added; ownership enforcement matters less, the
   trees being encapsulated in the Surveyor.
-- **2026-12-21 (agent, stage 5a; reversible): `RenderItems` retired as a
-  name.** With the draw decided in the Surveyor, the class that held the
-  meshes and items became the Surveyor's own `SurveyorDraw`; the passive
-  GPU side is the app's frame loop, with no class of its own.
+- **2026-12-21 (owner, after stage 5): option A holds, with the GPU
+  adapter folded into the frame loop.** Stage 5a moved the whole of the
+  former `RenderItems` into the Surveyor as `SurveyorDraw`, including what
+  option A had given the adapter (item ids, versions, uploads, held
+  meshes, translating samples from items to nodes); the passive GPU side
+  is the app's frame loop, applying the published batches, with no class
+  of its own. Weighed afterwards and kept:
+  - *For a separate adapter:* item ids, versions and the renderer's
+    install feedback are one renderer's facts, not the world's; a smaller
+    component that only decides; the frame thread's state left behind if
+    the Surveyor's turn moves off it.
+  - *Against, and decisive:* the draw decisions read item-level facts (a
+    node is ready once every item of it is installed, a sample lands on
+    an item and maps to its octant, a probe is an item), so a split would
+    put a node-to-item map on both sides and spread the draw state over
+    two layers again, which is how the holes arose; make before break and
+    coverage are held by construction only where one component sees the
+    trees and the installs. What an adapter would keep is bookkeeping the
+    frame loop already applies; a server Surveyor or a test runs without
+    a draw (`enableDrawing` is optional).
+  - *Left for v0.2.30:* the installed query (`drawPass` reads the
+    renderer's installed versions directly, a frame-thread call) becomes a
+    message by item, like the samples, if v0.2.30 moves the Surveyor off
+    the frame thread.
