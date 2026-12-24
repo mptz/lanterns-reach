@@ -1,6 +1,6 @@
 # Checking a world at idle: one tree in depth, two trees for compatibility
 
-Status: **for review, placed** (drafted 2026-12-21 at the owner's
+Status: **built** (v0.2.23 a, 2026-12-21; `versions.md` records what it found); before that: **for review, placed** (drafted 2026-12-21 at the owner's
 request, while planning v0.2.23; owner, the same day: after v0.2.23,
 within arc 3; a tree walk when idle, not a record of every install; split
 into checks of one tree too costly to run as we go, and comparisons
@@ -61,11 +61,11 @@ measurement reported with its distribution. Failures exit non-zero.
     within it, the overshoots' distribution by level, so the margin is
     measured on every run rather than once.
   - Column nodes against the cube nodes over their footprint, the same way.
-- **Content against the column's surface, both ways.** Invariant 7 has
-  one half (a cube node wholly above its surface is air or water). The
-  other: a node wholly below the column's low, less the margin, is solid;
-  not, a finding (the toy generator has no caves; caves will make it a
-  measurement). It tests the strata's assumption directly.
+- **Content against the column's surface.** Invariant 7 has it for a node's
+  own samples (a cube node wholly above its surface is air or water); here
+  against the column node over it, with the margin. Below it, a chunk not
+  solid has cave in it (the caves carve, v0.2.15 g; a coarse node's rock
+  stays Mixed by design): counted, not checked.
 - **Water and the declared limits:** no water node wholly above sea
   level; every node above the declared ceiling proven air.
 - **Uniform parents against their children:** a proven parent's

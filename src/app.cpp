@@ -417,6 +417,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
             terrainView = &terrainSurveyor->enableDrawing(registry, 1);  // render item 0 is the chunk world's
             if (opt.fixedClock) terrainView->setFixedRequestMs(40.0);
             if (opt.goalOrder && *opt.goalOrder) terrainSurveyor->setRandomGoalOrder(**opt.goalOrder);
+            if (!opt.writeWorld.empty() || opt.checkWorld) terrainSurveyor->setRecordingWorld(true);
             if (opt.digestTerrain) terrainView->setDigesting(true);
             if (opt.countUncovered) terrainView->setCountingUncovered(true);  // about a cube request's mean (31 to 48 ms on the HD 620)
             // Without camera.pos, a random start, standing on it, as ? does
@@ -443,7 +444,8 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                 // kTerrainWaitFrames past the scenario's frames.
                 constexpr long kTerrainWaitFrames = 3000;
                 const bool terrainWhole = !terrainView || (terrainView->settled() && terrainQueue.empty());
-                const bool waitWhole = (!opt.capture.empty() && !opt.captureNow) || opt.goalOrder.has_value();
+                const bool waitWhole = (!opt.capture.empty() && !opt.captureNow) || opt.goalOrder.has_value() || opt.checkWorld ||
+                                       !opt.writeWorld.empty();
                 if (runFrames && frame >= *runFrames && waitWhole && !terrainWhole && frame < *runFrames + kTerrainWaitFrames) {
                     // drawing on
                 } else if (runFrames && frame >= *runFrames) {
@@ -857,6 +859,36 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
             LOG_INFO(World, "terrain: validated every %d frames, %ld lines broken; %.0f us mean, %.0f us max", opt.validateEvery,
                      validateBroken, w.mean(), static_cast<double>(w.max()));
             if (validateBroken > 0) rc = 1;
+        }
+        if ((opt.checkWorld || !opt.writeWorld.empty()) && terrainSurveyor) {  // v0.2.23 a: after the invariants, on a valid world only
+            const std::vector<std::string> broken = terrainSurveyor->validate();
+            for (std::size_t i = 0; i < broken.size() && i < 3; ++i) LOG_ERROR(World, "world: invariant broken: %s", broken[i].c_str());
+            if (!broken.empty()) {
+                LOG_ERROR(World, "world: %zu invariants broken; no checks, no record", broken.size());
+                rc = 1;
+            } else {
+                if (opt.checkWorld) {
+                    const WorldReport r = terrainSurveyor->checkWorld();
+                    for (const std::string& m : r.measurements) LOG_INFO(World, "world: %s", m.c_str());
+                    for (std::size_t i = 0; i < r.findings.size() && i < 40; ++i) LOG_INFO(World, "world: finding: %s", r.findings[i].c_str());
+                    for (std::size_t i = 0; i < r.failures.size() && i < 40; ++i) LOG_ERROR(World, "world: FAIL %s", r.failures[i].c_str());
+                    LOG_INFO(World, "world: checked, %zu failures, %zu findings", r.failures.size(), r.findings.size());
+                    if (!r.failures.empty()) rc = 1;
+                }
+                if (!opt.writeWorld.empty()) {
+                    const std::vector<std::string> header{std::string("build ") + BEACON_VERSION + " " + __VERSION__,
+                                                          "seed " + worldSeed};
+                    if (std::FILE* f = std::fopen(opt.writeWorld.c_str(), "w")) {
+                        const std::string rec = terrainSurveyor->worldRecord(header);
+                        std::fwrite(rec.data(), 1, rec.size(), f);
+                        std::fclose(f);
+                        LOG_INFO(World, "world: record written to %s", opt.writeWorld.c_str());
+                    } else {
+                        LOG_ERROR(World, "world: cannot write %s", opt.writeWorld.c_str());
+                        rc = 1;
+                    }
+                }
+            }
         }
         if (opt.goalOrder && terrainSurveyor) {  // v0.2.22 acceptance 3: valid, and nothing made twice
             const std::vector<std::string> broken = terrainSurveyor->validate();

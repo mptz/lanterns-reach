@@ -898,6 +898,37 @@ arc 3 or 4.
   end of `--goal-order` runs. Measured and optimised first: the probe
   index's check (`Terrain::exposed`) was 58 of its 59 ms in Debug on the
   walk; walked per face, it is about 10 ms in Debug and 1.3 ms in Release.
+  - **Built (2026-12-21).** `--check-world` (one tree in depth: bounds
+    across levels and against the column over a cube node, with the
+    strata's margin, each pairing's largest reach measured; the declared
+    limits; proven nodes against their descendants; unproven uniform
+    parents' children counted; meshes within their nodes; no items on air;
+    boxes made again with other data in the run) and `--write-world FILE`
+    with `tools/compare_worlds.py` (each made node's data digest kept on
+    it while recording; compared part by part where both runs have the
+    part; a certain node against the other run's nodes inside it; coverage
+    by size; the merged tree's bounds across levels), both after
+    `validate`, on a whole terrain. `compare_worlds_selftest` in ctest (38
+    entries).
+  - **What the first runs found:** `Terrain::columnOver` answered a cube
+    node larger than the column nodes under it with the one at its corner
+    (`footprintContains` compares minimum corners), so a 1,024-unit cube
+    node's surface reached up to 33 spacings past "its" 512-unit column's,
+    and `stratumOf` placed such nodes by a quarter of their footprint.
+    Fixed: down only to column nodes no smaller than the box; the reach is
+    now at most 0.15 spacings. No scenario's digests or captures moved (no
+    underground leaf at draw size is larger than the column nodes over
+    it). A re-mesh (a node request) builds a Brick the first making (a
+    children request) didn't: compared only where both have the part, as
+    the rule says, no route-dependence found in the classification,
+    surface or fields. Below the 2D's surface, chunks not solid are caves
+    (the toy's caves carve, v0.2.15 g; a coarse node's rock stays Mixed by
+    design): counted (11 on the walk, 65 underground), not checked.
+  - **Measured (HD 620, `--fixed-clock`):** every baseline, the walk and
+    the jump pass `--check-world`; each scenario's ranked order against a
+    random one is compatible (430 to 620 nodes in both, none in conflict).
+    The largest reach past a sampled parent, in its spacings: 0.13 to 0.93
+    (the margin 3).
 - **a2. The halts' TLA+ model** (`model/Halts.tla`, beside
   GoalSource's and QSBR's): one level, System halting a source's subtree
   with a continuation. The halt flag the Dispenser's (a halted source is

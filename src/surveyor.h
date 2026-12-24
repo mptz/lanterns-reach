@@ -210,6 +210,18 @@ public:
     // Surveyor's own state against them (wants only where the plan still
     // has a node, the step's cadence), and the output side's own checks.
     std::vector<std::string> validate() const;
+    // Checking the world at idle (v0.2.23 a; proposals/world-compatibility.md).
+    // Recording, set before anything is made: each node's data digest kept
+    // on it as it is installed (and the draw's mesh hashes, if it has one).
+    void setRecordingWorld(bool on);
+    // The checks of one tree in depth from what nodes keep: the trees'
+    // (Terrain::checkWorld), the draw's meshes, and boxes made again with
+    // other data in the run. Run after validate, on a valid world.
+    WorldReport checkWorld() const;
+    // The world's record (tools/compare_worlds.py): `header` lines, then a
+    // line a made node in box order, with its data's digests (and its
+    // meshes', if the draw hashed them). Needs recording on.
+    std::string worldRecord(const std::vector<std::string>& header) const;
     // Planned (since the last replanSoon), nothing left to make, and no
     // refinement held back (stage 3f: the trees' idle is exact, so it holds
     // before any plan too; a plan not yet made isn't settled).

@@ -120,6 +120,11 @@ public:
     // of by class and distance (v0.2.22 acceptance 3: what the tree ends
     // with mustn't depend on the order; the 3D's share still applies).
     void setRandomOrder(std::uint64_t seed) { randomOrder_.emplace(seed); }
+    // Recording the world (v0.2.23 a): each node's data digest kept on it as
+    // it is installed, and a box installed again with other data noted
+    // (`dataConflicts`: a conflict inside the run). Before anything is made.
+    void setRecording(bool on) { recording_ = on; }
+    const std::vector<std::string>& dataConflicts() const { return dataConflicts_; }
     // Makes what is marked out: the 2D first (within `budgetMs` of
     // requests), then the 3D (within what is left, and `budget3DMs`). A
     // request is never cut short, so a call may overrun by one.
@@ -275,6 +280,9 @@ private:
     std::vector<std::uint64_t> madeWaits_;  // takeMadeWaits
     std::optional<double> fixedRequestMs_;   // setFixedRequestMs
     std::optional<std::mt19937_64> randomOrder_;  // setRandomOrder
+    bool recording_ = false;
+    std::vector<std::string> dataConflicts_;
+    void recordData(TerrainNodeId id, const cartographer::NodeData& d);
     std::array<int, kWhyCount> madeBy_{};
     std::set<Key> swapping_;  // draw nodes wanted to complete a swap (Why::Swap)
     bool sweepStep_ = false;  // the last 3D step made toward only the sweep's wanted

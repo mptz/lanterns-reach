@@ -34,6 +34,11 @@ struct RunOptions {
     // frames, its time recorded (terrain.validate_us) and what it finds
     // logged; the run exits non-zero if anything broke.
     int validateEvery = 0;
+    // --check-world: at the run's end, once the terrain is whole and valid,
+    // the checks of one tree in depth (Surveyor::checkWorld); --write-world
+    // FILE: the world's record, for tools/compare_worlds.py (v0.2.23 a).
+    bool checkWorld = false;
+    std::string writeWorld;
 };
 
 // Runs the scenario; returns the exit code (non-zero on validation errors,

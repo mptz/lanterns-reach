@@ -560,3 +560,57 @@ std::vector<std::string> Surveyor::validate() const {
         for (std::string& line : draw_->validate()) out.push_back(std::move(line));
     return out;
 }
+
+void Surveyor::setRecordingWorld(bool on) {
+    b_.setRecording(on);
+    if (draw_) draw_->setDigesting(on);
+}
+
+WorldReport Surveyor::checkWorld() const {
+    WorldReport r;
+    t_.checkWorld(r);
+    if (draw_) draw_->checkMeshes(r);
+    for (const std::string& c : b_.dataConflicts()) r.failures.push_back("in the run: " + c);
+    return r;
+}
+
+std::string Surveyor::worldRecord(const std::vector<std::string>& header) const {
+    std::string out = "# world record 1 (proposals/world-compatibility.md; tools/compare_worlds.py)\n";
+    for (const std::string& h : header) out += h + "\n";
+    {
+        const SurveyorRules& r = rules_;
+        char line[400];
+        std::snprintf(line, sizeof line,
+                      "rules levelK %.17g levelKFar %.17g rungRadius %.17g handover %.17g reach3D %.17g threeD %d hysteresis %.17g farPixels %.17g "
+                      "blockSpacingMax %lld fineReach %.17g splitLead %.17g",
+                      r.levelK, r.levelKFar, r.rungRadius, r.handover, r.reach3D, r.threeD ? 1 : 0, r.hysteresis, r.farPixels,
+                      static_cast<long long>(r.blockSpacingMax), r.fineReach, r.splitLead);
+        out += line;
+        out += "\n";
+    }
+    std::vector<std::pair<Terrain::Key, std::string>> rows;
+    auto hex = [](bool has, std::uint64_t v) {
+        char b[20];
+        if (!has) return std::string("-");
+        std::snprintf(b, sizeof b, "%016llx", static_cast<unsigned long long>(v));
+        return std::string(b);
+    };
+    for (TerrainNodeId id = 0; id < t_.nodeSlots(); ++id) {
+        const TerrainNode& n = t_.node(id);
+        if (!n.live || !n.classified() || !n.dataDigest()) continue;
+        const NodeDataDigest& d = *n.dataDigest();
+        const std::optional<std::uint64_t> mesh = draw_ ? draw_->meshDigestOf(id) : std::nullopt;
+        char line[400];
+        const cartographer::SurfaceBounds& sb = n.surface();
+        std::snprintf(line, sizeof line,
+                      "node %s %d %lld %lld %lld content %s%s surface %s low %.17g high %.17g exact %d brick %s fields %s top %s meshes %s",
+                      n.box.kind == cartographer::NodeKind::Cube ? "cube" : "column", n.box.log2Size, static_cast<long long>(n.box.min.x),
+                      static_cast<long long>(n.box.min.y), static_cast<long long>(n.box.min.z), cartographer::contentName(d.content),
+                      d.certain ? " certain" : "", hex(true, d.surface).c_str(), sb.low, sb.high, sb.exact ? 1 : 0, hex(d.hasBrick, d.brick).c_str(),
+                      hex(d.hasFields, d.fields).c_str(), hex(d.hasTop, d.top).c_str(), hex(mesh.has_value(), mesh.value_or(0)).c_str());
+        rows.push_back({Terrain::key(n.box), line});
+    }
+    std::sort(rows.begin(), rows.end());
+    for (const auto& [k, line] : rows) out += line + "\n";
+    return out;
+}

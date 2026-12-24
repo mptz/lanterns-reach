@@ -5,6 +5,7 @@
 #include "hash.h"
 
 #include <algorithm>
+#include <map>
 #include <cstring>
 #include <cstdio>
 #include <chrono>
@@ -520,13 +521,17 @@ Terrain::Stratum Terrain::stratumOf(const NodeBox& b) const {
 }
 
 TerrainNodeId Terrain::columnOver(const NodeBox& b) const {
+    // The finest made column node whose footprint holds the whole of b's:
+    // down only to children no smaller than b (v0.2.23 a: a check of the
+    // world found a 1,024-unit cube node answered by the 512-unit column at
+    // its corner, footprintContains comparing minimum corners only).
     TerrainNodeId best = kNoTerrainNode;
     for (TerrainNodeId id = columnRootOver(b); id != kNoTerrainNode && nodes_[id].classified();) {
         best = id;
         if (nodes_[id].isLeaf()) break;
         TerrainNodeId next = kNoTerrainNode;
         for (TerrainNodeId c : nodes_[id].children())
-            if (footprintContains(nodes_[c].box, b)) next = c;
+            if (nodes_[c].box.log2Size >= b.log2Size && footprintContains(nodes_[c].box, b)) next = c;
         id = next;
     }
     return best;
@@ -1006,6 +1011,101 @@ std::size_t Terrain::bytes() const {
     return nodes_.size() * sizeof(TerrainNode);
 }
 
+
+void Terrain::setDataDigest(TerrainNodeId id, const NodeDataDigest& d) {
+    TerrainNode& n = nodes_[id];
+    FATAL_UNLESS(n.made_.has_value(), "a data digest on a node not made");
+    n.made_->data = d;
+}
+
+void Terrain::checkWorld(WorldReport& r) const {
+    using cartographer::Content;
+    auto where = [&](const TerrainNode& n) {
+        char line[160];
+        std::snprintf(line, sizeof line, "%s node log2 %d at %lld %lld %lld (%s%s)", n.box.kind == NodeKind::Cube ? "cube" : "column",
+                      n.box.log2Size, static_cast<long long>(n.box.min.x), static_cast<long long>(n.box.min.y),
+                      static_cast<long long>(n.box.min.z), cartographer::contentName(n.content()), n.proven() ? ", proven" : "");
+        return std::string(line);
+    };
+    auto spacing = [](const TerrainNode& n) { return static_cast<double>(std::int64_t{1} << n.box.log2Size) / kGridSamples; };
+    // Bounds across levels: how far a finer node's sampled surface range
+    // reaches past a coarser one's over it, in the coarser one's spacings;
+    // none past an exact range, at most the strata's margin past a sampled one.
+    struct Over {
+        long checked = 0, past = 0;
+        double max = 0.0;
+    };
+    std::map<std::string, Over> over;  // by the pair's kinds and the coarser one's size
+    auto within = [&](const TerrainNode& fine, const TerrainNode& coarse, const char* pair) {
+        const cartographer::SurfaceBounds &f = fine.surface(), &c = coarse.surface();
+        const double reach = std::max({0.0, c.low - f.low, f.high - c.high});
+        Over& o = over[std::string(pair) + ", the coarser of log2 " + std::to_string(coarse.box.log2Size)];
+        ++o.checked;
+        if (c.exact) {
+            if (reach > 0.0) r.failures.push_back("bounds: " + where(fine) + " reaches " + std::to_string(reach) + " past the exact range of " + where(coarse));
+            return;
+        }
+        const double spacings = reach / spacing(coarse);
+        o.max = std::max(o.max, spacings);
+        if (spacings > kStratumPadSpacings) {
+            ++o.past;
+            r.failures.push_back("bounds: " + where(fine) + " reaches " + std::to_string(spacings) + " spacings past " + where(coarse) +
+                                 " (the margin is " + std::to_string(kStratumPadSpacings) + ")");
+        }
+    };
+    std::map<int, std::pair<long, long>> hidden;  // an unproven uniform parent's children of another content, by its size: (other, checked)
+    long belowNotSolid = 0;
+    for (TerrainNodeId id = 0; id < nodes_.size(); ++id) {
+        const TerrainNode& n = nodes_[id];
+        if (!n.live || !n.classified()) continue;
+        const bool cube = n.box.kind == NodeKind::Cube;
+        if (!n.isRoot() && nodes_[n.parent].classified()) {
+            const TerrainNode& p = nodes_[n.parent];
+            within(n, p, cube ? "cube in cube" : "column in column");
+            if (p.uniform() && !p.proven()) {
+                auto& h = hidden[p.box.log2Size];
+                ++h.second;
+                if (n.content() != p.content()) ++h.first;
+            }
+        }
+        // A proven node's made descendants share its content.
+        if (n.certain())
+            for (std::vector<TerrainNodeId> below(n.children().begin(), n.children().end()); !below.empty();) {
+                const TerrainNode& d = nodes_[below.back()];
+                below.pop_back();
+                if (!d.classified()) continue;
+                if (!d.uniform() || d.content() != n.content())
+                    r.failures.push_back("proven: " + where(d) + " under " + where(n));
+                for (TerrainNodeId c : d.children()) below.push_back(c);
+            }
+        if (!cube) continue;
+        const double z0 = static_cast<double>(n.box.min.z), z1 = z0 + static_cast<double>(std::int64_t{1} << n.box.log2Size);
+        // The declared limits: no water wholly above the sea; air above the ceiling.
+        if (n.content() == Content::Water && z0 >= cartographer::terra::kSeaLevel) r.failures.push_back("water above the sea: " + where(n));
+        if (z0 >= cartographer::terra::kSurfaceCeiling && n.content() != Content::Air) r.failures.push_back("not air above the ceiling: " + where(n));
+        // Against the column's surface over it, both ways, with the margin.
+        const TerrainNodeId col = columnOver(n.box);
+        if (col == kNoTerrainNode) continue;
+        const TerrainNode& c = nodes_[col];
+        within(n, c, "cube under column");
+        const double pad = kStratumPadSpacings * spacing(c);
+        if (z0 >= c.surface().high + pad && n.content() != Content::Air && n.content() != Content::Water)
+            r.failures.push_back("above the 2D's surface, neither air nor water: " + where(n));
+        // Below it, a chunk not solid has cave in it (the caves carve,
+        // v0.2.15 g); a coarse node's rock stays Mixed by design: counted.
+        if (z1 <= c.surface().low - pad && n.box.log2Size == kChunkLog2 && n.content() != Content::Solid) ++belowNotSolid;
+    }
+    for (const auto& [what, o] : over) {
+        char line[200];
+        std::snprintf(line, sizeof line, "bounds, %s: %ld pairs, at most %.2f spacings past (the margin %.1f), %ld past it", what.c_str(),
+                      o.checked, o.max, kStratumPadSpacings, o.past);
+        r.measurements.emplace_back(line);
+    }
+    for (const auto& [log2, h] : hidden)
+        r.measurements.push_back("unproven uniform parents of log2 " + std::to_string(log2) + ": " + std::to_string(h.first) + " of " +
+                                 std::to_string(h.second) + " made children of another content");
+    r.measurements.push_back("chunks wholly below the 2D's surface with cave in them: " + std::to_string(belowNotSolid));
+}
 
 std::uint64_t Terrain::treesDigest() const {
     std::vector<std::array<std::uint64_t, 6>> rows;

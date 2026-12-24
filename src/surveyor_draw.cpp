@@ -1169,6 +1169,48 @@ std::optional<WorldPos> SurveyorDraw::groundAlong(const WorldPos& from, const gl
     }
 }
 
+void SurveyorDraw::checkMeshes(WorldReport& r) const {
+    long meshes = 0;
+    auto check = [&](TerrainNodeId node, const WorldMesh& m) {
+        const MeshBounds b = meshBounds(m);
+        if (b.empty()) return;
+        ++meshes;
+        const cartographer::NodeBox& box = terrain_.node(node).box;
+        const double s = static_cast<double>(std::int64_t{1} << box.log2Size);
+        const double lo[3] = {m.origin.x + b.lo.x - static_cast<double>(box.min.x), m.origin.y + b.lo.y - static_cast<double>(box.min.y),
+                              m.origin.z + b.lo.z - static_cast<double>(box.min.z)};
+        const double hi[3] = {m.origin.x + b.hi.x - static_cast<double>(box.min.x), m.origin.y + b.hi.y - static_cast<double>(box.min.y),
+                              m.origin.z + b.hi.z - static_cast<double>(box.min.z)};
+        for (int a = 0; a < 3; ++a)
+            if (lo[a] < 0.0 || hi[a] > s) {
+                char line[200];
+                std::snprintf(line, sizeof line, "a mesh outside its node: log2 %d at %lld %lld %lld, extent %.1f to %.1f on axis %d of %.0f",
+                              box.log2Size, static_cast<long long>(box.min.x), static_cast<long long>(box.min.y),
+                              static_cast<long long>(box.min.z), lo[a], hi[a], a, s);
+                r.failures.emplace_back(line);
+                return;
+            }
+    };
+    for (const auto* set : {&subCubeNodes_, &heldNodes_}) {
+        const CubeMap& map = set == &subCubeNodes_ ? subCubes_ : held_;
+        for (TerrainNodeId node : *set) {
+            const auto* octants = terrain_.cubes().octantsIfAny(terrain_.cube(node));
+            if (!octants) continue;
+            for (TerrainNodeId o : *octants)
+                if (const auto it = map.find(o); it != map.end()) {
+                    check(node, it->second.fine);
+                    check(node, it->second.coarse);
+                }
+        }
+    }
+    for (const auto& [id, items] : items_) {
+        const TerrainNode& n = terrain_.node(id);
+        if (!items.empty() && n.classified() && n.uniform() && n.content() == cartographer::Content::Air)
+            r.failures.push_back("items on a node of air: log2 " + std::to_string(n.box.log2Size));
+    }
+    r.measurements.push_back("meshes within their nodes: " + std::to_string(meshes) + " sub-cube meshes checked");
+}
+
 std::uint64_t SurveyorDraw::meshDigest() const {
     std::vector<std::array<std::uint64_t, 6>> rows;
     for (const auto& [id, h] : meshHashes_) {

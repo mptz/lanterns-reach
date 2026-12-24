@@ -302,6 +302,7 @@ add_library(beacon_core STATIC
   src/orientation.cpp
   src/worldgen_translation.cpp
   src/terrain_tree.cpp
+  src/world_record.cpp
   src/terrain_source.cpp
   src/terrain_build.cpp
   src/surveyor.cpp
@@ -487,6 +488,11 @@ endforeach()
 # The capture comparison's visible-difference gate (tools/imgdiff.py --tolerant).
 add_test(NAME imgdiff_visible
   COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/tests/imgdiff_selftest.py)
+# The world comparer (tools/compare_worlds.py, v0.2.23 a) on records written
+# by hand: compatible, a conflict, more detail, a certain node contradicted,
+# bounds past the margin, headers that differ.
+add_test(NAME compare_worlds_selftest
+  COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/tests/compare_worlds_selftest.py)
 # Nothing in the engine prints except through the logger (v0.2.7 acceptance 7).
 add_test(NAME no_direct_output
   COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/tests/check_no_direct_output.py ${CMAKE_CURRENT_SOURCE_DIR}/src)

@@ -35,6 +35,11 @@
 //                        until the terrain is whole before its digest (v0.2.22 acceptance 3)
 //   --validate-every N   validate the terrain (Surveyor::validate) every N frames, timed
 //                        (terrain.validate_us); exits non-zero if anything broke
+//   --check-world        at the run's end, the terrain whole and valid: the checks of one
+//                        tree in depth (bounds across levels, content against the surface,
+//                        meshes in their nodes); exits non-zero on a failure
+//   --write-world FILE   at the run's end, the terrain whole and valid: its record, for
+//                        tools/compare_worlds.py (proposals/world-compatibility.md)
 //   --capture-now        with --capture: capture at the scenario's last frame, not waiting
 //                        for the terrain to be whole (frames of it filling in)
 //   --check-seen         a terrain scenario: after it settles, the terrain
@@ -129,6 +134,8 @@ CommandLine parseCommandLine(int argc, char** argv) {
         else if (a == "--count-uncovered") c.run.countUncovered = true;
         else if (a == "--capture-now") c.run.captureNow = true;
         else if (a == "--validate-every") c.run.validateEvery = std::max(1, std::atoi(value().c_str()));
+        else if (a == "--check-world") c.run.checkWorld = true;
+        else if (a == "--write-world") c.run.writeWorld = value();
         else if (a == "--goal-order") {
             const std::string v = value();
             if (v == "ranked") c.run.goalOrder.emplace(std::nullopt);

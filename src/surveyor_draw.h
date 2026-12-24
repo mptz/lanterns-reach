@@ -175,6 +175,15 @@ public:
     void setDigesting(bool on) { digesting_ = on; }
     std::uint64_t treesDigest() const { return terrain_.treesDigest(); }
     std::uint64_t meshDigest() const;
+    // A node's meshes' digest, with digesting on (none: off, or no meshes).
+    std::optional<std::uint64_t> meshDigestOf(TerrainNodeId id) const {
+        const auto it = meshHashes_.find(id);
+        return it == meshHashes_.end() ? std::nullopt : std::optional<std::uint64_t>(it->second);
+    }
+    // The draw's part of checking one tree in depth (v0.2.23 a): every
+    // sub-cube mesh it holds (installed or held) within its node's box; no
+    // items on a node of air.
+    void checkMeshes(WorldReport& report) const;
     // Makes one drawable leaf now, with no budget, and returns the meshes
     // made (tests and timing tools; Terrain::makeLeaf).
     std::vector<Upload> makeLeaf(TerrainNodeId leaf) {

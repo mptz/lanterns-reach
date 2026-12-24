@@ -44,6 +44,7 @@
 #include "cartographer/grid.h"
 #include "coords.h"
 #include "fatal.h"
+#include "world_record.h"
 #include "occupancy.h"
 #include "slab.h"
 
@@ -213,6 +214,9 @@ struct TerrainNode {
     bool proven() const { return made_ && made_->cls >= Cls::ProvenAir; }
     const cartographer::SurfaceBounds& surface() const { return made_ ? made_->surface : kNoSurface; }
     const std::shared_ptr<const occupancy::Grid>& occupancy() const { return made_ ? made_->occupancy : kNoOccupancy; }
+    // The digest of the data it was made from, while the world is recorded
+    // (v0.2.23 a: Terrain::setDataDigest); none otherwise.
+    const NodeDataDigest* dataDigest() const { return made_ && made_->data ? &*made_->data : nullptr; }
     // The Surveyor's intent (cube nodes; a column node is Full, or None when
     // no longer wanted): its detail, whether it is eager (a priority: make it
     // first; today the chunks around the viewpoint's) and always fine
@@ -248,6 +252,7 @@ private:
         cartographer::SurfaceBounds surface;
         std::shared_ptr<const occupancy::Grid> occupancy;
         Stage stage = Stage::Classified;
+        std::optional<NodeDataDigest> data;  // while recording (v0.2.23 a)
     };
     inline static const cartographer::SurfaceBounds kNoSurface{};
     inline static const std::shared_ptr<const occupancy::Grid> kNoOccupancy{};
@@ -255,7 +260,8 @@ private:
     void classify(cartographer::Content c, bool proven, const cartographer::SurfaceBounds& s) {
         const Stage keep = made_ ? made_->stage : Stage::Classified;  // made again (a re-mesh): what it reached stays
         std::shared_ptr<const occupancy::Grid> occ = made_ ? std::move(made_->occupancy) : nullptr;
-        made_ = Made{clsOf(c, proven), s, std::move(occ), keep};
+        std::optional<NodeDataDigest> data = made_ ? made_->data : std::nullopt;
+        made_ = Made{clsOf(c, proven), s, std::move(occ), keep, data};
     }
     void certifyAs(cartographer::Content c) { made_->cls = clsOf(c, true); }
     void setOccupancy(std::shared_ptr<const occupancy::Grid> o) { made_->occupancy = std::move(o); }
@@ -541,6 +547,14 @@ public:
     // its kind, box, intent, classification, surface and whether it is a
     // leaf, an octant, meshed and drawn.
     std::uint64_t treesDigest() const;
+    // A made node's data digest (v0.2.23 a: recording the world), set by the
+    // build as it installs the data.
+    void setDataDigest(TerrainNodeId id, const NodeDataDigest& d);
+    // The checks of one tree in depth from what nodes keep (v0.2.23 a;
+    // proposals/world-compatibility.md, part 1): bounds across levels,
+    // content against the column's surface and the declared limits, proven
+    // nodes against their descendants. Into `report`.
+    void checkWorld(WorldReport& report) const;
     // Called for each node as it is evicted (merged away, or with its root),
     // before its id is freed for reuse.
     using EvictVisitor = std::function<void(TerrainNodeId)>;

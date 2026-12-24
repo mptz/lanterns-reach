@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <chrono>
+#include <cstdio>
 #include <cmath>
 #include <limits>
 
@@ -368,6 +369,22 @@ void TerrainBuilder::dropResult(TerrainRequest& g, BuildStats& stats) {
     ++stats.dropped;
 }
 
+void TerrainBuilder::recordData(TerrainNodeId id, const NodeData& d) {
+    if (!recording_) return;
+    const NodeDataDigest digest = digestOf(d);
+    // Its data before (a re-mesh, made again from the same request): the same,
+    // the request being a pure function (else a conflict inside the run).
+    const NodeDataDigest* before = t_.node(id).dataDigest();
+    if (const char* part = before ? firstDifference(*before, digest) : nullptr) {
+        const NodeBox& b = t_.node(id).box;
+        char line[200];
+        std::snprintf(line, sizeof line, "%s node log2 %d at %lld %lld %lld made again with another %s", b.kind == NodeKind::Cube ? "cube" : "column",
+                      b.log2Size, static_cast<long long>(b.min.x), static_cast<long long>(b.min.y), static_cast<long long>(b.min.z), part);
+        dataConflicts_.emplace_back(line);
+    }
+    t_.setDataDigest(id, digest);
+}
+
 void TerrainBuilder::deliver(TerrainNodeId id, NodeData& d, NodeMeshes&& m) {
     if (draw_) draw_->installMeshes(id, d, std::move(m));
     else if (visitor_) visitor_(id, d);
@@ -382,6 +399,7 @@ void TerrainBuilder::installResult(TerrainRequest& g, BuildStats& stats) {
             if (n.classified()) return dropResult(g, stats);
             if (n.box.kind == NodeKind::Column) {
                 t_.columns().installRoot(t_.column(id), g.data[0].surface());
+                recordData(id, g.data[0]);
                 deliver(id, g.data[0], std::move(g.meshes[0]));
                 return;
             }
@@ -413,6 +431,7 @@ void TerrainBuilder::install(TerrainNodeId c, NodeData& d, NodeMeshes&& m, std::
     // The trees' transition (classified, meshed, the extremes, certified);
     // then what the build keeps of it: its counts, its want, its reason.
     const bool remesh = t_.install(c, d, std::move(occ));
+    recordData(c, d);
     const TerrainNode& n = t_.node(c);
     ++stats.nodesMade;
     if (remesh && t_.wantFor(c)) t_.setWant(c, std::nullopt);
