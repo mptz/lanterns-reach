@@ -892,8 +892,12 @@ arc 3 or 4.
   worker, since it needs nothing of it and makes the refactor check a
   comparison of worlds where digests don't repeat;
   `proposals/world-compatibility.md`): one tree in depth from what nodes
-  keep, and two runs' trees compared. With it, `Surveyor::validate` every
-  N frames in the app, N chosen from its measured cost.
+  keep, and two runs' trees compared. `Surveyor::validate` runs only when
+  asked (owner, 2026-12-21: no schedule; a handful of such costs would
+  make the Debug build unrunnable): `--validate-every N`, the tests, the
+  end of `--goal-order` runs. Measured and optimised first: the probe
+  index's check (`Terrain::exposed`) was 58 of its 59 ms in Debug on the
+  walk; walked per face, it is about 10 ms in Debug and 1.3 ms in Release.
 - **a2. The halts' TLA+ model** (`model/Halts.tla`, beside
   GoalSource's and QSBR's): one level, System halting a source's subtree
   with a continuation. The halt flag the Dispenser's (a halted source is
