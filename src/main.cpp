@@ -33,6 +33,8 @@
 //   --goal-order ORDER   ranked (the default pull) or random:SEED (the terrain's runnable goal
 //                        actors pulled in a seeded random order); either way the run goes on
 //                        until the terrain is whole before its digest (v0.2.22 acceptance 3)
+//   --validate-every N   validate the terrain (Surveyor::validate) every N frames, timed
+//                        (terrain.validate_us); exits non-zero if anything broke
 //   --capture-now        with --capture: capture at the scenario's last frame, not waiting
 //                        for the terrain to be whole (frames of it filling in)
 //   --check-seen         a terrain scenario: after it settles, the terrain
@@ -126,6 +128,7 @@ CommandLine parseCommandLine(int argc, char** argv) {
         else if (a == "--digest-terrain") c.run.digestTerrain = true;
         else if (a == "--count-uncovered") c.run.countUncovered = true;
         else if (a == "--capture-now") c.run.captureNow = true;
+        else if (a == "--validate-every") c.run.validateEvery = std::max(1, std::atoi(value().c_str()));
         else if (a == "--goal-order") {
             const std::string v = value();
             if (v == "ranked") c.run.goalOrder.emplace(std::nullopt);

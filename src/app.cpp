@@ -69,6 +69,7 @@ struct EngineMetrics {
     telemetry::StatId frameUs, rebuildUs, mergeUs, sampleUs, sweepUs, terrainUpdateUs;
     telemetry::StatId planUs, requestToMadeUs, frontierScanUs;  // the terrain's plans, requests and frontier scans
     telemetry::StatId installUs, installFrameUs, installsFrame;  // each result's install, and a frame's (v0.2.22 d)
+    telemetry::StatId validateUs;  // --validate-every
     telemetry::CounterId plans;
     // The build's goal actors (v0.2.22 b): requests run, withdrawn before
     // running (by the plan), abandoned with them, results dropped at install.
@@ -101,6 +102,7 @@ struct EngineMetrics {
                 .installUs = r.stat("terrain.install_us", "us"),
                 .installFrameUs = r.stat("terrain.install_frame_us", "us"),
                 .installsFrame = r.stat("terrain.installs_frame", "count"),
+                .validateUs = r.stat("terrain.validate_us", "us"),
                 .plans = r.counter("terrain.plans", "count"),
                 .requests = r.counter("terrain.goals.run", "count"),
                 .withdrawn = r.counter("terrain.goals.withdrawn", "count"),
@@ -317,6 +319,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
         std::deque<SurveyorDraw::Upload> terrainQueue;
         bool terrainStaged = false;  // logged once, when the first whole plan's meshes are all staged
         long uncoveredFirst = -1, uncoveredLast = -1;  // --count-uncovered: the first and last frames with holes
+        long validateBroken = 0;                       // --validate-every: invariant lines broken, over the run
         SurveyorDraw::Stats terrainTotals;  // 3D chunks meshed, over every pass
         std::vector<TerrainNodeId> terrainDrawn;  // the drawn nodes, for Right Alt+N
         // World time (one world per engine for now): seconds since the run
@@ -653,6 +656,17 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                     for (const auto& [item, drawn] : delta.drawn) renderer.setDrawn(item, drawn);
                     for (const auto& [item, flags] : delta.chunkFlags) renderer.setChunkFlag(item, flags);
                     for (const auto& [item, kind] : delta.kinds) renderer.setTerrainKind(item, kind);
+                    if (opt.validateEvery > 0 && frame % opt.validateEvery == 0) {
+                        const double v0 = glfwGetTime();
+                        const std::vector<std::string> broken = terrainSurveyor->validate();
+                        reg.record(metrics.validateUs, telemetry::microseconds(glfwGetTime() - v0));
+                        if (!broken.empty()) {
+                            if (validateBroken == 0)
+                                for (std::size_t i = 0; i < broken.size() && i < 3; ++i)
+                                    LOG_ERROR(World, "terrain: invariant broken at frame %ld: %s", frame, broken[i].c_str());
+                            validateBroken += static_cast<long>(broken.size());
+                        }
+                    }
                     // The seen samples (seen_samples.h): the latest readback's.
                     // Each 3D node's seen octants (octree plan step 3), a probe's node
                     // asked for, their requests (octree step 6a); then the background
@@ -837,6 +851,12 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                              "(%ld, %ld, %ld), %ld updates with any, frames %ld to %ld",
                      cov.max, cov.maxByStratum[0], cov.maxByStratum[1], cov.maxByStratum[2], cov.leafUpdates, cov.leafUpdatesByStratum[0],
                      cov.leafUpdatesByStratum[1], cov.leafUpdatesByStratum[2], cov.updatesWith, uncoveredFirst, uncoveredLast);
+        }
+        if (opt.validateEvery > 0 && terrainSurveyor) {
+            const auto w = reg.window(metrics.validateUs, telemetry::Window::Run);
+            LOG_INFO(World, "terrain: validated every %d frames, %ld lines broken; %.0f us mean, %.0f us max", opt.validateEvery,
+                     validateBroken, w.mean(), static_cast<double>(w.max()));
+            if (validateBroken > 0) rc = 1;
         }
         if (opt.goalOrder && terrainSurveyor) {  // v0.2.22 acceptance 3: valid, and nothing made twice
             const std::vector<std::string> broken = terrainSurveyor->validate();

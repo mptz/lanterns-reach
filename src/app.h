@@ -30,6 +30,10 @@ struct RunOptions {
     // goes on until the terrain is whole before its digest (v0.2.22
     // acceptance 3).
     std::optional<std::optional<std::uint64_t>> goalOrder;
+    // --validate-every N: Surveyor::validate after the draw pass every N
+    // frames, its time recorded (terrain.validate_us) and what it finds
+    // logged; the run exits non-zero if anything broke.
+    int validateEvery = 0;
 };
 
 // Runs the scenario; returns the exit code (non-zero on validation errors,
