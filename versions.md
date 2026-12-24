@@ -325,7 +325,11 @@ single-threaded, then turns in lockstep:
   requests' cost to v0.2.33). *Claim: replanning never redoes completed
   work it keeps, and withdrawing every goal actor leaves only what the
   tree keeps.* `engine/goal-source`, `world/surveyor`.
-- **v0.2.23 The Dispenser with one worker in lockstep:** the baton between
+- **v0.2.23 The Dispenser with one worker in lockstep:** first, checking
+  a world at idle (`proposals/world-compatibility.md`): one tree in depth
+  from what nodes keep, and two runs' trees compared (compatible where
+  they agree on every node both made, conflicting where equal detail
+  disagrees). Then the baton between
   the frame thread and one worker, GoalSource as its source, System as the
   root actor owning it, with one level of halts for shutdown and pause (the
   halts' TLA+ model written first); the worker marker in place of the
@@ -337,13 +341,7 @@ single-threaded, then turns in lockstep:
   equality between configurations is asked only of each node's data; the
   rest is invariants and metrics (owner, 2026-12-21; `sim/concurrency-model`,
   "Determinism and verification"). `engine/dispenser`.
-- **v0.2.24 Reclamation (global QSBR):** first, checking a world at idle
-  (`proposals/world-compatibility.md`; owner, 2026-12-21): one tree in
-  depth from what nodes keep (bounds across levels, content against the
-  surface and the sea, meshes in their nodes; too costly to run as we go;
-  seams when nodes keep data, arc 5), and two runs' trees compared (compatible where
-  they agree on every node both made, conflicting where equal detail
-  disagrees). Then grace periods, quiescent points at
+- **v0.2.24 Reclamation (global QSBR):** grace periods, quiescent points at
   the worker's turns' and the frame's ends, `retire` and cleanup actors;
   goal actors, node records, sibling sets and render item ids freed after a
   grace period. *Claim: nothing is freed while borrowed (generation checks
@@ -866,7 +864,7 @@ arc 3 or 4.
    620.
 
 ## v0.2.23 — The Dispenser with one worker in lockstep
-- Status: **SPECIFIED, for the owner's review** (2026-12-21). Planned
+- Status: **SPECIFIED, decisions taken** (2026-12-21). Planned
   lean, from `attic/goals-for-worldgen.md` (arc 3 validates the baton and
   the actor model between today's planning and the Cartographer only,
   single-threaded in effect).
@@ -890,7 +888,13 @@ arc 3 or 4.
     fill (v0.2.31).
 
 ### Scope
-- **a. The halts' TLA+ model first** (`model/Halts.tla`, beside
+- **a. Checking a world at idle, first** (owner, 2026-12-21: before the
+  worker, since it needs nothing of it and makes the refactor check a
+  comparison of worlds where digests don't repeat;
+  `proposals/world-compatibility.md`): one tree in depth from what nodes
+  keep, and two runs' trees compared. With it, `Surveyor::validate` every
+  N frames in the app, N chosen from its measured cost.
+- **a2. The halts' TLA+ model** (`model/Halts.tla`, beside
   GoalSource's and QSBR's): one level, System halting a source's subtree
   with a continuation. The halt flag the Dispenser's (a halted source is
   never pulled); the subtree's in-flight count; the continuation run once
@@ -947,14 +951,17 @@ arc 3 or 4.
 5. `tools/frame_baseline.sh` on the HD 620: the handoff's overhead against
    v0.2.20's baseline measured and small; the owner judges the motion.
 
-### Open, for the owner
-- **The counted share:** one turn a handoff (the inline pace, for the
-  refactor check), or as many as the build's budget allows per handoff?
-- **Pause:** what it pauses for a player, the terrain's making only (the
-  plan and the draw go on), or the world's whole step?
-- **The marker for tests:** a test-only marker type (tests and the dump tool
-  call the Cartographer directly), or those calls going through a
-  one-turn lockstep worker too?
+### Decided (owner, 2026-12-21)
+- **The counted share:** one turn a handoff, the inline executor's pace
+  (the refactor check needs it); the handoff's overhead measured.
+- **Pause:** the terrain's making only (its source halted); the plan and
+  the draw go on. "Pause a world" means more once there is a world step.
+- **Tests:** an inline executor kept in the test support only, pulling and
+  running on the test thread under a test-only marker; a few tests drive
+  the real lockstep worker and baton; the app always through the worker.
+- **The TSan build** (ThreadSanitizer) over the headless and lockstep
+  tests, not the app (the Vulkan driver and layers report races of their
+  own).
 
 ## Roadmap beyond v0.2 (direction, 2026-10-30)
 - **Note (2026-11-10):** the v0.4 and v0.5 bullets predate

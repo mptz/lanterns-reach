@@ -29,4 +29,4 @@ Today:
   (bounds across levels, content against the surface, too costly to run
   as we go; seams once nodes keep data) and two runs' trees compared (compatible: the same world
   at different detail; conflicting: equal detail, different data)
-  (drafted 2026-12-21; placed as v0.2.24's first step).
+  (drafted 2026-12-21; placed as v0.2.23's first step).

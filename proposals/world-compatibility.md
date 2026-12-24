@@ -5,8 +5,9 @@ request, while planning v0.2.23; owner, the same day: after v0.2.23,
 within arc 3; a tree walk when idle, not a record of every install; split
 into checks of one tree too costly to run as we go, and comparisons
 between two trees; nothing regenerated for them, so checks of the data
-itself wait for nodes that keep it). Placed as v0.2.24's first step, before reclamation,
-so QSBR's changes are checked by it.
+itself wait for nodes that keep it). Placed as v0.2.23's first step (owner, 2026-12-21:
+it needs nothing of the worker, and makes the worker's refactor check a
+comparison of worlds).
 
 ## Why
 
@@ -160,8 +161,8 @@ node both made, and may differ only in which nodes they made.
 
 ## Placement
 
-v0.2.24's first step (owner, 2026-12-21: after v0.2.23, within arc 3),
-before reclamation: two lockstep runs, and lockstep against inline, on the
-baselines and the walk; then every later step's configurations checked the
-same way. Part 1's data checks with the first nodes that keep data (arc 5),
+v0.2.23's first step (owner, 2026-12-21), before the worker: two inline
+runs, then inline against lockstep once the worker exists, on the
+baselines and the walk; then every later step's configurations checked
+the same way. Part 1's data checks with the first nodes that keep data (arc 5),
 over those nodes.
