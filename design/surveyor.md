@@ -428,7 +428,9 @@ live on nodes; a want for a node not yet in the tree is kept by box.
 An item's version is its generation; a retired id is reused only
 `kItemReuseUpdates` turns later, past the seen samples' lag.
 
-**Checks.** `Surveyor::validate` is the system's validity: the trees'
+**Checks.** `Surveyor::validate` is the system's validity, on request and
+never in play (the state tests call it after every update; the app at the
+end of a `--goal-order` run): the trees'
 invariants and indexes, the Surveyor's state against them, and the draw's.
 Tests are of two kinds: the trees' unit tests on a bare `Terrain`, and
 integration tests through the Surveyor's API, reading its const trees and

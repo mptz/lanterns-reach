@@ -204,8 +204,9 @@ public:
 
     // Plan at the next step, as a move does (new rules: the rung radii).
     void replanSoon() { planViewpoint_.reset(); }
-    // The system's validity (stage 3d), the one call integration tests,
-    // Debug runs and tools make: the trees' invariants and indexes, the
+    // The system's validity (stage 3d), on request, never in play: the one
+    // call integration tests make (the state tests after every update), and
+    // the app at the end of a --goal-order run: the trees' invariants and indexes, the
     // Surveyor's own state against them (wants only where the plan still
     // has a node, the step's cadence), and the output side's own checks.
     std::vector<std::string> validate() const;

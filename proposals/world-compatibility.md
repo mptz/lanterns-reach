@@ -14,10 +14,12 @@ Verification asks exact equality only of each node's generated data, and
 invariants and metrics of the rest (`sim/concurrency-model`, "Determinism
 and verification"). Two gaps remain:
 
-- **Within one run,** `Surveyor::validate` checks what is cheap enough to
-  run as we go. What a world should satisfy across its levels of detail
-  and between neighbours (seams, bounds, content against the surface) is
-  checked nowhere, though it is where visible faults come from.
+- **Within one run,** `Surveyor::validate` checks the invariants on
+  request, cheap enough for the state tests to call after every update
+  (and the app at the end of a `--goal-order` run; never in play). What a
+  world should satisfy across its levels of detail and between neighbours
+  (bounds, content against the surface, seams) is checked nowhere, though
+  it is where visible faults come from.
 - **Between two runs** (inline and lockstep, lockstep and N workers, two
   random orders), the trees differ, so digests can't be compared, and
   nothing says whether the runs built *the same world* at different detail
@@ -37,8 +39,9 @@ invalid world mean nothing.
 
 ## 1. One tree in depth (`--check-world`)
 
-Too costly to run every frame; run at idle in tests, the terrain
-baselines and on demand. Each check is a pass or a failure, or a
+Too costly to call after every step as the state tests call
+`validate`; run once at idle, in tests, the terrain baselines and on
+demand. Each check is a pass or a failure, or a
 measurement reported with its distribution. Failures exit non-zero.
 
 **From what nodes keep (metadata):**
