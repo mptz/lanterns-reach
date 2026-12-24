@@ -176,18 +176,34 @@ bool Terrain::inIndex(TreeIndex k, const TerrainNode& n) const {
 }
 
 bool Terrain::exposed(const NodeBox& b) const {
-    auto seeThrough = [&](std::int64_t x, std::int64_t y, std::int64_t z) {
-        const PlannedAt at = plannedAt(x, y, z);
-        return at.answer == PlannedAnswer::Empty ||
-               (at.answer == PlannedAnswer::Drawn && nodes_[at.node].content() != cartographer::Content::Solid);
-    };
+    // Each face sampled at its 64-unit cells' centres. A point's answer is
+    // decided by the node that answers it (plannedAt descends by containment
+    // and decides at that node by the node alone), so every other point in
+    // that node's box has the same answer: an opaque answer's box is kept per
+    // face and the points inside it skipped (v0.2.22: one coarse solid
+    // neighbour often covers a face; the answer is unchanged).
     const std::int64_t x = b.min.x, y = b.min.y, z = b.min.z, s = std::int64_t{1} << b.log2Size;
+    std::array<std::vector<NodeBox>, 6> opaque;
+    auto inside = [](const NodeBox& c, std::int64_t px, std::int64_t py, std::int64_t pz) {
+        const std::int64_t cs = std::int64_t{1} << c.log2Size;
+        return px >= c.min.x && px < c.min.x + cs && py >= c.min.y && py < c.min.y + cs && pz >= c.min.z && pz < c.min.z + cs;
+    };
+    auto seeThrough = [&](std::size_t face, std::int64_t px, std::int64_t py, std::int64_t pz) {
+        for (const NodeBox& c : opaque[face])
+            if (inside(c, px, py, pz)) return false;
+        const PlannedAt at = plannedAt(px, py, pz);
+        if (at.answer == PlannedAnswer::Empty ||
+            (at.answer == PlannedAnswer::Drawn && nodes_[at.node].content() != cartographer::Content::Solid))
+            return true;
+        if (at.answer != PlannedAnswer::NotPlanned) opaque[face].push_back(at.box);
+        return false;
+    };
     const std::int64_t cells = std::max<std::int64_t>(1, s >> kChunkLog2), step = s / cells;
     for (std::int64_t i = 0; i < cells; ++i)
         for (std::int64_t j = 0; j < cells; ++j) {
             const std::int64_t u = i * step + step / 2, v = j * step + step / 2;
-            if (seeThrough(x - 1, y + u, z + v) || seeThrough(x + s, y + u, z + v) || seeThrough(x + u, y - 1, z + v) ||
-                seeThrough(x + u, y + s, z + v) || seeThrough(x + u, y + v, z - 1) || seeThrough(x + u, y + v, z + s))
+            if (seeThrough(0, x - 1, y + u, z + v) || seeThrough(1, x + s, y + u, z + v) || seeThrough(2, x + u, y - 1, z + v) ||
+                seeThrough(3, x + u, y + s, z + v) || seeThrough(4, x + u, y + v, z - 1) || seeThrough(5, x + u, y + v, z + s))
                 return true;
         }
     return false;
