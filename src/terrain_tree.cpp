@@ -176,36 +176,65 @@ bool Terrain::inIndex(TreeIndex k, const TerrainNode& n) const {
 }
 
 bool Terrain::exposed(const NodeBox& b) const {
-    // Each face sampled at its 64-unit cells' centres. A point's answer is
-    // decided by the node that answers it (plannedAt descends by containment
-    // and decides at that node by the node alone), so every other point in
-    // that node's box has the same answer: an opaque answer's box is kept per
-    // face and the points inside it skipped (v0.2.22: one coarse solid
-    // neighbour often covers a face; the answer is unchanged).
-    const std::int64_t x = b.min.x, y = b.min.y, z = b.min.z, s = std::int64_t{1} << b.log2Size;
-    std::array<std::vector<NodeBox>, 6> opaque;
-    auto inside = [](const NodeBox& c, std::int64_t px, std::int64_t py, std::int64_t pz) {
-        const std::int64_t cs = std::int64_t{1} << c.log2Size;
-        return px >= c.min.x && px < c.min.x + cs && py >= c.min.y && py < c.min.y + cs && pz >= c.min.z && pz < c.min.z + cs;
-    };
-    auto seeThrough = [&](std::size_t face, std::int64_t px, std::int64_t py, std::int64_t pz) {
-        for (const NodeBox& c : opaque[face])
-            if (inside(c, px, py, pz)) return false;
-        const PlannedAt at = plannedAt(px, py, pz);
-        if (at.answer == PlannedAnswer::Empty ||
-            (at.answer == PlannedAnswer::Drawn && nodes_[at.node].content() != cartographer::Content::Solid))
-            return true;
-        if (at.answer != PlannedAnswer::NotPlanned) opaque[face].push_back(at.box);
-        return false;
-    };
+    // Some neighbour across a face lets the viewer see in: at one of the
+    // face's 64-unit cells' centres, the planned answer (plannedAt) is Empty,
+    // or Drawn and not solid. Walked per face (v0.2.22: one descent over the
+    // nodes touching the face, in place of a descent from the root for every
+    // point), deciding at each node exactly as plannedAt does: so the answer
+    // is plannedAt's at every point, with each node visited once.
+    const std::int64_t s = std::int64_t{1} << b.log2Size;
     const std::int64_t cells = std::max<std::int64_t>(1, s >> kChunkLog2), step = s / cells;
-    for (std::int64_t i = 0; i < cells; ++i)
-        for (std::int64_t j = 0; j < cells; ++j) {
-            const std::int64_t u = i * step + step / 2, v = j * step + step / 2;
-            if (seeThrough(0, x - 1, y + u, z + v) || seeThrough(1, x + s, y + u, z + v) || seeThrough(2, x + u, y - 1, z + v) ||
-                seeThrough(3, x + u, y + s, z + v) || seeThrough(4, x + u, y + v, z - 1) || seeThrough(5, x + u, y + v, z + s))
-                return true;
+    const std::array<std::int64_t, 3> lo{b.min.x, b.min.y, b.min.z};
+    auto coord = [](const NodeBox& n, int axis) { return axis == 0 ? n.min.x : axis == 1 ? n.min.y : n.min.z; };
+    // Whether [from, to) along `axis` holds one of the face's points.
+    auto holdsPoint = [&](int axis, std::int64_t from, std::int64_t to) {
+        const std::int64_t base = lo[static_cast<std::size_t>(axis)] + step / 2;
+        std::int64_t k = from <= base ? 0 : (from - base + step - 1) / step;
+        return k < cells && base + k * step < to;
+    };
+    for (int axis = 0; axis < 3; ++axis) {
+        const int u = (axis + 1) % 3, v = (axis + 2) % 3;
+        const std::int64_t uLo = lo[static_cast<std::size_t>(u)], vLo = lo[static_cast<std::size_t>(v)];
+        for (const std::int64_t at : {lo[static_cast<std::size_t>(axis)] - 1, lo[static_cast<std::size_t>(axis)] + s}) {
+            // The part of a node's box on the face: none, or a rectangle
+            // holding at least one of its points.
+            auto onFace = [&](const NodeBox& n) {
+                const std::int64_t ns = std::int64_t{1} << n.log2Size;
+                const std::int64_t a0 = coord(n, axis);
+                if (at < a0 || at >= a0 + ns) return false;
+                const std::int64_t u0 = std::max(uLo, coord(n, u)), u1 = std::min(uLo + s, coord(n, u) + ns);
+                const std::int64_t v0 = std::max(vLo, coord(n, v)), v1 = std::min(vLo + s, coord(n, v) + ns);
+                return u0 < u1 && v0 < v1 && holdsPoint(u, u0, u1) && holdsPoint(v, v0, v1);
+            };
+            // plannedAt's descent, over every node on the face at once; true
+            // if some point's answer lets the viewer see in.
+            std::vector<std::pair<TerrainNodeId, bool>> stack;  // and whether a uniform ancestor's guess (Empty) stands
+            for (TerrainNodeId r : cubeRoots_)
+                if (onFace(nodes_[r].box)) stack.push_back({r, false});
+            while (!stack.empty()) {
+                const auto [id, guess] = stack.back();
+                stack.pop_back();
+                const TerrainNode& n = nodes_[id];
+                if (n.detail() == Detail::None) continue;  // NotPlanned
+                bool guessHere = guess;
+                if (n.uniform() && n.content() != cartographer::Content::Solid) {
+                    if (n.certain() || n.isLeaf() || n.atRungSize()) return true;  // Empty
+                    guessHere = true;
+                } else if (n.atRungSize()) {
+                    if (n.classified() && n.meshed() && n.content() != cartographer::Content::Solid) return true;  // Drawn, not solid
+                    continue;  // Drawn solid, or Pending
+                } else if (n.isLeaf()) {
+                    if (guessHere) return true;  // the guess: Empty
+                    continue;                    // NotRepresented
+                }
+                for (TerrainNodeId c : n.children()) {
+                    if (!onFace(nodes_[c].box)) continue;
+                    if (!nodes_[c].classified() && guessHere) return true;  // the guess: Empty
+                    stack.push_back({c, guessHere});
+                }
+            }
         }
+    }
     return false;
 }
 
