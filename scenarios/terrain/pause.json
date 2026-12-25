@@ -1,0 +1,8 @@
+{
+ "include": "baseline/standing-ground-3d.json",
+ "events": [
+  {"frame": 20, "key": "p"},
+  {"frame": 200, "key": "p"}
+ ],
+ "frames": 600
+}

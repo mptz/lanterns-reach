@@ -28,6 +28,7 @@ std::string describe(const Intention& i) {
         case IntentionKind::Land: return "land";
         case IntentionKind::ToggleLamp: return "toggle_lamp";
         case IntentionKind::Here: return "here";
+        case IntentionKind::PauseTerrain: return "pause_terrain";
         case IntentionKind::ToggleScreen: return "toggle_screen(F" + std::to_string(i.arg) + ")";
         case IntentionKind::CycleBufferView: return i.secondary ? "cycle_buffer_view(back)" : "cycle_buffer_view";
         case IntentionKind::ToggleFeature:

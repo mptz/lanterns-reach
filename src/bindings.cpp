@@ -26,6 +26,9 @@ constexpr Binding kBindings[] = {
     // ? (Shift + /, by position: the US layout's): teleport to a random point
     // of the world, to explore (owner, 2026-12-05).
     {D::Key, GLFW_KEY_J, S::Any, K::JumpToAim},
+    // P: the terrain's making paused, or resumed (System halts its sources,
+    // v0.2.23 e); the plan and the draw go on.
+    {D::Key, GLFW_KEY_P, S::Any, K::PauseTerrain},
     {D::Key, GLFW_KEY_SLASH, S::With, K::Teleport},
     // =: land, eye height above the surface, to judge terrain from the ground (owner, 2026-12-05).
     {D::Key, GLFW_KEY_EQUAL, S::Any, K::Land},

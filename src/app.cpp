@@ -324,6 +324,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
         bool terrainStaged = false;  // logged once, when the first whole plan's meshes are all staged
         long uncoveredFirst = -1, uncoveredLast = -1;  // --count-uncovered: the first and last frames with holes
         long validateBroken = 0;                       // --validate-every: invariant lines broken, over the run
+        long pausedRequests = 0;                       // requests run while the terrain's making is paused (none, v0.2.23 e)
         SurveyorDraw::Stats terrainTotals;  // 3D chunks meshed, over every pass
         std::vector<TerrainNodeId> terrainDrawn;  // the drawn nodes, for Right Alt+N
         // World time (one world per engine for now): seconds since the run
@@ -338,6 +339,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
             for (SurveyorDraw::Upload& u : terrainView->update(camera.position, budgetMs, budget3DMs, worldNow()))
                 terrainQueue.push_back(std::move(u));
             reg.record(metrics.terrainUpdateUs, telemetry::microseconds(glfwGetTime() - t0));
+            if (dispenser.state() == Dispenser::SystemState::Paused) pausedRequests += terrainView->stats().build.requests;
             terrainTotals.chunks += terrainView->stats().chunks;
             terrainTotals.chunkQuads += terrainView->stats().chunkQuads;
             terrainTotals.chunkMeshMs += terrainView->stats().chunkMeshMs + terrainView->stats().subCubeMs;
@@ -533,6 +535,10 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                         case IntentionKind::Bare: bar.setBare(); break;
                         case IntentionKind::SwapHotbars: game.hands.swapHotbars(); break;
                         case IntentionKind::PickBlock: pick = true; break;
+                        case IntentionKind::PauseTerrain:  // an intention to System, handled in its next turn
+                            if (dispenser.state() == Dispenser::SystemState::Running) dispenser.intend(Dispenser::Intention::Pause);
+                            else if (dispenser.state() == Dispenser::SystemState::Paused) dispenser.intend(Dispenser::Intention::Resume);
+                            break;
                         case IntentionKind::JumpToAim:  // eye height over the ground hit; nothing hit, nothing done
                             if (terrainView)
                                 if (const auto p = terrainView->groundAlong(camera.position, camera.forward())) {
@@ -642,6 +648,20 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                 // The terrain: replanned if the camera moved; its meshes, as
                 // many as staging takes this frame; then what is drawn.
                 if (terrainView) {
+                    // System's turn (v0.2.23 e): its intentions and continuations;
+                    // its published state polled, a change logged.
+                    {
+                        const Dispenser::SystemState before = dispenser.state();
+                        dispenser.service();
+                        if (dispenser.state() != before) {
+                            if (dispenser.state() == Dispenser::SystemState::Paused) {
+                                LOG_INFO(World, "terrain: making paused at frame %ld", frame);
+                                pausedRequests = 0;
+                            } else {
+                                LOG_INFO(World, "terrain: making resumed at frame %ld (%ld requests ran while paused)", frame, pausedRequests);
+                            }
+                        }
+                    }
                     updateTerrain(kTerrainBudgetMs, std::numeric_limits<double>::infinity());
                     {
                         ZoneScopedN("staging terrain");
@@ -850,6 +870,15 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
             else ctx.reportDeviceFault();
             fatal("device lost (VK_ERROR_DEVICE_LOST)");
         }
+        // Clean shutdown (v0.2.23 e; design/dispenser.md): the intention to
+        // System, its turns until its published state reads shut down (its
+        // continuation retires the sources once nothing is in flight); then
+        // the Surveyor withdraws and frees its goal actors and the Dispenser
+        // joins its worker, as they go.
+        dispenser.intend(Dispenser::Intention::Shutdown);
+        for (int i = 0; i < 100 && dispenser.state() != Dispenser::SystemState::ShutDown; ++i) dispenser.service();
+        if (dispenser.state() == Dispenser::SystemState::ShutDown) LOG_INFO(Engine, "dispenser: shut down");
+        else LOG_ERROR(Engine, "dispenser: not shut down after 100 of System's turns");
         if (soak && !soak->report(renderer)) rc = 1;
         if (opt.checkSeen) seenRc = seenCheck.result(0, terrainView);
         if (opt.countUncovered && terrainView) {  // attic/surveyor-overhaul.md stage 1

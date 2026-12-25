@@ -14,7 +14,10 @@
 // halt flag and the subtree in-flight count halts need (e; model/Halts.tla):
 // the Dispenser reads the flag at every pull, never the source.
 
+#include <atomic>
 #include <cstdint>
+#include <deque>
+#include <mutex>
 #include <optional>
 #include <semaphore>
 #include <thread>
@@ -53,6 +56,26 @@ public:
     void startLockstepWorker();
     bool lockstep() const { return worker_.joinable(); }
 
+    // System (v0.2.23 e; design/dispenser.md, "The root actor, halts and
+    // shutdown"; model/Halts.tla): from outside, the only way in is an
+    // intention, handled in System's next turn; the only way to learn the
+    // result is System's published state, polled.
+    enum class SystemState : std::uint8_t { Running, Paused, ShutDown };
+    enum class Intention : std::uint8_t { Pause, Resume, Shutdown };
+    void intend(Intention i);
+    SystemState state() const { return state_.load(std::memory_order_acquire); }
+    // System's turn (once a frame, from the main thread; in lockstep on the
+    // worker, handed over with the baton): a runnable continuation run, the
+    // intentions handled in the order sent (a resume or a shutdown behind a
+    // pause still completing waits for its continuation), then one made
+    // runnable by them. Pause halts System's sources (the Dispenser's flag:
+    // never pulled while it is set) with a continuation that publishes
+    // Paused; resume clears it; shutdown halts them with a continuation that
+    // retires them for good and publishes ShutDown. A continuation becomes
+    // runnable at the halt if nothing is in flight, else at the completion
+    // that empties the count; it runs once.
+    void service();
+
     // Counts (tests, telemetry): batches run, pulls that found nothing.
     std::uint64_t batchesRun() const { return batches_; }
     std::uint64_t emptyPulls() const { return emptyPulls_; }
@@ -64,16 +87,31 @@ private:
         bool halted = false;                // the Dispenser's, not the source's (e)
         int inflight = 0;                   // batches running in the subtree (e)
         bool live = true;
+        bool shutDown = false;              // retired by a shutdown: never pulled again
     };
     bool effectivelyHalted(DispenserNode n) const;
     std::optional<Ran> runHere(const Budget& budget);  // the pull and the turn, on this thread
+    void serviceHere();
     void workerLoop();
+    // The halt System holds (one level): what its continuation completes, and
+    // where it is. The token is the continuation's: only once it has run may
+    // a resume consume it.
+    struct Halt {
+        Intention forWhat = Intention::Pause;
+        enum class Stage : std::uint8_t { Waiting, Runnable, Ran } stage = Stage::Waiting;
+    };
+    std::optional<Halt> halt_;
+    void haltSources(Intention forWhat);
+    void runContinuation();
+    std::mutex intentionsMutex_;
+    std::deque<Intention> intentions_;
+    std::atomic<SystemState> state_{SystemState::Running};
     std::vector<Node> nodes_;
     std::uint64_t batches_ = 0, emptyPulls_ = 0;
     // The baton: the frame thread's request, the worker's result.
     std::thread worker_;
     std::binary_semaphore toWorker_{0}, toFrame_{0};
-    const Budget* request_ = nullptr;
+    const Budget* request_ = nullptr;  // none: System's turn (service)
     std::optional<Ran> result_;
     bool exit_ = false;
 };

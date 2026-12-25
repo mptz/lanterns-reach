@@ -1013,6 +1013,31 @@ arc 3 or 4.
   quiet) stops the worker, which exits; the app polls System's state. Pause
   halts the source and resume resumes it (a developer key and a scenario
   event, so a test can drive both).
+  - **Built (2026-12-21)**, as `model/Halts.tla` settled it.
+    `Dispenser::intend(Pause | Resume | Shutdown)` from outside;
+    `service()`, System's turn, once a frame from the app (in lockstep on
+    the worker, handed the baton): a runnable continuation run, the
+    intentions in the order sent (a resume or shutdown behind a halt still
+    completing waits), then one they made runnable. A halt sets the
+    Dispenser's flag on System's sources; its continuation runnable at
+    once if nothing is in flight, else at the completion that empties the
+    count; run once. Pause's continuation publishes Paused, resume clears
+    the flags, shutdown's retires the sources for good (never pulled) and
+    publishes ShutDown; at exit the app sends it and runs System's turns
+    until it reads shut down, then the Surveyor withdraws and frees its
+    goal actors and the Dispenser joins its worker. P pauses or resumes
+    the terrain's making (a scenario presses it as an event:
+    `scenarios/terrain/pause.json`).
+  - **Checked:** a unit test inline and through the worker (a pause stops
+    pulling with work runnable, a resume restores it, a shutdown retires
+    it, a resume after it does nothing; inline, a halt taken while a batch
+    runs waits for it, and a resume sent meanwhile waits for the
+    continuation). On the HD 620: `pause.json` pauses at frame 20 (the
+    frame the key is pressed), no request runs while paused, resumed at
+    frame 200 it is whole by frame 229 and checks out valid
+    (`--check-world`); a 12-frame run shuts down mid-build (25 wanted)
+    and exits 0, Release and Debug. Without P, identical (baselines, walk,
+    jump); ctest 38/38 Release and Debug.
 - **f. Types without new runtime checks:** passkeys for the turns a call
   may come from (`GoalTurn`, `ClientTurn`, a `ParentTurn` for halts), and
   `ActorOwned<T>` naming what an actor owns, as types; header gates

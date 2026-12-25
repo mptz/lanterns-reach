@@ -45,7 +45,7 @@ void Dispenser::deregisterSource(DispenserSource& source) {
 
 bool Dispenser::effectivelyHalted(DispenserNode n) const {
     for (;;) {
-        if (nodes_[n].halted) return true;
+        if (nodes_[n].halted || nodes_[n].shutDown) return true;
         if (n == kSystem) return false;
         n = nodes_[n].parent;
     }
@@ -60,7 +60,8 @@ void Dispenser::workerLoop() {
     for (;;) {
         toWorker_.acquire();  // the baton: the frame thread waits from here
         if (exit_) return;
-        result_ = runHere(*request_);
+        if (request_) result_ = runHere(*request_);
+        else serviceHere();
         toFrame_.release();   // and back
     }
 }
@@ -108,8 +109,87 @@ std::optional<Dispenser::Ran> Dispenser::runHere(const Budget& budget) {
             --nodes_[a].inflight;
             if (a == kSystem) break;
         }
+        // The completion that makes a halted System quiet makes its
+        // continuation runnable (model/Halts.tla: Finish).
+        if (halt_ && halt_->stage == Halt::Stage::Waiting && nodes_[kSystem].inflight == 0) halt_->stage = Halt::Stage::Runnable;
         ++batches_;
         return Ran{&s, b->goal};
     }
     return std::nullopt;
+}
+
+void Dispenser::intend(Intention i) {
+    const std::lock_guard<std::mutex> lock(intentionsMutex_);
+    intentions_.push_back(i);
+}
+
+void Dispenser::service() {
+    if (!worker_.joinable()) return serviceHere();
+    request_ = nullptr;  // System's turn, not a pull
+    toWorker_.release();
+    toFrame_.acquire();
+}
+
+void Dispenser::haltSources(Intention forWhat) {
+    for (DispenserNode i = 1; i < nodes_.size(); ++i)
+        if (nodes_[i].live && nodes_[i].parent == kSystem) nodes_[i].halted = true;
+    // Runnable at once if nothing is in flight (model/Halts.tla: V3 shows a
+    // halt of an idle source otherwise never completes).
+    halt_ = Halt{forWhat, nodes_[kSystem].inflight == 0 ? Halt::Stage::Runnable : Halt::Stage::Waiting};
+}
+
+void Dispenser::runContinuation() {
+    FATAL_UNLESS(halt_ && halt_->stage == Halt::Stage::Runnable, "a continuation run that isn't runnable");
+    FATAL_UNLESS(nodes_[kSystem].inflight == 0, "a continuation run while the halted sources have batches in flight");
+    halt_->stage = Halt::Stage::Ran;
+    if (halt_->forWhat == Intention::Pause) {
+        state_.store(SystemState::Paused, std::memory_order_release);
+        return;
+    }
+    for (DispenserNode i = 1; i < nodes_.size(); ++i)
+        if (nodes_[i].live && nodes_[i].parent == kSystem) nodes_[i].shutDown = true;
+    state_.store(SystemState::ShutDown, std::memory_order_release);
+}
+
+void Dispenser::serviceHere() {
+    if (halt_ && halt_->stage == Halt::Stage::Runnable) runContinuation();
+    std::deque<Intention> pending;
+    {
+        const std::lock_guard<std::mutex> lock(intentionsMutex_);
+        pending.swap(intentions_);
+    }
+    std::deque<Intention> waiting;
+    for (const Intention i : pending) {
+        const SystemState s = state_.load(std::memory_order_relaxed);
+        if (s == SystemState::ShutDown) continue;  // nothing more after a shutdown
+        // Behind a halt still completing: a resume or a shutdown waits for
+        // its continuation (the token is the continuation's; model V4).
+        if (i != Intention::Pause && halt_ && halt_->stage != Halt::Stage::Ran) {
+            waiting.push_back(i);
+            continue;
+        }
+        switch (i) {
+            case Intention::Pause:
+                if (s == SystemState::Running && !halt_) haltSources(Intention::Pause);
+                break;
+            case Intention::Resume:
+                if (s == SystemState::Paused) {
+                    for (DispenserNode n = 1; n < nodes_.size(); ++n)
+                        if (nodes_[n].parent == kSystem) nodes_[n].halted = false;
+                    halt_.reset();
+                    state_.store(SystemState::Running, std::memory_order_release);
+                }
+                break;
+            case Intention::Shutdown:
+                if (!halt_) haltSources(Intention::Shutdown);
+                else halt_ = Halt{Intention::Shutdown, Halt::Stage::Runnable};  // paused: already quiet
+                break;
+        }
+    }
+    if (!waiting.empty()) {
+        const std::lock_guard<std::mutex> lock(intentionsMutex_);
+        intentions_.insert(intentions_.begin(), waiting.begin(), waiting.end());
+    }
+    // One the intentions made runnable (a later turn of System, in effect).
+    if (halt_ && halt_->stage == Halt::Stage::Runnable) runContinuation();
 }
