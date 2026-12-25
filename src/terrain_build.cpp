@@ -98,7 +98,14 @@ std::vector<std::string> TerrainBuilder::validate() const {
     return out;
 }
 
+void TerrainBuilder::setDispenser(Dispenser* d, DispenserNode parent) {
+    if (dispenser_) goals_.deregisterFrom(*dispenser_);
+    dispenser_ = d;
+    if (d) goals_.registerWith(*d, parent);
+}
+
 TerrainBuilder::~TerrainBuilder() {
+    if (dispenser_) goals_.deregisterFrom(*dispenser_);
     // The goal actors still out, withdrawn and freed (each exactly once).
     ClientTurn turn;
     std::vector<GoalActor*> all;
@@ -298,12 +305,22 @@ bool TerrainBuilder::runOne(BuildStats& stats, bool cube) {
     const auto allowed = [cube](const GoalActor& x) {
         return cube || static_cast<const TerrainRequest&>(x).q.box.kind == NodeKind::Column;
     };
-    GoalActor* a = randomOrder_ ? goals_.pullRandom(*randomOrder_, allowed)
-                                : goals_.pull([this](const GoalActor& x) { return rankCost(static_cast<const TerrainRequest&>(x)); }, allowed);
     lastRunSweep_ = false;
-    if (!a) return false;
+    GoalActor* a = nullptr;
+    if (dispenser_) {
+        // Through the Dispenser (v0.2.23 b): it pulls the best runnable goal
+        // actor the budget allows, as the source ranks them, and runs its turn.
+        const std::optional<Dispenser::Ran> ran = dispenser_->runOne(Budget{allowed});
+        if (!ran) return false;
+        a = ran->goal;
+    } else {
+        // The inline executor (tests): the same pull and turn, here.
+        a = randomOrder_ ? goals_.pullRandom(*randomOrder_, allowed)
+                         : goals_.pull([this](const GoalActor& x) { return rankCost(static_cast<const TerrainRequest&>(x)); }, allowed);
+        if (!a) return false;
+        goals_.run(*a);
+    }
     TerrainRequest& g = static_cast<TerrainRequest&>(*a);
-    goals_.run(g);
     countRequest(stats, g.q.box, g.ms);
     if (g.sweep) sweepCredit_ -= g.ms;  // the sweep's, charged to its credit
     lastRunSweep_ = g.sweep;

@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <limits>
 
+#include "dispenser.h"
 #include "fatal.h"
 
 const char* goalStateName(GoalState s) {
@@ -43,6 +44,7 @@ void GoalSource::registerGoal(ClientTurn&, GoalActor& g, std::span<GoalActor* co
         d->dependents_.push_back(&g);
     }
     if (g.unmet_ == 0) makeRunnable(g);
+    readvertise();  // a dependency's effective priority may have risen
 }
 
 void GoalSource::withdraw(ClientTurn&, std::span<GoalActor* const> gs) {
@@ -135,9 +137,42 @@ void GoalSource::detach(GoalActor& g) {
     g.dependencies_.clear();
 }
 
-void GoalSource::makeRunnable(GoalActor& g) { runnable_.push_back(&g); }
+void GoalSource::makeRunnable(GoalActor& g) {
+    runnable_.push_back(&g);
+    readvertise();
+}
 
-void GoalSource::unrun(GoalActor& g) { std::erase(runnable_, &g); }
+void GoalSource::unrun(GoalActor& g) {
+    std::erase(runnable_, &g);
+    readvertise();
+}
+
+void GoalSource::readvertise() {
+    // Whether there is work, and the best runnable's effective priority (a
+    // hint: the pull, ranked against current state, is authoritative).
+    GoalPriority best = std::numeric_limits<GoalPriority>::min();
+    for (const GoalActor* g : runnable_) best = std::max(best, effective(*g));
+    advertise(!runnable_.empty(), best);
+}
+
+DispenserNode GoalSource::registerWith(Dispenser& d, DispenserNode parent) {
+    const DispenserNode n = d.registerSource(*this, parent);
+    readvertise();
+    return n;
+}
+
+void GoalSource::deregisterFrom(Dispenser& d) { d.deregisterSource(*this); }
+
+std::optional<Batch> GoalSource::pullBatch(const Budget& budget) {
+    GoalActor* g = random_ ? pullRandom(*random_, budget.eligible)
+                           : pull(ranking_ ? ranking_ : [](const GoalActor&) { return 0.0; }, budget.eligible);
+    if (!g) return std::nullopt;
+    return Batch{g};
+}
+
+void GoalSource::returnRemainder(Batch) { fatal("goal source: a remainder returned from a batch of one"); }
+
+void GoalSource::runBatch(Batch& batch) { run(*batch.goal); }
 
 void GoalCleanup::add(GoalActor& g) {
     const GoalState s = g.state();

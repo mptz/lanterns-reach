@@ -952,6 +952,24 @@ arc 3 or 4.
   `start`, its published state polled (running, paused, shut down). One
   source: the terrain's. The inline executor's `GoalSource::pull` and
   `run` become the source's `pullBatch` and the worker's turn.
+  - **Built (2026-12-21).** `src/dispenser.{h,cpp}` and
+    `src/dispenser_source.h` (apart, so GoalSource and the Dispenser don't
+    include each other): `DispenserSource` (`pullBatch`, `returnRemainder`
+    and `runBatch` private to the Dispenser; `advertise` whether there is
+    work and the best's priority); the Dispenser's nodes, System at 0,
+    each with the halt flag and subtree in-flight count e needs, the flag
+    read at every pull; `runOne(Budget)` choosing the best advertised
+    source not halted, urgent first, pulling and running a batch of one
+    goal actor. `GoalSource` a private source: ranked by the client's cost
+    (or a seeded random order), the budget's filter the 3D's share,
+    advertising its best effective priority as its runnable set changes;
+    its direct `pull` and `run` kept for the test executor. The app's
+    Dispenser outlives its Surveyor (`attachDispenser`); the build runs
+    through it, tests inline. Still one thread: `runOne` runs on the
+    caller's (c moves it behind the baton). Test: a source through the
+    Dispenser (priority, ranking, the filter, nothing runnable).
+    Identical on the HD 620 (baselines, walk, jump); ctest 38/38 Release
+    and Debug.
 - **c. One worker in lockstep:** a thread and a baton (two binary
   semaphores). Where the build runs a goal actor today, the frame thread
   hands the baton over for a counted share of one turn (the inline

@@ -1,0 +1,81 @@
+#include "dispenser.h"
+
+#include <algorithm>
+
+#include "fatal.h"
+
+void DispenserSource::advertise(bool hasWork, DispenserPriority best, bool urgent) {
+    best_.store(best, std::memory_order_relaxed);
+    urgent_.store(urgent, std::memory_order_relaxed);
+    hasWork_.store(hasWork, std::memory_order_release);
+}
+
+Dispenser::Dispenser() { nodes_.push_back(Node{}); }  // System
+
+Dispenser::~Dispenser() {
+    for (const Node& n : nodes_) FATAL_UNLESS(!n.live || n.source == nullptr, "the Dispenser destroyed with a source still registered");
+}
+
+DispenserNode Dispenser::registerSource(DispenserSource& source, DispenserNode parent) {
+    FATAL_UNLESS(source.dispenser_ == nullptr, "a source registered twice");
+    FATAL_UNLESS(parent < nodes_.size() && nodes_[parent].live, "a source registered under no live node");
+    const auto id = static_cast<DispenserNode>(nodes_.size());
+    nodes_.push_back(Node{.parent = parent, .source = &source});
+    source.dispenser_ = this;
+    source.node_ = id;
+    return id;
+}
+
+void Dispenser::deregisterSource(DispenserSource& source) {
+    FATAL_UNLESS(source.dispenser_ == this, "deregistering a source not registered here");
+    Node& n = nodes_[source.node_];
+    FATAL_UNLESS(n.inflight == 0, "deregistering a source with batches in flight");
+    n.source = nullptr;
+    n.live = false;
+    source.dispenser_ = nullptr;
+}
+
+bool Dispenser::effectivelyHalted(DispenserNode n) const {
+    for (;;) {
+        if (nodes_[n].halted) return true;
+        if (n == kSystem) return false;
+        n = nodes_[n].parent;
+    }
+}
+
+std::optional<Dispenser::Ran> Dispenser::runOne(const Budget& budget) {
+    // The highest advertised source, urgent first (a hint: the pull is
+    // authoritative), among those not halted; then the next if its pull
+    // finds nothing the budget allows.
+    std::vector<DispenserNode> order;
+    for (DispenserNode i = 1; i < nodes_.size(); ++i) {
+        const Node& n = nodes_[i];
+        if (n.live && n.source && n.source->hasWork_.load(std::memory_order_acquire) && !effectivelyHalted(i)) order.push_back(i);
+    }
+    std::stable_sort(order.begin(), order.end(), [&](DispenserNode a, DispenserNode b) {
+        const DispenserSource &x = *nodes_[a].source, &y = *nodes_[b].source;
+        const bool ux = x.urgent_.load(std::memory_order_relaxed), uy = y.urgent_.load(std::memory_order_relaxed);
+        if (ux != uy) return ux;
+        return x.best_.load(std::memory_order_relaxed) > y.best_.load(std::memory_order_relaxed);
+    });
+    for (DispenserNode i : order) {
+        DispenserSource& s = *nodes_[i].source;
+        std::optional<Batch> b = s.pullBatch(budget);
+        if (!b) {
+            ++emptyPulls_;
+            continue;
+        }
+        for (DispenserNode a = i;; a = nodes_[a].parent) {
+            ++nodes_[a].inflight;
+            if (a == kSystem) break;
+        }
+        s.runBatch(*b);
+        for (DispenserNode a = i;; a = nodes_[a].parent) {
+            --nodes_[a].inflight;
+            if (a == kSystem) break;
+        }
+        ++batches_;
+        return Ran{&s, b->goal};
+    }
+    return std::nullopt;
+}

@@ -4,6 +4,7 @@
 
 #include <map>
 
+#include "dispenser.h"
 #include "goal_source.h"
 #include "slab.h"
 #include "test_support.h"
@@ -161,6 +162,41 @@ void testWithdrawRaces() {
     }
 }
 
+// Through the Dispenser (v0.2.23 b): a GoalSource registered under System
+// is pulled by its advertised priority and its own ranking, its batches'
+// turns run, the budget's filter honoured; nothing runnable, nothing runs;
+// the in-flight counts and the source's registration balanced at the end.
+void testThroughDispenser() {
+    Pool p;
+    GoalSource src;
+    Dispenser d;
+    src.registerWith(d, Dispenser::kSystem);
+    ClientTurn t;
+    Step& a = p.make("a");
+    Step& b = p.make("b");
+    Step& c = p.make("c");
+    Step& late = p.make("late");
+    src.registerGoal(t, a, {}, 1);
+    GoalActor* da[] = {&a};
+    src.registerGoal(t, b, da, 1);
+    src.registerGoal(t, c, {}, 3);     // higher: first
+    src.registerGoal(t, late, {}, 1);  // filtered out below
+    const Budget notLate{[&](const GoalActor& g) { return &g != &late; }};
+    while (d.runOne(notLate)) {
+    }
+    CHECK((p.log == std::vector<std::string>{"c", "a", "b"}));
+    CHECK(late.state() == GoalState::Pending && d.batchesRun() == 3);
+    CHECK(d.runOne(Budget{}).has_value() && p.log.back() == "late");
+    CHECK(!d.runOne(Budget{}).has_value());
+    GoalCleanup cl(src, p.freer());
+    GoalActor* all[] = {&a, &b, &c, &late};
+    src.withdraw(t, all);
+    for (GoalActor* g : all) cl.add(*g);
+    cl.run();
+    src.deregisterFrom(d);
+    CHECK(p.slab.live() == 0 && src.registered() == 0);
+}
+
 // A dependency ranks with its Pending dependents (no inversion); among
 // equals the client's cost decides; a turn that abandons itself ends
 // Abandoned with its dependents.
@@ -303,6 +339,7 @@ void runGoalSourceTests() {
     testChainOrder();
     testCascade();
     testWithdrawRaces();
+    testThroughDispenser();
     testPriorityAndFailure();
     testGoalChecks();
     testRandomOrder();

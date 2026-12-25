@@ -312,6 +312,7 @@ add_library(beacon_core STATIC
   src/far_tolerance.cpp
   src/sun.cpp
   src/goal_source.cpp
+  src/dispenser.cpp
   src/slope_normal.cpp
   src/surveyor_draw.cpp
   src/terrain_node_mesh.cpp

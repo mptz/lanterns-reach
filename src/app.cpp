@@ -312,6 +312,9 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
         // (render_items.h).
         constexpr double kTerrainBudgetMs = 4.0;
         // The terrain: the Surveyor and, beside it, its render items (stage 3a).
+        // The Dispenser (v0.2.23 b; System its root): before the Surveyor, so
+        // it outlives it (the terrain's source deregisters as it goes).
+        Dispenser dispenser;
         std::optional<Surveyor> terrainSurveyor;
         SurveyorDraw* terrainView = nullptr;  // the Surveyor's draw (attic/surveyor-overhaul.md stage 5a)
         std::string worldSeed;  // the terrain's (world.seed, or the run's random one)
@@ -415,6 +418,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
             LOG_INFO(World, "terrain seed \"%s\"", seed.c_str());
             terrainSurveyor.emplace(seed, terrainRules);
             terrainView = &terrainSurveyor->enableDrawing(registry, 1);  // render item 0 is the chunk world's
+            terrainSurveyor->attachDispenser(dispenser);
             if (opt.fixedClock) terrainView->setFixedRequestMs(40.0);
             if (opt.goalOrder && *opt.goalOrder) terrainSurveyor->setRandomGoalOrder(**opt.goalOrder);
             if (!opt.writeWorld.empty() || opt.checkWorld) terrainSurveyor->setRecordingWorld(true);

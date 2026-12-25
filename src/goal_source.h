@@ -26,12 +26,14 @@
 #include <string>
 #include <vector>
 
+#include "dispenser_source.h"
+
 enum class GoalState : std::uint8_t { Unregistered, Pending, Running, Completed, Abandoned };
 const char* goalStateName(GoalState s);
 
 // Higher runs first. A dependency ranks at least as high as its Pending
 // dependents (no priority inversion).
-using GoalPriority = int;
+using GoalPriority = DispenserPriority;
 
 class GoalSource;
 class GoalCleanup;
@@ -85,8 +87,20 @@ private:
     bool released_ = false;                    // set by its cleanup
 };
 
-class GoalSource {
+// A Dispenser source (v0.2.23 b), privately: only the Dispenser pulls it
+// that way. The inline executor's pull and run stay for tests (owner,
+// 2026-12-21: tests keep an inline executor).
+class GoalSource : private DispenserSource {
 public:
+    // Registered as a source under `parent` (the app's terrain, under
+    // System); the client's ranking within a class (its cost of each runnable
+    // goal actor, against current state), or a seeded random order (tests of
+    // order independence, --goal-order). Deregistered before it goes.
+    DispenserNode registerWith(Dispenser& d, DispenserNode parent);
+    void deregisterFrom(Dispenser& d);
+    void setRanking(std::function<double(const GoalActor&)> cost) { ranking_ = std::move(cost); }
+    void setRandomOrder(std::mt19937_64* rng) { random_ = rng; }
+
     // Registers `g` with its dependencies, each already registered. It is
     // Pending until they complete, then runnable; Abandoned at once if any
     // is abandoned or withdrawn.
@@ -129,6 +143,14 @@ private:
     GoalPriority effective(const GoalActor& g) const;
     std::vector<GoalActor*> runnable_;
     std::size_t registered_ = 0;  // registered and not yet freed
+    // DispenserSource: a pull by the ranking (or the random order) within
+    // the budget's filter; a batch of one, so nothing to return; the turn.
+    std::optional<Batch> pullBatch(const Budget& budget) override;
+    void returnRemainder(Batch remainder) override;
+    void runBatch(Batch& batch) override;
+    void readvertise();  // whenever the runnable set may have changed
+    std::function<double(const GoalActor&)> ranking_;
+    std::mt19937_64* random_ = nullptr;
     friend class GoalCleanup;
 };
 

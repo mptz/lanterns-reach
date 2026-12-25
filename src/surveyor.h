@@ -163,6 +163,10 @@ public:
     void setVisitor(TerrainBuilder::Visitor v) { b_.setVisitor(std::move(v)); }
     // A fixed cost for every request (--fixed-clock).
     void setFixedRequestMs(std::optional<double> ms) { b_.setFixedRequestMs(ms); }
+    // The Dispenser the build's goal actors are pulled through (v0.2.23 b;
+    // its source under System); it outlives the Surveyor. None (tests): the
+    // inline executor.
+    void attachDispenser(Dispenser& d) { b_.setDispenser(&d); }
     void setRandomGoalOrder(std::uint64_t seed) { b_.setRandomOrder(seed); }  // TerrainBuilder::setRandomOrder
     // Pieces of the step, for tests that drive one mechanism alone: the
     // wants' expiry, a build within budgets, the sweep's credit.

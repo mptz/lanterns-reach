@@ -26,6 +26,7 @@
 #include <vector>
 
 #include "cartographer/cartographer.h"
+#include "dispenser.h"
 #include "goal_source.h"
 #include "node_meshes.h"
 #include "slab.h"
@@ -100,7 +101,10 @@ private:
 class TerrainBuilder {
 public:
     friend struct SurveyorTestAccess;  // tests: a pass and runs without the step (tests/)
-    TerrainBuilder(Terrain& trees, TerrainSource& source) : t_(trees), source_(source) {}
+    TerrainBuilder(Terrain& trees, TerrainSource& source) : t_(trees), source_(source) {
+        // Ranked within a class by the distance to the focus, as it is when pulled.
+        goals_.setRanking([this](const GoalActor& x) { return rankCost(static_cast<const TerrainRequest&>(x)); });
+    }
     ~TerrainBuilder();  // withdraws and frees the goal actors still out
     TerrainBuilder(const TerrainBuilder&) = delete;
     TerrainBuilder& operator=(const TerrainBuilder&) = delete;
@@ -119,7 +123,13 @@ public:
     // Runnable goal actors pulled in a random order from `seed`, in place
     // of by class and distance (v0.2.22 acceptance 3: what the tree ends
     // with mustn't depend on the order; the 3D's share still applies).
-    void setRandomOrder(std::uint64_t seed) { randomOrder_.emplace(seed); }
+    void setRandomOrder(std::uint64_t seed) {
+        randomOrder_.emplace(seed);
+        goals_.setRandomOrder(&*randomOrder_);
+    }
+    // The Dispenser its goal actors are pulled through (v0.2.23 b), its
+    // source registered under `parent`; none, the inline executor (tests).
+    void setDispenser(Dispenser* d, DispenserNode parent = Dispenser::kSystem);
     // Recording the world (v0.2.23 a): each node's data digest kept on it as
     // it is installed, and a box installed again with other data noted
     // (`dataConflicts`: a conflict inside the run). Before anything is made.
@@ -280,6 +290,7 @@ private:
     std::vector<std::uint64_t> madeWaits_;  // takeMadeWaits
     std::optional<double> fixedRequestMs_;   // setFixedRequestMs
     std::optional<std::mt19937_64> randomOrder_;  // setRandomOrder
+    Dispenser* dispenser_ = nullptr;              // setDispenser
     bool recording_ = false;
     std::vector<std::string> dataConflicts_;
     void recordData(TerrainNodeId id, const cartographer::NodeData& d);
