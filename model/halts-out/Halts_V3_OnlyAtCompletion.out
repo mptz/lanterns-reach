@@ -1,0 +1,149 @@
+TLC2 Version 2026.12.24.201134 (rev: cc8aa01)
+Running breadth-first search Model-Checking with fp 119 and seed -1802003019549298964 with 2 workers on 4 cores with 1820MB heap and 64MB offheap memory [pid: 2243623] (Linux 6.12.118+deb13-amd64 amd64, Debian 25.0.5.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file /home/mpt/git/lanterns-reach/model/Halts.tla
+Parsing file /tmp/tlc-13736781379055199227/Naturals.tla (jar:file:/home/mpt/opt/tla/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file /tmp/tlc-13736781379055199227/FiniteSets.tla (jar:file:/home/mpt/opt/tla/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file /tmp/tlc-13736781379055199227/_TLCTrace.tla (jar:file:/home/mpt/opt/tla/tla2tools.jar!/tla2sany/StandardModules/_TLCTrace.tla)
+Parsing file /tmp/tlc-13736781379055199227/Sequences.tla (jar:file:/home/mpt/opt/tla/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Parsing file /tmp/tlc-13736781379055199227/TLC.tla (jar:file:/home/mpt/opt/tla/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
+Parsing file /tmp/tlc-13736781379055199227/TLCExt.tla (jar:file:/home/mpt/opt/tla/tla2tools.jar!/tla2sany/StandardModules/TLCExt.tla)
+Parsing file /tmp/tlc-13736781379055199227/Integers.tla (jar:file:/home/mpt/opt/tla/tla2tools.jar!/tla2sany/StandardModules/Integers.tla)
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module TLC
+Semantic processing of module Integers
+Semantic processing of module TLCExt
+Semantic processing of module _TLCTrace
+Semantic processing of module Halts
+Linting of module TLCExt
+Linting of module _TLCTrace
+Linting of module Halts
+Starting... (2026-12-25 08:47:00)
+Implied-temporal checking--satisfiability problem has 1 branches.
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-25 08:47:00.
+Progress(15) at 2026-12-25 08:47:01: 1,401 states generated, 492 distinct states found, 0 states left on queue.
+Checking temporal properties for the complete state space with 492 total distinct states at (2026-12-25 08:47:01)
+Error: Temporal property HaltCompletes was violated.
+
+Error: The following behavior constitutes a counter-example:
+
+State 1: <Initial predicate>
+/\ pending = {}
+/\ state = "running"
+/\ inflight = 0
+/\ contRuns = 0
+/\ token = "none"
+/\ cont = "none"
+/\ sent = 0
+/\ destroyed = FALSE
+/\ worker = <<"idle", "idle">>
+/\ halted = FALSE
+/\ registered = TRUE
+/\ contFor = "none"
+
+State 2: <Send("resume") line 75, col 5 to line 77, col 107 of module Halts>
+/\ pending = {"resume"}
+/\ state = "running"
+/\ inflight = 0
+/\ contRuns = 0
+/\ token = "none"
+/\ cont = "none"
+/\ sent = 1
+/\ destroyed = FALSE
+/\ worker = <<"idle", "idle">>
+/\ halted = FALSE
+/\ registered = TRUE
+/\ contFor = "none"
+
+State 3: <Send("shutdown") line 75, col 5 to line 77, col 107 of module Halts>
+/\ pending = {"resume", "shutdown"}
+/\ state = "running"
+/\ inflight = 0
+/\ contRuns = 0
+/\ token = "none"
+/\ cont = "none"
+/\ sent = 2
+/\ destroyed = FALSE
+/\ worker = <<"idle", "idle">>
+/\ halted = FALSE
+/\ registered = TRUE
+/\ contFor = "none"
+
+State 4: <Handle("resume") line 111, col 5 to line 131, col 122 of module Halts>
+/\ pending = {"shutdown"}
+/\ state = "running"
+/\ inflight = 0
+/\ contRuns = 0
+/\ token = "none"
+/\ cont = "none"
+/\ sent = 2
+/\ destroyed = FALSE
+/\ worker = <<"idle", "idle">>
+/\ halted = FALSE
+/\ registered = TRUE
+/\ contFor = "none"
+
+State 5: <Handle("shutdown") line 111, col 5 to line 131, col 122 of module Halts>
+/\ pending = {}
+/\ state = "running"
+/\ inflight = 0
+/\ contRuns = 0
+/\ token = "held"
+/\ cont = "waiting"
+/\ sent = 2
+/\ destroyed = FALSE
+/\ worker = <<"idle", "idle">>
+/\ halted = TRUE
+/\ registered = TRUE
+/\ contFor = "shutdown"
+
+State 6: <Send("pause") line 75, col 5 to line 77, col 107 of module Halts>
+/\ pending = {"pause"}
+/\ state = "running"
+/\ inflight = 0
+/\ contRuns = 0
+/\ token = "held"
+/\ cont = "waiting"
+/\ sent = 3
+/\ destroyed = FALSE
+/\ worker = <<"idle", "idle">>
+/\ halted = TRUE
+/\ registered = TRUE
+/\ contFor = "shutdown"
+
+State 7: <Handle("pause") line 111, col 5 to line 131, col 122 of module Halts>
+/\ pending = {}
+/\ state = "running"
+/\ inflight = 0
+/\ contRuns = 0
+/\ token = "held"
+/\ cont = "waiting"
+/\ sent = 3
+/\ destroyed = FALSE
+/\ worker = <<"idle", "idle">>
+/\ halted = TRUE
+/\ registered = TRUE
+/\ contFor = "shutdown"
+
+State 8: <Send("resume") line 75, col 5 to line 77, col 107 of module Halts>
+/\ pending = {"resume"}
+/\ state = "running"
+/\ inflight = 0
+/\ contRuns = 0
+/\ token = "held"
+/\ cont = "waiting"
+/\ sent = 4
+/\ destroyed = FALSE
+/\ worker = <<"idle", "idle">>
+/\ halted = TRUE
+/\ registered = TRUE
+/\ contFor = "shutdown"
+
+State 9: Stuttering
+Finished checking temporal properties in 00s at 2026-12-25 08:47:01
+1401 states generated, 492 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+Finished in 00s at (2026-12-25 08:47:01)
+Trace exploration spec path: ./Halts_TTrace_1798206420.tla

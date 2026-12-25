@@ -5,9 +5,10 @@ them ("The root actor, halts and shutdown"), for v0.2.23 a2: System halting
 one leaf source (the terrain's GoalSource) for pause or shutdown, its
 continuation the wait, N workers.
 
-**Not yet run** (2026-12-21): written on a host with no Java or
-`tla2tools.jar`; neither SANY nor TLC has seen it. Run with
-`TLA2TOOLS=/path/to/tla2tools.jar model/run_halts.sh`.
+Checked 2026-12-25 with OpenJDK 25 and `tla2tools.jar` 1.8 (TLC
+2026.12.24, rev cc8aa01; the owner's choice of the latest, over the
+versions the other models used): every configuration as expected. Raw
+output in `model/halts-out/`.
 
 ## What is modelled
 
@@ -48,11 +49,37 @@ continuation the wait, N workers.
 | `Halts` (2 workers, 4 intentions) | no error |
 | `Halts_One` (1 worker: v0.2.23's lockstep) | no error |
 | `Halts_Five` (5 intentions) | no error |
+| `Halts_Large` (3 workers, 6 intentions) | no error |
 | `Halts_V1_IgnoreHalt` | `NoDispatchUnderHalt` violated |
 | `Halts_V2_EarlyContinuation` | `ContinuationWhenQuiet` violated |
 | `Halts_V3_OnlyAtCompletion` | `HaltCompletes` violated (a halt with nothing in flight waits forever) |
 | `Halts_V4_EarlyResume` | `PausedIsQuiet` violated (the pause's continuation reports paused on a running source) |
+| `Halts_Probe*` (six) | each violated: the state is reachable |
 
 ## Results
 
-(none yet)
+| Config | Verdict | Distinct states | Depth |
+|---|---|---|---|
+| `Halts` | no error | 452 | 13 |
+| `Halts_One` | no error | 252 | 12 |
+| `Halts_Five` | no error | 636 | 15 |
+| `Halts_Large` | no error | 1,540 | 18 |
+| `Halts_V1_IgnoreHalt` | `NoDispatchUnderHalt` violated, as expected | 43 | 4 |
+| `Halts_V2_EarlyContinuation` | `ContinuationWhenQuiet` violated, as expected | 40 | 4 |
+| `Halts_V3_OnlyAtCompletion` | `HaltCompletes` violated, as expected | 492 | 15 |
+| `Halts_V4_EarlyResume` | `PausedIsQuiet` violated, as expected | 162 | 6 |
+
+**Probes** (`Halts_Probes.cfg.in`, each expected violated, so the state is
+reached): a halt with a batch in flight, a pause completed, a resume
+waiting for the pause, a pause resumed, a shutdown from a pause, every
+worker exited. All violated, as expected.
+
+**What it settles for the code (v0.2.23 e):**
+- The continuation must be made runnable at the halt itself when nothing
+  is in flight, not only at a completion (V3: otherwise a halt of an idle
+  source never completes).
+- A resume (and a shutdown) arriving while a pause is still completing
+  waits for its continuation (V4: otherwise the late continuation reports
+  paused on a running source).
+- The halt flag is read by the Dispenser at every pull, not by the source
+  (V1).

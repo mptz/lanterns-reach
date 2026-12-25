@@ -938,6 +938,13 @@ arc 3 or 4.
   Properties: nothing dispatched under a halt; the continuation only when
   quiet; every halt's continuation eventually runs while turns end
   (liveness); resume restores pulling.
+  - **Checked (2026-12-25):** `model/Halts.tla`, N workers, every
+    configuration as expected (`model/HALTS-RESULTS.md`): no error with 1,
+    2 and 3 workers and up to 6 intentions; four variants each violating
+    its property; six probes reaching the interesting states. It settles
+    for e: the continuation runnable at the halt when nothing is in
+    flight; a resume or shutdown during a pause still completing waits for
+    its continuation; the Dispenser reads the halt flag at every pull.
 - **b. The Dispenser and its source interface** (`engine/dispenser`):
   `DispenserSource` (`pullBatch(Budget)`, `returnRemainder`, `advertise`),
   a batch of one goal actor (no batching); GoalSource a private source,

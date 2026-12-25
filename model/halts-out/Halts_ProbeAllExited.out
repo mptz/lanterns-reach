@@ -1,0 +1,128 @@
+TLC2 Version 2026.12.24.201134 (rev: cc8aa01)
+Running breadth-first search Model-Checking with fp 32 and seed 5303484902230768977 with 2 workers on 4 cores with 1820MB heap and 64MB offheap memory [pid: 2243873] (Linux 6.12.118+deb13-amd64 amd64, Debian 25.0.5.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file /home/mpt/git/lanterns-reach/model/Halts.tla
+Parsing file /tmp/tlc-12568554080037603347/Naturals.tla (jar:file:/home/mpt/opt/tla/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file /tmp/tlc-12568554080037603347/FiniteSets.tla (jar:file:/home/mpt/opt/tla/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file /tmp/tlc-12568554080037603347/_TLCTrace.tla (jar:file:/home/mpt/opt/tla/tla2tools.jar!/tla2sany/StandardModules/_TLCTrace.tla)
+Parsing file /tmp/tlc-12568554080037603347/Sequences.tla (jar:file:/home/mpt/opt/tla/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Parsing file /tmp/tlc-12568554080037603347/TLC.tla (jar:file:/home/mpt/opt/tla/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
+Parsing file /tmp/tlc-12568554080037603347/TLCExt.tla (jar:file:/home/mpt/opt/tla/tla2tools.jar!/tla2sany/StandardModules/TLCExt.tla)
+Parsing file /tmp/tlc-12568554080037603347/Integers.tla (jar:file:/home/mpt/opt/tla/tla2tools.jar!/tla2sany/StandardModules/Integers.tla)
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module TLC
+Semantic processing of module Integers
+Semantic processing of module TLCExt
+Semantic processing of module _TLCTrace
+Semantic processing of module Halts
+Linting of module TLCExt
+Linting of module _TLCTrace
+Linting of module Halts
+Starting... (2026-12-25 08:47:06)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-25 08:47:06.
+Error: Invariant ProbeAllExited is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ pending = {}
+/\ state = "running"
+/\ inflight = 0
+/\ contRuns = 0
+/\ token = "none"
+/\ cont = "none"
+/\ sent = 0
+/\ destroyed = FALSE
+/\ worker = <<"idle", "idle">>
+/\ halted = FALSE
+/\ registered = TRUE
+/\ contFor = "none"
+
+State 2: <Send("shutdown") line 75, col 5 to line 77, col 107 of module Halts>
+/\ pending = {"shutdown"}
+/\ state = "running"
+/\ inflight = 0
+/\ contRuns = 0
+/\ token = "none"
+/\ cont = "none"
+/\ sent = 1
+/\ destroyed = FALSE
+/\ worker = <<"idle", "idle">>
+/\ halted = FALSE
+/\ registered = TRUE
+/\ contFor = "none"
+
+State 3: <Handle("shutdown") line 111, col 5 to line 131, col 122 of module Halts>
+/\ pending = {}
+/\ state = "running"
+/\ inflight = 0
+/\ contRuns = 0
+/\ token = "held"
+/\ cont = "runnable"
+/\ sent = 1
+/\ destroyed = FALSE
+/\ worker = <<"idle", "idle">>
+/\ halted = TRUE
+/\ registered = TRUE
+/\ contFor = "shutdown"
+
+State 4: <RunContinuation line 136, col 5 to line 142, col 76 of module Halts>
+/\ pending = {}
+/\ state = "shutdown"
+/\ inflight = 0
+/\ contRuns = 1
+/\ token = "held"
+/\ cont = "ran"
+/\ sent = 1
+/\ destroyed = FALSE
+/\ worker = <<"idle", "idle">>
+/\ halted = TRUE
+/\ registered = FALSE
+/\ contFor = "shutdown"
+
+State 5: <Destroy line 146, col 5 to line 148, col 111 of module Halts>
+/\ pending = {}
+/\ state = "shutdown"
+/\ inflight = 0
+/\ contRuns = 1
+/\ token = "held"
+/\ cont = "ran"
+/\ sent = 1
+/\ destroyed = TRUE
+/\ worker = <<"idle", "idle">>
+/\ halted = TRUE
+/\ registered = FALSE
+/\ contFor = "shutdown"
+
+State 6: <Exit(1) line 96, col 5 to line 98, col 114 of module Halts>
+/\ pending = {}
+/\ state = "shutdown"
+/\ inflight = 0
+/\ contRuns = 1
+/\ token = "held"
+/\ cont = "ran"
+/\ sent = 1
+/\ destroyed = TRUE
+/\ worker = <<"exited", "idle">>
+/\ halted = TRUE
+/\ registered = FALSE
+/\ contFor = "shutdown"
+
+State 7: <Exit(2) line 96, col 5 to line 98, col 114 of module Halts>
+/\ pending = {}
+/\ state = "shutdown"
+/\ inflight = 0
+/\ contRuns = 1
+/\ token = "held"
+/\ cont = "ran"
+/\ sent = 1
+/\ destroyed = TRUE
+/\ worker = <<"exited", "exited">>
+/\ halted = TRUE
+/\ registered = FALSE
+/\ contFor = "shutdown"
+
+760 states generated, 297 distinct states found, 89 states left on queue.
+The depth of the complete state graph search is 8.
+Finished in 00s at (2026-12-25 08:47:06)
+Trace exploration spec path: ./Halts_TTrace_1798206426.tla

@@ -194,4 +194,11 @@ HaltCompletes == (token = "held" /\ cont \in {"waiting", "runnable"}) ~> (cont =
 ShutdownEnds == ("shutdown" \in pending) ~> (\A w \in Workers : worker[w] = "exited")
 ResumeRestores == (state = "paused" /\ "resume" \in pending) ~> (state # "paused")
 Pulls == (state = "running" /\ ~halted /\ registered) ~> ((\E w \in Workers : worker[w] = "running") \/ halted)
+(* --- probes: each should be violated, showing the state is reachable ------ *)
+ProbeHaltWhileRunning == ~(halted /\ inflight > 0)          \* a halt with a batch in flight
+ProbePaused == state # "paused"                              \* a pause completes
+ProbeResumeWaits == ~("resume" \in pending /\ token = "held" /\ cont # "ran")  \* a resume waits for the pause
+ProbeResumed == ~(state = "running" /\ sent >= 2 /\ "resume" \notin pending /\ token = "none" /\ contFor = "none" /\ "pause" \notin pending /\ sent > 1 /\ contRuns = 1)
+ProbeShutdownFromPause == ~(state = "shutdown" /\ halted /\ contRuns = 1 /\ "pause" \notin pending /\ sent >= 2)
+ProbeAllExited == ~(\A w \in Workers : worker[w] = "exited")  \* the workers exit
 =============================================================================

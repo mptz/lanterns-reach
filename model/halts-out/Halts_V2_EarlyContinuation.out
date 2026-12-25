@@ -1,0 +1,86 @@
+TLC2 Version 2026.12.24.201134 (rev: cc8aa01)
+Running breadth-first search Model-Checking with fp 122 and seed -6812038836433704798 with 2 workers on 4 cores with 1820MB heap and 64MB offheap memory [pid: 2243589] (Linux 6.12.118+deb13-amd64 amd64, Debian 25.0.5.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file /home/mpt/git/lanterns-reach/model/Halts.tla
+Parsing file /tmp/tlc-13491316764603434609/Naturals.tla (jar:file:/home/mpt/opt/tla/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file /tmp/tlc-13491316764603434609/FiniteSets.tla (jar:file:/home/mpt/opt/tla/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file /tmp/tlc-13491316764603434609/_TLCTrace.tla (jar:file:/home/mpt/opt/tla/tla2tools.jar!/tla2sany/StandardModules/_TLCTrace.tla)
+Parsing file /tmp/tlc-13491316764603434609/Sequences.tla (jar:file:/home/mpt/opt/tla/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Parsing file /tmp/tlc-13491316764603434609/TLC.tla (jar:file:/home/mpt/opt/tla/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
+Parsing file /tmp/tlc-13491316764603434609/TLCExt.tla (jar:file:/home/mpt/opt/tla/tla2tools.jar!/tla2sany/StandardModules/TLCExt.tla)
+Parsing file /tmp/tlc-13491316764603434609/Integers.tla (jar:file:/home/mpt/opt/tla/tla2tools.jar!/tla2sany/StandardModules/Integers.tla)
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module TLC
+Semantic processing of module Integers
+Semantic processing of module TLCExt
+Semantic processing of module _TLCTrace
+Semantic processing of module Halts
+Linting of module TLCExt
+Linting of module _TLCTrace
+Linting of module Halts
+Starting... (2026-12-25 08:46:59)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-25 08:47:00.
+Error: Invariant ContinuationWhenQuiet is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ pending = {}
+/\ state = "running"
+/\ inflight = 0
+/\ contRuns = 0
+/\ token = "none"
+/\ cont = "none"
+/\ sent = 0
+/\ destroyed = FALSE
+/\ worker = <<"idle", "idle">>
+/\ halted = FALSE
+/\ registered = TRUE
+/\ contFor = "none"
+
+State 2: <Send("pause") line 75, col 5 to line 77, col 107 of module Halts>
+/\ pending = {"pause"}
+/\ state = "running"
+/\ inflight = 0
+/\ contRuns = 0
+/\ token = "none"
+/\ cont = "none"
+/\ sent = 1
+/\ destroyed = FALSE
+/\ worker = <<"idle", "idle">>
+/\ halted = FALSE
+/\ registered = TRUE
+/\ contFor = "none"
+
+State 3: <Dispatch(1) line 82, col 5 to line 85, col 104 of module Halts>
+/\ pending = {"pause"}
+/\ state = "running"
+/\ inflight = 1
+/\ contRuns = 0
+/\ token = "none"
+/\ cont = "none"
+/\ sent = 1
+/\ destroyed = FALSE
+/\ worker = <<"running", "idle">>
+/\ halted = FALSE
+/\ registered = TRUE
+/\ contFor = "none"
+
+State 4: <Handle("pause") line 111, col 5 to line 131, col 122 of module Halts>
+/\ pending = {}
+/\ state = "running"
+/\ inflight = 1
+/\ contRuns = 0
+/\ token = "held"
+/\ cont = "runnable"
+/\ sent = 1
+/\ destroyed = FALSE
+/\ worker = <<"running", "idle">>
+/\ halted = TRUE
+/\ registered = TRUE
+/\ contFor = "pause"
+
+67 states generated, 40 distinct states found, 23 states left on queue.
+The depth of the complete state graph search is 4.
+Finished in 00s at (2026-12-25 08:47:00)
+Trace exploration spec path: ./Halts_TTrace_1798206419.tla

@@ -6,7 +6,9 @@
 # e.g.
 #   TLA2TOOLS=$HOME/.kiro/crew/scratch/runtime-ab95d884/tla/tla2tools.jar model/run_halts.sh
 #
-# With no arguments it runs every Halts*.cfg; pass config names to run a subset.
+# With no arguments it runs every Halts*.cfg, then each probe of
+# Halts_Probes.cfg.in (Halts_Probe<Name>, expected violated); pass config
+# names to run a subset.
 #
 # Environment:
 #   TLC_HEAP    JVM heap (-Xmx), default 2g.
@@ -24,13 +26,19 @@ JVM=(-Xmx"${TLC_HEAP:-2g}")
 if [ -n "${TLC_DIRECT:-}" ]; then JVM+=(-XX:MaxDirectMemorySize="$TLC_DIRECT"); fi
 JVM+=(-XX:+UseParallelGC)
 
+PROBES=(ProbeHaltWhileRunning ProbePaused ProbeResumeWaits ProbeResumed ProbeShutdownFromPause ProbeAllExited)
 cfgs=("$@")
 if [ ${#cfgs[@]} -eq 0 ]; then
   for f in Halts*.cfg; do cfgs+=("${f%.cfg}"); done
+  for p in "${PROBES[@]}"; do cfgs+=("Halts_$p"); done
 fi
 
 for c in "${cfgs[@]}"; do
   cfg="$c.cfg"
+  if [[ $c == Halts_Probe* ]]; then
+    cfg="$OUT/$c.cfg"
+    sed "s/^INVARIANTS PROBE$/INVARIANTS ${c#Halts_}/" Halts_Probes.cfg.in > "$cfg"
+  fi
   start=$(date +%s)
   java "${JVM[@]}" -cp "$JAR" tlc2.TLC -workers 2 \
        -metadir "$OUT/meta-$c" -config "$cfg" Halts.tla > "$OUT/$c.out" 2>&1

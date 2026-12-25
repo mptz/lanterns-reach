@@ -1,0 +1,11 @@
+\* A probe, run once per probe by run_halts.sh (PROBE replaced): the named invariant should be violated.
+SPECIFICATION Spec
+CONSTANTS
+    NWorkers = 2
+    MaxIntentions = 4
+    IgnoreHalt = FALSE
+    EarlyContinuation = FALSE
+    OnlyAtCompletion = FALSE
+    EarlyResume = FALSE
+INVARIANTS PROBE
+CHECK_DEADLOCK FALSE

@@ -1,0 +1,114 @@
+TLC2 Version 2026.12.24.201134 (rev: cc8aa01)
+Running breadth-first search Model-Checking with fp 123 and seed -6699539255706767071 with 2 workers on 4 cores with 1820MB heap and 64MB offheap memory [pid: 2243662] (Linux 6.12.118+deb13-amd64 amd64, Debian 25.0.5.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file /home/mpt/git/lanterns-reach/model/Halts.tla
+Parsing file /tmp/tlc-2637092874206836846/Naturals.tla (jar:file:/home/mpt/opt/tla/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file /tmp/tlc-2637092874206836846/FiniteSets.tla (jar:file:/home/mpt/opt/tla/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file /tmp/tlc-2637092874206836846/_TLCTrace.tla (jar:file:/home/mpt/opt/tla/tla2tools.jar!/tla2sany/StandardModules/_TLCTrace.tla)
+Parsing file /tmp/tlc-2637092874206836846/Sequences.tla (jar:file:/home/mpt/opt/tla/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Parsing file /tmp/tlc-2637092874206836846/TLC.tla (jar:file:/home/mpt/opt/tla/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
+Parsing file /tmp/tlc-2637092874206836846/TLCExt.tla (jar:file:/home/mpt/opt/tla/tla2tools.jar!/tla2sany/StandardModules/TLCExt.tla)
+Parsing file /tmp/tlc-2637092874206836846/Integers.tla (jar:file:/home/mpt/opt/tla/tla2tools.jar!/tla2sany/StandardModules/Integers.tla)
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module TLC
+Semantic processing of module Integers
+Semantic processing of module TLCExt
+Semantic processing of module _TLCTrace
+Semantic processing of module Halts
+Linting of module TLCExt
+Linting of module _TLCTrace
+Linting of module Halts
+Starting... (2026-12-25 08:47:01)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-25 08:47:02.
+Error: Invariant PausedIsQuiet is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ pending = {}
+/\ state = "running"
+/\ inflight = 0
+/\ contRuns = 0
+/\ token = "none"
+/\ cont = "none"
+/\ sent = 0
+/\ destroyed = FALSE
+/\ worker = <<"idle", "idle">>
+/\ halted = FALSE
+/\ registered = TRUE
+/\ contFor = "none"
+
+State 2: <Send("pause") line 75, col 5 to line 77, col 107 of module Halts>
+/\ pending = {"pause"}
+/\ state = "running"
+/\ inflight = 0
+/\ contRuns = 0
+/\ token = "none"
+/\ cont = "none"
+/\ sent = 1
+/\ destroyed = FALSE
+/\ worker = <<"idle", "idle">>
+/\ halted = FALSE
+/\ registered = TRUE
+/\ contFor = "none"
+
+State 3: <Handle("pause") line 111, col 5 to line 131, col 122 of module Halts>
+/\ pending = {}
+/\ state = "running"
+/\ inflight = 0
+/\ contRuns = 0
+/\ token = "held"
+/\ cont = "runnable"
+/\ sent = 1
+/\ destroyed = FALSE
+/\ worker = <<"idle", "idle">>
+/\ halted = TRUE
+/\ registered = TRUE
+/\ contFor = "pause"
+
+State 4: <Send("resume") line 75, col 5 to line 77, col 107 of module Halts>
+/\ pending = {"resume"}
+/\ state = "running"
+/\ inflight = 0
+/\ contRuns = 0
+/\ token = "held"
+/\ cont = "runnable"
+/\ sent = 2
+/\ destroyed = FALSE
+/\ worker = <<"idle", "idle">>
+/\ halted = TRUE
+/\ registered = TRUE
+/\ contFor = "pause"
+
+State 5: <Handle("resume") line 111, col 5 to line 131, col 122 of module Halts>
+/\ pending = {}
+/\ state = "running"
+/\ inflight = 0
+/\ contRuns = 0
+/\ token = "none"
+/\ cont = "runnable"
+/\ sent = 2
+/\ destroyed = FALSE
+/\ worker = <<"idle", "idle">>
+/\ halted = FALSE
+/\ registered = TRUE
+/\ contFor = "pause"
+
+State 6: <RunContinuation line 136, col 5 to line 142, col 76 of module Halts>
+/\ pending = {}
+/\ state = "paused"
+/\ inflight = 0
+/\ contRuns = 1
+/\ token = "none"
+/\ cont = "ran"
+/\ sent = 2
+/\ destroyed = FALSE
+/\ worker = <<"idle", "idle">>
+/\ halted = FALSE
+/\ registered = TRUE
+/\ contFor = "pause"
+
+375 states generated, 162 distinct states found, 76 states left on queue.
+The depth of the complete state graph search is 6.
+Finished in 00s at (2026-12-25 08:47:02)
+Trace exploration spec path: ./Halts_TTrace_1798206421.tla
