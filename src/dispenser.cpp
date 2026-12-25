@@ -1,6 +1,7 @@
 #include "dispenser.h"
 
 #include <algorithm>
+#include <utility>
 
 #include "fatal.h"
 
@@ -13,6 +14,12 @@ void DispenserSource::advertise(bool hasWork, DispenserPriority best, bool urgen
 Dispenser::Dispenser() { nodes_.push_back(Node{}); }  // System
 
 Dispenser::~Dispenser() {
+    if (worker_.joinable()) {
+        // Its exit item: the baton handed over once more, to leave.
+        exit_ = true;
+        toWorker_.release();
+        worker_.join();
+    }
     for (const Node& n : nodes_) FATAL_UNLESS(!n.live || n.source == nullptr, "the Dispenser destroyed with a source still registered");
 }
 
@@ -43,7 +50,30 @@ bool Dispenser::effectivelyHalted(DispenserNode n) const {
     }
 }
 
+void Dispenser::startLockstepWorker() {
+    FATAL_UNLESS(!worker_.joinable(), "the lockstep worker started twice");
+    worker_ = std::thread([this] { workerLoop(); });
+}
+
+void Dispenser::workerLoop() {
+    for (;;) {
+        toWorker_.acquire();  // the baton: the frame thread waits from here
+        if (exit_) return;
+        result_ = runHere(*request_);
+        toFrame_.release();   // and back
+    }
+}
+
 std::optional<Dispenser::Ran> Dispenser::runOne(const Budget& budget) {
+    if (!worker_.joinable()) return runHere(budget);
+    request_ = &budget;
+    toWorker_.release();
+    toFrame_.acquire();
+    request_ = nullptr;
+    return std::exchange(result_, std::nullopt);
+}
+
+std::optional<Dispenser::Ran> Dispenser::runHere(const Budget& budget) {
     // The highest advertised source, urgent first (a hint: the pull is
     // authoritative), among those not halted; then the next if its pull
     // finds nothing the budget allows.

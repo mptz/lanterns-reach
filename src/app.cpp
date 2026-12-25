@@ -315,6 +315,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
         // The Dispenser (v0.2.23 b; System its root): before the Surveyor, so
         // it outlives it (the terrain's source deregisters as it goes).
         Dispenser dispenser;
+        dispenser.startLockstepWorker();  // v0.2.23 c: the terrain's turns on one worker, in lockstep
         std::optional<Surveyor> terrainSurveyor;
         SurveyorDraw* terrainView = nullptr;  // the Surveyor's draw (attic/surveyor-overhaul.md stage 5a)
         std::string worldSeed;  // the terrain's (world.seed, or the run's random one)

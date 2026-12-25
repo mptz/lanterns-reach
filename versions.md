@@ -977,6 +977,17 @@ arc 3 or 4.
   installs what completed) and takes it back; the threads never overlap.
   The request's time measured on the worker and charged to the build's
   budget (`--fixed-clock`: the fixed 40 ms, as now).
+  - **Built (2026-12-21).** `Dispenser::startLockstepWorker`: one thread
+    and two binary semaphores; each `runOne` hands the worker the budget
+    and the baton, the worker pulls and runs one turn and hands it back
+    with what ran; the exit item is the baton handed over once more as the
+    Dispenser goes. The app starts it; every terrain turn runs on the
+    worker. The Cartographer's entry scope, opened in each request
+    (`TerrainSource`), admits the worker until d. Tests: the source test
+    through the worker, and a terrain built through it against the inline
+    executor (130 requests, 130 batches, the same trees' digest).
+    Identical on the HD 620 (baselines, walk, jump); ctest 38/38 Release
+    and Debug.
 - **d. The worker marker** in place of `cartographer::EntryScope`: a
   thread-local mark the Dispenser sets around a turn, which the
   Cartographer's entry check reads (`invariant/cartographer/worker-turns-only`

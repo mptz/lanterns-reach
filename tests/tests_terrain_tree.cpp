@@ -32,6 +32,7 @@
 #include "worldgen_translation.h"
 #include "terrain_tree.h"
 #include "sub_cubes.h"
+#include "dispenser.h"
 #include "surveyor_draw.h"
 #include "test_support.h"
 
@@ -3635,6 +3636,33 @@ void testStatesWithdrawAll() {
                 out, st.withdrawn, st.abandoned, before == after ? "unchanged" : "CHANGED", marked, rig.surveyor.remade() - remadeBefore);
 }
 
+// v0.2.23 c: the terrain built through the Dispenser's lockstep worker (its
+// turns on another thread, the baton handed over for each) is the terrain
+// the inline executor builds: the same trees' digest once settled, and the
+// worker ran every request.
+void testLockstepBuild() {
+    auto settle = [](Dispenser* d) {
+        Surveyor s("lockstep test");
+        SurveyorDraw& view = s.enableDrawing(registry(), 1);
+        if (d) s.attachDispenser(*d);
+        const WorldPos vp = groundViewpoint("lockstep test");
+        int requests = 0;
+        for (int i = 0; i < 200 && !view.settled(); ++i) {
+            (void)view.update(vp);
+            requests += view.stats().build.requests;
+        }
+        return std::tuple{s.trees().treesDigest(), view.settled(), requests};
+    };
+    const auto [inline_, inlineSettled, inlineRequests] = settle(nullptr);
+    Dispenser d;
+    d.startLockstepWorker();
+    const auto [stepped, steppedSettled, steppedRequests] = settle(&d);
+    CHECK(inlineSettled && steppedSettled && inline_ == stepped && inlineRequests == steppedRequests &&
+          d.batchesRun() == static_cast<std::uint64_t>(steppedRequests));
+    std::printf("  lockstep: %d requests through the worker, %llu batches; the trees' digest %s the inline executor's\n", steppedRequests,
+                static_cast<unsigned long long>(d.batchesRun()), inline_ == stepped ? "equal to" : "DIFFERENT from");
+}
+
 // The swap per octant (octree, unified nodes stage 3): an upgrade whose
 // children are made one at a time, a little building a frame. While some
 // children cover their octants and others don't, the held node shows its mesh
@@ -4929,6 +4957,7 @@ void runTerrainStatesTests() {
     testStatesMergedSetDropped();
     testStatesWithdrawnResultDropped();
     testStatesWithdrawAll();
+    testLockstepBuild();
     testStatesLeftToFeedback();
     testStatesEvictHeld();
     testStatesOctantNodes();

@@ -166,10 +166,11 @@ void testWithdrawRaces() {
 // is pulled by its advertised priority and its own ranking, its batches'
 // turns run, the budget's filter honoured; nothing runnable, nothing runs;
 // the in-flight counts and the source's registration balanced at the end.
-void testThroughDispenser() {
+void testThroughDispenser(bool lockstep) {
     Pool p;
     GoalSource src;
     Dispenser d;
+    if (lockstep) d.startLockstepWorker();  // v0.2.23 c: the same through the worker and its baton
     src.registerWith(d, Dispenser::kSystem);
     ClientTurn t;
     Step& a = p.make("a");
@@ -339,7 +340,8 @@ void runGoalSourceTests() {
     testChainOrder();
     testCascade();
     testWithdrawRaces();
-    testThroughDispenser();
+    testThroughDispenser(false);
+    testThroughDispenser(true);
     testPriorityAndFailure();
     testGoalChecks();
     testRandomOrder();
