@@ -7,6 +7,8 @@
 //   beacon_tests --skip-equivalence / --only-equivalence   ctest's entries (the mesh cases have their own)
 //   beacon_tests --only-composition  the Cartographer's composition checks (ctest's entry; skipped by --skip-equivalence)
 //   beacon_tests --only-terrain-tree  the terrain tree's checks (likewise)
+//   beacon_tests --only-concurrency  what runs on two threads: GoalSource, the Dispenser and its
+//                                lockstep worker, halts, a terrain built through the worker (v0.2.23 g)
 //   beacon_tests --only-lattice-noise  the worldwide noise field's checks (src/noise)
 //   beacon_tests --classification-tuning=N  the classification checks under random tuning N (ctest's entries)
 //   beacon_tests --time-chunk    time edits, growth, compaction, the digest and memory (Release)
@@ -128,6 +130,11 @@ int main(int argc, char** argv) {
     }
     if (arg.rfind("--mesh-case=", 0) == 0) {  // one fixed mesh-equivalence case, to find a slow or failing one
         runMeshEquivalenceTests(false, std::stoi(arg.substr(12)));
+        return check::failures() == 0 ? 0 : 1;
+    }
+    if (arg == "--only-concurrency") {  // v0.2.23 g: what runs on two threads (the TSan build's entry)
+        runGoalSourceTests();  // GoalSource, the Dispenser, its lockstep worker and halts
+        runLockstepTests();    // a terrain built through the worker
         return check::failures() == 0 ? 0 : 1;
     }
     if (arg == "--only-terrain-states") {  // v0.2.16 step b: its own ctest entry

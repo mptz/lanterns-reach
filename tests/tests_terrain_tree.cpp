@@ -4942,6 +4942,8 @@ void testTerrainMemory() {
                 static_cast<unsigned long long>(items), static_cast<double>(fine) / 1024.0);
 }
 
+void runLockstepTests() { testLockstepBuild(); }
+
 void runTerrainStatesTests() {
     // Covered elsewhere: 12 by testSolidChunks; 13 by testWaterBoxes; 14 by
     // testView (beyondDrawn).

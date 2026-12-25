@@ -4,6 +4,7 @@
 
 #include <map>
 
+#include "actor_owned.h"
 #include "dispenser.h"
 #include "goal_source.h"
 #include "slab.h"
@@ -268,6 +269,17 @@ void testHalts(bool lockstep) {
     src.deregisterFrom(d);
     CHECK(p.slab.live() == 0 && src.registered() == 0);
 }
+
+// The passkeys and ActorOwned as types (v0.2.23 f): a turn's passkey is
+// made only by its scheduler, so ActorOwned state is reachable only with it.
+template <class K>
+concept MadeOutside = requires { K{}; };
+static_assert(!MadeOutside<GoalTurn> && !MadeOutside<ParentTurn>, "a turn's passkey made outside its scheduler");
+static_assert(MadeOutside<ClientTurn>, "a client's turn is its own");
+template <class O, class K>
+concept Reachable = requires(O& o, K& k) { o.get(k); };
+static_assert(Reachable<ActorOwned<int, GoalTurn>, GoalTurn> && !Reachable<ActorOwned<int, GoalTurn>, ClientTurn>,
+              "ActorOwned reachable only with its turn's passkey");
 
 // A dependency ranks with its Pending dependents (no inversion); among
 // equals the client's cost decides; a turn that abandons itself ends

@@ -1043,9 +1043,32 @@ arc 3 or 4.
   `ActorOwned<T>` naming what an actor owns, as types; header gates
   (`tools/check_includes.py` rules) so the Dispenser's internals are
   included only by the Dispenser and its sources.
+  - **Built in part (2026-12-21).** `ParentTurn`, the passkey of a
+    parent's turn, made only by the Dispenser for System's turn: halting,
+    resuming and the continuation take it. `ActorOwned<T, Key>`
+    (`src/actor_owned.h`), reachable only with its turn's passkey; no users
+    until the first actors that keep turn-only state (arc 5). Static
+    checks: `GoalTurn` and `ParentTurn` can't be made outside their
+    schedulers, `ActorOwned` can't be reached without the key.
+  - **Header gates: a fork, for the owner.** `design/dispenser.md` ("access
+    by header") puts the Dispenser's one instance in a `.cpp` with internal
+    linkage, behind role headers (`dispenser_lifecycle.h` for startup and
+    shutdown only, `dispenser_source.h` for sources only), and sets aside
+    the non-global object passed down, which is what b built (the app's
+    `Dispenser`, the tests' own). Not done until decided.
 - **g. A ThreadSanitizer build** (a preset), run over the lockstep tests
   and a terrain scenario, so the handoff's happens-before edges are
   checked from the first release with two threads.
+  - **Built (2026-12-21).** `BEACON_TSAN` (`-fsanitize=thread`), a
+    `build-tsan` of its own (`BUILD.md`), and in it the ctest entry
+    `tsan_concurrency`: `beacon_tests --only-concurrency` (GoalSource, the
+    Dispenser inline and through the lockstep worker, halts, a terrain
+    built through the worker), failing on any report. No report, about 50
+    s. Checked that it would catch one: with the baton broken (the frame
+    thread reading the worker's result before taking the baton back), it
+    reports the race on the result and fails (exit 66). The allocation
+    counter's replaced `new` and `delete` are compiled out under it (the
+    runtime replaces them).
 
 ### Acceptance criteria
 1. Build and `ctest` pass, Release and Debug, no warnings; the TSan build's

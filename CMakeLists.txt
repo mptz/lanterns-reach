@@ -225,6 +225,15 @@ if(DEFINED SANDBOX_PROFILING)
   unset(SANDBOX_PROFILING CACHE)
 endif()
 option(BEACON_PROFILING "Compile in the Tracy profiler's client" OFF)
+# ThreadSanitizer (v0.2.23 g): a build of its own (build-tsan, `cmake -B
+# build-tsan -DCMAKE_BUILD_TYPE=RelWithDebInfo -DBEACON_TSAN=ON`) for the
+# headless tests that run on two threads (ctest -R tsan); not for the app,
+# whose Vulkan driver and layers report races of their own.
+option(BEACON_TSAN "Build with ThreadSanitizer" OFF)
+if(BEACON_TSAN)
+  add_compile_options(-fsanitize=thread -fno-omit-frame-pointer)
+  add_link_options(-fsanitize=thread)
+endif()
 if(BEACON_PROFILING)
   add_library(tracy_client STATIC ${THIRD_PARTY_DIR}/tracy/public/TracyClient.cpp)
   target_compile_definitions(tracy_client PUBLIC TRACY_ENABLE TRACY_ON_DEMAND TRACY_ONLY_LOCALHOST)
@@ -493,6 +502,11 @@ add_test(NAME imgdiff_visible
 # The world comparer (tools/compare_worlds.py, v0.2.23 a) on records written
 # by hand: compatible, a conflict, more detail, a certain node contradicted,
 # bounds past the margin, headers that differ.
+if(BEACON_TSAN)
+  # What runs on two threads, under ThreadSanitizer: any report fails it.
+  add_test(NAME tsan_concurrency COMMAND beacon_tests --only-concurrency)
+  set_tests_properties(tsan_concurrency PROPERTIES ENVIRONMENT "TSAN_OPTIONS=halt_on_error=1 exitcode=66")
+endif()
 add_test(NAME compare_worlds_selftest
   COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/tests/compare_worlds_selftest.py)
 # Nothing in the engine prints except through the logger (v0.2.7 acceptance 7).

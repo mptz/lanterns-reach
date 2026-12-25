@@ -130,7 +130,7 @@ void Dispenser::service() {
     toFrame_.acquire();
 }
 
-void Dispenser::haltSources(Intention forWhat) {
+void Dispenser::haltSources(ParentTurn&, Intention forWhat) {
     for (DispenserNode i = 1; i < nodes_.size(); ++i)
         if (nodes_[i].live && nodes_[i].parent == kSystem) nodes_[i].halted = true;
     // Runnable at once if nothing is in flight (model/Halts.tla: V3 shows a
@@ -138,7 +138,14 @@ void Dispenser::haltSources(Intention forWhat) {
     halt_ = Halt{forWhat, nodes_[kSystem].inflight == 0 ? Halt::Stage::Runnable : Halt::Stage::Waiting};
 }
 
-void Dispenser::runContinuation() {
+void Dispenser::resumeSources(ParentTurn&) {
+    for (DispenserNode n = 1; n < nodes_.size(); ++n)
+        if (nodes_[n].parent == kSystem) nodes_[n].halted = false;
+    halt_.reset();
+    state_.store(SystemState::Running, std::memory_order_release);
+}
+
+void Dispenser::runContinuation(ParentTurn&) {
     FATAL_UNLESS(halt_ && halt_->stage == Halt::Stage::Runnable, "a continuation run that isn't runnable");
     FATAL_UNLESS(nodes_[kSystem].inflight == 0, "a continuation run while the halted sources have batches in flight");
     halt_->stage = Halt::Stage::Ran;
@@ -152,7 +159,8 @@ void Dispenser::runContinuation() {
 }
 
 void Dispenser::serviceHere() {
-    if (halt_ && halt_->stage == Halt::Stage::Runnable) runContinuation();
+    ParentTurn turn;  // System's turn
+    if (halt_ && halt_->stage == Halt::Stage::Runnable) runContinuation(turn);
     std::deque<Intention> pending;
     {
         const std::lock_guard<std::mutex> lock(intentionsMutex_);
@@ -170,18 +178,13 @@ void Dispenser::serviceHere() {
         }
         switch (i) {
             case Intention::Pause:
-                if (s == SystemState::Running && !halt_) haltSources(Intention::Pause);
+                if (s == SystemState::Running && !halt_) haltSources(turn, Intention::Pause);
                 break;
             case Intention::Resume:
-                if (s == SystemState::Paused) {
-                    for (DispenserNode n = 1; n < nodes_.size(); ++n)
-                        if (nodes_[n].parent == kSystem) nodes_[n].halted = false;
-                    halt_.reset();
-                    state_.store(SystemState::Running, std::memory_order_release);
-                }
+                if (s == SystemState::Paused) resumeSources(turn);
                 break;
             case Intention::Shutdown:
-                if (!halt_) haltSources(Intention::Shutdown);
+                if (!halt_) haltSources(turn, Intention::Shutdown);
                 else halt_ = Halt{Intention::Shutdown, Halt::Stage::Runnable};  // paused: already quiet
                 break;
         }
@@ -191,5 +194,5 @@ void Dispenser::serviceHere() {
         intentions_.insert(intentions_.begin(), waiting.begin(), waiting.end());
     }
     // One the intentions made runnable (a later turn of System, in effect).
-    if (halt_ && halt_->stage == Halt::Stage::Runnable) runContinuation();
+    if (halt_ && halt_->stage == Halt::Stage::Runnable) runContinuation(turn);
 }

@@ -47,6 +47,21 @@ except `seen_check` (Release builds only): it runs under Xvfb on lavapipe
 and is skipped (exit 77) where either is missing. A build directory configured with another compiler can't be reused: make a
 fresh one (or set `CC=clang CXX=clang++`).
 
+**ThreadSanitizer** (v0.2.23 g), a build of its own for what runs on two
+threads (GoalSource, the Dispenser and its lockstep worker, halts, a terrain
+built through the worker), not the app (the Vulkan driver and layers report
+races of their own). Any report fails the test; it takes about a minute:
+
+```
+cmake -S . -B build-tsan -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DBEACON_TSAN=ON
+cmake --build build-tsan --target beacon_tests
+ctest --test-dir build-tsan -R tsan
+```
+
+The allocation counter (`src/alloc_count.cpp`) replaces `new` and `delete`,
+which ThreadSanitizer's runtime replaces too, so under it the count stays
+zero.
+
 ## Run
 
 ```

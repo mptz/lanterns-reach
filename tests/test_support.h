@@ -146,6 +146,7 @@ void runCartographerCompositionTests();  // the long one: its own ctest entry
 void runClassificationTuned(std::uint64_t seed);  // the classification under a random tuning (one a process)
 void runTerrainTreeTests();  // its own ctest entry
 void runTerrainStatesTests();  // v0.2.16 step b: the trees' states, case by case (its own ctest entry)
+void runLockstepTests();       // v0.2.23 g: the terrain built through the lockstep worker (the TSan build's entry)
 void timeFarField();         // beacon_tests --time-far-field
 void timeDrawnFarField(std::int64_t blockSpacingMax);
 // The far field's shared borders at a camera (an empty seed: far-field.json's):

@@ -25,6 +25,19 @@
 
 #include "dispenser_source.h"
 
+// The passkey of a parent's turn (design/dispenser.md, "One call halts"):
+// only the Dispenser constructs one, for System's turn (service) today, so
+// halting and resuming a child, and what the continuation does, can be
+// called from nowhere else (v0.2.23 f: types only).
+class ParentTurn {
+    ParentTurn() = default;
+    friend class Dispenser;
+
+public:
+    ParentTurn(const ParentTurn&) = delete;
+    ParentTurn& operator=(const ParentTurn&) = delete;
+};
+
 class Dispenser {
 public:
     // `start` in the design: System, the root, is node 0.
@@ -101,8 +114,9 @@ private:
         enum class Stage : std::uint8_t { Waiting, Runnable, Ran } stage = Stage::Waiting;
     };
     std::optional<Halt> halt_;
-    void haltSources(Intention forWhat);
-    void runContinuation();
+    void haltSources(ParentTurn&, Intention forWhat);
+    void resumeSources(ParentTurn&);
+    void runContinuation(ParentTurn&);
     std::mutex intentionsMutex_;
     std::deque<Intention> intentions_;
     std::atomic<SystemState> state_{SystemState::Running};
