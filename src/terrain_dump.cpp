@@ -1,5 +1,6 @@
 // beacon --dump-terrain (terrain_dump.h).
 
+#include "worker_marker.h"
 #include "terrain_dump.h"
 
 #include <algorithm>
@@ -224,7 +225,7 @@ int runTerrainDump(const TerrainDumpOptions& o) {
         return 1;
     }
     const auto start = std::chrono::steady_clock::now();
-    const EntryScope turn;
+    const worker::TestTurn turn;  // a tool, standing in for a worker's turn
     Session s(o.seed);
     std::ostringstream summary;
     summary << "seed: " << o.seed << "\nviewpoint column: (" << o.x << ", " << o.y << ")\n";

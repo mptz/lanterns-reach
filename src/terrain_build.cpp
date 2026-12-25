@@ -13,6 +13,7 @@
 #include "occupancy.h"
 #include "profiling.h"
 #include "surveyor_draw.h"
+#include "worker_marker.h"
 #include "terrain_source.h"
 
 using namespace cartographer;
@@ -318,6 +319,7 @@ bool TerrainBuilder::runOne(BuildStats& stats, bool cube) {
         a = randomOrder_ ? goals_.pullRandom(*randomOrder_, allowed)
                          : goals_.pull([this](const GoalActor& x) { return rankCost(static_cast<const TerrainRequest&>(x)); }, allowed);
         if (!a) return false;
+        const worker::Turn turn;  // the marker, as the Dispenser sets it (v0.2.23 d)
         goals_.run(*a);
     }
     TerrainRequest& g = static_cast<TerrainRequest&>(*a);

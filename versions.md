@@ -203,11 +203,12 @@ display-required) · Measurements.
   4 units (`render/terrain`).
 - **Water as a stand-in** until fluids: static water in chunks and opaque
   water bands in coarse terrain (v0.2.14 f), not simulated.
-- **The Cartographer's entry guard and sampled regeneration,
-  single-threaded:** until v0.2.23 the guard accepts the frame thread's
-  inline executor in place of the Dispenser's worker marker, and sampled
-  regeneration varies only the cache and the order of requests, not the
-  thread; until the Dispenser and workers.
+- **Sampled regeneration, single-threaded:** it varies only the cache and
+  the order of requests, not the thread; until the workers overlap
+  (v0.2.31). (The entry guard became the Dispenser's worker marker in
+  v0.2.23 d; the frame thread's synchronous height estimates are its one
+  named exception, `TerrainSource::heightAt`, until planning leaves the
+  frame thread.)
 - **Replanning on the frame thread** within a budget a frame: until
   the Dispenser and workers (hysteresis landed in v0.2.16).
 - **No Bricks kept and no edits in terrain** (v0.2.12; owner, 2026-12-03:
@@ -993,6 +994,20 @@ arc 3 or 4.
   Cartographer's entry check reads (`invariant/cartographer/worker-turns-only`
   as specified). Tests and the dump tool, which call the Cartographer
   directly, take a test-only marker; the frame thread can no longer call it.
+  - **Built (2026-12-21).** `src/worker_marker.{h,cpp}`, allowed across the
+    Cartographer's include boundary: `worker::Turn` (opened only by the
+    Dispenser around a turn, and by TerrainBuilder's inline executor for
+    tests), `worker::HeightEstimate` (opened only by
+    `TerrainSource::heightAt`: the plan's height probes, the player's
+    ground and the jump's aim, synchronous on the frame thread in arc 3;
+    it admits `estimateSurface`, never `generate`), `worker::TestTurn`
+    (tests and the terrain dump). Each constructor is private to its
+    opener. `generate` and sampled regeneration fatal outside a turn;
+    `cartographer::EntryScope` gone, its telemetry attachment done by the
+    Cartographer at entry. Tests: the guard (generate and the estimate
+    refused outside a turn), and the height estimate admitted and generate
+    refused outside one. Identical on the HD 620 (baselines, walk, jump);
+    the dump tool runs; ctest 38/38 Release and Debug.
 - **e. Shutdown and pause through System:** shutdown is an intention to
   System: its turn halts the terrain's source, its continuation (once
   quiet) stops the worker, which exits; the app polls System's state. Pause

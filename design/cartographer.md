@@ -133,7 +133,10 @@ These mechanisms check the invariants below; each invariant's
 - **Entry guard** (fatal check). A scope guard at the API entry asserts
   that the Dispenser's worker marker
   (`invariant/dispenser/worker-marker`) says the thread is in a goal
-  actor's or a function actor's turn.
+  actor's or a function actor's turn. Built in v0.2.23 d (`src/worker_marker.h`). One named
+  exception while planning stays on the frame thread (arc 3): a height
+  estimate (`estimateSurface`) is admitted from `TerrainSource::heightAt`,
+  which alone opens that permission; generation never is.
 - **Sampled regeneration** (telemetry or watchdog, in release). A small
   sampled fraction of outputs is regenerated under varied context (cold
   cache, another thread, a different order relative to other requests)

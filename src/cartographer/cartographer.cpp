@@ -20,12 +20,12 @@
 #include "log.h"
 #include "profiling.h"
 #include "telemetry.h"
+#include "worker_marker.h"
 
 namespace cartographer {
 
 namespace {
 
-thread_local int tEntryDepth = 0;
 
 // Request counts by kind and by node size, timings by kind and by size
 // (v0.2.18 c), and requests answered "needs keys", registered once on the
@@ -285,6 +285,15 @@ Cartographer::Fingerprint fingerprint(const std::vector<NodeData>& nodes) {
     return out;
 }
 
+// The calling thread attached to the telemetry registry, and the metrics
+// registered before the first request records (what the entry scope did
+// until v0.2.23 d; cheap after the first call on a thread).
+static void attachThread() {
+    telemetry::registry().attachThread();
+    (void)metrics();
+    (void)regenerationMetrics();
+}
+
 std::vector<NodeData> Cartographer::compose(const Request& request, const KeyView& keys) const {
     return composeNodes(request, keys);
 }
@@ -296,7 +305,8 @@ std::size_t Cartographer::checkPending() const {
         batch.swap(pending_);
     }
     if (batch.empty()) return 0;
-    FATAL_UNLESS(inEntryScope(), "sampled regeneration outside a goal or function actor's turn");
+    FATAL_UNLESS(worker::inTurn(), "sampled regeneration outside a goal or function actor's turn");
+    attachThread();
     ZoneScopedN("cartographer.regenerate");
     // A shuffled order, a different one each batch.
     std::uint64_t seed = splitmix(checksRun_ + 0x5eed);
@@ -336,7 +346,8 @@ std::size_t CartographerTestAccess::pending(const Cartographer& c) {
 }
 
 std::variant<double, NeedsKeys> Cartographer::estimateSurface(double x, double y, double minWavelength) const {
-    FATAL_UNLESS(inEntryScope(), "the Cartographer called outside a goal or function actor's turn (the entry guard)");
+    FATAL_UNLESS(worker::mayEstimateHeight(), "a height estimate outside a turn and outside TerrainSource::heightAt (the worker marker)");
+    attachThread();
     const glm::dvec3 at(x, y, 0.0);
     // The regions the point's fields may read, all given first.
     const KeySet keys = probeKeys(x, y, minWavelength);
@@ -377,7 +388,8 @@ std::variant<double, NeedsKeys> Cartographer::estimateSurface(double x, double y
 }
 
 std::variant<Result, NeedsKeys> Cartographer::generate(const Request& request) const {
-    FATAL_UNLESS(inEntryScope(), "the Cartographer called outside a goal or function actor's turn (the entry guard)");
+    FATAL_UNLESS(worker::inTurn(), "the Cartographer called outside a goal or function actor's turn (the worker marker)");
+    attachThread();
     FATAL_UNLESS(request.dimension == dimension_, "a request for another dimension");
     if (const char* why = invalidRequest(request)) fatal(why);
     ZoneScopedN("cartographer.generate");
@@ -413,13 +425,5 @@ std::variant<Result, NeedsKeys> Cartographer::generate(const Request& request) c
     return result;
 }
 
-EntryScope::EntryScope() {
-    telemetry::registry().attachThread();
-    (void)metrics();  // registered before the first request records
-    (void)regenerationMetrics();
-    ++tEntryDepth;
-}
-EntryScope::~EntryScope() { --tEntryDepth; }
-bool inEntryScope() { return tEntryDepth > 0; }
 
 }  // namespace cartographer

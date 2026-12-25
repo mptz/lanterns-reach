@@ -20,6 +20,8 @@
 #include <variant>
 
 #include "cartographer/cartographer.h"
+#include "terrain_source.h"
+#include "worker_marker.h"
 #include "cartographer/compose.h"
 #include "cartographer/terrain.h"
 #include "cartographer/terra_toy.h"
@@ -33,7 +35,7 @@
 namespace {
 
 using cartographer::Cartographer;
-using cartographer::EntryScope;
+using EntryScope = worker::TestTurn;  // a test stands in for a worker's turn (v0.2.23 d)
 using cartographer::NodeBox;
 using cartographer::NodeKind;
 using cartographer::Request;
@@ -95,26 +97,46 @@ void testBoxes() {
 }
 
 void testEntryGuard() {
+    // The worker marker (v0.2.23 d): generate only in a turn; a height
+    // estimate in a turn too (or TerrainSource's, tested there); nothing
+    // outside one.
     Cartographer c;
     const Request chunk = nodeRequest(rootBox(0, 0));  // a root: needs no other data
     giveKeys(c, chunk);
-    CHECK(!cartographer::inEntryScope());
+    CHECK(!worker::inTurn() && !worker::mayEstimateHeight());
     CHECK(fires([&] { (void)c.generate(chunk); }));  // outside any turn
+    CHECK(fires([&] { (void)c.estimateSurface(0.0, 0.0, 1024.0); }));
     {
-        const EntryScope turn;
-        CHECK(cartographer::inEntryScope());
+        const worker::TestTurn turn;
+        CHECK(worker::inTurn() && worker::mayEstimateHeight());
         CHECK(!fires([&] { (void)c.generate(chunk); }));
         {
-            const EntryScope nested;
+            const worker::TestTurn nested;
             CHECK(!fires([&] { (void)c.generate(chunk); }));
         }
-        CHECK(cartographer::inEntryScope());  // still in the outer one
+        CHECK(worker::inTurn());  // still in the outer one
         // An invalid request is fatal too.
         CHECK(fires([&] { (void)c.generate({cartographer::Dimension::Terra, {NodeKind::Cube, {0, 0, 0}, 14}}); }));
     }
-    CHECK(!cartographer::inEntryScope());
+    CHECK(!worker::inTurn());
     CHECK(fires([&] { (void)c.generate(chunk); }));  // after the turn
     static_assert(!std::is_copy_constructible_v<cartographer::Result>, "results are owned, move-only values");
+}
+
+// TerrainSource's height estimate, the frame thread's one synchronous call
+// (v0.2.23 d): admitted outside a turn, and only to estimateSurface; its
+// generate is not (it must run in a turn).
+void testHeightEstimate() {
+    TerrainSource src("height estimate test");
+    CHECK(!worker::inTurn());
+    double h = 0.0;
+    CHECK(!fires([&] { h = src.heightAt(0.0, 0.0); }) && std::isfinite(h));
+    CHECK(!worker::mayEstimateHeight());  // its permission ended with the call
+    CHECK(fires([&] { (void)src.generate(nodeRequest(rootBox(0, 0))); }));
+    {
+        const worker::TestTurn turn;
+        CHECK(!fires([&] { (void)src.generate(nodeRequest(rootBox(0, 0))); }));
+    }
 }
 
 void testMetrics() {
@@ -1398,6 +1420,7 @@ void printTerrainBins() {
 void runCartographerTests() {
     testBoxes();
     testEntryGuard();
+    testHeightEstimate();
     testMetrics();
     testTranslation();
     testSeedsAndKeys();

@@ -67,13 +67,15 @@ public:
     // 2026-12-04): its octaves of wavelength at least `minWavelength`, summed
     // at the point as a grid sums its samples, so it equals a grid's sample
     // there when `minWavelength` is the grid's finest. Or the keys it needs.
-    // Inside the entry guard. A probe isn't a request: it declares no key
+    // In a worker's turn, or TerrainSource's height estimate
+    // (worker_marker.h; v0.2.23 d). A probe isn't a request: it declares no key
     // set, it asks the key cache for each region it blends, and a missing
     // one is returned as needed.
     std::variant<double, NeedsKeys> estimateSurface(double x, double y, double minWavelength) const;
 
-    // The result, or the declared keys not yet given. Fatal outside an
-    // EntryScope (the entry guard) and on an invalid request.
+    // The result, or the declared keys not yet given. Fatal outside a
+    // worker's turn (the worker marker, worker_marker.h; v0.2.23 d) and on an
+    // invalid request.
     std::variant<Result, NeedsKeys> generate(const Request& request) const;
 
     // Sampled regeneration (worldgen/cartographer's checks; versions.md
@@ -122,18 +124,5 @@ struct CartographerTestAccess {
     static std::size_t pending(const Cartographer& c);
 };
 
-// The entry guard (invariant/cartographer/worker-turns-only), single-threaded
-// (versions.md, Stand-ins in v0.2): until the Dispenser (v0.2.23), the caller
-// opens this scope around its calls (tests, the dump tool, from v0.2.12 the
-// planner's inline executor) in place of the Dispenser's worker marker. It
-// also attaches the thread to the telemetry registry, so requests can record.
-class EntryScope {
-public:
-    EntryScope();
-    ~EntryScope();
-    EntryScope(const EntryScope&) = delete;
-    EntryScope& operator=(const EntryScope&) = delete;
-};
-bool inEntryScope();
 
 }  // namespace cartographer

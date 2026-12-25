@@ -1,5 +1,7 @@
 #include "terrain_source.h"
 
+#include "worker_marker.h"
+
 #include <variant>
 
 #include "fatal.h"
@@ -19,9 +21,8 @@ TerrainSource::TerrainSource(const std::string& seed) : deriver_(seedOf(seed), D
 }
 
 Result TerrainSource::generate(const Request& q) {
-    // The tree's inline executor stands in for a goal actor's turn until
-    // the Dispenser (versions.md, Stand-ins in v0.2).
-    const EntryScope turn;
+    // In a goal actor's turn: the worker marker is set by whoever runs it
+    // (the Dispenser's worker; the tests' inline executor).
     for (int attempt = 0; attempt < 2; ++attempt) {
         auto out = cart_.generate(q);
         if (auto* r = std::get_if<Result>(&out)) return std::move(*r);
@@ -33,7 +34,10 @@ Result TerrainSource::generate(const Request& q) {
 }
 
 double TerrainSource::heightAt(double x, double y) {
-    const EntryScope turn;
+    // The one synchronous call the frame thread makes (v0.2.23 d: the plan's
+    // height probes, the player's ground, the jump's aim, kept synchronous in
+    // arc 3): admitted to estimateSurface, never to generate.
+    const worker::HeightEstimate estimate;
     for (int attempt = 0; attempt < 2; ++attempt) {
         auto out = cart_.estimateSurface(x, y, kHeightWavelength);
         if (const double* h = std::get_if<double>(&out)) return *h;

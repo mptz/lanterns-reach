@@ -4,6 +4,7 @@
 #include <utility>
 
 #include "fatal.h"
+#include "worker_marker.h"
 
 void DispenserSource::advertise(bool hasWork, DispenserPriority best, bool urgent) {
     best_.store(best, std::memory_order_relaxed);
@@ -99,7 +100,10 @@ std::optional<Dispenser::Ran> Dispenser::runHere(const Budget& budget) {
             ++nodes_[a].inflight;
             if (a == kSystem) break;
         }
-        s.runBatch(*b);
+        {
+            const worker::Turn turn;  // the worker marker (v0.2.23 d)
+            s.runBatch(*b);
+        }
         for (DispenserNode a = i;; a = nodes_[a].parent) {
             --nodes_[a].inflight;
             if (a == kSystem) break;
