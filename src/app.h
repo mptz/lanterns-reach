@@ -18,6 +18,9 @@ struct RunOptions {
     // request costs a fixed 40 ms of the build's budget, so the terrain a run
     // makes, and its captures, repeat whatever the machine's load.
     bool fixedClock = false;
+    // --no-mouse: the real mouse ignored (app_input.h App::mouseOff), for runs
+    // whose movement is scripted, standing still included.
+    bool noMouse = false;
     bool checkSeen = false;       // --check-seen: the signals go quiet (versions.md v0.2.13 acceptance 7)
     bool checkQuads = false;      // --check-quads: the shaders' quad unpacking against the C++ (no frames)
     std::string fault;            // --inject-fault NAME: drive a built-in check's mistake (tests only)

@@ -1267,6 +1267,34 @@ arc 3 or 4.
   freed at once and after a grace period); the oldest pending cleanup's
   age and its clearing.
 
+- **f. `--no-mouse`** (owner, 2026-12-25, added while verifying): the
+  real mouse ignored (motion, buttons, wheel, and the focus changes that
+  release and recapture it); a scenario's scripted mouse events still
+  arrive. Every tool's scripted run passes it (the terrain, frame and
+  capture baselines, guarded for builds older than the option; the
+  headless check; the seen check). Found when a verification run on the
+  HD 620 moved with jitter while nobody touched the input devices: every
+  digest differed, and v0.2.24's own build matched again on undisturbed
+  runs.
+
+- **Built (2026-12-25), a light pass:**
+  - **a.** `GoalSource::count(state)` and `totals()`: relaxed atomics kept
+    by one `setState`, decremented as a cleanup frees.
+  - **b.** `BuildStats::droppedMs`; counters `terrain.goals.run_us` and
+    `terrain.goals.dropped_us` (time counters shown in ms).
+  - **c.** `Qsbr::oldest()` (the least tag pending and its retire time,
+    kept at each retire and each attempt's end); `dispenser::Reclaimed`
+    with G, pending and the oldest's age in grace periods and in time.
+  - **d.** Metrics `goals.*`, `goals.total.*`, `dispenser.*`, `reclaim.*`;
+    F1's goals tab; `scenarios/views/goals_tab.json` in the headless check;
+    `validate` checks the counts against the build's lists.
+  - **e.** Tests: the counts through every transition, inline and through
+    the Dispenser (freed after a grace period); the oldest pending cleanup.
+  - **Measured on the HD 620:** identical on `--fixed-clock` (baselines and
+    their captures, walk, jump); the walk validated every frame broke
+    nothing (1.3 ms mean, 4.2 ms max); the tab, judged by the owner, spikes
+    with movement and drains. ctest 39/39 Release and Debug; TSan quiet.
+
 ### Acceptance criteria
 1. Build and `ctest` pass, Release and Debug, no warnings.
 2. The counts agree with the goal actors: by state, summed, equal to those

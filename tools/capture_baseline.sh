@@ -68,12 +68,15 @@ export BEACON_GLFW_PLATFORM=x11
 shopt -s nullglob
 captures=("$WT"/scenarios/captures/*.json)
 if [ ${#captures[@]} -eq 0 ]; then echo "$TAG has no scenarios/captures/*.json" >&2; exit 1; fi
+# The real mouse ignored (--no-mouse): the run moves only as scripted. A
+# build from before the option (v0.2.25) doesn't know it.
+NO_MOUSE=(); grep -qa -- '--no-mouse' "$WT/build-release/beacon" && NO_MOUSE=(--no-mouse)
 rm -rf "$OUT"
 mkdir -p "$OUT"
 fail=0
 for f in "${captures[@]}"; do
     n="$(basename "$f" .json)"
-    if "$WT/build-release/beacon" --scenario "$f" --capture "$OUT/$n.png" >"$OUT/$n.log" 2>&1; then echo "captured $n"
+    if "$WT/build-release/beacon" --scenario "$f" "${NO_MOUSE[@]}" --capture "$OUT/$n.png" >"$OUT/$n.log" 2>&1; then echo "captured $n"
     else echo "FAIL $n (see $OUT/$n.log)"; fail=1; fi
 done
 if [ "$fail" -ne 0 ]; then echo "not stamped: a capture failed" >&2; exit 1; fi

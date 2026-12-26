@@ -21,11 +21,14 @@ set -euo pipefail
 OUT="${1:?usage: tools/frame_baseline.sh OUT_DIR [beacon]}"
 BIN="${2:-build-release/beacon}"
 SCN="$(dirname "$0")/../scenarios/terrain"
+# The real mouse ignored (--no-mouse): the run moves only as scripted. A
+# build from before the option (v0.2.25) doesn't know it.
+NO_MOUSE=(); grep -qa -- '--no-mouse' "$BIN" && NO_MOUSE=(--no-mouse)
 mkdir -p "$OUT"
 fail=0
 for c in walk:walk.json standing:baseline/standing-far-field.json jump:jump.json; do
     name="${c%%:*}"
-    if "$BIN" --scenario "$SCN/${c#*:}" --dump-telemetry "$OUT/$name.json" >"$OUT/$name.log" 2>&1; then echo "ran $name"
+    if "$BIN" --scenario "$SCN/${c#*:}" "${NO_MOUSE[@]}" --dump-telemetry "$OUT/$name.json" >"$OUT/$name.log" 2>&1; then echo "ran $name"
     else echo "FAIL $name (see $OUT/$name.log)"; fail=1; fi
 done
 [ "$fail" -eq 0 ] || exit 1

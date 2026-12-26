@@ -242,6 +242,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
     App state;
     IntentionLayer intentions(Hand::Right);
     state.intentions = &intentions;
+    state.mouseOff = opt.noMouse;
     installInputCallbacks(window, &state);
     setCapture(window, true);
 

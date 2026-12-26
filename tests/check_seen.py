@@ -35,7 +35,7 @@ def main():
         with tempfile.TemporaryDirectory() as tmp:
             log = os.path.join(tmp, "seen.log")
             start = time.monotonic()
-            run = subprocess.run([beacon, "--scenario", scenario, "--check-seen", "--log", log], env=env,
+            run = subprocess.run([beacon, "--no-mouse", "--scenario", scenario, "--check-seen", "--log", log], env=env,
                                  stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
             rc = run.returncode
             lines = open(log).read().splitlines() if os.path.exists(log) else []

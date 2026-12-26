@@ -47,6 +47,7 @@ void onKey(GLFWwindow* w, int key, int, int action, int mods) {
 
 void onMouseButton(GLFWwindow* w, int button, int action, int mods) {
     App* a = app(w);
+    if (a->mouseOff) return;
     if (button == GLFW_MOUSE_BUTTON_LEFT && action == GLFW_RELEASE && a->swallowLeftRelease) {
         a->swallowLeftRelease = false;
         return;
@@ -67,17 +68,17 @@ void onMouseButton(GLFWwindow* w, int button, int action, int mods) {
 
 void onScroll(GLFWwindow* w, double, double dy) {
     App* a = app(w);
-    if (!a->captured || !a->intentions || dy == 0.0) return;
+    if (a->mouseOff || !a->captured || !a->intentions || dy == 0.0) return;
     a->intentions->push({Device::Wheel, dy > 0.0 ? +1 : -1, true, shiftHeld(w)});
 }
 
 void onFocus(GLFWwindow* w, int focused) {
-    if (!focused && app(w)->captured) setCapture(w, false);
+    if (!focused && app(w)->captured && !app(w)->mouseOff) setCapture(w, false);
 }
 
 void onCursor(GLFWwindow* w, double x, double y) {
     App* a = app(w);
-    if (!a->captured) return;
+    if (a->mouseOff || !a->captured) return;
     if (a->haveCursor) {
         a->mouseDX += x - a->lastX;
         a->mouseDY += y - a->lastY;

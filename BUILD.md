@@ -136,9 +136,10 @@ compiler and the Mesa version.
 
 For a change that should move nothing in the terrain,
 `tools/terrain_baseline.sh OUT_DIR [beacon]` (default `build-release/beacon`)
-runs the five scenarios in `scenarios/terrain/baseline/` on `--fixed-clock`,
-capturing each and dumping its telemetry; two runs of one build repeat
-exactly, so `tools/compare_captures.sh REF_DIR NEW_DIR` shows what a change
+runs the five scenarios in `scenarios/terrain/baseline/` on `--fixed-clock`
+and `--no-mouse` (the real mouse ignored: a touch, or a touchpad's jitter,
+would otherwise turn the camera), capturing each and dumping its telemetry;
+two runs of one build repeat exactly, so `tools/compare_captures.sh REF_DIR NEW_DIR` shows what a change
 moved. It needs a display and the GPU.
 
 For generation's cost on the frame thread, `tools/frame_baseline.sh OUT_DIR

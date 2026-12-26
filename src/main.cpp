@@ -26,6 +26,8 @@
 //   --fixed-clock        the terrain's time the frame count (60 a second),
 //                        each request a fixed 40 ms of the build's budget:
 //                        the terrain made, and captures, repeat exactly
+//   --no-mouse           the real mouse ignored (motion, buttons, wheel, focus):
+//                        a scripted run moves only as its script says
 //   --digest-terrain     the terrain's digests (its trees' state, its meshes) logged at the run's end (a check)
 //   --count-uncovered    count the terrain's holes at each frame (SurveyorDraw::Coverage: wanted
 //                        leaves within the 3D's reach that the viewer can see into, with nothing
@@ -130,6 +132,7 @@ CommandLine parseCommandLine(int argc, char** argv) {
         else if (a == "--check-absorbance") c.run.checkAbsorbance = true;
         else if (a == "--check-seen") c.run.checkSeen = true;
         else if (a == "--fixed-clock") c.run.fixedClock = true;
+        else if (a == "--no-mouse") c.run.noMouse = true;
         else if (a == "--digest-terrain") c.run.digestTerrain = true;
         else if (a == "--count-uncovered") c.run.countUncovered = true;
         else if (a == "--capture-now") c.run.captureNow = true;

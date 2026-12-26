@@ -11,6 +11,10 @@ struct App {
     Renderer* renderer = nullptr;
     IntentionLayer* intentions = nullptr;
     bool captured = false;
+    // --no-mouse: the real mouse ignored (motion, buttons, wheel, and the
+    // focus changes that release and recapture it), so a scripted run's
+    // movement is only the script's; a scenario's mouse events still arrive.
+    bool mouseOff = false;
     bool swallowLeftRelease = false;  // the recapture click's release
     bool haveCursor = false;
     double lastX = 0.0, lastY = 0.0;

@@ -1109,7 +1109,8 @@ process (`mix64`/SplitMix64 in `src/hash.h`).
   NEW` compares. A rebaseline is reviewed images, then a new tag whose
   message records why, which images changed, version, compiler and Mesa.
   `tools/terrain_baseline.sh OUT_DIR` runs the five terrain baselines on
-  `--fixed-clock` for changes that should move nothing.
+  `--fixed-clock` and `--no-mouse` (the real mouse ignored; every tool's
+  scripted run passes it) for changes that should move nothing.
 - **Measurements:** `beacon_tests --time-*` routines on Release builds
   (states, meshers, chunk, cartographer, 3d, far-field, swaps, draw-pass,
   held, noise, replan…) and `--only-*` selectors; `perf-1080p` (the test

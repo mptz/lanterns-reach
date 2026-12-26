@@ -51,7 +51,7 @@ scenario_for() {  # path: the scenario to run, wrapped when a mesher is forced
 }
 run() {  # scenario-path output-png
     local out=${2%.png}
-    if "$BIN" --scenario "$(scenario_for "$1")" --capture "$2" >"$out.log" 2>&1; then echo "PASS $(basename "$out")"
+    if "$BIN" --no-mouse --scenario "$(scenario_for "$1")" --capture "$2" >"$out.log" 2>&1; then echo "PASS $(basename "$out")"
     else echo "FAIL $(basename "$out") (see $out.log)"; fail=1; fi
 }
 shot() { run "$SCN/captures/$1.json" "$OUT/$1.png"; }           # a stored capture
@@ -109,7 +109,7 @@ for o in reverse shuffle_1 shuffle_2 shuffle_3; do compare "order forward vs $o"
 
 # Absorbance matches Beer–Lambert, read back from the GPU: the test scene's
 # checks.absorbance cases, on the glass garden's runs.
-if "$BIN" --scenario "$(scenario_for "$SCN/test-scene.json")" --check-absorbance >"$OUT/absorbance.log" 2>&1; then
+if "$BIN" --no-mouse --scenario "$(scenario_for "$SCN/test-scene.json")" --check-absorbance >"$OUT/absorbance.log" 2>&1; then
     echo "PASS absorbance ($(grep -c 'PASS' "$OUT/absorbance.log") checks)"
 else echo "FAIL absorbance (see $OUT/absorbance.log)"; fail=1; fi
 
@@ -122,27 +122,27 @@ else echo "FAIL quad unpacking (see $OUT/quads.log)"; fail=1; fi
 # lists those drawn. Its capture, panels and all, is for looking at by eye:
 # it goes in views/, which compare_captures.sh doesn't compare.
 mkdir -p "$OUT/views"
-if "$BIN" --scenario "$SCN/views/all_views.json" --capture "$OUT/views/all_views.png" >"$OUT/views/all_views.log" 2>&1; then
+if "$BIN" --no-mouse --scenario "$SCN/views/all_views.json" --capture "$OUT/views/all_views.png" >"$OUT/views/all_views.log" 2>&1; then
     echo "PASS every view by name ($(grep -o 'dev views drawn: .*' "$OUT/views/all_views.log" | wc -w | awk '{print $1 - 3}') drawn)"
 else echo "FAIL every view by name (see $OUT/views/all_views.log)"; fail=1; fi
 
 # F1's terrain tab (v0.2.18 c) over a terrain scenario: opened by name (the
 # run fails if it was never drawn), its memory table worked out while it
 # shows. Its capture is for looking at, not compared.
-if "$BIN" --scenario "$SCN/views/terrain_tab.json" --capture "$OUT/views/terrain_tab.png" >"$OUT/views/terrain_tab.log" 2>&1; then
+if "$BIN" --no-mouse --scenario "$SCN/views/terrain_tab.json" --capture "$OUT/views/terrain_tab.png" >"$OUT/views/terrain_tab.log" 2>&1; then
     echo "PASS the terrain tab"
 else echo "FAIL the terrain tab (see $OUT/views/terrain_tab.log)"; fail=1; fi
 
 # F1's goals tab (v0.2.25 d) over the same scenario: opened by name; its
 # capture is for looking at, not compared.
-if "$BIN" --scenario "$SCN/views/goals_tab.json" --capture "$OUT/views/goals_tab.png" >"$OUT/views/goals_tab.log" 2>&1; then
+if "$BIN" --no-mouse --scenario "$SCN/views/goals_tab.json" --capture "$OUT/views/goals_tab.png" >"$OUT/views/goals_tab.log" 2>&1; then
     echo "PASS the goals tab"
 else echo "FAIL the goals tab (see $OUT/views/goals_tab.log)"; fail=1; fi
 
 # The mesh pool soak (v0.2.6): 100 items churned while frames run; its
 # report says PASS (no allocation on the mesh path, no mesh the budget had
 # room for held back).
-if "$BIN" --scenario "$SCN/soak-short.json" --dump-telemetry "$OUT/soak.json" >"$OUT/soak.log" 2>&1 && grep -q 'soak: PASS' "$OUT/soak.log"; then
+if "$BIN" --no-mouse --scenario "$SCN/soak-short.json" --dump-telemetry "$OUT/soak.json" >"$OUT/soak.log" 2>&1 && grep -q 'soak: PASS' "$OUT/soak.log"; then
     echo "PASS soak ($(grep -o 'worst-buffer contiguity min [0-9.]*' "$OUT/soak.log"))"
 else echo "FAIL soak (see $OUT/soak.log)"; fail=1; fi
 # Its criteria again, from the telemetry dump (v0.2.7): the counts alone,
@@ -160,7 +160,7 @@ report_ok() {  # file expected-text
     grep -q "FATAL: .*$2" "$1" && grep -q "  at .*:[0-9]* in " "$1" && grep -q "  frame [0-9]*, thread [0-9]" "$1"
 }
 fault() {  # name scenario expected-text
-    if sh -c '"$0" --scenario "$1" --inject-fault "$2" --log "$3"' "$BIN" "$2" "$1" "$OUT/fault_$1.file.log" >"$OUT/fault_$1.log" 2>&1; then
+    if sh -c '"$0" --no-mouse --scenario "$1" --inject-fault "$2" --log "$3"' "$BIN" "$2" "$1" "$OUT/fault_$1.file.log" >"$OUT/fault_$1.log" 2>&1; then
         echo "FAIL fault $1 (exited 0)"; fail=1
     elif report_ok "$OUT/fault_$1.log" "$3" && report_ok "$OUT/fault_$1.file.log" "$3"; then echo "PASS fault $1"
     else echo "FAIL fault $1 (no full report; see $OUT/fault_$1.log and fault_$1.file.log)"; fail=1; fi
@@ -175,7 +175,7 @@ fault device-lost "$SCN/captures/gallery.json" "device lost"
 
 # Debug builds must refuse to run without the validation layer.
 if grep -q 'validation: on' "$OUT/overview.log"; then
-    if VK_LOADER_LAYERS_DISABLE='~all~' "$BIN" --scenario "$SCN/one-frame.json" >"$OUT/novalidation.log" 2>&1; then
+    if VK_LOADER_LAYERS_DISABLE='~all~' "$BIN" --no-mouse --scenario "$SCN/one-frame.json" >"$OUT/novalidation.log" 2>&1; then
         echo "FAIL novalidation (exited 0 without the layer)"; fail=1
     elif grep -q 'validation: off' "$OUT/novalidation.log"; then echo "PASS novalidation"
     else echo "FAIL novalidation (no 'validation: off')"; fail=1; fi
