@@ -321,3 +321,50 @@ What still holds from them:
 - Release and Debug ctest 37/37, no warnings. The owner judged the motion
   on the HD 620 fine. Criterion 3's stored captures go to the arc's
   headless check.
+
+## v0.2.23: the Dispenser with one worker in lockstep (closed 2026-12-25)
+- **a. Checking a world at idle** (`proposals/world-compatibility.md`):
+  `--check-world` (one tree in depth from what nodes keep: bounds across
+  levels and against the column over a cube node within the strata's
+  margin, the declared limits, proven nodes against their descendants,
+  meshes within their nodes, boxes made again with other data in the run)
+  and `--write-world FILE` with `tools/compare_worlds.py` (each made node's
+  data digest kept on it while recording; two runs compared part by part,
+  coverage by size, the merged tree's bounds), both after `validate`.
+  Found `Terrain::columnOver` answering a large cube node by the column at
+  its corner (fixed). `--validate-every N`, and validate only when asked
+  (owner); `Terrain::exposed` walked per face (validate 59 to about 10 ms
+  in Debug, 3.0 to 1.3 in Release).
+- **a2. The halts' TLA+ model** (`model/Halts.tla`, OpenJDK 25, TLC 1.8):
+  no error with 1 to 3 workers and up to 6 intentions; four variants
+  violated as expected; six probes reached.
+- **b. The Dispenser and its source interface:** sources advertise and are
+  pulled; each node keeps the halt flag and subtree in-flight count, the
+  flag read at every pull; GoalSource a private source ranked by its
+  client's cost.
+- **c. One worker in lockstep:** a thread and a baton of two binary
+  semaphores, one turn a handoff; every terrain turn runs on it.
+- **d. The worker marker:** `worker::Turn` (the Dispenser), one named
+  exception for the frame thread's synchronous height estimates
+  (`TerrainSource::heightAt`, never generation), `worker::TestTurn` for
+  tests and tools; `EntryScope` gone.
+- **e. Shutdown and pause through System:** intentions handled in System's
+  turn, halts with a continuation as the model settled; P pauses or
+  resumes the terrain's making; a clean shutdown at exit.
+- **f. Types and header gates:** `ParentTurn`, `ActorOwned<T, Key>`; the
+  Dispenser's one instance in `dispenser.cpp` behind role headers
+  (lifecycle, source, frame, system), checked by
+  `tools/check_dispenser_headers.py` (owner: one scheduler a host's
+  threads).
+- **g. ThreadSanitizer:** `BEACON_TSAN`, `build-tsan`, `tsan_concurrency`
+  in ctest: no report, and a deliberately broken baton is caught.
+- **Decided while planning:** verification asks exact equality only of
+  each node's data, the rest invariants and metrics; lockstep a debugging
+  configuration, repeatable in practice, audited at each arc's cleanup
+  (`sim/concurrency-model`). No priority policy change.
+- **Checked on the HD 620:** every step identical to before it on
+  `--fixed-clock` (baselines, walk, jump); the terrain through the worker
+  equal to the inline executor's (a test); the handoff's overhead not
+  measurable against v0.2.22 (frame and terrain means within noise, two
+  interleaved runs each). Release and Debug ctest 39/39, no warnings. The
+  owner judged the motion fine.

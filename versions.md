@@ -326,7 +326,8 @@ single-threaded, then turns in lockstep:
   requests' cost to v0.2.33). *Claim: replanning never redoes completed
   work it keeps, and withdrawing every goal actor leaves only what the
   tree keeps.* `engine/goal-source`, `world/surveyor`.
-- **v0.2.23 The Dispenser with one worker in lockstep:** first, checking
+- **v0.2.23 The Dispenser with one worker in lockstep** (detailed below;
+  closed 2026-12-25): first, checking
   a world at idle (`proposals/world-compatibility.md`): one tree in depth
   from what nodes keep, and two runs' trees compared (compatible where
   they agree on every node both made, conflicting where equal detail
@@ -865,7 +866,8 @@ arc 3 or 4.
    620.
 
 ## v0.2.23 — The Dispenser with one worker in lockstep
-- Status: **SPECIFIED, decisions taken** (2026-12-21). Planned
+- Status: **CLOSED 2026-12-25** (a to g built; criteria 1 to 5 pass, the
+  motion judged fine by the owner on the HD 620). Planned
   lean, from `attic/goals-for-worldgen.md` (arc 3 validates the baton and
   the actor model between today's planning and the Cartographer only,
   single-threaded in effect).
