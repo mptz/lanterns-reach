@@ -8,15 +8,16 @@
 //
 // As built in v0.2.21: single-threaded, run by an inline executor on the
 // frame thread (pull, then run); no mutex yet (v0.2.31), `done()` is the
-// state, cleanups free at once (grace periods are v0.2.24's). The states
+// state, cleanups retire through QSBR while the Dispenser runs (v0.2.24). The states
 // are atomics with the design's orderings already, so nothing reads them
 // differently when threads come.
 //
 // Built-in checks (fatal in every build): a goal actor is registered once,
 // after its dependencies; withdrawn exactly once, and only if registered; a
 // withdrawn goal actor is never pulled; a cleanup takes only goal actors
-// withdrawn (or never registered) and, until v0.2.24, not running; a
-// registered goal actor is destroyed only by a cleanup.
+// withdrawn (or never registered) and, while turns never overlap the
+// client's (lockstep), not running; a registered goal actor is destroyed only
+// by a cleanup.
 
 #include <atomic>
 #include <cstdint>
@@ -160,8 +161,9 @@ private:
 
 // Frees goal actors once withdrawn: the only way a registered goal actor is
 // destroyed. One per client turn carries everything that turn withdrew.
-// `free` destroys the object (the client's slab); until v0.2.24 run() frees
-// at once, after which it runs after a grace period.
+// `free` destroys the object (the client's slab); run() retires it through the
+// Dispenser's reclamation, freed after a grace period (v0.2.24), or frees at
+// once (no Dispenser; or `now`, a source being destroyed).
 class GoalCleanup {
 public:
     // `now`: freed at once (a source being destroyed: nothing of it in

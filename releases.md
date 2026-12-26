@@ -368,3 +368,31 @@ What still holds from them:
   measurable against v0.2.22 (frame and terrain means within noise, two
   interleaved runs each). Release and Debug ctest 39/39, no warnings. The
   owner judged the motion fine.
+
+## v0.2.24: reclamation (global QSBR) (closed 2026-12-25)
+- **A light pass** (owner: QSBR comes into full relevance with real
+  multithreading and the shared world data it will free). Decided while
+  planning: QSBR is for world data shared among threads; goal actors'
+  cleanups its first users; tree node slots wait for persistent Bricks;
+  render item ids keep their GPU-side reuse delay; the ticker and the frame
+  thread's offline across its pacing wait come with free-running workers
+  (v0.2.31).
+- **The core** (`src/qsbr.{h,cpp}`), as `design/dispenser.md` and
+  `model/QSBR.tla` have it: one grace-period counter G and one word a
+  participant (0 offline), quiescent, offline and online points with their
+  fences, `retire` tagging t = G + 1 after the unlink, attempts (one
+  compare-and-swap step, then a scan of the online words), a drain at the
+  end. The worker participates (offline waiting for the baton, an attempt
+  as it is asked for work, quiescent at each turn's end) and the frame
+  thread (quiescent at each frame's end).
+- **Goal actors** retire through it (`dispenser_reclaim.h`): freed after a
+  grace period, at once without a Dispenser or when a source goes; a build
+  waits for its own retired cleanups before its storage goes.
+- **Tests:** the ordering in the model's failing variants' shapes (they
+  catch t = G at once); a stress test on real threads (60,000 borrows,
+  4,001 retired and freed, no borrow of a freed object); both under
+  ThreadSanitizer, quiet.
+- **Checked on the HD 620:** the walk's 335 goal-actor cleanups retired and
+  freed after a grace period; identical on `--fixed-clock` (baselines, walk,
+  jump); frame means within noise of v0.2.23's. Release and Debug ctest
+  39/39, no warnings. The owner judged the motion unchanged.

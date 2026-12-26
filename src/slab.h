@@ -4,7 +4,8 @@
 // a generation that changes when it is freed, so a stored handle to a freed
 // or reused slot is caught, fatally, rather than read. Slots never move
 // (a deque of them), so a pointer from get() stays valid until the object is
-// freed. Single-threaded; freeing after a grace period is v0.2.24's.
+// freed. Single-threaded; a client frees after a grace period through the
+// Dispenser's reclamation where others may hold it (v0.2.24: goal actors).
 
 #include <cstdint>
 #include <deque>

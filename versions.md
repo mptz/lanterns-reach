@@ -343,7 +343,8 @@ single-threaded, then turns in lockstep:
   equality between configurations is asked only of each node's data; the
   rest is invariants and metrics (owner, 2026-12-21; `sim/concurrency-model`,
   "Determinism and verification"). `engine/dispenser`.
-- **v0.2.24 Reclamation (global QSBR)** (detailed below): grace periods,
+- **v0.2.24 Reclamation (global QSBR)** (detailed below; closed
+  2026-12-25): grace periods,
   quiescent points at the worker's turns' and the frame's ends, `retire`
   and cleanup actors; goal actors freed after a grace period (owner,
   2026-12-25: QSBR is for world data shared among threads; node slots
@@ -1123,7 +1124,8 @@ arc 3 or 4.
   own).
 
 ## v0.2.24 — Reclamation (global QSBR)
-- Status: **SPECIFIED** (2026-12-25), lean, from `design/dispenser.md`
+- Status: **CLOSED 2026-12-25** (a to d built as a light pass; criteria 1
+  to 4 pass, the motion judged unchanged by the owner). Specified lean, from `design/dispenser.md`
   ("Reclamation") and `model/QSBR.tla` (checked: `model/QSBR-RESULTS.md`).
 - **The aim:** quiescent-state-based reclamation built and checked while
   the threads still never overlap, so arc 4 lets them overlap on a
