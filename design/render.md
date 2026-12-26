@@ -198,7 +198,7 @@ bandwidth where it buys material richness and image quality.
     are the rationale for the rungs.
   - **Rungs beyond the handover** (2- and 4-unit blocks kept at about
     1–2 px out to about 6,000 units, keeping blocky silhouettes to about a
-    mile) are option B, arc 7 (`versions.md`), built only if the surface
+    mile) are option B, arc 8 (`versions.md`), built only if the surface
     beyond the handover looks wrong.
 - **Bands, from the viewer out** (distances for Terra at about 2560 px
   across 90°; each band's limits are set by cell size on screen, not

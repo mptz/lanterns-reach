@@ -845,7 +845,7 @@ writes), structure plans. Invariants (`invariant/goal-source/…`):
   `running-vicinities-apart`, `running-waits-for-frozen`,
   `running-chunk-off-border`, and others.
 - **Build staging:** first one Vicinity per world with no merge or cleave
-  (v0.2.41); conserved objects arrive with hard simulation (v0.4). Open: the
+  (v0.2.51); conserved objects arrive with hard simulation (v0.4). Open: the
   turn budget of a serial Vicinity with many movers (lean: per-mover rates
   first, islands when needed).
 
@@ -1198,16 +1198,19 @@ ends with Operations and Cleanup.
   and N workers give identical digests); .32 concurrent meshing to the GPU;
   .33 priorities and ageing (fast flight degrades to coarser, not gaps); .34
   telemetry; .35 cleanup.
-- **Arc 5, chunks in a Vicinity** (v0.2.40–.46): .41 a single Vicinity and
+- **Arc 5, a worldgen increment** (v0.2.40–; owner, 2026-12-25): once
+  there is concurrency and before simulation and Vicinities; texture updates
+  and stone and other variations on the surface; detailed when it starts.
+- **Arc 6, chunks in a Vicinity** (v0.2.50–.56): .51 a single Vicinity and
   edits (chunk actors from leaf Bricks; claim: the frame thread writes no
-  chunk); .42 many chunks, seams, seqlock-validated reads; .43 world time and
-  hashed event streams; .44 the reed (a closed form materialized by random
-  ticks); .45–.46.
-- **Arc 6, soft simulation at rate** (v0.2.50–.55): multi-rate divisors with
+  chunk); .52 many chunks, seams, seqlock-validated reads; .53 world time and
+  hashed event streams; .54 the reed (a closed form materialized by random
+  ticks); .55–.56.
+- **Arc 7, soft simulation at rate** (v0.2.60–.65): multi-rate divisors with
   the ÷8 distance taper; running and frozen; cross-chunk growth via markers
   and nudges; telemetry.
-- **Arc 7** (v0.2.60–.65, optional, possibly after v0.3): coarse blocks
-  beyond the handover, height-field ray-marching. **v0.2.70** closes v0.2.
+- **Arc 8** (v0.2.70–.75, optional, possibly after v0.3): coarse blocks
+  beyond the handover, height-field ray-marching. **v0.2.80** closes v0.2.
 - Out of scope for all of v0.2: real worldgen, hard simulation, inventory,
   persistence, the body, fluids, mobs, multiple dimensions, multiplayer.
 - **Beyond v0.2** (direction only): **v0.3** worldgen (field-driven features,
@@ -1219,11 +1222,11 @@ ends with Operations and Cleanup.
   and will be rewritten.
 
 ### Stand-ins still live (with stated expiry)
-Frame-thread application of edits (until v0.2.41); the toy generator (until
+Frame-thread application of edits (until v0.2.51); the toy generator (until
 v0.3); the Cartographer's entry guard and sampled regeneration single-threaded
 (v0.2.23); Terra's 3D extent |z| ≤ 2¹⁶; terrain goal actors run inline on the
 frame thread within a frame budget (until the worker, v0.2.23); no Bricks kept and no edits in
-terrain, simulation distance a constant 256 (arc 5); edited chunks held at
+terrain, simulation distance a constant 256 (arc 6); edited chunks held at
 full detail and never coarsened (until override grids); a tool user standing
 in for the body; edit latency of 2–4 frames accepted from v0.2.31.
 

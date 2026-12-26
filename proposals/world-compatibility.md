@@ -83,7 +83,7 @@ Some of these are cheap enough to become invariants in `validate`
 **From the data, where nodes keep it: later, not regenerated** (owner,
 2026-12-21: no regeneration at idle for checks). Nodes keep no samples
 or Bricks today, so these wait for the nodes that will keep data: those
-simulated or about to be (arc 5's Vicinities). Then, over the nodes that
+simulated or about to be (arc 6's Vicinities). Then, over the nodes that
 have it:
 - **Seams:** neighbours at one level agree exactly at shared boundary
   samples, and across a level step (2:1) within the margin; a disagreement
@@ -164,5 +164,5 @@ node both made, and may differ only in which nodes they made.
 v0.2.23's first step (owner, 2026-12-21), before the worker: two inline
 runs, then inline against lockstep once the worker exists, on the
 baselines and the walk; then every later step's configurations checked
-the same way. Part 1's data checks with the first nodes that keep data (arc 5),
+the same way. Part 1's data checks with the first nodes that keep data (arc 6),
 over those nodes.

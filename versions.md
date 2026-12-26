@@ -187,7 +187,7 @@ display-required) · Measurements.
 
 ### Stand-ins in v0.2, and when they expire
 - **Frame-thread `apply`** (edits written by the frame thread to the chunk
-  holding them): until v0.2.41, when edits go through the Vicinity.
+  holding them): until v0.2.51, when edits go through the Vicinity.
 - **The toy generator** (`terra_toy`, behind the Cartographer API, with
   stub keys): until v0.3, real worldgen. Since v0.2.16 d it samples one
   worldwide noise field built from our own kernels (`src/noise`), with
@@ -213,8 +213,8 @@ display-required) · Measurements.
   the Dispenser and workers (hysteresis landed in v0.2.16).
 - **No Bricks kept and no edits in terrain** (v0.2.12; owner, 2026-12-03:
   the stand-in Vicinity and the edited leaf moved out): until the
-  Vicinity (arc 5) and edits through it (v0.2.41), several chunks
-  (v0.2.42). **The simulation distance as a constant** of 256 blocks:
+  Vicinity (arc 6) and edits through it (v0.2.51), several chunks
+  (v0.2.52). **The simulation distance as a constant** of 256 blocks:
   until the Vicinity.
 - **Generation called directly by the planner** on the frame thread,
   within a per-frame budget: until v0.2.21, when its requests become goal
@@ -248,6 +248,11 @@ decided when the release before them starts building (rule 8):
   capture references.
 
 The roadmap was renumbered into arcs on 2026-11-29, and v0.2.12 split later; the old numbers used by the release notes and git history are mapped in `attic/versions-v0.2-arc1.md`.
+On 2026-12-25 a worldgen increment became arc 5 (owner): the arcs after
+arc 4 moved up one and their releases by ten (the Vicinity v0.2.40–.46 to
+arc 6, v0.2.50–.56; soft simulation to arc 7, v0.2.60–.65; coarse blocks
+beyond the handover to arc 8, v0.2.70–.75; the final release v0.2.70 to
+v0.2.80). Notes and commits before that date use the old numbers.
 
 **Arc 1 — The chunk payload** (v0.2.0–v0.2.8, closed 2026-11-29),
 single-threaded. The full specifications and the roadmap's arc 1 entries
@@ -298,7 +303,7 @@ single-threaded, then turns in lockstep:
   or the rest as actors yet), single-threaded; arc 4 brings real worker
   threads and parallelises more, step by step. Mechanisms usable without
   simulation are taken as they help; what is purely for simulation goes
-  to arc 5. The entries below are planned from
+  to arc 6. The entries below are planned from
   `attic/goals-for-worldgen.md` (owner, 2026-12-20: enough to plan
   the arcs, expected to change in contact with the code).
 - **v0.2.20 Preparation for goals** (**CLOSED 2026-12-20**; detailed below): design and
@@ -423,80 +428,88 @@ step by step:
 - **v0.2.35 Cleanup of arc 4:** contents decided when it starts; lockstep
   mode audited again.
 
-**Arc 5 — Chunks in a Vicinity** (v0.2.40–v0.2.46):
-- **v0.2.40 Preparation for the Vicinity:** contents decided when it starts.
-- **v0.2.41 A single Vicinity, and edits:** chunk actors built from leaf
+**Arc 5 — A worldgen increment** (v0.2.40–; owner, 2026-12-25): once
+there is concurrency (arc 4) and before simulation and Vicinities (arcs 6
+and 7). It will include texture updates and stone and other variations on
+the surface; its releases are planned when it starts (its preparation,
+v0.2.40, is decided as v0.2.35 starts building). It goes before the
+Vicinity's chunk actors so that the terrain they take over from leaf nodes
+is the richer one.
+
+**Arc 6 — Chunks in a Vicinity** (v0.2.50–v0.2.56):
+- **v0.2.50 Preparation for the Vicinity:** contents decided when it starts.
+- **v0.2.51 A single Vicinity, and edits:** chunk actors built from leaf
   terrain nodes' Bricks when they join and returned to terrain nodes when they leave
   (pinned until saved, here never), per-chunk queues, the nudge mask and
   mail bit, the tool-user stand-in, replies; the Vicinity joins the halt
   hierarchy under the World. *Claim: edits through actors
   play as v0.1 did, and the frame thread writes no chunk.* `sim/vicinity`,
   `world/chunk`.
-- **v0.2.42 Many chunks in the Vicinity, seams and validated reads:** rays
+- **v0.2.52 Many chunks in the Vicinity, seams and validated reads:** rays
   and edits across chunk seams, per-chunk isolated meshing, a seqlock per
   palette-form chunk with representation swap inside the write window, retry
   counters, stress-tested by reader threads. *Claim: a brute-force raycast
   agrees with the real one, a chunk's mesh doesn't depend on its
   neighbours, and readers never see a torn chunk.* `world/cubic-chunks`,
   `world/chunk-meshing`, `sim/concurrency-model`.
-- **v0.2.43 World time and event streams:** world time, memoryless hashed
+- **v0.2.53 World time and event streams:** world time, memoryless hashed
   event streams keyed by state, coordinates and time block, under
   time-block keys (`sim/random-ticks`), outcomes keyed by official event
   times, the chunk's last-materialized time,
   and hidden simulation state (never persisted). `coords/typed-time`,
   `sim/block-metadata`.
-- **v0.2.44 The reed:** a closed form materialized by random-tick checks,
+- **v0.2.54 The reed:** a closed form materialized by random-tick checks,
   capped at the chunk face. *Claim: checked once or often, it reaches the
   same height.* `core/closed-form-first`, `sim/random-ticks`.
-- **v0.2.45 Operations: the Vicinity** (placeholder): a Vicinity
+- **v0.2.55 Operations: the Vicinity** (placeholder): a Vicinity
   inspector, for instance per-chunk queues, nudges and mail bits, seqlock
   retries and edit latency. Detailed when the arc starts.
-- **v0.2.46 Cleanup of arc 5:** contents decided when it starts.
+- **v0.2.56 Cleanup of arc 6:** contents decided when it starts.
 
-**Arc 6 — Soft simulation at rate** (v0.2.50–v0.2.55):
-- **v0.2.50 Preparation for simulation rates:** contents decided when it starts.
-- **v0.2.51 Simulation rates:** chunk turns at multi-rate divisors, a
+**Arc 7 — Soft simulation at rate** (v0.2.60–v0.2.65):
+- **v0.2.60 Preparation for simulation rates:** contents decided when it starts.
+- **v0.2.61 Simulation rates:** chunk turns at multi-rate divisors, a
   soft rate falloff with Euclidean nearest-point distance, the rate
   divided by 8 per doubling of distance beyond a core (`world/surveyor`), the simulation distance as a setting in blocks.
   *Claim: rates change how often, not what results.*
   `sim/multi-rate`.
-- **v0.2.52 Running and frozen:** running and frozen chunks in the single
+- **v0.2.62 Running and frozen:** running and frozen chunks in the single
   Vicinity, full checks on load and on starting to run, no backlog.
   *Claim: a chunk that starts to run late catches up by the closed form
   alone.* `sim/residency-levels`, `sim/vicinity`.
-- **v0.2.53 Cross-chunk growth:** growing-tip markers, nudges with direction
+- **v0.2.63 Cross-chunk growth:** growing-tip markers, nudges with direction
   bits, cut states read through markers, the border boost. *Claim: lost or
   duplicated nudges change nothing.* `sim/block-metadata`,
   `core/level-triggered`.
-- **v0.2.54 Operations: simulation telemetry:** turn budgets per
+- **v0.2.64 Operations: simulation telemetry:** turn budgets per
   Vicinity, random-tick check rates, nudge and marker counters, digest
   drift. *Claim: the simulation's rates and budgets can be seen without a
   debugger.* `engine/telemetry`, `sim/vicinity`.
-- **v0.2.55 Cleanup of arc 6:** contents decided when it starts.
+- **v0.2.65 Cleanup of arc 7:** contents decided when it starts.
 
-**Arc 7 — Coarse blocks beyond the handover** (v0.2.60–v0.2.65; option
+**Arc 8 — Coarse blocks beyond the handover** (v0.2.70–v0.2.75; option
 B, `render/terrain`, owner 2026-11-29): only if the first look
 (rungs of blocks to about 1,000 units, then a surface) looks wrong beyond
 the handover; may be skipped, or deferred until after real worldgen
 (v0.3), when there is terrain worth judging it on:
-- **v0.2.60 Preparation:** judge the first look on the reference
+- **v0.2.70 Preparation:** judge the first look on the reference
   machines, decide whether to build the arc, detail it.
-- **v0.2.61 Rungs beyond the handover:** 2- and 4-unit blocks kept at
+- **v0.2.71 Rungs beyond the handover:** 2- and 4-unit blocks kept at
   about 1–2 px out to about 6,000 units, from column nodes' heights and
   cube nodes' coarse Bricks (superclass blocks), with the drawn nodes finer
   than the level rule in that band. *Claim: block size on screen stays
   within about 1–2 px from the handover out to the last rung.*
-- **v0.2.62 Height-field ray-marching:** the rungs, and real blocks
+- **v0.2.72 Height-field ray-marching:** the rungs, and real blocks
   further out, drawn without geometry, against meshes. *Claim: the same
   image at less geometry.*
-- **v0.2.63 Rung transitions:** the step where block size doubles, with
+- **v0.2.73 Rung transitions:** the step where block size doubles, with
   hysteresis (TAA, if v0.2 has it by then). *Claim: no ring visible at a
   rung's edge in motion.*
-- **v0.2.64 Operations:** quads and GPU time per band, shimmer measured.
-- **v0.2.65 Cleanup of arc 7.**
+- **v0.2.74 Operations:** quads and GPU time per band, shimmer measured.
+- **v0.2.75 Cleanup of arc 8.**
 
 Close:
-- **v0.2.70 Final: review and refinement,** closing v0.2 as v0.1.9 closed v0.1.
+- **v0.2.80 Final: review and refinement,** closing v0.2 as v0.1.9 closed v0.1.
 
 ### Out of scope (all of v0.2)
 Real worldgen and the stage ladder's materials and features (v0.3); hard
@@ -528,7 +541,7 @@ mobs; multiple dimensions; multiplayer; height-field ray-marching
   yet. Arc 4: real worker threads, then more parallelised step by step.
   Each piece of `engine/goal-source`, `engine/dispenser` and
   `sim/concurrency-model` is sorted: used in arc 3, used in arc 4, taken
-  later as it helps, or purely for simulation (to arc 5). System as the
+  later as it helps, or purely for simulation (to arc 6). System as the
   root actor is not simulation-only (owner); halts, continuations,
   passkeys and the rest are judged one by one, by whether worldgen can
   use them. Output: the arc 3 and arc 4 entries rewritten, each release
@@ -1053,7 +1066,7 @@ arc 3 or 4.
     parent's turn, made only by the Dispenser for System's turn: halting,
     resuming and the continuation take it. `ActorOwned<T, Key>`
     (`src/actor_owned.h`), reachable only with its turn's passkey; no users
-    until the first actors that keep turn-only state (arc 5). Static
+    until the first actors that keep turn-only state (arc 6). Static
     checks: `GoalTurn` and `ParentTurn` can't be made outside their
     schedulers, `ActorOwned` can't be reached without the key.
   - **Header gates, built (2026-12-21; owner: option 1, the design's: one
@@ -1138,7 +1151,7 @@ arc 3 or 4.
   - **What it is for:** world data shared among threads, many of them
     writers. Its first users are goal actors' cleanups.
   - **Not tree node slots, yet:** a freed node's slot rejoins the free
-    list at once, as now; persistent Bricks (arc 5), which other threads
+    list at once, as now; persistent Bricks (arc 6), which other threads
     will read, are the obvious first node data to retire through it.
   - **Not render item ids:** their reader is the GPU, not a participant,
     and its seen samples come back frames late; the reuse delay (8

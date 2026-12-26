@@ -166,6 +166,7 @@ assistants.
 - **Built in arc 3:** GoalSource with terrain requests as goal actors,
   run inline on the frame thread (v0.2.21).
 - **Not yet built:** replanning, then the Dispenser (v0.2.22–24, single
-  worker first), worker threads (v0.2.31+), the Vicinity and edits on real
-  chunk actors (v0.2.41+), simulation rates (v0.2.51+). Then real worldgen
+  worker first), worker threads (v0.2.31+), a worldgen increment (arc 5,
+  v0.2.40+: textures, stone and other surface variation), the Vicinity and
+  edits on real chunk actors (v0.2.51+), simulation rates (v0.2.61+). Then real worldgen
   (v0.3) and hard simulation with the ledger (v0.4).
