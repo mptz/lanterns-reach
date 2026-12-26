@@ -362,9 +362,10 @@ single-threaded, then turns in lockstep:
   requests run then withdrawn); grace-period age and pending cleanups.
   *Claim: the terrain's goal actors and reclamation can be inspected live.*
   `engine/telemetry`, `engine/goal-source`, `engine/dispenser`.
-- **v0.2.26 Cleanup of arc 3:** contents decided when it starts; the
-  first audit of lockstep mode (owner, 2026-12-21: whether its complexity
-  still pays; `sim/concurrency-model`).
+- **v0.2.26 Cleanup of arc 3** (detailed below): ctest's time cut by
+  testing several things on one built terrain; the first audit of lockstep
+  mode (owner, 2026-12-21: whether its complexity still pays;
+  `sim/concurrency-model`); arc 3's open items dispositioned.
 
 **Arc 4 — Concurrency** (v0.2.30–v0.2.35), real workers, parallelising
 step by step:
@@ -1319,6 +1320,52 @@ arc 3 or 4.
 4. The tab readable on a walk (the owner's judgement), the values moving
    as they should: pending and running rising and draining with the
    frontier, reclamation's pending emptied within a few frames.
+
+## v0.2.26 — Cleanup of arc 3
+- Status: **SPECIFIED 2026-12-25.**
+- **Decided while planning (owner, 2026-12-25):**
+  - **A worldgen increment as arc 5** (done at the start: the roadmap
+    renumbered, arcs after arc 4 up one).
+  - **ctest's time slows iteration.** Measured one entry at a time:
+    `terrain_states` 197 s Release, 329 s Debug; `terrain_tree` 105 s and
+    210 s; everything else about 45 s Release, 120 s Debug. About 70% of
+    the terrain tests' time is generating terrain, nearly every test
+    building its own scene, most of them the same few scenes (the same
+    seed and viewpoint, settled).
+  - **Several things tested per built terrain,** not terrain reused across
+    tests: what matters is that some test fails on a regression, not that
+    every case is isolated (owner). Cases keep their own functions and
+    comments, taking the scene; a walk's stages check the preconditions
+    they rely on.
+
+### Scope
+- **a. Timing:** `TIMED(fn)` in `tests/check.h` (each test's seconds with
+  `BEACON_TEST_TIMES` set), over the terrain runners.
+- **b. Observers on one scene:** the cases that only read a settled scene
+  share it: "states test" with the 3D filled (both trees drawing, air
+  above, the memory table, intent settled, seen octants), and the same
+  for the other seeds' observers where their rules agree (the underground
+  seed's frontier probes and coverage; "lantern" at radius 96).
+- **c. The upgrade's lifecycle as a walk:** the `upgradeRules()` cases
+  that are stages of one story (an upgrade by swap, the swap per octant,
+  a child left to feedback, seen, the retreat, seen after it, eviction)
+  on one scene, in order; the sub-cube timers (coarse first, coarsening,
+  the backoff, the fine reach) on another, each on its own sub-cube.
+- **d. The rest** combined where their changes don't clash, measured
+  after b and c; splitting the remaining long entries across `ctest -j`,
+  or a quick label for routine runs, only if still needed.
+- **e. The lockstep audit:** whether lockstep's complexity still pays.
+- **f. Arc 3's open items** dispositioned (done, scheduled or dropped);
+  the design docs and `BUILD.md` brought up to date.
+
+### Acceptance criteria
+1. Build and `ctest` pass, Release and Debug, no warnings.
+2. Every check the terrain tests made before is still made (each case's
+   checks kept, on a shared scene), and a deliberate regression in each
+   combined group still fails a test.
+3. `terrain_states` and `terrain_tree` measured before and after, one
+   entry at a time, Release and Debug.
+4. The lockstep audit's conclusion recorded, with what it keeps or drops.
 
 ## Roadmap beyond v0.2 (direction, 2026-10-30)
 - **Note (2026-11-10):** the v0.4 and v0.5 bullets predate

@@ -3,7 +3,9 @@
 // prints its location and expression and marks the run failed; the test
 // executable's exit status is the number of failures (capped).
 
+#include <chrono>
 #include <cstdio>
+#include <cstdlib>
 
 namespace check {
 inline int& failures() {
@@ -38,4 +40,15 @@ inline int& expected() {  // expected failures seen (EXPECT_UNTIL)
         } else {                                                                                              \
             ++check::expected();                                                                              \
         }                                                                                                     \
+    } while (0)
+
+// A test function run and timed (v0.2.26: ctest's time): with
+// BEACON_TEST_TIMES set, each one's seconds printed, for finding the slow.
+#define TIMED(fn)                                                                                    \
+    do {                                                                                             \
+        const auto t0_ = std::chrono::steady_clock::now();                                           \
+        fn();                                                                                        \
+        if (std::getenv("BEACON_TEST_TIMES"))                                                        \
+            std::printf("  time %8.2f s  %s\n",                                                     \
+                        std::chrono::duration<double>(std::chrono::steady_clock::now() - t0_).count(), #fn); \
     } while (0)
