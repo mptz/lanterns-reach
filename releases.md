@@ -396,3 +396,30 @@ What still holds from them:
   freed after a grace period; identical on `--fixed-clock` (baselines, walk,
   jump); frame means within noise of v0.2.23's. Release and Debug ctest
   39/39, no warnings. The owner judged the motion unchanged.
+
+## v0.2.25: operations, goal and reclamation inspectors (closed 2026-12-25)
+- **A light pass** (it comes into full relevance with overlapping workers,
+  v0.2.31). Decided while planning: their own F1 tab, not more of the
+  terrain tab (goal work isn't the terrain's); counts, not a list of live
+  goal actors (that waits for real threads); telemetry metrics, so logs and
+  baselines have them.
+- **GoalSource's counts:** goal actors by state (pending, of them runnable,
+  running, completed and abandoned until freed), kept as states change;
+  totals since the start (registered, run, completed, abandoned before and
+  after running, freed). `validate` checks them against the build's lists.
+- **Wasted work:** a result run and then dropped as withdrawn counts its
+  turn's time (`terrain.goals.dropped_us`, beside `terrain.goals.run_us`);
+  the tab shows the share.
+- **Reclamation:** QSBR keeps its oldest pending cleanup; G, pending, the
+  most pending, the oldest's age in grace periods and in time, retired and
+  freed; the Dispenser's batches and empty pulls.
+- **F1's goals tab** shows them in sections; `scenarios/views/goals_tab.json`
+  opens it in the headless check.
+- **`--no-mouse`** (owner, added while verifying): the real mouse ignored in
+  scripted runs, which every tool now passes. A verification run had moved
+  with jitter while nobody touched the input devices, and every digest
+  differed; undisturbed runs of both builds matched.
+- **Checked on the HD 620:** identical on `--fixed-clock` (baselines and
+  their captures, walk, jump); the walk validated every frame broke nothing
+  (1.3 ms mean). Release and Debug ctest 39/39, no warnings; ThreadSanitizer
+  quiet. The owner judged the tab: it spikes with movement, then drains.

@@ -352,7 +352,7 @@ single-threaded, then turns in lockstep:
   *Claim: nothing is freed while borrowed (generation checks on every
   borrow, stress tests).* `engine/dispenser`'s reclamation.
 - **v0.2.25 Operations: goal and reclamation inspectors** (detailed
-  below): goal actors by
+  below; closed 2026-12-25): goal actors by
   state, the runnable set, withdrawals and wasted work (results dropped,
   requests run then withdrawn); grace-period age and pending cleanups.
   *Claim: the terrain's goal actors and reclamation can be inspected live.*
@@ -1222,8 +1222,9 @@ arc 3 or 4.
    the HD 620 (one fenced store at each quiescent point).
 
 ## v0.2.25 — Operations: goal and reclamation inspectors
-- Status: **SPECIFIED 2026-12-25**, a light pass (like v0.2.24: it comes
-  into full relevance with overlapping workers, v0.2.31).
+- Status: **CLOSED 2026-12-25** (a to f built as a light pass; criteria 1
+  to 4 pass, the tab judged by the owner). Specified as a light pass (like
+  v0.2.24: it comes into full relevance with overlapping workers, v0.2.31).
 - **The aim:** what the goal sources, the Dispenser and reclamation are
   doing, readable live in F1 and logged as telemetry, without touching
   what they do.
