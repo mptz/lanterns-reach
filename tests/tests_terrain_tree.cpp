@@ -173,6 +173,12 @@ struct SurveyorTestAccess {
     static GoalState stateOf(Surveyor& s, SlabHandle h) { return s.b_.requestGoals_.get(h).state(); }
     static void installCompleted(Surveyor& s, BuildStats& st) { s.b_.installCompleted(st); }
     static void withdraw(Surveyor& s, SlabHandle h, BuildStats& st) { s.b_.withdraw(s.b_.requestGoals_.get(h), st); }
+    // The count of nodes made twice started afresh (v0.2.26 b: a case on a
+    // shared scene judges what is made twice in its own run).
+    static void forgetMade(Surveyor& s) {
+        s.b_.madeEver_.clear();
+        s.b_.remade_ = 0;
+    }
     // Every goal actor in flight withdrawn (each once; the cascade's settled).
     static void withdrawAll(Surveyor& s, BuildStats& st) {
         for (const SlabHandle h : std::vector<SlabHandle>(s.b_.inFlight_))
@@ -2968,6 +2974,9 @@ struct Rig {
     Rig(const std::string& seed, const SurveyorRules& rules) : surveyor(seed, rules), view(surveyor.enableDrawing(registry(), 1)) {}
     const Terrain& terrain() const { return surveyor.trees(); }
     int violations = 0;  // the trees' invariants broken, over every update (b8)
+    // Nodes cases have taken (drawnCubeNode), by box: cases share a rig (v0.2.26 b).
+    std::set<std::tuple<std::int64_t, std::int64_t, std::int64_t, int>> taken;
+    std::set<std::tuple<std::int64_t, std::int64_t, std::int64_t, int>> takenSubCubes;  // coarseSubCube's, by box and octant
     ~Rig() { CHECK(violations == 0); CHECK(leaks == 0); }
     // The renderer's model: each item's latest version handed out and whether
     // that mesh draws anything. An item the view no longer owns must have been
@@ -3109,6 +3118,9 @@ struct Rig {
     }
     // Of the points, those drawn by nobody.
     int undrawn(const std::vector<std::array<double, 3>>& points) const {
+        // No points, no proof (v0.2.26 b: a case on a shared scene whose node
+        // held no ground passed by counting nothing).
+        CHECK(!points.empty());
         int n = 0;
         for (const auto& p : points) {
             const auto [a, b] = drawers(p[0], p[1], p[2]);
@@ -3134,20 +3146,29 @@ SurveyorRules stateRules() {
 // A drawn cube draw node of `log2` nearest a distance from the viewpoint,
 // made by asking for the ground under a point that far out along x.
 std::optional<TerrainNodeId> drawnCubeNode(Rig& rig, const WorldPos& vp, int log2, double distance) {
-    for (double d = distance; d < distance + 512.0; d += 32.0) {
-        const double x = vp.x + d, y = vp.y;
-        const double z = rig.view.standingHeight(x, y) - 0.5;
-        (void)rig.surveyor.want(static_cast<std::int64_t>(std::floor(x)), static_cast<std::int64_t>(std::floor(y)),
-                                 static_cast<std::int64_t>(std::floor(z)), Why::Sample3D, rig.now);
-        rig.settle(vp);
-        for (TerrainNodeId id : rig.drawnNodes) {
-            const TerrainNode& n = rig.view.terrain().node(id);
-            const double s = sizeOf(n);
-            if (n.box.kind == NodeKind::Cube && n.box.log2Size == log2 && x >= static_cast<double>(n.box.min.x) &&
-                x < static_cast<double>(n.box.min.x) + s && y >= static_cast<double>(n.box.min.y) && y < static_cast<double>(n.box.min.y) + s)
-                return id;
+    // Along +x first, then the other axes and the diagonals; a node an
+    // earlier case on the same rig took is passed over (v0.2.26 b: cases
+    // share a scene), so each gets one nobody has seen, split or withdrawn.
+    constexpr double kD = 0.70710678118654752;
+    constexpr double kDirs[8][2] = {{1.0, 0.0}, {0.0, 1.0}, {-1.0, 0.0}, {0.0, -1.0}, {kD, kD}, {-kD, kD}, {-kD, -kD}, {kD, -kD}};
+    for (const auto& dir : kDirs)
+        for (double d = distance; d < distance + 512.0; d += 32.0) {
+            const double x = vp.x + d * dir[0], y = vp.y + d * dir[1];
+            const double z = rig.view.standingHeight(x, y) - 0.5;
+            (void)rig.surveyor.want(static_cast<std::int64_t>(std::floor(x)), static_cast<std::int64_t>(std::floor(y)),
+                                     static_cast<std::int64_t>(std::floor(z)), Why::Sample3D, rig.now);
+            rig.settle(vp);
+            for (TerrainNodeId id : rig.drawnNodes) {
+                const TerrainNode& n = rig.view.terrain().node(id);
+                const double s = sizeOf(n);
+                if (n.box.kind == NodeKind::Cube && n.box.log2Size == log2 && x >= static_cast<double>(n.box.min.x) &&
+                    x < static_cast<double>(n.box.min.x) + s && y >= static_cast<double>(n.box.min.y) &&
+                    y < static_cast<double>(n.box.min.y) + s && z >= static_cast<double>(n.box.min.z) &&
+                    z < static_cast<double>(n.box.min.z) + s &&  // the ground in it, as on +x before
+                    rig.taken.insert({n.box.min.x, n.box.min.y, n.box.min.z, n.box.log2Size}).second)
+                    return id;
+            }
         }
-    }
     return std::nullopt;
 }
 
@@ -3292,9 +3313,7 @@ void testStatesAboveGround() {
 }
 
 // Case 5: from below the 2D's lowest top, no 2D is drawn.
-void testStatesBelow2D() {
-    Rig rig("states test", stateRules());
-    const WorldPos ground = groundViewpoint("states test");
+void caseStatesBelow2D(Rig& rig, const WorldPos& ground) {
     const WorldPos deep{ground.x, ground.y, SurveyorDraw::lowest2DTop() - 10.0};
     rig.settle(deep);
     int twoD = 0;
@@ -3307,9 +3326,7 @@ void testStatesBelow2D() {
 // so it splits into chunks, and the frame after the plan (nothing new
 // installed yet) still draws its ground; then moved back past the margin,
 // so the chunks retire for it again.
-void testStatesUpgradeDowngrade() {
-    Rig rig("states test", stateRules());
-    const WorldPos vp = groundViewpoint("states test");
+void caseStatesUpgradeDowngrade(Rig& rig, const WorldPos& vp) {
     rig.settle(vp);
     const auto coarse = drawnCubeNode(rig, vp, cartographer::kChunkLog2 + 1, 200.0);
     CHECK(coarse.has_value());
@@ -3421,9 +3438,8 @@ std::vector<std::array<double, 3>> groundIn(Rig& rig, const NodeBox& b) {
 // once they are drawn the held node isn't, no ground point in them is drawn
 // by nobody, and each unseen child with quads in its parent's octant has a
 // probe.
-void testStatesUpgradeCandidates() {
-    Rig rig("states test", upgradeRules());
-    const auto u = upgradeBySwapAlone(rig, groundViewpoint("states test"));
+void caseStatesUpgradeCandidates(Rig& rig, const WorldPos& vp) {
+    const auto u = upgradeBySwapAlone(rig, vp);
     CHECK(u.has_value());
     if (!u) return;
     CHECK(!rig.drawn(u->parent));  // the swap is done
@@ -3458,9 +3474,7 @@ void testStatesUpgradeCandidates() {
 // are withdrawn, and no ground point in the node is drawn by nobody at any
 // step (the held parent draws what its children don't), the system valid
 // throughout (Rig::flags).
-void testStatesWithdrawnUnderHeld() {
-    Rig rig("states test", upgradeRules());
-    const WorldPos vp = groundViewpoint("states test");
+void caseStatesWithdrawnUnderHeld(Rig& rig, const WorldPos& vp) {
     rig.settle(vp);
     const auto coarse = drawnCubeNode(rig, vp, cartographer::kChunkLog2 + 1, 260.0);
     CHECK(coarse.has_value());
@@ -3489,7 +3503,7 @@ void testStatesWithdrawnUnderHeld() {
         step(vp);
         if (rig.view.settled() && rig.pending.empty()) break;
     }
-    CHECK(underWay && withdrawn > 0 && worst == 0 && rig.surveyor.requestsInFlight() == 0);
+    CHECK(underWay && withdrawn > 0 && !points.empty() && worst == 0 && rig.surveyor.requestsInFlight() == 0);
     std::printf("  states, withdrawn under a held parent: %d goal actors withdrawn (%d more abandoned with them) over %d steps; at most %d of %zu "
                 "ground points drawn by nobody\n",
                 withdrawn, abandoned, steps, worst, points.size());
@@ -3500,9 +3514,7 @@ void testStatesWithdrawnUnderHeld() {
 // split; with workers a result can land so): the result is dropped at
 // install, not installed into the nodes reused, and the system is valid at
 // the steps after.
-void testStatesMergedSetDropped() {
-    Rig rig("states test", upgradeRules());
-    const WorldPos vp = groundViewpoint("states test");
+void caseStatesMergedSetDropped(Rig& rig, const WorldPos& vp) {
     rig.settle(vp);
     const auto coarse = drawnCubeNode(rig, vp, cartographer::kChunkLog2 + 1, 260.0);
     CHECK(coarse.has_value());
@@ -3550,9 +3562,7 @@ void testStatesMergedSetDropped() {
 // v0.2.22 c: a goal actor withdrawn after it completed (the plan stopped
 // wanting what it makes while it ran, as with workers): its result is
 // dropped at install, nothing made from it, and the system valid after.
-void testStatesWithdrawnResultDropped() {
-    Rig rig("states test", upgradeRules());
-    const WorldPos vp = groundViewpoint("states test");
+void caseStatesWithdrawnResultDropped(Rig& rig, const WorldPos& vp) {
     rig.settle(vp);
     const auto coarse = drawnCubeNode(rig, vp, cartographer::kChunkLog2 + 1, 260.0);
     CHECK(coarse.has_value());
@@ -3593,10 +3603,9 @@ void testStatesWithdrawnResultDropped() {
 // (an upgrade's chains and the signals' out), leaves the trees' state as it
 // was and nothing marked; the build then makes what is still wanted, with
 // nothing made twice, and the system valid at each step (Rig::flags).
-void testStatesWithdrawAll() {
-    Rig rig("states test", upgradeRules());
-    const WorldPos vp = groundViewpoint("states test");
+void caseStatesWithdrawAll(Rig& rig, const WorldPos& vp) {
     rig.settle(vp);
+    SurveyorTestAccess::forgetMade(rig.surveyor);  // made twice in this case's run
     const auto coarse = drawnCubeNode(rig, vp, cartographer::kChunkLog2 + 1, 260.0);
     CHECK(coarse.has_value());
     if (!coarse) return;
@@ -3661,9 +3670,7 @@ void testLockstepBuild() {
 // children cover their octants and others don't, the held node shows its mesh
 // only for the octants not yet covered (some of its items on, some off), and
 // no ground point in it is drawn by nobody at any step.
-void testStatesSwapPerOctant() {
-    Rig rig("states test", upgradeRules());
-    const WorldPos vp = groundViewpoint("states test");
+void caseStatesSwapPerOctant(Rig& rig, const WorldPos& vp) {
     rig.settle(vp);
     const auto coarse = drawnCubeNode(rig, vp, cartographer::kChunkLog2 + 1, 260.0);
     CHECK(coarse.has_value());
@@ -3703,9 +3710,8 @@ void testStatesSwapPerOctant() {
 // Case 20 (b6; octree step 5): a child the upgrade left unmade has a probe;
 // a seen sample on the probe requests the child (Why::Probe), which is made
 // and drawn, and the probe retired.
-void testStatesLeftToFeedback() {
-    Rig rig("states test", upgradeRules());
-    const auto u = upgradeBySwapAlone(rig, groundViewpoint("states test"));
+void caseStatesLeftToFeedback(Rig& rig, const WorldPos& vp) {
+    const auto u = upgradeBySwapAlone(rig, vp);
     CHECK(u.has_value());
     if (!u) return;
     std::optional<TerrainNodeId> left;
@@ -3731,9 +3737,8 @@ void testStatesLeftToFeedback() {
 // the probes and the items go with the nodes: the view holds nothing for a
 // node not live (SurveyorDraw::validate, each frame), and every item it gave
 // up was handed an empty mesh (the rig's renderer model).
-void testStatesEvictHeld() {
-    Rig rig("states test", upgradeRules());
-    const auto u = upgradeBySwapAlone(rig, groundViewpoint("states test"));
+void caseStatesEvictHeld(Rig& rig, const WorldPos& vp) {
+    const auto u = upgradeBySwapAlone(rig, vp);
     CHECK(u.has_value());
     if (!u) return;
     int probes = 0;
@@ -3759,9 +3764,7 @@ void testStatesEvictHeld() {
 // sample in between. An octant counts as seen if any of it was: the children
 // seen before the split and the one seen after it are wanted by the new swap
 // and get no probe, so no visible terrain is replaced by one.
-void testStatesSeenAfterRetreat() {
-    Rig rig("states test", upgradeRules());
-    const WorldPos vp = groundViewpoint("states test");
+void caseStatesSeenAfterRetreat(Rig& rig, const WorldPos& vp) {
     const auto u = upgradeBySwapAlone(rig, vp);
     CHECK(u.has_value());
     if (!u) return;
@@ -3802,9 +3805,7 @@ void testStatesSeenAfterRetreat() {
 // its children, the same nodes, the seen flag kept; merged, they go back
 // beside the tree, the same nodes again, and an adopted child's own octant
 // nodes are freed with it.
-void testStatesOctantNodes() {
-    Rig rig("states test", upgradeRules());
-    const WorldPos vp = groundViewpoint("states test");
+void caseStatesOctantNodes(Rig& rig, const WorldPos& vp) {
     rig.settle(vp);
     const auto made = drawnCubeNode(rig, vp, cartographer::kChunkLog2 + 1, 260.0);
     CHECK(made.has_value());
@@ -3849,9 +3850,7 @@ void testStatesOctantNodes() {
 // (256) the viewpoint moves over splits one level by the plan, its children
 // not split by distance until the next plan (toward the eager chunks they
 // may be); the next plan goes on.
-void testStatesOneRung() {
-    Rig rig("states test", upgradeRules());
-    const WorldPos vp = groundViewpoint("states test");
+void caseStatesOneRung(Rig& rig, const WorldPos& vp) {
     rig.settle(vp);
     const auto coarse = drawnCubeNode(rig, vp, cartographer::kChunkLog2 + 2, 600.0);
     CHECK(coarse.has_value());
@@ -3888,9 +3887,7 @@ void testStatesOneRung() {
 // 2026-12-21): movement and time add up while refinement is held back, so
 // half the distance and half the wait together replan, where the either-or
 // rule waited; settled, time adds nothing.
-void testReplanScore() {
-    Rig rig("states test", upgradeRules());
-    const WorldPos vp = groundViewpoint("states test");
+void caseReplanScore(Rig& rig, const WorldPos& vp) {
     rig.settle(vp);
     const auto coarse = drawnCubeNode(rig, vp, cartographer::kChunkLog2 + 2, 600.0);
     CHECK(coarse.has_value());
@@ -3916,9 +3913,7 @@ void testReplanScore() {
 // Case 8: a node split and merged back to its draw size keeps its
 // classification (only its Brick, to mesh, is generated again unless kept),
 // and its children stay drawn until it is (case 7's holding).
-void testStatesMergeBack() {
-    Rig rig("states test", stateRules());
-    const WorldPos vp = groundViewpoint("states test");
+void caseStatesMergeBack(Rig& rig, const WorldPos& vp) {
     rig.settle(vp);
     const auto coarse = drawnCubeNode(rig, vp, cartographer::kChunkLog2 + 1, 200.0);
     CHECK(coarse.has_value());
@@ -3949,10 +3944,7 @@ void testStatesMergeBack() {
 // Cases 9 and 19 (once of 3D tiles given back to the 2D): 3D near the
 // viewpoint released by moving away, the ground it drew is drawn at once,
 // by the 2D, with no new request; and back again, drawn throughout.
-void testStatesTileBack() {
-    SurveyorRules rules = stateRules();
-    Rig rig("states test", rules);
-    const WorldPos vp = groundViewpoint("states test");
+void caseStatesTileBack(Rig& rig, const WorldPos& vp) {
     rig.settle(vp);
     rig.fill3D(vp);
     // Ground the 3D draws now, near the viewpoint.
@@ -3980,9 +3972,7 @@ void testStatesTileBack() {
 
 // Case 10: retiring nodes, across the 2D and 3D: moved a root away, the
 // frame after the plan (nothing new installed) still draws the old ground.
-void testStatesRetiring() {
-    Rig rig("states test", stateRules());
-    const WorldPos vp = groundViewpoint("states test");
+void caseStatesRetiring(Rig& rig, const WorldPos& vp) {
     rig.settle(vp);
     rig.fill3D(vp);
     const auto points = rig.surface(vp, 200.0, 16.0);
@@ -4010,9 +4000,7 @@ void testStatesRetiring() {
 // downgrade, while the finer nodes retire still drawn (held until the
 // coarser one is): the plan's answer is the coarser node, what is drawn a
 // retiring one. Outside every root: nothing planned and nothing drawn.
-void testStatesPointQuery() {
-    Rig rig("states test", stateRules());
-    const WorldPos vp = groundViewpoint("states test");
+void caseStatesPointQuery(Rig& rig, const WorldPos& vp) {
     rig.settle(vp);
     const Terrain& t = rig.surveyor.trees();  // tree-level setup, until stage 4
     const auto ix = static_cast<std::int64_t>(vp.x), iy = static_cast<std::int64_t>(vp.y);
@@ -4153,9 +4141,7 @@ void caseStatesSeenOctants(Rig& rig) {
 // coarse (fine in an always fine node, or where the coarse mesh is empty);
 // a seen sample switches one to fine, its node drawn throughout, the fine
 // mesh a new version of the same item.
-void testStatesCoarseFirst() {
-    Rig rig("states test", upgradeRules());  // coarse nodes beyond the eager chunks
-    const WorldPos vp = groundViewpoint("states test");
+void caseStatesCoarseFirst(Rig& rig, const WorldPos& vp) {
     rig.settle(vp);
     const auto made = drawnCubeNode(rig, vp, cartographer::kChunkLog2 + 1, 260.0);  // a coarse node, by a sample's request
     CHECK(made.has_value());
@@ -4179,7 +4165,9 @@ void testStatesCoarseFirst() {
                         if (!pick && id == *made) pick = std::pair{id, o};
                     } else {
                         ++fine;
-                        wrongFine += !n.alwaysFine() && !c.coarse.empty() ? 1 : 0;
+                        // fine only if always fine, seen (earlier cases on the
+                        // shared scene see some), or with nothing coarse
+                        wrongFine += !n.alwaysFine() && !c.coarse.empty() && !std::isfinite(c.seenAt) ? 1 : 0;
                     }
                 }
             if (!n.isLeaf())
@@ -4208,9 +4196,7 @@ void testStatesCoarseFirst() {
 // Case 25 (octree step 5): retreating. After an upgrade the parent's
 // sub-cube meshes are held; moved back so it is a downgrade's replacement,
 // it is meshed from them, without a request, and drawn.
-void testStatesRetreat() {
-    Rig rig("states test", upgradeRules());
-    const WorldPos vp = groundViewpoint("states test");
+void caseStatesRetreat(Rig& rig, const WorldPos& vp) {
     const auto u = upgradeBySwapAlone(rig, vp);
     CHECK(u.has_value());
     if (!u) return;
@@ -4250,13 +4236,33 @@ void testStatesRetreat() {
 // coarse node made beyond the eager chunks (as testStatesCoarseFirst's).
 std::optional<std::pair<TerrainNodeId, int>> coarseSubCube(Rig& rig, const WorldPos& vp) {
     rig.settle(vp);
-    const auto made = drawnCubeNode(rig, vp, cartographer::kChunkLog2 + 1, 260.0);
-    if (!made) return std::nullopt;
-    const auto sc = rig.view.subCubes(*made);
-    if (!sc) return std::nullopt;
-    for (int o = 0; o < 8; ++o) {
-        const SurveyorDraw::SubCube& c = (*sc)[static_cast<std::size_t>(o)];
-        if (c.quads > 0 && c.mesh == SurveyorDraw::SubMesh::Coarse && !c.locked) return std::pair{*made, o};
+    // What the timer cases need is a coarse sub-cube nobody has seen, not a
+    // node nobody took (v0.2.26 b: cases share a scene): first among the
+    // drawn 128-unit nodes 260 units out or more, each sub-cube once; then
+    // nodes asked for as before.
+    auto pickIn = [&](TerrainNodeId id) -> std::optional<std::pair<TerrainNodeId, int>> {
+        const auto sc = rig.view.subCubes(id);
+        if (!sc) return std::nullopt;
+        const TerrainNode& n = rig.view.terrain().node(id);
+        for (int o = 0; o < 8; ++o) {
+            const SurveyorDraw::SubCube& c = (*sc)[static_cast<std::size_t>(o)];
+            if (c.quads > 0 && c.mesh == SurveyorDraw::SubMesh::Coarse && !c.locked && !std::isfinite(c.seenAt) &&
+                rig.takenSubCubes.insert({n.box.min.x, n.box.min.y, n.box.min.z, n.box.log2Size * 8 + o}).second)
+                return std::pair{id, o};
+        }
+        return std::nullopt;
+    };
+    for (TerrainNodeId id : rig.drawnNodes) {
+        const TerrainNode& n = rig.view.terrain().node(id);
+        const double s = sizeOf(n);
+        const double dx = static_cast<double>(n.box.min.x) + s / 2.0 - vp.x, dy = static_cast<double>(n.box.min.y) + s / 2.0 - vp.y;
+        if (n.box.kind != NodeKind::Cube || n.box.log2Size != cartographer::kChunkLog2 + 1 || std::hypot(dx, dy) < 260.0) continue;
+        if (const auto p = pickIn(id)) return p;
+    }
+    for (int tries = 0; tries < 6; ++tries) {
+        const auto made = drawnCubeNode(rig, vp, cartographer::kChunkLog2 + 1, 260.0);
+        if (!made) return std::nullopt;
+        if (const auto p = pickIn(*made)) return p;
     }
     return std::nullopt;
 }
@@ -4273,9 +4279,7 @@ bool isFine(const Rig& rig, TerrainNodeId id, int o) { return subCube(rig, id, o
 // unseen just under its timeout, still fine; seen again, its clock starts
 // over; unseen past it, coarse, a new version of the same item. An always
 // fine node's sub-cubes stay fine however long unseen.
-void testStatesCoarsen() {
-    Rig rig("states test", upgradeRules());
-    const WorldPos vp = groundViewpoint("states test");
+void caseStatesCoarsen(Rig& rig, const WorldPos& vp) {
     const auto pick = coarseSubCube(rig, vp);
     CHECK(pick.has_value());
     if (!pick) return;
@@ -4333,9 +4337,7 @@ void testStatesCoarsen() {
 // Case 28 (octree step 5b): the backoff. Coarsened by its timeout and seen
 // again within twice it, a sub-cube's timeout doubles, to the cap; seen
 // again later, it is back at the first.
-void testStatesBackoff() {
-    Rig rig("states test", upgradeRules());
-    const WorldPos vp = groundViewpoint("states test");
+void caseStatesBackoff(Rig& rig, const WorldPos& vp) {
     const auto pick = coarseSubCube(rig, vp);
     CHECK(pick.has_value());
     if (!pick) return;
@@ -4380,9 +4382,7 @@ void testStatesBackoff() {
 // coarse when seen; inside (1 + h) times it, the lock holds; inside it, a
 // seen one goes fine; moved out past (1 + h) times it, coarse again. No
 // timeout coarsening or backoff counted.
-void testStatesFineReach() {
-    Rig rig("states test", upgradeRules());
-    const WorldPos vp = groundViewpoint("states test");
+void caseStatesFineReach(Rig& rig, const WorldPos& vp) {
     const auto pick = coarseSubCube(rig, vp);
     CHECK(pick.has_value());
     if (!pick) return;
@@ -4439,9 +4439,7 @@ glm::mat4 oneRay(const glm::dvec3& dir) {
 // Case 32 (octree step 6a): a seen sample on the 2D in the reach requests
 // the 3D node containing its point (Why::Sample2D); one on the 2D outside
 // the reach, nothing.
-void testStatesSample2D() {
-    Rig rig("states test", upgradeRules());
-    const WorldPos vp = groundViewpoint("states test");
+void caseStatesSample2D(Rig& rig, const WorldPos& vp) {
     rig.settle(vp);
     const Terrain& t = rig.view.terrain();
     constexpr std::uint8_t kInReach2D = SurveyorDraw::kTerrain2D | SurveyorDraw::kTerrainInReach;
@@ -4478,9 +4476,7 @@ void testStatesSample2D() {
 // Case 33 (octree step 6a): a seen sample on drawn 3D walks its ray from
 // the camera to just before its point and requests the first unmade cell
 // (Why::Sample3D; a hidden 2D hill's, or air in front: the slow fix).
-void testStatesSample3D() {
-    Rig rig("states test", upgradeRules());
-    const WorldPos vp = groundViewpoint("states test");
+void caseStatesSample3D(Rig& rig, const WorldPos& vp) {
     rig.settle(vp);
     // Far 3D, the ground between it and the camera left unmade: the ground
     // 500 units out asked for, in a few directions.
@@ -4946,38 +4942,75 @@ void testStatesFilledScene() {
     TIMED([&] { caseStatesIntent(rig, vp); });
 }
 
+// The settled "states test" scene (v0.2.26 b): the cases that start from it
+// run in turn on one rig, each settled back at the viewpoint first, each on
+// a node no earlier case took (drawnCubeNode). Those that move away come
+// after the upgrades (eviction moves 400,000 away: the scene is made again
+// after it), and those that run the clock on by minutes last. A case's
+// checks hold of the scene as the cases before it leave it.
+void testStatesSettledScene() {
+    Rig rig("states test", stateRules());
+    const WorldPos vp = groundViewpoint("states test");
+    rig.settle(vp);
+    TIMED([&] { caseStatesUpgradeCandidates(rig, vp); });
+    rig.settle(vp);
+    TIMED([&] { caseStatesLeftToFeedback(rig, vp); });
+    rig.settle(vp);
+    TIMED([&] { caseStatesSeenAfterRetreat(rig, vp); });
+    rig.settle(vp);
+    TIMED([&] { caseStatesRetreat(rig, vp); });
+    rig.settle(vp);
+    TIMED([&] { caseStatesEvictHeld(rig, vp); });
+    rig.settle(vp);
+    TIMED([&] { caseStatesOctantNodes(rig, vp); });
+    rig.settle(vp);
+    TIMED([&] { caseStatesPointQuery(rig, vp); });
+    rig.settle(vp);
+    TIMED([&] { caseStatesOneRung(rig, vp); });
+    rig.settle(vp);
+    TIMED([&] { caseStatesUpgradeDowngrade(rig, vp); });
+    rig.settle(vp);
+    TIMED([&] { caseStatesMergeBack(rig, vp); });
+    rig.settle(vp);
+    TIMED([&] { caseStatesSwapPerOctant(rig, vp); });
+    rig.settle(vp);
+    TIMED([&] { caseStatesWithdrawnUnderHeld(rig, vp); });
+    rig.settle(vp);
+    TIMED([&] { caseStatesMergedSetDropped(rig, vp); });
+    rig.settle(vp);
+    TIMED([&] { caseStatesWithdrawnResultDropped(rig, vp); });
+    rig.settle(vp);
+    TIMED([&] { caseStatesWithdrawAll(rig, vp); });
+    rig.settle(vp);
+    TIMED([&] { caseReplanScore(rig, vp); });
+    rig.settle(vp);
+    TIMED([&] { caseStatesCoarseFirst(rig, vp); });
+    rig.settle(vp);
+    TIMED([&] { caseStatesSample2D(rig, vp); });
+    rig.settle(vp);
+    TIMED([&] { caseStatesSample3D(rig, vp); });
+    rig.settle(vp);
+    TIMED([&] { caseStatesRetiring(rig, vp); });
+    rig.settle(vp);
+    TIMED([&] { caseStatesTileBack(rig, vp); });
+    rig.settle(vp);
+    TIMED([&] { caseStatesBelow2D(rig, vp); });
+    rig.settle(vp);
+    TIMED([&] { caseStatesFineReach(rig, vp); });
+    rig.settle(vp);
+    TIMED([&] { caseStatesCoarsen(rig, vp); });
+    rig.settle(vp);
+    TIMED([&] { caseStatesBackoff(rig, vp); });
+}
+
 void runTerrainStatesTests() {
     // Covered elsewhere: 12 by testSolidChunks; 13 by testWaterBoxes; 14 by
     // testView (beyondDrawn).
     TIMED(testStatesFilledScene);
     TIMED(testStatesAboveGround);
     TIMED(testStatesBeyondReach);
-    TIMED(testStatesBelow2D);
-    TIMED(testStatesUpgradeDowngrade);
-    TIMED(testStatesUpgradeCandidates);
-    TIMED(testStatesSwapPerOctant);
-    TIMED(testStatesWithdrawnUnderHeld);
-    TIMED(testStatesMergedSetDropped);
-    TIMED(testStatesWithdrawnResultDropped);
-    TIMED(testStatesWithdrawAll);
+    TIMED(testStatesSettledScene);
     TIMED(testLockstepBuild);
-    TIMED(testStatesLeftToFeedback);
-    TIMED(testStatesEvictHeld);
-    TIMED(testStatesOctantNodes);
-    TIMED(testStatesSeenAfterRetreat);
-    TIMED(testStatesOneRung);
-    TIMED(testReplanScore);
-    TIMED(testStatesMergeBack);
-    TIMED(testStatesTileBack);
-    TIMED(testStatesRetiring);
-    TIMED(testStatesPointQuery);
-    TIMED(testStatesCoarseFirst);
-    TIMED(testStatesRetreat);
-    TIMED(testStatesCoarsen);
-    TIMED(testStatesBackoff);
-    TIMED(testStatesFineReach);
-    TIMED(testStatesSample2D);
-    TIMED(testStatesSample3D);
     TIMED(testSeamCaps);
     std::printf("  states: %d expected failures (each a case still to fix)\n", check::expected());
 }
