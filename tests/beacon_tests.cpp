@@ -6,7 +6,7 @@
 //   beacon_tests --mesh-case=N   one fixed case of the mesh equivalence test (BEACON_TEST_VERBOSE=1 for sizes)
 //   beacon_tests --skip-equivalence / --only-equivalence   ctest's entries (the mesh cases have their own)
 //   beacon_tests --only-composition  the Cartographer's composition checks (ctest's entry; skipped by --skip-equivalence)
-//   beacon_tests --only-terrain-tree  the terrain tree's checks (likewise)
+//   beacon_tests --only-terrain-tree[=1|2]  the terrain tree's checks (likewise; in two parts for ctest -j)
 //   beacon_tests --only-concurrency  what runs on two threads: GoalSource, the Dispenser and its
 //                                lockstep worker, halts, a terrain built through the worker (v0.2.23 g)
 //   beacon_tests --only-lattice-noise  the worldwide noise field's checks (src/noise)
@@ -138,16 +138,18 @@ int main(int argc, char** argv) {
         runLockstepTests();    // a terrain built through the worker
         return check::failures() == 0 ? 0 : 1;
     }
-    if (arg == "--only-terrain-states") {  // v0.2.16 step b: its own ctest entry
-        runTerrainStatesTests();
+    // v0.2.16 step b: its own ctest entries, =1 and =2 (v0.2.26: run side by side)
+    if (arg == "--only-terrain-states" || arg.rfind("--only-terrain-states=", 0) == 0) {
+        runTerrainStatesTests(arg.size() > 22 ? std::atoi(arg.c_str() + 22) : 0);
         return check::failures() == 0 ? 0 : 1;
     }
     if (arg == "--only-lattice-noise") {  // v0.2.16 step d: the worldwide noise field alone (while it is built)
         runLatticeNoiseTests();
         return check::failures() == 0 ? 0 : 1;
     }
-    if (arg == "--only-terrain-tree") {  // the terrain tree (v0.2.12 step a): its own ctest entry
-        runTerrainTreeTests();
+    // the terrain tree (v0.2.12 step a): its own ctest entries, =1 and =2 (v0.2.26)
+    if (arg == "--only-terrain-tree" || arg.rfind("--only-terrain-tree=", 0) == 0) {
+        runTerrainTreeTests(arg.size() > 20 ? std::atoi(arg.c_str() + 20) : 0);
         return check::failures() == 0 ? 0 : 1;
     }
     if (arg.rfind("--classification-tuning=", 0) == 0) {  // v0.2.15 step i: one random tuning, its own ctest entry

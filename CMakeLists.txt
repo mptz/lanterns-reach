@@ -454,8 +454,11 @@ target_compile_definitions(beacon_tests PRIVATE BEACON_ASSET_DIR="${CMAKE_CURREN
 add_test(NAME beacon_tests COMMAND beacon_tests --skip-equivalence)
 add_test(NAME beacon_equivalence COMMAND beacon_tests --only-equivalence)
 add_test(NAME cartographer_composition COMMAND beacon_tests --only-composition)
-add_test(NAME terrain_tree COMMAND beacon_tests --only-terrain-tree)
-add_test(NAME terrain_states COMMAND beacon_tests --only-terrain-states)
+# In two parts each (v0.2.26), so ctest -j runs them side by side.
+foreach(part 1 2)
+  add_test(NAME terrain_tree_${part} COMMAND beacon_tests --only-terrain-tree=${part})
+  add_test(NAME terrain_states_${part} COMMAND beacon_tests --only-terrain-states=${part})
+endforeach()
 # The classification under random tunings (v0.2.15 step i): checked against
 # the generated data, whatever the tuning; one tuning a process.
 foreach(n 1 2 3)
@@ -468,7 +471,7 @@ foreach(n ${MESH_EQUIVALENCE_CASES})
   add_test(NAME mesh_equivalence_${n} COMMAND beacon_tests --mesh-case=${n})
   set_tests_properties(mesh_equivalence_${n} PROPERTIES TIMEOUT 600)
 endforeach()
-set_tests_properties(beacon_tests beacon_equivalence cartographer_composition terrain_tree PROPERTIES TIMEOUT 600)
+set_tests_properties(beacon_tests beacon_equivalence cartographer_composition terrain_tree_1 terrain_tree_2 PROPERTIES TIMEOUT 600)
 
 # Block definitions: the engine's --check-blocks is the one validator
 # (v0.1.8), checking structure only. It accepts every shipped definition and

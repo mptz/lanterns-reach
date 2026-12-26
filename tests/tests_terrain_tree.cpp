@@ -2741,43 +2741,25 @@ void testUnseenProbes() {
 // lies wholly below its column's lowest sampled surface (less the margin), beside
 // a made node that isn't certain solid, and for no other; one retired once its
 // node is made and installed.
-// Invariant 19, coverage (attic/surveyor-overhaul.md stage 1): in the
+// The underground scenario's cave (v0.2.26 b: one walk for both): the
+// frontier probes, and coverage.
+//
+// Coverage (invariant 19; attic/surveyor-overhaul.md stage 1): in the
 // underground scenario's cave, with every install at once, no wanted draw
 // leaf within the 3D's reach that is open to see-through space stands with
 // nothing covering it, as the terrain fills in, settles and the viewpoint
 // moves. Underground it holds (stage 2e: the probe rule over whole faces,
 // make before break); the surface stratum waits for cover by the 2D.
-void testCoverage() {
-    SurveyorRules rules;
-    Surveyor viewSurveyor("01MA16P7R3Z35V2EECHCB2WC8P", rules);
-    SurveyorDraw& view = viewSurveyor.enableDrawing(registry(), 1);
-    view.setCountingUncovered(true);
-    const WorldPos cave{-871766501.5, -783496808.3, 4098.6};
-    auto frame = [&](const WorldPos& at) {
-        viewSurveyor.accrueSweepCredit(50.0);
-        (void)view.update(at);
-        (void)view.drawFlags([](std::uint32_t) { return std::numeric_limits<std::uint64_t>::max(); });
-    };
-    for (int i = 0; i < 80; ++i) {
-        frame(cave);
-        if (i > 3 && view.settled()) break;
-    }
-    const int settled = view.coverage().uncovered;
-    for (int step = 1; step <= 8; ++step)
-        for (int i = 0; i < 6; ++i) frame(WorldPos{cave.x + 40.0 * step, cave.y, cave.z});
-    const SurveyorDraw::Coverage& c = view.coverage();
-    // Underground, held since stage 2e; the surface stratum waits for cover
-    // by the 2D (owner, 2026-12-21: with the new design).
-    CHECK(c.maxByStratum[static_cast<std::size_t>(Terrain::Stratum::Underground)] == 0);
-    EXPECT_UNTIL("cover by the 2D (the surface stratum)", c.max == 0);
-    std::printf("  coverage: %d leaves uncovered once settled, at most %d (underground %d, surface %d, sky %d) over %ld updates with any\n",
-                settled, c.max, c.maxByStratum[0], c.maxByStratum[1], c.maxByStratum[2], c.updatesWith);
-}
-
+//
+// The frontier probes (octree step 6e): every flagged leaf meets the probe
+// rule, and every unmade leaf meeting it within the handover is flagged; a
+// seen sample on a flagged probe makes its node; a flagged leaf split loses
+// its flag and probe.
 void testFrontierProbes() {
     SurveyorRules rules;
     Surveyor viewSurveyor("01MA16P7R3Z35V2EECHCB2WC8P", rules);
     SurveyorDraw& view = viewSurveyor.enableDrawing(registry(), 1);
+    view.setCountingUncovered(true);  // coverage
     const Terrain& t = view.terrain();
     const WorldPos cave{-871766501.5, -783496808.3, 4098.6};
     // The renderer installs and draws what the view gives it: drawFlags reports it back.
@@ -2827,6 +2809,7 @@ void testFrontierProbes() {
         }
         worstWrong = std::max(worstWrong, wrong);
     };
+    const int settledUncovered = view.coverage().uncovered;  // coverage
     scan();
     CHECK(flagged > 0 && wrong == 0 && probed == flagged);
     // Moving, so the plan upgrades and downgrades with parents held: no flagged leaf lies over drawn terrain, at any step.
@@ -2838,6 +2821,16 @@ void testFrontierProbes() {
     }
     CHECK(worstWrong == 0);
     CHECK(viewSurveyor.validate().empty());
+    {
+        // Coverage over the settling and the walk: underground, held since
+        // stage 2e; the surface stratum waits for cover by the 2D (owner,
+        // 2026-12-21: with the new design).
+        const SurveyorDraw::Coverage& c = view.coverage();
+        CHECK(c.maxByStratum[static_cast<std::size_t>(Terrain::Stratum::Underground)] == 0);
+        EXPECT_UNTIL("cover by the 2D (the surface stratum)", c.max == 0);
+        std::printf("  coverage: %d leaves uncovered once settled, at most %d (underground %d, surface %d, sky %d) over %ld updates with any\n",
+                    settledUncovered, c.max, c.maxByStratum[0], c.maxByStratum[1], c.maxByStratum[2], c.updatesWith);
+    }
     // A seen sample on a flagged node's probe asks for the node (Why::Probe),
     // which is made, flagged no more, and its probe retired once installed.
     CHECK(first != kNoTerrainNode && view.probeOf(first).has_value());
@@ -5003,54 +4996,62 @@ void testStatesSettledScene() {
     TIMED([&] { caseStatesBackoff(rig, vp); });
 }
 
-void runTerrainStatesTests() {
+// Each runner in two parts for ctest's parallel runs (v0.2.26: ctest -j
+// runs them side by side; 0, both): the settled scene, then the rest.
+void runTerrainStatesTests(int part) {
     // Covered elsewhere: 12 by testSolidChunks; 13 by testWaterBoxes; 14 by
     // testView (beyondDrawn).
-    TIMED(testStatesFilledScene);
-    TIMED(testStatesAboveGround);
-    TIMED(testStatesBeyondReach);
-    TIMED(testStatesSettledScene);
-    TIMED(testLockstepBuild);
-    TIMED(testSeamCaps);
+    if (part != 2) TIMED(testStatesSettledScene);
+    if (part != 1) {
+        TIMED(testStatesFilledScene);
+        TIMED(testStatesAboveGround);
+        TIMED(testStatesBeyondReach);
+        TIMED(testLockstepBuild);
+        TIMED(testSeamCaps);
+    }
     std::printf("  states: %d expected failures (each a case still to fix)\n", check::expected());
 }
 
-void runTerrainTreeTests() {
-    TIMED(testTree);
-    TIMED(testIndexes);
-    TIMED(testFatalChecks);
-    TIMED(testQuadtree);
-    TIMED(testColumnMesh);
-    TIMED(testColumnSurface);
-    TIMED(testFarSurfaceSkirts);
-    TIMED(testFarTolerance);
-    TIMED(testSlopeNormals);
-    TIMED(testSeamNormals);
-    TIMED(testMeshExtent);
-    TIMED(testOctree);
-    TIMED(testHysteresis);
-    TIMED(testView);
-    TIMED(testGroundAlong);
-    TIMED(testBelow2D);
-    TIMED(testSignals);
-    TIMED(testRegisteredAtOnce);
-    TIMED(testRequestCap);
-    TIMED(testSweep);
-    TIMED(testSweepWalk);
-    TIMED(testProbes);
-    TIMED(testRungs);
-    TIMED(testHighAbove);
-    TIMED(testCoarseBricks);
-    TIMED(testCoarseSignals);
-    TIMED(testMotion);
-    TIMED(testWaterBoxes);
-    TIMED(testSeaDive);
-    TIMED(testUnderground);
-    TIMED(testSolidChunks);
-    TIMED(testUnseenProbes);
-    TIMED(testFrontierProbes);
-    TIMED(testCoverage);
-    TIMED(testTwoDProbeKind);
+// In two parts of about equal time (v0.2.26), split before testProbes.
+void runTerrainTreeTests(int part) {
+    if (part != 2) {
+        TIMED(testTree);
+        TIMED(testIndexes);
+        TIMED(testFatalChecks);
+        TIMED(testQuadtree);
+        TIMED(testColumnMesh);
+        TIMED(testColumnSurface);
+        TIMED(testFarSurfaceSkirts);
+        TIMED(testFarTolerance);
+        TIMED(testSlopeNormals);
+        TIMED(testSeamNormals);
+        TIMED(testMeshExtent);
+        TIMED(testOctree);
+        TIMED(testHysteresis);
+        TIMED(testView);
+        TIMED(testGroundAlong);
+        TIMED(testBelow2D);
+        TIMED(testSignals);
+        TIMED(testRegisteredAtOnce);
+        TIMED(testRequestCap);
+        TIMED(testSweep);
+        TIMED(testSweepWalk);
+    }
+    if (part != 1) {
+        TIMED(testProbes);
+        TIMED(testRungs);
+        TIMED(testHighAbove);
+        TIMED(testCoarseBricks);
+        TIMED(testCoarseSignals);
+        TIMED(testMotion);
+        TIMED(testWaterBoxes);
+        TIMED(testSeaDive);
+        TIMED(testUnderground);
+        TIMED(testSolidChunks);
+        TIMED(testUnseenProbes);
+        TIMED(testFrontierProbes);
+        TIMED(testTwoDProbeKind);
+    }
 }
 
 // beacon_tests --time-far-field (Release): the quadtree alone (no 3D, no

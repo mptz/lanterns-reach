@@ -341,7 +341,7 @@ node's border to close cracks.
   ones are fatal O(1) at transitions in every build (`reportDraw`,
   `install`, `addChildren`, `setIntent`…); whole-tree walks
   (`Terrain::validate`, `Surveyor::validate`) run in tests. Cases 1–33
-  under `beacon_tests --only-terrain-states` (ctest `terrain_states`).
+  under `beacon_tests --only-terrain-states` (ctest `terrain_states_1` and `_2`).
 
 ### Terrain signals (`design/world-trees.md`, "What feeds the trees"; mechanics in `design/terrain-states.md`; built)
 What decides what should exist (the Surveyor's plan, every 16 units or 0.5 s;
