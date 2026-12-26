@@ -863,6 +863,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                 TracyPlot("frame ms", dt * 1000.0);
                 TracyPlot("upload KiB", static_cast<double>(reg.window(uploadBytes, telemetry::Window::Frame).sum()) / 1024.0);
                 TracyPlot("pool occupancy %", 100.0 * reg.value(metrics.poolOccupancy));
+                dispenser::frameQuiescent();  // the frame's end: the frame thread holds nothing (v0.2.24)
                 FrameMark;
                 if (opt.fault == "device-lost" && frame == 3) throw vk::DeviceLostError("injected (--inject-fault device-lost)");
             }
@@ -881,7 +882,11 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
         // joins its worker, as they go.
         dispenser::intend(dispenser::Intention::Shutdown);
         for (int i = 0; i < 100 && dispenser::state() != dispenser::SystemState::ShutDown; ++i) dispenser::service();
-        if (dispenser::state() == dispenser::SystemState::ShutDown) LOG_INFO(Engine, "dispenser: shut down");
+        if (dispenser::state() == dispenser::SystemState::ShutDown) {
+            const dispenser::Reclaimed r = dispenser::reclaimed();
+            LOG_INFO(Engine, "dispenser: shut down; reclamation retired %llu, freed %llu after a grace period, at most %zu pending",
+                     static_cast<unsigned long long>(r.retired), static_cast<unsigned long long>(r.freed), r.mostPending);
+        }
         else LOG_ERROR(Engine, "dispenser: not shut down after 100 of System's turns");
         if (soak && !soak->report(renderer)) rc = 1;
         if (opt.checkSeen) seenRc = seenCheck.result(0, terrainView);

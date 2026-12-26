@@ -135,6 +135,7 @@ void runTranslucencyTests();
 void runCutoutTests();
 void runReleaseQueueTests();
 void runGoalSourceTests();
+void runQsbrTests();  // v0.2.24: reclamation's ordering, and a stress test with real threads
 void runLogTests();
 void runTelemetryTests();
 void runStagingTests();

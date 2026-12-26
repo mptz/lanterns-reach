@@ -4,6 +4,7 @@
 // worker, here), and System's turn once a frame. For the build's driver and
 // the app's frame loop (tools/check_dispenser_headers.py).
 
+#include <cstddef>
 #include <cstdint>
 #include <optional>
 
@@ -21,6 +22,14 @@ struct Ran {
 std::optional<Ran> runOne(const Budget& budget);
 // System's turn (dispenser_system.h): its intentions and continuations.
 void service();
+// The frame thread's quiescent point, at the end of every frame (v0.2.24).
+void frameQuiescent();
+// Reclamation's counts (telemetry): retired, freed, the most pending at once.
+struct Reclaimed {
+    std::uint64_t retired = 0, freed = 0;
+    std::size_t mostPending = 0;
+};
+Reclaimed reclaimed();
 // Counts (tests, telemetry): batches run, pulls that found nothing.
 std::uint64_t batchesRun();
 std::uint64_t emptyPulls();

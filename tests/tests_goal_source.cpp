@@ -196,6 +196,7 @@ void testThroughDispenser(bool lockstep) {
     src.withdraw(t, all);
     for (GoalActor* g : all) cl.add(*g);
     cl.run();
+    for (int i = 0; i < 4 && src.retiredOut() > 0; ++i) dispenser::reclaim();  // retired: freed after a grace period (v0.2.24)
     src.deregister();
     CHECK(p.slab.live() == 0 && src.registered() == 0);
 }
@@ -249,7 +250,7 @@ void testHalts(bool lockstep) {
         CHECK(dispenser::state() == S::Running);
         GoalActor* one[] = {&h};
         src.withdraw(t, one);
-        GoalCleanup ch(src, [](GoalActor&) {});
+        GoalCleanup ch(src, [](GoalActor&) {}, /*now=*/true);  // on this stack: freed with it
         ch.add(h);
         ch.run();
     }
@@ -264,6 +265,7 @@ void testHalts(bool lockstep) {
     src.withdraw(t, all);
     for (GoalActor* g : all) cl.add(*g);
     cl.run();
+    for (int i = 0; i < 4 && src.retiredOut() > 0; ++i) dispenser::reclaim();  // retired: freed after a grace period (v0.2.24)
     src.deregister();
     CHECK(p.slab.live() == 0 && src.registered() == 0);
 }

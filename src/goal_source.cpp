@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <limits>
 
+#include "dispenser_lifecycle.h"
+#include "dispenser_reclaim.h"
 #include "fatal.h"
 
 const char* goalStateName(GoalState s) {
@@ -183,14 +185,27 @@ void GoalCleanup::add(GoalActor& g) {
 }
 
 void GoalCleanup::run() {
-    for (GoalActor* g : actors_) {
-        // Dependents still listed would be Running (the withdrawal's cascade
-        // took the Pending ones; the terminal ones have left the list); until
-        // reclamation none may be, since the free is at once.
-        FATAL_UNLESS(g->dependents_.empty(), "goal cleanup: a goal actor with dependents still running");
-        if (g->state() != GoalState::Unregistered) --source_->registered_;
-        g->released_ = true;
-        free_(*g);
-    }
+    if (actors_.empty()) return;
+    // Freed after a grace period while the Dispenser runs (v0.2.24): their
+    // use ends now, their life later; at once otherwise.
+    auto free = [source = source_, freeOne = free_, actors = std::move(actors_)] {
+        for (GoalActor* g : actors) {
+            // Dependents still listed would be Running (the withdrawal's
+            // cascade took the Pending ones; the terminal ones have left).
+            FATAL_UNLESS(g->dependents_.empty(), "goal cleanup: a goal actor with dependents still running");
+            if (g->state() != GoalState::Unregistered) --source->registered_;
+            g->released_ = true;
+            freeOne(*g);
+        }
+    };
     actors_.clear();
+    if (now_ || !dispenser::running()) {
+        free();
+        return;
+    }
+    source_->retiredOut_.fetch_add(1, std::memory_order_acq_rel);
+    dispenser::retire([source = source_, free = std::move(free)] {
+        free();
+        source->retiredOut_.fetch_sub(1, std::memory_order_acq_rel);
+    });
 }

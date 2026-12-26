@@ -1176,6 +1176,37 @@ arc 3 or 4.
   borrow checked against it), under ThreadSanitizer too; every retired
   object freed in the end.
 
+- **Built (2026-12-25), a light pass** (owner: it comes into full relevance
+  with real multithreading and the data it will free):
+  - **a.** `src/qsbr.{h,cpp}`: G, one word a participant, quiescent,
+    offline and online points, `retire` (a full fence, then t = G + 1),
+    attempts (one compare-and-swap step, then a scan of the online words);
+    a drain at the end with nobody online.
+  - **b.** The worker: offline while it waits for the baton, online (G
+    copied) as it takes it, an attempt as it is asked for work (cleanups
+    run there), quiescent at each turn's end. The frame thread: joined as
+    it starts the Dispenser, quiescent at each frame's end. Its offline
+    across the pacing wait is left for free-running workers (v0.2.31): it
+    matters only for their liveness.
+  - **c.** `GoalCleanup` retires while the Dispenser runs (`dispenser_reclaim.h`,
+    for the owners that retire) and frees at once otherwise or when asked
+    (a source being destroyed: nothing of it in flight). A build waits for
+    its retired cleanups before its slab goes (`dispenser::reclaim`). The
+    rule against a cleanup of a running goal actor stays while turns never
+    overlap the client's.
+  - **d.** Tests: the ordering in the model's shapes (a reader holding it
+    waited for, a late copy not, online copying G, the tag G + 1), which
+    catch t = G at once (checked); a stress test, 3 readers and 2 writers
+    on real threads, 60,000 borrows, 4,001 retired and freed, no borrow of
+    a freed object; both in `--only-concurrency`, so under ThreadSanitizer
+    too (quiet).
+  - **Measured on the HD 620:** the walk's goal actors through it (335
+    retired, 335 freed after a grace period, at most 99 pending, at the
+    first update's unbounded build); identical on `--fixed-clock`
+    (baselines, walk, jump); frame means against v0.2.23's two runs: walk
+    20.3 (20.2, 20.4), standing 17.2 (17.0, 17.1), jump 18.3 (18.3, 18.3),
+    within noise. ctest 39/39 Release and Debug.
+
 ### Acceptance criteria
 1. Build and `ctest` pass, Release and Debug, no warnings; the TSan build's
    entries report nothing.

@@ -134,6 +134,7 @@ int main(int argc, char** argv) {
     }
     if (arg == "--only-concurrency") {  // v0.2.23 g: what runs on two threads (the TSan build's entry)
         runGoalSourceTests();  // GoalSource, the Dispenser, its lockstep worker and halts
+        runQsbrTests();        // reclamation (v0.2.24)
         runLockstepTests();    // a terrain built through the worker
         return check::failures() == 0 ? 0 : 1;
     }
@@ -179,6 +180,7 @@ int main(int argc, char** argv) {
         runCutoutTests();
         runReleaseQueueTests();
         runGoalSourceTests();
+        runQsbrTests();
         runLogTests();
         runTelemetryTests();
         runStagingTests();

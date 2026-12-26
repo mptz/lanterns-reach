@@ -14,7 +14,9 @@
 #include <utility>
 #include <vector>
 
+#include "dispenser_reclaim.h"
 #include "fatal.h"
+#include "qsbr.h"
 #include "worker_marker.h"
 
 // The Dispenser (engine/dispenser; versions.md v0.2.23 b): the one scheduler
@@ -129,6 +131,11 @@ private:
     const Budget* request_ = nullptr;  // none: System's turn (service)
     std::optional<Ran> result_;
     bool exit_ = false;
+    // Reclamation (v0.2.24): the frame thread (the one that started the
+    // Dispenser) and the worker participate.
+public:
+    Qsbr qsbr_;
+    Qsbr::Participant* frame_ = nullptr;
 };
 
 namespace {
@@ -146,7 +153,10 @@ void DispenserSource::advertise(bool hasWork, DispenserPriority best, bool urgen
     hasWork_.store(hasWork, std::memory_order_release);
 }
 
-Dispenser::Dispenser() { nodes_.push_back(Node{}); }  // System
+Dispenser::Dispenser() {
+    nodes_.push_back(Node{});  // System
+    frame_ = &qsbr_.join();    // the frame thread, online
+}
 
 Dispenser::~Dispenser() {
     if (worker_.joinable()) {
@@ -155,6 +165,9 @@ Dispenser::~Dispenser() {
         toWorker_.release();
         worker_.join();
     }
+    // Nobody left online: what is still retired runs now.
+    qsbr_.leave(*frame_);
+    qsbr_.drain();
     for (const Node& n : nodes_) FATAL_UNLESS(!n.live || n.source == nullptr, "the Dispenser destroyed with a source still registered");
 }
 
@@ -191,17 +204,28 @@ void Dispenser::startLockstepWorker() {
 }
 
 void Dispenser::workerLoop() {
+    Qsbr::Participant& me = qsbr_.join();
     for (;;) {
+        qsbr_.offline(me);    // waiting for the baton may block: offline, holding nothing
         toWorker_.acquire();  // the baton: the frame thread waits from here
-        if (exit_) return;
+        qsbr_.online(me);     // G copied before any shared read
+        if (exit_) {
+            qsbr_.leave(me);
+            return;
+        }
+        qsbr_.attempt();      // asking for work: an attempt, cleanups run here
         if (request_) result_ = runHere(*request_);
         else serviceHere();
+        qsbr_.quiescent(me);  // the turn's end
         toFrame_.release();   // and back
     }
 }
 
 std::optional<Dispenser::Ran> Dispenser::runOne(const Budget& budget) {
-    if (!worker_.joinable()) return runHere(budget);
+    if (!worker_.joinable()) {
+        qsbr_.attempt();  // no worker: the attempt here
+        return runHere(budget);
+    }
     request_ = &budget;
     toWorker_.release();
     toFrame_.acquire();
@@ -258,7 +282,10 @@ void Dispenser::intend(Intention i) {
 }
 
 void Dispenser::service() {
-    if (!worker_.joinable()) return serviceHere();
+    if (!worker_.joinable()) {
+        qsbr_.attempt();
+        return serviceHere();
+    }
     request_ = nullptr;  // System's turn, not a pull
     toWorker_.release();
     toFrame_.acquire();
@@ -356,5 +383,17 @@ std::uint64_t emptyPulls() { return instance().emptyPulls(); }
 
 void intend(Intention i) { instance().intend(i); }
 SystemState state() { return instance().state(); }
+
+void retire(std::function<void()> cleanup) { instance().qsbr_.retire(std::move(cleanup)); }
+void frameQuiescent() { instance().qsbr_.quiescent(*instance().frame_); }
+void reclaim() {
+    Dispenser& d = instance();
+    d.qsbr_.quiescent(*d.frame_);
+    (void)d.qsbr_.attempt();  // the worker waits offline for the baton: only the frame thread's word counts
+}
+Reclaimed reclaimed() {
+    const Qsbr& q = instance().qsbr_;
+    return {q.retired(), q.freed(), q.mostPending()};
+}
 
 }  // namespace dispenser

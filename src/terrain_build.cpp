@@ -13,6 +13,7 @@
 #include "occupancy.h"
 #include "profiling.h"
 #include "dispenser_frame.h"
+#include "dispenser_lifecycle.h"
 #include "surveyor_draw.h"
 #include "worker_marker.h"
 #include "terrain_source.h"
@@ -108,6 +109,10 @@ void TerrainBuilder::useDispenser(DispenserNode parent) {
 
 TerrainBuilder::~TerrainBuilder() {
     if (dispenser_) goals_.deregister();
+    // Its cleanups retired and not yet run free into its slab: run first
+    // (nothing of its source is in flight now; two attempts normally).
+    for (int i = 0; i < 8 && goals_.retiredOut() > 0; ++i) dispenser::reclaim();
+    FATAL_UNLESS(goals_.retiredOut() == 0, "the build destroyed with its goal actors' cleanups still pending");
     // The goal actors still out, withdrawn and freed (each exactly once).
     ClientTurn turn;
     std::vector<GoalActor*> all;
@@ -115,7 +120,7 @@ TerrainBuilder::~TerrainBuilder() {
     for (SlabHandle h : settled_) all.push_back(&requestGoals_.get(h));
     for (GoalActor* g : all)
         if (!g->withdrawn()) goals_.withdraw(turn, *g);
-    GoalCleanup cleanup(goals_, [this](GoalActor& g) { requestGoals_.free(static_cast<TerrainRequest&>(g).self); });
+    GoalCleanup cleanup(goals_, [this](GoalActor& g) { requestGoals_.free(static_cast<TerrainRequest&>(g).self); }, /*now=*/true);
     for (GoalActor* g : all) cleanup.add(*g);
 }
 

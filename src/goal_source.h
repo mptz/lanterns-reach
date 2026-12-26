@@ -133,6 +133,9 @@ public:
 
     std::size_t runnable() const { return runnable_.size(); }
     std::size_t registered() const { return registered_; }
+    // Cleanups retired and not yet run (v0.2.24): a client waits for them
+    // (dispenser::reclaim) before its goal actors' storage goes.
+    int retiredOut() const { return retiredOut_.load(std::memory_order_acquire); }
 
 private:
     void abandon(GoalActor& g);   // Pending → Abandoned, with the cascade
@@ -143,6 +146,7 @@ private:
     GoalPriority effective(const GoalActor& g) const;
     std::vector<GoalActor*> runnable_;
     std::size_t registered_ = 0;  // registered and not yet freed
+    std::atomic<int> retiredOut_{0};
     // DispenserSource: a pull by the ranking (or the random order) within
     // the budget's filter; a batch of one, so nothing to return; the turn.
     std::optional<Batch> pullBatch(const Budget& budget) override;
@@ -160,7 +164,12 @@ private:
 // at once, after which it runs after a grace period.
 class GoalCleanup {
 public:
-    GoalCleanup(GoalSource& source, std::function<void(GoalActor&)> free) : source_(&source), free_(std::move(free)) {}
+    // `now`: freed at once (a source being destroyed: nothing of it in
+    // flight; or no Dispenser running, the tests' inline executor); else
+    // retired through the Dispenser's reclamation (v0.2.24), freed after a
+    // grace period.
+    GoalCleanup(GoalSource& source, std::function<void(GoalActor&)> free, bool now = false)
+        : source_(&source), free_(std::move(free)), now_(now) {}
     GoalCleanup(const GoalCleanup&) = delete;
     GoalCleanup& operator=(const GoalCleanup&) = delete;
     ~GoalCleanup() { run(); }
@@ -172,4 +181,5 @@ private:
     GoalSource* source_;
     std::function<void(GoalActor&)> free_;
     std::vector<GoalActor*> actors_;
+    bool now_ = false;
 };

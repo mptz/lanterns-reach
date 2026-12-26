@@ -7,6 +7,10 @@ versions.md v0.2.23 f): who may include each directly.
   dispenser_frame.h      a turn handed to the worker, System's turn: the
                          build's driver and the app's frame loop, tests
   dispenser_system.h     System's intentions and state: the app, tests
+  dispenser_reclaim.h    retire: the owners that retire (GoalSource's cleanups)
+  (dispenser_lifecycle.h's running and reclaim also serve GoalSource and the
+  build: whether to retire, and waiting for their cleanups before their
+  storage goes)
 
 The Dispenser itself (src/dispenser.cpp) includes them all. Exits non-zero
 naming each include outside its role.
@@ -18,10 +22,11 @@ import re
 import sys
 
 ALLOWED = {
-    "dispenser_lifecycle.h": {"src/app.cpp"},
+    "dispenser_lifecycle.h": {"src/app.cpp", "src/goal_source.cpp", "src/terrain_build.cpp"},
     "dispenser_source.h": {"src/goal_source.h", "src/dispenser_frame.h"},
     "dispenser_frame.h": {"src/terrain_build.cpp", "src/app.cpp"},
     "dispenser_system.h": {"src/app.cpp"},
+    "dispenser_reclaim.h": {"src/goal_source.cpp"},
 }
 ALWAYS = {"src/dispenser.cpp"}
 INCLUDE = re.compile(r'^\s*#\s*include\s*"([^"]+)"')
