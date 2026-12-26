@@ -133,6 +133,12 @@ if "$BIN" --scenario "$SCN/views/terrain_tab.json" --capture "$OUT/views/terrain
     echo "PASS the terrain tab"
 else echo "FAIL the terrain tab (see $OUT/views/terrain_tab.log)"; fail=1; fi
 
+# F1's goals tab (v0.2.25 d) over the same scenario: opened by name; its
+# capture is for looking at, not compared.
+if "$BIN" --scenario "$SCN/views/goals_tab.json" --capture "$OUT/views/goals_tab.png" >"$OUT/views/goals_tab.log" 2>&1; then
+    echo "PASS the goals tab"
+else echo "FAIL the goals tab (see $OUT/views/goals_tab.log)"; fail=1; fi
+
 # The mesh pool soak (v0.2.6): 100 items churned while frames run; its
 # report says PASS (no allocation on the mesh path, no mesh the budget had
 # room for held back).

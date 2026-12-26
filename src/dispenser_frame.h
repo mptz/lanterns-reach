@@ -24,10 +24,13 @@ std::optional<Ran> runOne(const Budget& budget);
 void service();
 // The frame thread's quiescent point, at the end of every frame (v0.2.24).
 void frameQuiescent();
-// Reclamation's counts (telemetry): retired, freed, the most pending at once.
+// Reclamation's counts (telemetry): retired, freed, pending, the most
+// pending at once; G; the oldest pending cleanup's age in grace periods (G's
+// steps since it was retired) and in microseconds, 0 with none (v0.2.25 c).
 struct Reclaimed {
     std::uint64_t retired = 0, freed = 0;
-    std::size_t mostPending = 0;
+    std::size_t pending = 0, mostPending = 0;
+    std::uint64_t grace = 0, oldestGraces = 0, oldestUs = 0;
 };
 Reclaimed reclaimed();
 // Counts (tests, telemetry): batches run, pulls that found nothing.

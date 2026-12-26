@@ -1129,7 +1129,7 @@ process (`mix64`/SplitMix64 in `src/hash.h`).
   v0.2.18 b), fatal-check reports
   naming check, location, frame and thread.
 - **Developer views** (`input/debug-keys`): F1 stats (tabs frame, render, meshes & pool,
-  world, terrain, input; the render tab has the GPU times), F2 buffer views, F3 tuning, F4 inspector, F5 launcher, F6–F10
+  world, terrain, goals, input; the render tab has the GPU times), F2 buffer views, F3 tuning, F4 inspector, F5 launcher, F6–F10
   favourites; Right Alt + a letter toggles features (W wireframe, B bounds, N
   terrain nodes, G gap candidates, 2 hides 2D, 3 hides 3D…); scenarios open
   them by name.

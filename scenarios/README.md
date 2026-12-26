@@ -48,6 +48,7 @@ message (`events[3].key: unknown key "Q1"`), as in block definitions.
   capture to `views/` for looking at, not for comparison.
   `views/terrain_tab.json`: F1's terrain tab over `terrain/seen.json`'s
   view, opened by name the same way (v0.2.18 c).
+  `views/goals_tab.json`: F1's goals tab over the same view (v0.2.25 d).
 - `one-frame.json`: one block, one frame (the missing-validation-layer
   test and the timeline-wait fault).
 - `perf-1080p.json`: the test scene at 1920×1080 for 1,500 frames, for

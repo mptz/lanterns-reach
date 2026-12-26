@@ -19,6 +19,7 @@
 // client's (lockstep), not running; a registered goal actor is destroyed only
 // by a cleanup.
 
+#include <array>
 #include <atomic>
 #include <cstdint>
 #include <functional>
@@ -134,6 +135,19 @@ public:
 
     std::size_t runnable() const { return runnable_.size(); }
     std::size_t registered() const { return registered_; }
+
+    // Counts (v0.2.25 a; telemetry, the goals tab): goal actors by state,
+    // registered and not yet freed (Unregistered unused), kept as states
+    // change; and totals since the start. Relaxed: counts, not
+    // synchronisation.
+    struct Totals {
+        std::uint64_t registered = 0, run = 0, completed = 0;
+        std::uint64_t abandonedUnrun = 0;  // withdrawn while Pending, or by the cascade (or dead at registration)
+        std::uint64_t abandonedRun = 0;    // withdrawn while Running, or a failed turn
+        std::uint64_t freed = 0;
+    };
+    std::size_t count(GoalState s) const { return byState_[static_cast<std::size_t>(s)].load(std::memory_order_relaxed); }
+    Totals totals() const;
     // Cleanups retired and not yet run (v0.2.24): a client waits for them
     // (dispenser::reclaim) before its goal actors' storage goes.
     int retiredOut() const { return retiredOut_.load(std::memory_order_acquire); }
@@ -145,8 +159,11 @@ private:
     void makeRunnable(GoalActor& g);
     void unrun(GoalActor& g);     // leaves the runnable set
     GoalPriority effective(const GoalActor& g) const;
+    void setState(GoalActor& g, GoalState s);  // the store, and the counts by state
     std::vector<GoalActor*> runnable_;
     std::size_t registered_ = 0;  // registered and not yet freed
+    std::array<std::atomic<std::size_t>, 5> byState_{};
+    std::atomic<std::uint64_t> registeredTotal_{0}, runTotal_{0}, completedTotal_{0}, abandonedUnrun_{0}, abandonedRun_{0}, freedTotal_{0};
     std::atomic<int> retiredOut_{0};
     // DispenserSource: a pull by the ranking (or the random order) within
     // the budget's filter; a batch of one, so nothing to return; the turn.

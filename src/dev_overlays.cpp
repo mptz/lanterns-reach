@@ -261,8 +261,15 @@ void metricRow(const telemetry::Registry& reg, std::uint32_t i) {
     // column stays put as magnitudes change (owner, 2026-12-11).
     const double now = gShownNow[i];
     switch (reg.kind(i)) {
-        case Kind::Counter: ImGui::Text("%*.0f", kNumberChars, now); break;
+        case Kind::Counter:
+            if (us) ImGui::Text("%*.1f", kNumberChars, now * scale);  // a time's total (v0.2.25: wasted work)
+            else ImGui::Text("%*.0f", kNumberChars, now);
+            break;
         case Kind::Gauge:
+            if (us) {
+                ImGui::Text("%*.1f", kNumberChars, now * scale);
+                break;
+            }
             // Whole values (counts, bytes) in full while they fit; others in
             // four significant digits.
             if (now == std::floor(now) && std::abs(now) < 1e9) ImGui::Text("%*.0f", kNumberChars, now);
@@ -422,7 +429,31 @@ void terrainTab(const std::function<SurveyorDraw::Memory()>& terrainMemory) {
         ImGui::EndTable();
     }
     ImGui::SeparatorText("the terrain's metrics");
-    metricTable("terrain", {"terrain."});
+    metricTable("terrain", {"terrain."}, {"terrain.goals."});
+}
+
+// F1's goals tab (v0.2.25 d; owner, 2026-12-25: their own tab, goal work
+// not being the terrain's): the goal actors by state and their totals, the
+// terrain's requests and the work wasted on them, the Dispenser's pulls,
+// reclamation.
+void goalsTab() {
+    ImGui::SeparatorText("goal actors by state (registered, not yet freed; the terrain's goal source)");
+    metricTable("goals now", {"goals."}, {"goals.total."});
+    ImGui::SeparatorText("goal actors since the start");
+    metricTable("goals total", {"goals.total."});
+    ImGui::SeparatorText("the terrain's requests (wasted: run, then dropped as withdrawn)");
+    metricTable("terrain goals", {"terrain.goals."});
+    {
+        const telemetry::Registry& reg = telemetry::registry();
+        const std::optional<std::uint32_t> run = reg.find("terrain.goals.run_us"), dropped = reg.find("terrain.goals.dropped_us");
+        if (run && dropped && gShownNow[*run] > 0.0)
+            ImGui::Text("wasted work: %.2f%% of the requests' time", 100.0 * gShownNow[*dropped] / gShownNow[*run]);
+        else ImGui::TextDisabled("wasted work: no requests' time yet");
+    }
+    ImGui::SeparatorText("the Dispenser");
+    metricTable("dispenser", {"dispenser."});
+    ImGui::SeparatorText("reclamation (grace periods: G's steps since a cleanup was retired)");
+    metricTable("reclaim", {"reclaim."});
 }
 
 }  // namespace
@@ -493,6 +524,10 @@ void statsScreen(DevViews& views, const VkContext& ctx, const Camera& camera, co
             }
             if (tabItem(views, Screen::Stats, "terrain")) {
                 terrainTab(terrainMemory);
+                ImGui::EndTabItem();
+            }
+            if (tabItem(views, Screen::Stats, "goals")) {
+                goalsTab();
                 ImGui::EndTabItem();
             }
             if (tabItem(views, Screen::Stats, "input")) {

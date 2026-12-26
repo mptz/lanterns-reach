@@ -3,6 +3,7 @@
 // --only-concurrency entry, the TSan build's).
 
 #include <atomic>
+#include <chrono>
 #include <cstdio>
 #include <memory>
 #include <mutex>
@@ -74,6 +75,28 @@ void testQsbrOrdering() {
         q.drain();
         CHECK(freed == 2 && q.pending() == 0 && q.retired() == 2 && q.freed() == 2);
         q.leave(p);
+    }
+    // The oldest pending cleanup (v0.2.25 c): the first retired, kept while
+    // it waits, the next once it has run; none once all have.
+    {
+        Qsbr q;
+        Qsbr::Participant& reader = q.join();
+        CHECK(!q.oldest());
+        q.retire([] {});  // tag 2
+        const std::optional<Qsbr::Oldest> first = q.oldest();
+        CHECK(first && first->tag == 2 && first->retiredAt <= std::chrono::steady_clock::now());
+        CHECK(q.attempt() == 0 && q.grace() == 2);  // G advanced: one grace period old
+        q.retire([] {});                           // tag 3, younger
+        CHECK(q.oldest() && q.oldest()->tag == 2 && q.oldest()->retiredAt == first->retiredAt);
+        q.quiescent(reader);                       // copies 2: the first may run
+        CHECK(q.attempt() == 1 && q.oldest() && q.oldest()->tag == 3);
+        q.quiescent(reader);
+        CHECK(q.attempt() == 1 && !q.oldest());
+        q.retire([] {});
+        q.offline(reader);
+        q.drain();
+        CHECK(!q.oldest() && q.pending() == 0);
+        q.leave(reader);
     }
 }
 

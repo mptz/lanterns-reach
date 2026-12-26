@@ -77,6 +77,16 @@ struct EngineMetrics {
     // The build's goal actors (v0.2.22 b): requests run, withdrawn before
     // running (by the plan), abandoned with them, results dropped at install.
     telemetry::CounterId requests, withdrawn, abandoned, dropped;
+    telemetry::CounterId requestUs, droppedUs;  // their turns' time, and the dropped ones' (wasted work; v0.2.25 b)
+    // The goals tab (v0.2.25 d): the goal source's goal actors by state
+    // (registered, not yet freed) and its totals; the Dispenser's batches
+    // and empty pulls; reclamation's G, pending cleanups, the oldest one's
+    // age, retired and freed.
+    telemetry::GaugeId goalsPending, goalsRunnable, goalsRunning, goalsCompleted, goalsAbandoned;
+    telemetry::CounterId goalsRegistered, goalsRun, goalsCompletedTotal, goalsAbandonedUnrun, goalsAbandonedRun, goalsFreed;
+    telemetry::CounterId batches, emptyPulls;
+    telemetry::GaugeId grace, reclaimPending, mostPending, oldestGraces, oldestUs;
+    telemetry::CounterId retired, freed;
     telemetry::CounterId rebuilds, allocs, growths;
     telemetry::GaugeId faces, poolRanges, poolBuffers, poolOccupancy, poolContiguity, memoryUsage, memoryBudget;
     telemetry::GaugeId wanted;                           // the terrain's wanted set
@@ -111,6 +121,28 @@ struct EngineMetrics {
                 .withdrawn = r.counter("terrain.goals.withdrawn", "count"),
                 .abandoned = r.counter("terrain.goals.abandoned", "count"),
                 .dropped = r.counter("terrain.goals.dropped", "count"),
+                .requestUs = r.counter("terrain.goals.run_us", "us"),
+                .droppedUs = r.counter("terrain.goals.dropped_us", "us"),
+                .goalsPending = r.gauge("goals.pending", "goal actors"),
+                .goalsRunnable = r.gauge("goals.runnable", "goal actors"),
+                .goalsRunning = r.gauge("goals.running", "goal actors"),
+                .goalsCompleted = r.gauge("goals.completed", "goal actors"),
+                .goalsAbandoned = r.gauge("goals.abandoned", "goal actors"),
+                .goalsRegistered = r.counter("goals.total.registered", "count"),
+                .goalsRun = r.counter("goals.total.run", "count"),
+                .goalsCompletedTotal = r.counter("goals.total.completed", "count"),
+                .goalsAbandonedUnrun = r.counter("goals.total.abandoned_unrun", "count"),
+                .goalsAbandonedRun = r.counter("goals.total.abandoned_run", "count"),
+                .goalsFreed = r.counter("goals.total.freed", "count"),
+                .batches = r.counter("dispenser.batches", "count"),
+                .emptyPulls = r.counter("dispenser.empty_pulls", "count"),
+                .grace = r.gauge("reclaim.grace", "G"),
+                .reclaimPending = r.gauge("reclaim.pending", "cleanups"),
+                .mostPending = r.gauge("reclaim.most_pending", "cleanups"),
+                .oldestGraces = r.gauge("reclaim.oldest_graces", "grace periods"),
+                .oldestUs = r.gauge("reclaim.oldest_us", "us"),
+                .retired = r.counter("reclaim.retired", "count"),
+                .freed = r.counter("reclaim.freed", "count"),
                 .rebuilds = r.counter("mesh.rebuilds", "count"),
                 .allocs = r.counter("mesh.alloc.count", "count"),
                 .growths = r.counter("mesh.alloc.growth", "count"),
@@ -322,6 +354,11 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
         const dispenser::Run dispenserRun(/*lockstep=*/true);
         std::optional<Surveyor> terrainSurveyor;
         SurveyorDraw* terrainView = nullptr;  // the Surveyor's draw (attic/surveyor-overhaul.md stage 5a)
+        // The totals as of the last frame, for the goals tab's counters (v0.2.25 d).
+        GoalSource::Totals goalsLast;
+        struct {
+            std::uint64_t batches = 0, emptyPulls = 0, retired = 0, freed = 0;
+        } dispenserLast;
         std::string worldSeed;  // the terrain's (world.seed, or the run's random one)
         SurveyorRules terrainRules;  // terrain.rungRadius, handover and reach3D, then the F3 Terrain tab
         std::deque<SurveyorDraw::Upload> terrainQueue;
@@ -358,6 +395,8 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                                        std::pair{metrics.abandoned, st.build.abandoned},
                                        std::pair{metrics.dropped, st.build.dropped}})
                 if (n > 0) reg.add(c, static_cast<std::uint64_t>(n));
+            for (const auto& [c, ms] : {std::pair{metrics.requestUs, st.build.milliseconds}, std::pair{metrics.droppedUs, st.build.droppedMs}})
+                if (ms > 0) reg.add(c, telemetry::microseconds(ms / 1000.0));
             if (!st.build.installUs.empty()) {
                 std::uint64_t frameUs = 0;
                 for (std::uint32_t us : st.build.installUs) reg.record(metrics.installUs, us), frameUs += us;
@@ -733,6 +772,37 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                         reg.set(metrics.coarsened, static_cast<double>(st.coarsened));
                         reg.set(metrics.backoffs, static_cast<double>(st.backoffs));
                         reg.set(metrics.probesSeen, static_cast<double>(st.probesSeen));
+                    }
+                    // The goals tab's (v0.2.25 d): gauges as they stand, counters
+                    // by what each total gained since the last frame.
+                    {
+                        const GoalSource& gs = terrainSurveyor->goals();
+                        reg.set(metrics.goalsPending, static_cast<double>(gs.count(GoalState::Pending)));
+                        reg.set(metrics.goalsRunnable, static_cast<double>(gs.runnable()));
+                        reg.set(metrics.goalsRunning, static_cast<double>(gs.count(GoalState::Running)));
+                        reg.set(metrics.goalsCompleted, static_cast<double>(gs.count(GoalState::Completed)));
+                        reg.set(metrics.goalsAbandoned, static_cast<double>(gs.count(GoalState::Abandoned)));
+                        const GoalSource::Totals t = gs.totals();
+                        const dispenser::Reclaimed rec = dispenser::reclaimed();
+                        reg.set(metrics.grace, static_cast<double>(rec.grace));
+                        reg.set(metrics.reclaimPending, static_cast<double>(rec.pending));
+                        reg.set(metrics.mostPending, static_cast<double>(rec.mostPending));
+                        reg.set(metrics.oldestGraces, static_cast<double>(rec.oldestGraces));
+                        reg.set(metrics.oldestUs, static_cast<double>(rec.oldestUs));
+                        auto gained = [&](telemetry::CounterId c, std::uint64_t total, std::uint64_t& last) {
+                            if (total > last) reg.add(c, total - last);
+                            last = total;
+                        };
+                        gained(metrics.goalsRegistered, t.registered, goalsLast.registered);
+                        gained(metrics.goalsRun, t.run, goalsLast.run);
+                        gained(metrics.goalsCompletedTotal, t.completed, goalsLast.completed);
+                        gained(metrics.goalsAbandonedUnrun, t.abandonedUnrun, goalsLast.abandonedUnrun);
+                        gained(metrics.goalsAbandonedRun, t.abandonedRun, goalsLast.abandonedRun);
+                        gained(metrics.goalsFreed, t.freed, goalsLast.freed);
+                        gained(metrics.batches, dispenser::batchesRun(), dispenserLast.batches);
+                        gained(metrics.emptyPulls, dispenser::emptyPulls(), dispenserLast.emptyPulls);
+                        gained(metrics.retired, rec.retired, dispenserLast.retired);
+                        gained(metrics.freed, rec.freed, dispenserLast.freed);
                     }
                 }
                 if (sc.moveEvery > 0 && frame % sc.moveEvery == 0) renderer.requestMove(0);  // render.moveEvery (tests)

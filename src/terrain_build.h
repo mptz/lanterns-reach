@@ -49,6 +49,7 @@ struct BuildStats {
     int nodesMade = 0, chunksMade = 0;
     int reinstalled = 0;        // meshed again from the view's held meshes (octree step 5), no request
     int dropped = 0;            // results whose target had changed or gone by their install (v0.2.21 d)
+    double droppedMs = 0;       // the time their turns took: wasted work (v0.2.25 b)
     // Goal actors withdrawn before they ran (v0.2.22 b): by the plan (what
     // they lead to no longer wanted, or their target gone); and their
     // Pending dependents the cascade abandoned with them.
@@ -130,6 +131,8 @@ public:
     // dispenser_lifecycle.h), its source registered under `parent`; until
     // then, the inline executor (tests).
     void useDispenser(DispenserNode parent = dispenser::kSystem);
+    // Its goal source's counts (v0.2.25: telemetry, the goals tab).
+    const GoalSource& goals() const { return goals_; }
     // Recording the world (v0.2.23 a): each node's data digest kept on it as
     // it is installed, and a box installed again with other data noted
     // (`dataConflicts`: a conflict inside the run). Before anything is made.

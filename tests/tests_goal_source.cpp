@@ -196,9 +196,12 @@ void testThroughDispenser(bool lockstep) {
     src.withdraw(t, all);
     for (GoalActor* g : all) cl.add(*g);
     cl.run();
+    // Retired: counted Completed until freed (v0.2.25 a).
+    CHECK(src.retiredOut() == 0 || (src.count(GoalState::Completed) == 4 && src.totals().freed == 0));
     for (int i = 0; i < 4 && src.retiredOut() > 0; ++i) dispenser::reclaim();  // retired: freed after a grace period (v0.2.24)
     src.deregister();
     CHECK(p.slab.live() == 0 && src.registered() == 0);
+    CHECK(src.count(GoalState::Completed) == 0 && src.totals().freed == 4 && src.totals().completed == 4 && src.totals().run == 4);
 }
 
 // System's halts (v0.2.23 e; model/Halts.tla): a pause stops the source
@@ -417,6 +420,67 @@ void testRandomOrder() {
     }
 }
 
+// The counts (v0.2.25 a) through every transition: by state, registered
+// and not yet freed, summing to registered(); the totals since the start.
+void testCounts() {
+    Pool p;
+    GoalSource src;
+    ClientTurn t;
+    auto byState = [&](std::size_t pending, std::size_t running, std::size_t completed, std::size_t abandoned) {
+        const bool sums = src.count(GoalState::Pending) + src.count(GoalState::Running) + src.count(GoalState::Completed) +
+                              src.count(GoalState::Abandoned) ==
+                          src.registered();
+        return sums && src.count(GoalState::Pending) == pending && src.count(GoalState::Running) == running &&
+               src.count(GoalState::Completed) == completed && src.count(GoalState::Abandoned) == abandoned;
+    };
+    Step& a = p.make("a");
+    Step& b = p.make("b");  // depends on a
+    Step& c = p.make("c");  // depends on b: the cascade
+    Step& run = p.make("run");
+    Step& fail = p.make("fail");
+    Step& gone = p.make("withdrawn-running");
+    fail.fail = true;
+    src.registerGoal(t, a, {}, 0);
+    GoalActor* da[] = {&a};
+    src.registerGoal(t, b, da, 0);
+    GoalActor* db[] = {&b};
+    src.registerGoal(t, c, db, 0);
+    src.registerGoal(t, run, {}, 0);
+    src.registerGoal(t, fail, {}, 0);
+    src.registerGoal(t, gone, {}, 0);
+    CHECK(byState(6, 0, 0, 0) && src.runnable() == 4 && src.totals().registered == 6);
+    // Pulled: Running.
+    GoalActor* g = src.pull([&](const GoalActor& x) { return &x == &run ? 0.0 : 1.0; });
+    CHECK(g == &run && byState(5, 1, 0, 0) && src.runnable() == 3);
+    src.run(*g);
+    CHECK(byState(5, 0, 1, 0) && src.totals().run == 1 && src.totals().completed == 1);
+    // A failed turn: abandoned after running.
+    g = src.pull([&](const GoalActor& x) { return &x == &fail ? 0.0 : 1.0; });
+    src.run(*g);
+    CHECK(byState(4, 0, 1, 1) && src.totals().abandonedRun == 1);
+    // Withdrawn while running: abandoned after running.
+    g = src.pull([&](const GoalActor& x) { return &x == &gone ? 0.0 : 1.0; });
+    src.withdraw(t, *g);
+    src.run(*g);
+    CHECK(byState(3, 0, 1, 2) && src.totals().abandonedRun == 2 && src.totals().run == 3);
+    // Withdrawn while Pending, with the cascade: abandoned before running.
+    src.withdraw(t, a);
+    CHECK(byState(0, 0, 1, 5) && src.totals().abandonedUnrun == 3 && src.runnable() == 0);
+    // Registered on a withdrawn goal actor: dead at once, abandoned before running.
+    Step& dead = p.make("dead");
+    src.registerGoal(t, dead, da, 0);
+    CHECK(byState(0, 0, 1, 6) && src.totals().abandonedUnrun == 4 && src.totals().registered == 7);
+    // Freed at once (no Dispenser): out of the counts by state.
+    GoalCleanup cl(src, p.freer());
+    std::vector<GoalActor*> rest{&b, &c, &run, &fail, &dead};
+    src.withdraw(t, rest);
+    rest.push_back(&a);
+    rest.push_back(&gone);
+    for (GoalActor* x : rest) cl.add(*x);
+    cl.run();
+    CHECK(byState(0, 0, 0, 0) && src.registered() == 0 && src.totals().freed == 7 && p.slab.live() == 0);
+}
+
 }  // namespace
 
 void runGoalSourceTests() {
@@ -430,4 +494,5 @@ void runGoalSourceTests() {
     testPriorityAndFailure();
     testGoalChecks();
     testRandomOrder();
+    testCounts();
 }

@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <atomic>
+#include <chrono>
 #include <cstdint>
 #include <deque>
 #include <mutex>
@@ -393,7 +394,14 @@ void reclaim() {
 }
 Reclaimed reclaimed() {
     const Qsbr& q = instance().qsbr_;
-    return {q.retired(), q.freed(), q.mostPending()};
+    Reclaimed r{.retired = q.retired(), .freed = q.freed(), .pending = q.pending(), .mostPending = q.mostPending(), .grace = q.grace()};
+    if (const std::optional<Qsbr::Oldest> o = q.oldest()) {
+        // Retired with the tag G + 1: G's steps since are G + 1 - tag.
+        r.oldestGraces = r.grace + 1 >= o->tag ? r.grace + 1 - o->tag : 0;
+        r.oldestUs = static_cast<std::uint64_t>(
+            std::max<std::int64_t>(0, std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - o->retiredAt).count()));
+    }
+    return r;
 }
 
 }  // namespace dispenser

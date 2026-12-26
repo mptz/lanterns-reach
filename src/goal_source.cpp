@@ -32,11 +32,13 @@ void GoalSource::registerGoal(ClientTurn&, GoalActor& g, std::span<GoalActor* co
     }
     g.priority_ = priority;
     ++registered_;
+    registeredTotal_.fetch_add(1, std::memory_order_relaxed);
     if (dead) {
-        g.state_.store(GoalState::Abandoned, std::memory_order_release);
+        setState(g, GoalState::Abandoned);
+        abandonedUnrun_.fetch_add(1, std::memory_order_relaxed);
         return;
     }
-    g.state_.store(GoalState::Pending, std::memory_order_release);
+    setState(g, GoalState::Pending);
     for (GoalActor* d : deps) {
         // Listed even when already Completed (met): its turn reads that
         // data, so withdrawing the dependency must still reach it.
@@ -84,7 +86,7 @@ GoalActor* GoalSource::pull(const std::function<double(const GoalActor&)>& cost,
     if (!best) return nullptr;
     FATAL_UNLESS(!best->withdrawn(), "goal source: a withdrawn goal actor pulled");
     unrun(*best);
-    best->state_.store(GoalState::Running, std::memory_order_release);
+    setState(*best, GoalState::Running);
     return best;
 }
 
@@ -96,7 +98,7 @@ GoalActor* GoalSource::pullRandom(std::mt19937_64& rng, const std::function<bool
     GoalActor* g = from[std::uniform_int_distribution<std::size_t>(0, from.size() - 1)(rng)];
     FATAL_UNLESS(!g->withdrawn(), "goal source: a withdrawn goal actor pulled");
     unrun(*g);
-    g->state_.store(GoalState::Running, std::memory_order_release);
+    setState(*g, GoalState::Running);
     return g;
 }
 
@@ -104,13 +106,16 @@ void GoalSource::run(GoalActor& g) {
     FATAL_UNLESS(g.state() == GoalState::Running, "goal source: running a goal actor not pulled");
     GoalTurn turn;
     g.runTurn(turn);
+    runTotal_.fetch_add(1, std::memory_order_relaxed);
     if (g.withdrawn() || g.abandonedInTurn_) {
-        g.state_.store(GoalState::Abandoned, std::memory_order_release);  // publishes nothing
+        setState(g, GoalState::Abandoned);  // publishes nothing
+        abandonedRun_.fetch_add(1, std::memory_order_relaxed);
         cascade(g);
         detach(g);
         return;
     }
-    g.state_.store(GoalState::Completed, std::memory_order_release);  // publishes its data
+    setState(g, GoalState::Completed);  // publishes its data
+    completedTotal_.fetch_add(1, std::memory_order_relaxed);
     for (GoalActor* d : g.dependents_) {
         if (d->state() != GoalState::Pending) continue;
         FATAL_UNLESS(d->unmet_ > 0, "goal source: a dependent's count underflowed");
@@ -121,7 +126,8 @@ void GoalSource::run(GoalActor& g) {
 
 void GoalSource::abandon(GoalActor& g) {
     unrun(g);
-    g.state_.store(GoalState::Abandoned, std::memory_order_release);
+    setState(g, GoalState::Abandoned);
+    abandonedUnrun_.fetch_add(1, std::memory_order_relaxed);
     cascade(g);
     detach(g);
 }
@@ -136,6 +142,19 @@ void GoalSource::cascade(GoalActor& g) {
 void GoalSource::detach(GoalActor& g) {
     for (GoalActor* d : g.dependencies_) std::erase(d->dependents_, &g);
     g.dependencies_.clear();
+}
+
+void GoalSource::setState(GoalActor& g, GoalState s) {
+    const GoalState was = g.state_.load(std::memory_order_relaxed);
+    if (was != GoalState::Unregistered) byState_[static_cast<std::size_t>(was)].fetch_sub(1, std::memory_order_relaxed);
+    byState_[static_cast<std::size_t>(s)].fetch_add(1, std::memory_order_relaxed);
+    g.state_.store(s, std::memory_order_release);
+}
+
+GoalSource::Totals GoalSource::totals() const {
+    constexpr auto r = std::memory_order_relaxed;
+    return {registeredTotal_.load(r), runTotal_.load(r), completedTotal_.load(r), abandonedUnrun_.load(r), abandonedRun_.load(r),
+            freedTotal_.load(r)};
 }
 
 void GoalSource::makeRunnable(GoalActor& g) {
@@ -194,7 +213,11 @@ void GoalCleanup::run() {
             // Dependents still listed would be Running (the withdrawal's
             // cascade took the Pending ones; the terminal ones have left).
             FATAL_UNLESS(g->dependents_.empty(), "goal cleanup: a goal actor with dependents still running");
-            if (g->state() != GoalState::Unregistered) --source->registered_;
+            if (const GoalState s = g->state(); s != GoalState::Unregistered) {
+                --source->registered_;
+                source->byState_[static_cast<std::size_t>(s)].fetch_sub(1, std::memory_order_relaxed);
+                source->freedTotal_.fetch_add(1, std::memory_order_relaxed);
+            }
             g->released_ = true;
             freeOne(*g);
         }

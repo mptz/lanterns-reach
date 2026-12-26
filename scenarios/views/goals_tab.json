@@ -1,0 +1,6 @@
+{
+  "include": "../terrain/seen.json",
+  "view": {"screens": ["stats"], "tabs": {"stats": "goals"}},
+  "window": {"size": [1280, 900]},
+  "frames": 120
+}

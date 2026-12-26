@@ -46,8 +46,13 @@ void Qsbr::retire(std::function<void()> cleanup) {
     // The unlink's stores before the load of G: t = G + 1, read after it.
     std::atomic_thread_fence(std::memory_order_seq_cst);
     const std::uint64_t tag = g_.load(std::memory_order_seq_cst) + 1;
+    const std::int64_t at = std::chrono::steady_clock::now().time_since_epoch() / std::chrono::nanoseconds(1);
     const std::lock_guard<std::mutex> lock(pendingMutex_);
-    pending_.push_back({tag, std::move(cleanup)});
+    pending_.push_back({tag, std::move(cleanup), at});
+    if (oldestTag_.load(std::memory_order_relaxed) == 0) {  // else an older one (an attempt's end recounts)
+        oldestAtNs_.store(at, std::memory_order_relaxed);
+        oldestTag_.store(tag, std::memory_order_relaxed);
+    }
     const std::size_t n = pendingCount_.fetch_add(1, std::memory_order_acq_rel) + 1;
     retired_.fetch_add(1, std::memory_order_relaxed);
     std::size_t most = mostPending_.load(std::memory_order_relaxed);
@@ -88,9 +93,10 @@ std::size_t Qsbr::attempt() {
             left.push_back(std::move(c));
         }
     }
-    if (!left.empty()) {
+    {
         const std::lock_guard<std::mutex> lock(pendingMutex_);
         for (Pending& c : left) pending_.push_back(std::move(c));
+        keepOldest();
     }
     pendingCount_.fetch_sub(ran, std::memory_order_acq_rel);
     freed_.fetch_add(ran, std::memory_order_relaxed);
@@ -108,6 +114,27 @@ void Qsbr::drain() {
         now.swap(pending_);
     }
     for (Pending& c : now) c.cleanup();
+    {
+        const std::lock_guard<std::mutex> lock(pendingMutex_);
+        keepOldest();
+    }
     pendingCount_.fetch_sub(now.size(), std::memory_order_acq_rel);
     freed_.fetch_add(now.size(), std::memory_order_relaxed);
+}
+
+void Qsbr::keepOldest() {
+    const Pending* o = nullptr;
+    for (const Pending& c : pending_)
+        if (!o || c.tag < o->tag || (c.tag == o->tag && c.retiredAtNs < o->retiredAtNs)) o = &c;
+    oldestAtNs_.store(o ? o->retiredAtNs : 0, std::memory_order_relaxed);
+    oldestTag_.store(o ? o->tag : 0, std::memory_order_relaxed);
+}
+
+std::optional<Qsbr::Oldest> Qsbr::oldest() const {
+    const std::uint64_t tag = oldestTag_.load(std::memory_order_relaxed);
+    if (tag == 0) return std::nullopt;
+    // Two loads: a reader racing an attempt may pair one cleanup's tag with
+    // another's time, for a moment (telemetry only).
+    const std::chrono::nanoseconds at(oldestAtNs_.load(std::memory_order_relaxed));
+    return Oldest{tag, std::chrono::steady_clock::time_point(std::chrono::duration_cast<std::chrono::steady_clock::duration>(at))};
 }

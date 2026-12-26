@@ -26,11 +26,13 @@
 // not built until free-running workers (v0.2.31).
 
 #include <atomic>
+#include <chrono>
 #include <cstddef>
 #include <cstdint>
 #include <deque>
 #include <functional>
 #include <mutex>
+#include <optional>
 #include <vector>
 
 class Qsbr {
@@ -74,12 +76,22 @@ public:
     std::uint64_t retired() const { return retired_.load(std::memory_order_relaxed); }
     std::uint64_t freed() const { return freed_.load(std::memory_order_relaxed); }
     std::size_t mostPending() const { return mostPending_.load(std::memory_order_relaxed); }
+    // The oldest pending cleanup (v0.2.25 c; telemetry): its tag and when it
+    // was retired (steady clock); none while nothing is pending. Kept at each
+    // retire and each attempt's end, so a reader never waits on an attempt.
+    struct Oldest {
+        std::uint64_t tag = 0;
+        std::chrono::steady_clock::time_point retiredAt{};
+    };
+    std::optional<Oldest> oldest() const;
 
 private:
     struct Pending {
         std::uint64_t tag;
         std::function<void()> cleanup;
+        std::int64_t retiredAtNs;  // the steady clock's
     };
+    void keepOldest();  // under pendingMutex_: the least tag pending, and its time
     std::atomic<std::uint64_t> g_{1};
     std::mutex participantsMutex_;
     std::deque<Participant> participants_;  // stable addresses
@@ -88,4 +100,6 @@ private:
     std::vector<Pending> pending_;
     std::atomic<std::size_t> pendingCount_{0}, mostPending_{0};
     std::atomic<std::uint64_t> retired_{0}, freed_{0};
+    std::atomic<std::uint64_t> oldestTag_{0};  // 0: none pending
+    std::atomic<std::int64_t> oldestAtNs_{0};
 };

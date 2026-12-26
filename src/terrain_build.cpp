@@ -4,6 +4,7 @@
 #include "terrain_build.h"
 
 #include <algorithm>
+#include <array>
 #include <chrono>
 #include <cstdio>
 #include <cmath>
@@ -97,6 +98,24 @@ std::vector<std::string> TerrainBuilder::validate() const {
             for (const NodeRef& r : g.made) names = names || (r.id == i && t_.alive(r));
             if (!names) out.emplace_back("in flight: a mark naming a goal actor that doesn't make the node");
         }
+    }
+    // The goal source's counts by state (v0.2.25 a) against the lists: those
+    // registered and not yet freed, summed; Pending and Running only in
+    // flight; Completed and Abandoned also retired, awaiting their grace
+    // period, so at least as many as listed.
+    {
+        std::array<std::size_t, 5> listed{};
+        for (const std::vector<SlabHandle>* list : {&inFlight_, &settled_})
+            for (SlabHandle h : *list)
+                if (requestGoals_.alive(h)) ++listed[static_cast<std::size_t>(requestGoals_.get(h).state())];
+        std::size_t sum = 0;
+        for (GoalState s : {GoalState::Pending, GoalState::Running, GoalState::Completed, GoalState::Abandoned}) sum += goals_.count(s);
+        if (sum != goals_.registered()) out.emplace_back("goal counts: by state, not summing to those registered");
+        for (GoalState s : {GoalState::Pending, GoalState::Running})
+            if (goals_.count(s) != listed[static_cast<std::size_t>(s)]) out.emplace_back(std::string("goal counts: ") + goalStateName(s) + " not as listed");
+        for (GoalState s : {GoalState::Completed, GoalState::Abandoned})
+            if (goals_.count(s) < listed[static_cast<std::size_t>(s)]) out.emplace_back(std::string("goal counts: fewer ") + goalStateName(s) + " than listed");
+        if (goals_.runnable() > goals_.count(GoalState::Pending)) out.emplace_back("goal counts: more runnable than pending");
     }
     return out;
 }
@@ -392,6 +411,7 @@ void TerrainBuilder::dropResult(TerrainRequest& g, BuildStats& stats) {
     // what it found of the surface is still true.
     for (const NodeData& d : g.data) t_.recordExtremes(d.box(), d.surface());
     ++stats.dropped;
+    stats.droppedMs += g.ms;
 }
 
 void TerrainBuilder::recordData(TerrainNodeId id, const NodeData& d) {

@@ -168,6 +168,7 @@ public:
     // and outlive the Surveyor. Not called (tests): the inline executor.
     void useDispenser() { b_.useDispenser(); }
     void setRandomGoalOrder(std::uint64_t seed) { b_.setRandomOrder(seed); }  // TerrainBuilder::setRandomOrder
+    const GoalSource& goals() const { return b_.goals(); }  // its requests' goal source (v0.2.25)
     // Pieces of the step, for tests that drive one mechanism alone: the
     // wants' expiry, a build within budgets, the sweep's credit.
     void expire(double now) { b_.expireRequests(now); }
