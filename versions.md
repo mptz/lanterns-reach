@@ -351,7 +351,8 @@ single-threaded, then turns in lockstep:
   wait for persistent Bricks, render item ids keep their GPU-side delay).
   *Claim: nothing is freed while borrowed (generation checks on every
   borrow, stress tests).* `engine/dispenser`'s reclamation.
-- **v0.2.25 Operations: goal and reclamation inspectors:** goal actors by
+- **v0.2.25 Operations: goal and reclamation inspectors** (detailed
+  below): goal actors by
   state, the runnable set, withdrawals and wasted work (results dropped,
   requests run then withdrawn); grace-period age and pending cleanups.
   *Claim: the terrain's goal actors and reclamation can be inspected live.*
@@ -1219,6 +1220,63 @@ arc 3 or 4.
    `--fixed-clock` (baselines, walk, jump).
 4. The frame and terrain means unchanged against v0.2.23 within noise on
    the HD 620 (one fenced store at each quiescent point).
+
+## v0.2.25 — Operations: goal and reclamation inspectors
+- Status: **SPECIFIED 2026-12-25**, a light pass (like v0.2.24: it comes
+  into full relevance with overlapping workers, v0.2.31).
+- **The aim:** what the goal sources, the Dispenser and reclamation are
+  doing, readable live in F1 and logged as telemetry, without touching
+  what they do.
+- **Decided while planning (owner, 2026-12-25):**
+  - **Their own F1 tab,** "goals", not more of the terrain tab: the
+    terrain tab is large already, and goal work isn't the terrain's
+    (though the terrain's requests are, for now, its only goal actors).
+  - **Counts, not a list of live goal actors:** a table of each one's
+    target, kind, state and age (a walk every frame) waits for real
+    threads, where a stuck one matters.
+  - **Telemetry metrics,** not values only the UI reads, so a run's log
+    and the baselines have them.
+
+### Scope
+- **a. GoalSource's counts** (`engine/goal-source`): goal actors by state
+  (Pending, of them runnable; Running; Completed and Abandoned, not yet
+  freed), kept as states change, so nothing walks the goal actors; totals
+  since the start: registered, run, completed, abandoned before running
+  (withdrawn, or by the cascade), abandoned after running (withdrawn while
+  running, or a failed turn), freed. Relaxed atomics: a count, not a
+  synchronisation, so a reader on another thread later reads them as they
+  are.
+- **b. The terrain's wasted work:** a result run and then dropped (its
+  goal actor withdrawn after it completed, v0.2.22 c) counted with the
+  time its turn took, beside the time of every request run; so wasted work
+  as a count, a time and a share.
+- **c. Reclamation's age** (`engine/dispenser`, "Reclamation"): the oldest
+  pending cleanup's age in grace periods (G advanced since it was retired)
+  and in time; G itself; with the counts already kept (retired, freed,
+  pending, the most pending at once). The Dispenser's batches run and
+  pulls that found nothing.
+- **d. Metrics and the tab:** gauges and counters under `goals.`,
+  `terrain.goals.` (the terrain's, kept where they are) and `reclaim.`,
+  `dispenser.`; F1's "goals" tab shows them in sections (goal actors by
+  state; their totals; the terrain's requests and wasted work, its share
+  of request time as a line; the Dispenser; reclamation); the terrain tab
+  stops showing `terrain.goals.`. A view scenario selecting the tab, in
+  the headless check.
+- **e. Tests:** the counts through every transition (registered dead,
+  pulled, completed, abandoned before and after running, the cascade,
+  freed at once and after a grace period); the oldest pending cleanup's
+  age and its clearing.
+
+### Acceptance criteria
+1. Build and `ctest` pass, Release and Debug, no warnings.
+2. The counts agree with the goal actors: by state, summed, equal to those
+   registered and not yet freed; checked by the tests, and by `validate`
+   against the terrain's in-flight and settled lists.
+3. The terrain identical on the HD 620 on `--fixed-clock` (baselines,
+   walk, jump): nothing here changes what is made.
+4. The tab readable on a walk (the owner's judgement), the values moving
+   as they should: pending and running rising and draining with the
+   frontier, reclamation's pending emptied within a few frames.
 
 ## Roadmap beyond v0.2 (direction, 2026-10-30)
 - **Note (2026-11-10):** the v0.4 and v0.5 bullets predate
