@@ -3156,11 +3156,7 @@ std::optional<TerrainNodeId> drawnCubeNode(Rig& rig, const WorldPos& vp, int log
 // Cases 1 and 3 (the 2D and the 3D): with the 3D made over the ground
 // within the handover, the ground near the viewpoint is drawn everywhere,
 // and the 3D never changes which 2D is drawn (octree step 6a).
-void testStatesTwoDAndThreeD() {
-    Rig rig("states test", stateRules());
-    const WorldPos vp = groundViewpoint("states test");
-    rig.settle(vp);
-    rig.fill3D(vp);
+void caseStatesTwoDAndThreeD(Rig& rig, const WorldPos& vp) {
     const auto points = rig.surface(vp, 900.0, 24.0);
     rig.fillAt(points, vp);
     const int none = rig.undrawn(points);
@@ -3232,11 +3228,7 @@ void testStatesBeyondReach() {
 // (SurveyorDraw::terrainKind), so the renderer draws them after the 3D, in
 // the second G-buffer pass, only where the 3D drew nothing (the stencil;
 // the GPU side is checked on captures).
-void testStatesBoth() {
-    Rig rig("states test", stateRules());
-    const WorldPos vp = groundViewpoint("states test");
-    rig.settle(vp);
-    rig.fill3D(vp);
+void caseStatesBoth(Rig& rig, const WorldPos& vp) {
     const Coverage covered = coverageOf(rig.view.terrain(), rig.drawnNodes);
     int partly = 0;
     for (TerrainNodeId id : rig.drawnNodes) {
@@ -4066,9 +4058,7 @@ void testStatesPointQuery() {
 // Case 15 and invariants 4 and 5 (intent): no node is both eager and not
 // wanted (eager is a priority); a node with detail
 // None has only None under it. Checked settled at a spot and after moves.
-void testStatesIntent() {
-    Rig rig("states test", stateRules());
-    const WorldPos vp = groundViewpoint("states test");
+void caseStatesIntent(Rig& rig, const WorldPos& vp) {
     int bad = 0, checked = 0;
     auto audit = [&] {
         const Terrain& t = rig.view.terrain();
@@ -4107,10 +4097,7 @@ void testStatesIntent() {
 // settled view, a few meshed 3D nodes, each a sample on one of its
 // sub-cubes' items; every 3D node at its rung's size with quads has a
 // sub-cube item for each octant with quads.
-void testStatesSeenOctants() {
-    Rig rig("states test", stateRules());
-    const WorldPos vp = groundViewpoint("states test");
-    rig.settle(vp);
+void caseStatesSeenOctants(Rig& rig) {
     int tried = 0, marked = 0, others = 0, nodesChecked = 0, itemsRight = 0;
     const Terrain& t = rig.view.terrain();
     std::vector<TerrainNodeId> nodes;
@@ -4130,7 +4117,10 @@ void testStatesSeenOctants() {
                 for (const SurveyorDraw::SubCube& c : *sc) {
                     if (c.quads == 0) continue;
                     ++withQuads;
-                    ok = ok && c.mesh == SurveyorDraw::SubMesh::Fine && std::find(items.begin(), items.end(), c.item) != items.end();
+                    // coarse or fine (v0.2.26: on the filled scene, nodes made for
+                    // samples are coarse until seen; coarse first is case 24)
+                    ok = ok && (c.mesh == SurveyorDraw::SubMesh::Fine || c.mesh == SurveyorDraw::SubMesh::Coarse) &&
+                         std::find(items.begin(), items.end(), c.item) != items.end();
                 }
                 itemsRight += ok && withQuads == items.size() ? 1 : 0;
             }
@@ -4829,11 +4819,7 @@ void testSeamCaps() {
 
 // Case 16 and invariant 7: nothing solid above the surface: a classified
 // cube node directly above a Certain Air node of its size is air too.
-void testStatesAirAbove() {
-    Rig rig("states test", stateRules());
-    const WorldPos vp = groundViewpoint("states test");
-    rig.settle(vp);
-    rig.fill3D(vp);
+void caseStatesAirAbove(Rig& rig, const WorldPos& vp) {
     const Terrain& t = rig.view.terrain();
     std::map<std::tuple<std::int64_t, std::int64_t, std::int64_t, int>, TerrainNodeId> byBox;
     for (TerrainNodeId r : t.cubes().roots()) {
@@ -4891,11 +4877,7 @@ void testStatesAirAbove() {
 // size, the live nodes, their records and occupancy, the sub-cube meshes
 // under each cube node, fine and coarse, and every render item (counted 1
 // byte each by the stand-in renderer), probes included.
-void testTerrainMemory() {
-    Rig rig("states test", stateRules());
-    const WorldPos vp = groundViewpoint("states test");
-    rig.settle(vp);
-    rig.fill3D(vp);
+void caseTerrainMemory(Rig& rig, const WorldPos& vp) {
     // Some sub-cubes seen, so some are fine.
     int seenNodes = 0;
     for (TerrainNodeId id = 0; id < static_cast<TerrainNodeId>(rig.view.terrain().nodeSlots()) && seenNodes < 20; ++id)
@@ -4945,11 +4927,29 @@ void testTerrainMemory() {
 
 void runLockstepTests() { testLockstepBuild(); }
 
+// The settled "states test" scene with the 3D filled (v0.2.26 b; owner,
+// 2026-12-25: several things tested per built terrain, what matters being
+// that some test fails on a regression): the cases that only observe it
+// first, then those that ask for more of it (seen octants, air above, the
+// memory table's seen sub-cubes), then the one that moves the viewpoint
+// (intent). Each case's checks hold of any settled scene of these rules.
+void testStatesFilledScene() {
+    Rig rig("states test", stateRules());
+    const WorldPos vp = groundViewpoint("states test");
+    rig.settle(vp);
+    rig.fill3D(vp);
+    TIMED([&] { caseStatesBoth(rig, vp); });
+    TIMED([&] { caseStatesTwoDAndThreeD(rig, vp); });
+    TIMED([&] { caseStatesSeenOctants(rig); });
+    TIMED([&] { caseStatesAirAbove(rig, vp); });
+    TIMED([&] { caseTerrainMemory(rig, vp); });
+    TIMED([&] { caseStatesIntent(rig, vp); });
+}
+
 void runTerrainStatesTests() {
     // Covered elsewhere: 12 by testSolidChunks; 13 by testWaterBoxes; 14 by
     // testView (beyondDrawn).
-    TIMED(testStatesTwoDAndThreeD);
-    TIMED(testStatesBoth);
+    TIMED(testStatesFilledScene);
     TIMED(testStatesAboveGround);
     TIMED(testStatesBeyondReach);
     TIMED(testStatesBelow2D);
@@ -4971,8 +4971,6 @@ void runTerrainStatesTests() {
     TIMED(testStatesTileBack);
     TIMED(testStatesRetiring);
     TIMED(testStatesPointQuery);
-    TIMED(testStatesIntent);
-    TIMED(testStatesSeenOctants);
     TIMED(testStatesCoarseFirst);
     TIMED(testStatesRetreat);
     TIMED(testStatesCoarsen);
@@ -4981,8 +4979,6 @@ void runTerrainStatesTests() {
     TIMED(testStatesSample2D);
     TIMED(testStatesSample3D);
     TIMED(testSeamCaps);
-    TIMED(testStatesAirAbove);
-    TIMED(testTerrainMemory);
     std::printf("  states: %d expected failures (each a case still to fix)\n", check::expected());
 }
 
