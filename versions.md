@@ -1043,19 +1043,28 @@ arc 3 or 4.
   `ActorOwned<T>` naming what an actor owns, as types; header gates
   (`tools/check_includes.py` rules) so the Dispenser's internals are
   included only by the Dispenser and its sources.
-  - **Built in part (2026-12-21).** `ParentTurn`, the passkey of a
+  - **Built (2026-12-21).** `ParentTurn`, the passkey of a
     parent's turn, made only by the Dispenser for System's turn: halting,
     resuming and the continuation take it. `ActorOwned<T, Key>`
     (`src/actor_owned.h`), reachable only with its turn's passkey; no users
     until the first actors that keep turn-only state (arc 5). Static
     checks: `GoalTurn` and `ParentTurn` can't be made outside their
     schedulers, `ActorOwned` can't be reached without the key.
-  - **Header gates: a fork, for the owner.** `design/dispenser.md` ("access
-    by header") puts the Dispenser's one instance in a `.cpp` with internal
-    linkage, behind role headers (`dispenser_lifecycle.h` for startup and
-    shutdown only, `dispenser_source.h` for sources only), and sets aside
-    the non-global object passed down, which is what b built (the app's
-    `Dispenser`, the tests' own). Not done until decided.
+  - **Header gates, built (2026-12-21; owner: option 1, the design's: one
+    scheduler a host's threads, more worlds being sources under one
+    System).** The Dispenser's one instance lives in `src/dispenser.cpp`
+    with internal linkage (no `dispenser.h`), reached by role:
+    `dispenser_lifecycle.h` (`start`, `destroy`, `Run` for a scope: the
+    app, tests), `dispenser_source.h` (`DispenserSource`, registration:
+    GoalSource), `dispenser_frame.h` (`runOne`, `service`, counts: the
+    build's driver, the app's frame loop), `dispenser_system.h`
+    (intentions, state, `ParentTurn`: the app). `check_dispenser_headers.py`
+    (ctest `dispenser_headers`, 39 entries) fails an include outside its
+    role (checked against a planted one). Tests start and destroy it
+    around each case (`dispenser::Run`). Identical on the HD 620
+    (baselines, walk, jump); ctest 39/39 Release and Debug; the TSan entry
+    passes.
+
 - **g. A ThreadSanitizer build** (a preset), run over the lockstep tests
   and a terrain scenario, so the handoff's happens-before edges are
   checked from the first release with two threads.

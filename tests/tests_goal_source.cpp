@@ -5,7 +5,9 @@
 #include <map>
 
 #include "actor_owned.h"
-#include "dispenser.h"
+#include "dispenser_frame.h"
+#include "dispenser_lifecycle.h"
+#include "dispenser_system.h"
 #include "goal_source.h"
 #include "slab.h"
 #include "test_support.h"
@@ -170,9 +172,8 @@ void testWithdrawRaces() {
 void testThroughDispenser(bool lockstep) {
     Pool p;
     GoalSource src;
-    Dispenser d;
-    if (lockstep) d.startLockstepWorker();  // v0.2.23 c: the same through the worker and its baton
-    src.registerWith(d, Dispenser::kSystem);
+    const dispenser::Run run(lockstep);  // v0.2.23 c: the same through the worker and its baton
+    src.registerWith(dispenser::kSystem);
     ClientTurn t;
     Step& a = p.make("a");
     Step& b = p.make("b");
@@ -184,18 +185,18 @@ void testThroughDispenser(bool lockstep) {
     src.registerGoal(t, c, {}, 3);     // higher: first
     src.registerGoal(t, late, {}, 1);  // filtered out below
     const Budget notLate{[&](const GoalActor& g) { return &g != &late; }};
-    while (d.runOne(notLate)) {
+    while (dispenser::runOne(notLate)) {
     }
     CHECK((p.log == std::vector<std::string>{"c", "a", "b"}));
-    CHECK(late.state() == GoalState::Pending && d.batchesRun() == 3);
-    CHECK(d.runOne(Budget{}).has_value() && p.log.back() == "late");
-    CHECK(!d.runOne(Budget{}).has_value());
+    CHECK(late.state() == GoalState::Pending && dispenser::batchesRun() == 3);
+    CHECK(dispenser::runOne(Budget{}).has_value() && p.log.back() == "late");
+    CHECK(!dispenser::runOne(Budget{}).has_value());
     GoalCleanup cl(src, p.freer());
     GoalActor* all[] = {&a, &b, &c, &late};
     src.withdraw(t, all);
     for (GoalActor* g : all) cl.add(*g);
     cl.run();
-    src.deregisterFrom(d);
+    src.deregister();
     CHECK(p.slab.live() == 0 && src.registered() == 0);
 }
 
@@ -206,49 +207,46 @@ void testThroughDispenser(bool lockstep) {
 // through the lockstep worker (the halt during a turn inline only: a turn
 // can't hand itself the baton).
 struct Halting final : GoalActor {
-    Dispenser* d = nullptr;
     std::string describe() const override { return "halting"; }
     void runTurn(GoalTurn&) override {
-        d->intend(Dispenser::Intention::Pause);
-        d->service();  // System's turn while this batch is in flight: the halt waits
-        midTurnState = d->state();
-        d->intend(Dispenser::Intention::Resume);  // behind the halt still completing: waits
-        d->service();
+        dispenser::intend(dispenser::Intention::Pause);
+        dispenser::service();  // System's turn while this batch is in flight: the halt waits
+        midTurnState = dispenser::state();
+        dispenser::intend(dispenser::Intention::Resume);  // behind the halt still completing: waits
+        dispenser::service();
     }
-    Dispenser::SystemState midTurnState = Dispenser::SystemState::Running;
+    dispenser::SystemState midTurnState = dispenser::SystemState::Running;
 };
 
 void testHalts(bool lockstep) {
-    using S = Dispenser::SystemState;
-    using I = Dispenser::Intention;
+    using S = dispenser::SystemState;
+    using I = dispenser::Intention;
     Pool p;
     GoalSource src;
-    Dispenser d;
-    if (lockstep) d.startLockstepWorker();
-    src.registerWith(d, Dispenser::kSystem);
+    const dispenser::Run run(lockstep);
+    src.registerWith(dispenser::kSystem);
     ClientTurn t;
     Step& a = p.make("a");
     Step& b = p.make("b");
     src.registerGoal(t, a, {}, 0);
     src.registerGoal(t, b, {}, 0);
-    CHECK(d.runOne(Budget{}).has_value());
-    d.intend(I::Pause);
-    CHECK(d.state() == S::Running);  // handled in System's next turn
-    d.service();
-    CHECK(d.state() == S::Paused && !d.runOne(Budget{}).has_value() && src.runnable() == 1);
-    d.intend(I::Pause);  // paused already: nothing
-    d.service();
-    d.intend(I::Resume);
-    d.service();
-    CHECK(d.state() == S::Running && d.runOne(Budget{}).has_value());
+    CHECK(dispenser::runOne(Budget{}).has_value());
+    dispenser::intend(I::Pause);
+    CHECK(dispenser::state() == S::Running);  // handled in System's next turn
+    dispenser::service();
+    CHECK(dispenser::state() == S::Paused && !dispenser::runOne(Budget{}).has_value() && src.runnable() == 1);
+    dispenser::intend(I::Pause);  // paused already: nothing
+    dispenser::service();
+    dispenser::intend(I::Resume);
+    dispenser::service();
+    CHECK(dispenser::state() == S::Running && dispenser::runOne(Budget{}).has_value());
     if (!lockstep) {
         Halting h;
-        h.d = &d;
         src.registerGoal(t, h, {}, 0);
-        CHECK(d.runOne(Budget{}).has_value());
+        CHECK(dispenser::runOne(Budget{}).has_value());
         CHECK(h.midTurnState == S::Running);  // the halt waited for the batch in flight
-        d.service();                          // its continuation (now quiet), then the resume
-        CHECK(d.state() == S::Running);
+        dispenser::service();                          // its continuation (now quiet), then the resume
+        CHECK(dispenser::state() == S::Running);
         GoalActor* one[] = {&h};
         src.withdraw(t, one);
         GoalCleanup ch(src, [](GoalActor&) {});
@@ -257,16 +255,16 @@ void testHalts(bool lockstep) {
     }
     Step& c = p.make("c");
     src.registerGoal(t, c, {}, 0);
-    d.intend(I::Shutdown);
-    d.intend(I::Resume);  // after a shutdown: nothing
-    d.service();
-    CHECK(d.state() == S::ShutDown && !d.runOne(Budget{}).has_value() && c.state() == GoalState::Pending);
+    dispenser::intend(I::Shutdown);
+    dispenser::intend(I::Resume);  // after a shutdown: nothing
+    dispenser::service();
+    CHECK(dispenser::state() == S::ShutDown && !dispenser::runOne(Budget{}).has_value() && c.state() == GoalState::Pending);
     GoalCleanup cl(src, p.freer());
     GoalActor* all[] = {&a, &b, &c};
     src.withdraw(t, all);
     for (GoalActor* g : all) cl.add(*g);
     cl.run();
-    src.deregisterFrom(d);
+    src.deregister();
     CHECK(p.slab.live() == 0 && src.registered() == 0);
 }
 

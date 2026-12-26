@@ -26,7 +26,6 @@
 #include <vector>
 
 #include "cartographer/cartographer.h"
-#include "dispenser.h"
 #include "goal_source.h"
 #include "node_meshes.h"
 #include "slab.h"
@@ -127,9 +126,10 @@ public:
         randomOrder_.emplace(seed);
         goals_.setRandomOrder(&*randomOrder_);
     }
-    // The Dispenser its goal actors are pulled through (v0.2.23 b), its
-    // source registered under `parent`; none, the inline executor (tests).
-    void setDispenser(Dispenser* d, DispenserNode parent = Dispenser::kSystem);
+    // Its goal actors pulled through the Dispenser (v0.2.23 b; started:
+    // dispenser_lifecycle.h), its source registered under `parent`; until
+    // then, the inline executor (tests).
+    void useDispenser(DispenserNode parent = dispenser::kSystem);
     // Recording the world (v0.2.23 a): each node's data digest kept on it as
     // it is installed, and a box installed again with other data noted
     // (`dataConflicts`: a conflict inside the run). Before anything is made.
@@ -290,7 +290,7 @@ private:
     std::vector<std::uint64_t> madeWaits_;  // takeMadeWaits
     std::optional<double> fixedRequestMs_;   // setFixedRequestMs
     std::optional<std::mt19937_64> randomOrder_;  // setRandomOrder
-    Dispenser* dispenser_ = nullptr;              // setDispenser
+    bool dispenser_ = false;                      // useDispenser
     bool recording_ = false;
     std::vector<std::string> dataConflicts_;
     void recordData(TerrainNodeId id, const cartographer::NodeData& d);

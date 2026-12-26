@@ -507,6 +507,9 @@ if(BEACON_TSAN)
   add_test(NAME tsan_concurrency COMMAND beacon_tests --only-concurrency)
   set_tests_properties(tsan_concurrency PROPERTIES ENVIRONMENT "TSAN_OPTIONS=halt_on_error=1 exitcode=66")
 endif()
+# The Dispenser's role headers (v0.2.23 f): each included only where its role is.
+add_test(NAME dispenser_headers
+  COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/tools/check_dispenser_headers.py ${CMAKE_CURRENT_SOURCE_DIR})
 add_test(NAME compare_worlds_selftest
   COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/tests/compare_worlds_selftest.py)
 # Nothing in the engine prints except through the logger (v0.2.7 acceptance 7).

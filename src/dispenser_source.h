@@ -1,8 +1,9 @@
 #pragma once
 // A source of work for the Dispenser (engine/dispenser; versions.md v0.2.23
-// b; dispenser.h): what it hands out when pulled, and what it advertises.
-// Apart from dispenser.h so GoalSource (a source) and the Dispenser (which
-// pulls goal actors) don't include each other.
+// b): what it hands out when pulled, what it advertises, and its
+// registration under a parent node. For source implementations only
+// (tools/check_dispenser_headers.py: GoalSource today); a source inherits
+// privately, so nothing else can register it or pull it.
 
 #include <atomic>
 #include <cstdint>
@@ -57,3 +58,10 @@ private:
     std::atomic<DispenserPriority> best_{std::numeric_limits<DispenserPriority>::min()};
 };
 
+namespace dispenser {
+inline constexpr DispenserNode kSystem = 0;  // System, the root
+// A source registered under its parent's node; deregistered before it is
+// destroyed, once none of its batches is outstanding (fatal otherwise).
+DispenserNode registerSource(DispenserSource& source, DispenserNode parent);
+void deregisterSource(DispenserSource& source);
+}  // namespace dispenser

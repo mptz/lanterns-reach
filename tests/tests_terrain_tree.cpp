@@ -32,7 +32,8 @@
 #include "worldgen_translation.h"
 #include "terrain_tree.h"
 #include "sub_cubes.h"
-#include "dispenser.h"
+#include "dispenser_lifecycle.h"
+#include "dispenser_frame.h"
 #include "surveyor_draw.h"
 #include "test_support.h"
 
@@ -3641,10 +3642,10 @@ void testStatesWithdrawAll() {
 // the inline executor builds: the same trees' digest once settled, and the
 // worker ran every request.
 void testLockstepBuild() {
-    auto settle = [](Dispenser* d) {
+    auto settle = [](bool throughWorker) {
         Surveyor s("lockstep test");
         SurveyorDraw& view = s.enableDrawing(registry(), 1);
-        if (d) s.attachDispenser(*d);
+        if (throughWorker) s.useDispenser();
         const WorldPos vp = groundViewpoint("lockstep test");
         int requests = 0;
         for (int i = 0; i < 200 && !view.settled(); ++i) {
@@ -3653,14 +3654,14 @@ void testLockstepBuild() {
         }
         return std::tuple{s.trees().treesDigest(), view.settled(), requests};
     };
-    const auto [inline_, inlineSettled, inlineRequests] = settle(nullptr);
-    Dispenser d;
-    d.startLockstepWorker();
-    const auto [stepped, steppedSettled, steppedRequests] = settle(&d);
+    const auto [inline_, inlineSettled, inlineRequests] = settle(false);
+    const dispenser::Run run(/*lockstep=*/true);
+    const auto [stepped, steppedSettled, steppedRequests] = settle(true);
+    const std::uint64_t batches = dispenser::batchesRun();
     CHECK(inlineSettled && steppedSettled && inline_ == stepped && inlineRequests == steppedRequests &&
-          d.batchesRun() == static_cast<std::uint64_t>(steppedRequests));
+          batches == static_cast<std::uint64_t>(steppedRequests));
     std::printf("  lockstep: %d requests through the worker, %llu batches; the trees' digest %s the inline executor's\n", steppedRequests,
-                static_cast<unsigned long long>(d.batchesRun()), inline_ == stepped ? "equal to" : "DIFFERENT from");
+                static_cast<unsigned long long>(batches), inline_ == stepped ? "equal to" : "DIFFERENT from");
 }
 
 // The swap per octant (octree, unified nodes stage 3): an upgrade whose

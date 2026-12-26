@@ -18,6 +18,9 @@
 #include <GLFW/glfw3.h>
 
 #include "alloc_count.h"
+#include "dispenser_frame.h"
+#include "dispenser_lifecycle.h"
+#include "dispenser_system.h"
 #include "app_input.h"
 #include "block_mesh.h"
 #include "chunk_world.h"
@@ -314,8 +317,9 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
         // The terrain: the Surveyor and, beside it, its render items (stage 3a).
         // The Dispenser (v0.2.23 b; System its root): before the Surveyor, so
         // it outlives it (the terrain's source deregisters as it goes).
-        Dispenser dispenser;
-        dispenser.startLockstepWorker();  // v0.2.23 c: the terrain's turns on one worker, in lockstep
+        // (v0.2.23 c: its one worker in lockstep; started here, destroyed
+        // as this goes: dispenser_lifecycle.h.)
+        const dispenser::Run dispenserRun(/*lockstep=*/true);
         std::optional<Surveyor> terrainSurveyor;
         SurveyorDraw* terrainView = nullptr;  // the Surveyor's draw (attic/surveyor-overhaul.md stage 5a)
         std::string worldSeed;  // the terrain's (world.seed, or the run's random one)
@@ -339,7 +343,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
             for (SurveyorDraw::Upload& u : terrainView->update(camera.position, budgetMs, budget3DMs, worldNow()))
                 terrainQueue.push_back(std::move(u));
             reg.record(metrics.terrainUpdateUs, telemetry::microseconds(glfwGetTime() - t0));
-            if (dispenser.state() == Dispenser::SystemState::Paused) pausedRequests += terrainView->stats().build.requests;
+            if (dispenser::state() == dispenser::SystemState::Paused) pausedRequests += terrainView->stats().build.requests;
             terrainTotals.chunks += terrainView->stats().chunks;
             terrainTotals.chunkQuads += terrainView->stats().chunkQuads;
             terrainTotals.chunkMeshMs += terrainView->stats().chunkMeshMs + terrainView->stats().subCubeMs;
@@ -421,7 +425,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
             LOG_INFO(World, "terrain seed \"%s\"", seed.c_str());
             terrainSurveyor.emplace(seed, terrainRules);
             terrainView = &terrainSurveyor->enableDrawing(registry, 1);  // render item 0 is the chunk world's
-            terrainSurveyor->attachDispenser(dispenser);
+            terrainSurveyor->useDispenser();
             if (opt.fixedClock) terrainView->setFixedRequestMs(40.0);
             if (opt.goalOrder && *opt.goalOrder) terrainSurveyor->setRandomGoalOrder(**opt.goalOrder);
             if (!opt.writeWorld.empty() || opt.checkWorld) terrainSurveyor->setRecordingWorld(true);
@@ -536,8 +540,8 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                         case IntentionKind::SwapHotbars: game.hands.swapHotbars(); break;
                         case IntentionKind::PickBlock: pick = true; break;
                         case IntentionKind::PauseTerrain:  // an intention to System, handled in its next turn
-                            if (dispenser.state() == Dispenser::SystemState::Running) dispenser.intend(Dispenser::Intention::Pause);
-                            else if (dispenser.state() == Dispenser::SystemState::Paused) dispenser.intend(Dispenser::Intention::Resume);
+                            if (dispenser::state() == dispenser::SystemState::Running) dispenser::intend(dispenser::Intention::Pause);
+                            else if (dispenser::state() == dispenser::SystemState::Paused) dispenser::intend(dispenser::Intention::Resume);
                             break;
                         case IntentionKind::JumpToAim:  // eye height over the ground hit; nothing hit, nothing done
                             if (terrainView)
@@ -651,10 +655,10 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                     // System's turn (v0.2.23 e): its intentions and continuations;
                     // its published state polled, a change logged.
                     {
-                        const Dispenser::SystemState before = dispenser.state();
-                        dispenser.service();
-                        if (dispenser.state() != before) {
-                            if (dispenser.state() == Dispenser::SystemState::Paused) {
+                        const dispenser::SystemState before = dispenser::state();
+                        dispenser::service();
+                        if (dispenser::state() != before) {
+                            if (dispenser::state() == dispenser::SystemState::Paused) {
                                 LOG_INFO(World, "terrain: making paused at frame %ld", frame);
                                 pausedRequests = 0;
                             } else {
@@ -875,9 +879,9 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
         // continuation retires the sources once nothing is in flight); then
         // the Surveyor withdraws and frees its goal actors and the Dispenser
         // joins its worker, as they go.
-        dispenser.intend(Dispenser::Intention::Shutdown);
-        for (int i = 0; i < 100 && dispenser.state() != Dispenser::SystemState::ShutDown; ++i) dispenser.service();
-        if (dispenser.state() == Dispenser::SystemState::ShutDown) LOG_INFO(Engine, "dispenser: shut down");
+        dispenser::intend(dispenser::Intention::Shutdown);
+        for (int i = 0; i < 100 && dispenser::state() != dispenser::SystemState::ShutDown; ++i) dispenser::service();
+        if (dispenser::state() == dispenser::SystemState::ShutDown) LOG_INFO(Engine, "dispenser: shut down");
         else LOG_ERROR(Engine, "dispenser: not shut down after 100 of System's turns");
         if (soak && !soak->report(renderer)) rc = 1;
         if (opt.checkSeen) seenRc = seenCheck.result(0, terrainView);

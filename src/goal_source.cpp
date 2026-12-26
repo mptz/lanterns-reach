@@ -3,7 +3,6 @@
 #include <algorithm>
 #include <limits>
 
-#include "dispenser.h"
 #include "fatal.h"
 
 const char* goalStateName(GoalState s) {
@@ -155,13 +154,13 @@ void GoalSource::readvertise() {
     advertise(!runnable_.empty(), best);
 }
 
-DispenserNode GoalSource::registerWith(Dispenser& d, DispenserNode parent) {
-    const DispenserNode n = d.registerSource(*this, parent);
+DispenserNode GoalSource::registerWith(DispenserNode parent) {
+    const DispenserNode n = dispenser::registerSource(*this, parent);
     readvertise();
     return n;
 }
 
-void GoalSource::deregisterFrom(Dispenser& d) { d.deregisterSource(*this); }
+void GoalSource::deregister() { dispenser::deregisterSource(*this); }
 
 std::optional<Batch> GoalSource::pullBatch(const Budget& budget) {
     GoalActor* g = random_ ? pullRandom(*random_, budget.eligible)

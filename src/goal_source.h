@@ -96,8 +96,8 @@ public:
     // System); the client's ranking within a class (its cost of each runnable
     // goal actor, against current state), or a seeded random order (tests of
     // order independence, --goal-order). Deregistered before it goes.
-    DispenserNode registerWith(Dispenser& d, DispenserNode parent);
-    void deregisterFrom(Dispenser& d);
+    DispenserNode registerWith(DispenserNode parent);
+    void deregister();
     void setRanking(std::function<double(const GoalActor&)> cost) { ranking_ = std::move(cost); }
     void setRandomOrder(std::mt19937_64* rng) { random_ = rng; }
 

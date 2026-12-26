@@ -12,6 +12,7 @@
 #include "fatal.h"
 #include "occupancy.h"
 #include "profiling.h"
+#include "dispenser_frame.h"
 #include "surveyor_draw.h"
 #include "worker_marker.h"
 #include "terrain_source.h"
@@ -99,14 +100,14 @@ std::vector<std::string> TerrainBuilder::validate() const {
     return out;
 }
 
-void TerrainBuilder::setDispenser(Dispenser* d, DispenserNode parent) {
-    if (dispenser_) goals_.deregisterFrom(*dispenser_);
-    dispenser_ = d;
-    if (d) goals_.registerWith(*d, parent);
+void TerrainBuilder::useDispenser(DispenserNode parent) {
+    FATAL_UNLESS(!dispenser_, "the build's source registered twice");
+    goals_.registerWith(parent);
+    dispenser_ = true;
 }
 
 TerrainBuilder::~TerrainBuilder() {
-    if (dispenser_) goals_.deregisterFrom(*dispenser_);
+    if (dispenser_) goals_.deregister();
     // The goal actors still out, withdrawn and freed (each exactly once).
     ClientTurn turn;
     std::vector<GoalActor*> all;
@@ -311,7 +312,7 @@ bool TerrainBuilder::runOne(BuildStats& stats, bool cube) {
     if (dispenser_) {
         // Through the Dispenser (v0.2.23 b): it pulls the best runnable goal
         // actor the budget allows, as the source ranks them, and runs its turn.
-        const std::optional<Dispenser::Ran> ran = dispenser_->runOne(Budget{allowed});
+        const std::optional<dispenser::Ran> ran = dispenser::runOne(Budget{allowed});
         if (!ran) return false;
         a = ran->goal;
     } else {
