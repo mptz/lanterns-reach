@@ -1093,6 +1093,18 @@ arc 3 or 4.
    continues to whole; the system valid at the end (`Surveyor::validate`).
 5. `tools/frame_baseline.sh` on the HD 620: the handoff's overhead against
    v0.2.20's baseline measured and small; the owner judges the motion.
+   - **Measured (2026-12-25, HD 620, wall clock, two runs each, the
+     interleaved order v0.2.22, v0.2.23, v0.2.20, v0.2.23, v0.2.22,
+     v0.2.20; each from frame 120; ms):** the handoff costs nothing
+     measurable: v0.2.23 through the worker against v0.2.22 inline, walk
+     frame mean 20.2-20.4 against 20.2-20.3 and terrain update 11.2-11.5
+     against 11.2; standing 17.0-17.1 against 17.1 (terrain 2.5 against
+     2.5-2.6); jump 18.3 against 18.2-18.3 (terrain 4.4 both). Against
+     v0.2.20: walk 21.2-21.5 and frames past 66.7 ms 24-27 (v0.2.22's
+     fewer requests brought them to 11-18), standing's terrain update 1.8
+     (four more requests since, 39 against 35), jump unchanged. A handoff
+     is two semaphore operations around a 20 to 50 ms request; not timed
+     alone.
 
 ### Decided (owner, 2026-12-21)
 - **The counted share:** one turn a handoff, the inline executor's pace
