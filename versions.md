@@ -343,11 +343,13 @@ single-threaded, then turns in lockstep:
   equality between configurations is asked only of each node's data; the
   rest is invariants and metrics (owner, 2026-12-21; `sim/concurrency-model`,
   "Determinism and verification"). `engine/dispenser`.
-- **v0.2.24 Reclamation (global QSBR):** grace periods, quiescent points at
-  the worker's turns' and the frame's ends, `retire` and cleanup actors;
-  goal actors, node records, sibling sets and render item ids freed after a
-  grace period. *Claim: nothing is freed while borrowed (generation checks
-  on every borrow, stress tests).* `engine/dispenser`'s reclamation.
+- **v0.2.24 Reclamation (global QSBR)** (detailed below): grace periods,
+  quiescent points at the worker's turns' and the frame's ends, `retire`
+  and cleanup actors; goal actors freed after a grace period (owner,
+  2026-12-25: QSBR is for world data shared among threads; node slots
+  wait for persistent Bricks, render item ids keep their GPU-side delay).
+  *Claim: nothing is freed while borrowed (generation checks on every
+  borrow, stress tests).* `engine/dispenser`'s reclamation.
 - **v0.2.25 Operations: goal and reclamation inspectors:** goal actors by
   state, the runnable set, withdrawals and wasted work (results dropped,
   requests run then withdrawn); grace-period age and pending cleanups.
@@ -1119,6 +1121,71 @@ arc 3 or 4.
 - **The TSan build** (ThreadSanitizer) over the headless and lockstep
   tests, not the app (the Vulkan driver and layers report races of their
   own).
+
+## v0.2.24 — Reclamation (global QSBR)
+- Status: **SPECIFIED** (2026-12-25), lean, from `design/dispenser.md`
+  ("Reclamation") and `model/QSBR.tla` (checked: `model/QSBR-RESULTS.md`).
+- **The aim:** quiescent-state-based reclamation built and checked while
+  the threads still never overlap, so arc 4 lets them overlap on a
+  mechanism already in use. In lockstep nothing is borrowed across threads
+  yet (a worker's turn reads its own request and the inputs copied into
+  it), so grace periods protect nothing in play; what this release proves
+  is the mechanism, its ordering and its tests.
+- **Decided while planning (owner, 2026-12-25):**
+  - **What it is for:** world data shared among threads, many of them
+    writers. Its first users are goal actors' cleanups.
+  - **Not tree node slots, yet:** a freed node's slot rejoins the free
+    list at once, as now; persistent Bricks (arc 5), which other threads
+    will read, are the obvious first node data to retire through it.
+  - **Not render item ids:** their reader is the GPU, not a participant,
+    and its seen samples come back frames late; the reuse delay (8
+    updates, v0.2.21 e) stays, a reuse after the GPU's fence when it
+    matters.
+  - **The ticker** (grace periods while every worker sleeps) specified,
+    not built: in lockstep the worker never sleeps of its own accord, and
+    System's turn each frame hands it the baton; built with free-running
+    workers (v0.2.31).
+  - **Cleanups run at the worker's opportunistic attempts,** as the design
+    has them, through the baton like System's turn.
+
+### Scope
+- **a. The core** (`engine/dispenser`, "Reclamation"): one grace-period
+  counter G (64-bit, from 1) and one 64-bit word a participant (0
+  offline), the frame thread and the worker; a quiescent point copies G
+  with a full fence before and after; offline stores 0 after a quiescent
+  point, online copies G before any shared read; `retire(CleanupActor&)`
+  after the unlink, a full fence, then the tag t = G + 1; an attempt (when
+  the worker asks for its next batch, while cleanups are pending): G
+  advanced by a compare-and-swap if a pending tag exceeds it, then a scan
+  of the online words making runnable every cleanup every online word has
+  reached; the pending count includes those runnable and not yet run.
+- **b. Where the threads are quiescent and offline:** the worker at the end
+  of every turn, offline while it waits for the baton and online (G
+  copied) as it takes it; the frame thread at the end of every frame, and
+  offline across its pacing wait (present and vsync) and any wait that may
+  block.
+- **c. Goal actors through it:** `GoalCleanup` retires in place of freeing;
+  the cleanup's turn frees, on the worker, after the grace period; the
+  rule against a cleanup of a running goal actor lifted, as designed.
+- **d. Tests:** the core's ordering by unit tests in the shapes the model's
+  failing variants found (a reader holding what was unlinked is waited
+  for; one that copies G after the unlink isn't; a thread coming online
+  copies G, so it can't hold a cleanup back); a stress test with real
+  threads (readers borrowing a published object through an atomic,
+  writers swapping and retiring it, a freed object poisoned and every
+  borrow checked against it), under ThreadSanitizer too; every retired
+  object freed in the end.
+
+### Acceptance criteria
+1. Build and `ctest` pass, Release and Debug, no warnings; the TSan build's
+   entries report nothing.
+2. The stress test: no reader ever sees a freed object, every retired one
+   is freed; ThreadSanitizer quiet.
+3. Goal actors freed after a grace period, counted (retired, freed, the
+   largest pending); the terrain identical on the HD 620 on
+   `--fixed-clock` (baselines, walk, jump).
+4. The frame and terrain means unchanged against v0.2.23 within noise on
+   the HD 620 (one fenced store at each quiescent point).
 
 ## Roadmap beyond v0.2 (direction, 2026-10-30)
 - **Note (2026-11-10):** the v0.4 and v0.5 bullets predate
