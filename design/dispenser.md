@@ -89,7 +89,13 @@ that `deps/parallelism` chose over TBB and Taskflow.
     linkage; `dispenser_lifecycle.h` (start, destroy) is included only by
     process startup and shutdown, `dispenser_source.h` (`DispenserSource`
     and registration) only by pull source implementations (the Surveyor).
-    Turn code's build targets can't see either header;
+    Turn code's build targets can't see either header *[built in v0.2.23
+    f, with `dispenser_frame.h` too (a turn handed to the lockstep worker,
+    System's turn: the build's driver and the frame loop) and
+    `dispenser_system.h` (System's intentions and state: the app); tests
+    include the lifecycle header and start and destroy the instance around
+    each case; `tools/check_dispenser_headers.py` checks direct includes;
+    GoalSource is the source today]*;
   - a source deregisters only when none of its batches is outstanding.
   - Considered and set aside: a non-global object passed down with an "at
     most one live" check; header gating and explicit `destroy()` keep its
