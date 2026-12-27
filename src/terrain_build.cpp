@@ -9,6 +9,7 @@
 #include <cstdio>
 #include <cmath>
 #include <limits>
+#include <thread>
 
 #include "fatal.h"
 #include "occupancy.h"
@@ -167,6 +168,7 @@ void TerrainRequest::runTurn(GoalTurn&) {
     }
     ms = builder->fixedRequestMs_ ? *builder->fixedRequestMs_
                                   : std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+    ran = true;
 }
 
 bool TerrainBuilder::sweepOnlyWant(TerrainNodeId id, const std::set<Key>& swapping) const {
@@ -364,8 +366,18 @@ void TerrainBuilder::unmark(const TerrainRequest& g) {
         if (r.id < t_.nodeSlots() && t_.node(r.id).inFlight == g.self) t_.setMark(r.id, {});
 }
 
+bool TerrainBuilder::freeRunning() const { return dispenser_ && dispenser::freeRunning(); }
+
 void TerrainBuilder::installCompleted(BuildStats& stats) {
-    
+    installWithin(stats, freeRunning() ? kInstallBudgetMs : std::numeric_limits<double>::infinity());
+}
+
+void TerrainBuilder::installWithin(BuildStats& stats, double budgetMs) {
+    // Free-running workers: each request's cost counted as it lands, run
+    // or not installed (inline and lockstep: as it ran, in runOne).
+    const bool countHere = freeRunning();
+    double spent = 0.0;
+    int installed = 0;
     // In registration order, so a parent's result lands before its children's.
     for (std::size_t i = 0; i < inFlight_.size();) {
         const SlabHandle h = inFlight_[i];
@@ -379,11 +391,18 @@ void TerrainBuilder::installCompleted(BuildStats& stats) {
         // completed (v0.2.22 c: the plan stopped wanting it while it ran,
         // which only workers allow) is dropped, its surface extremes kept.
         if (st == GoalState::Completed) {
+            if (installed > 0 && spent >= budgetMs) break;  // the rest next frame, still in order
             const auto t0 = std::chrono::steady_clock::now();
             if (g.withdrawn()) dropResult(g, stats);
             else installResult(g, stats);
-            stats.installUs.push_back(static_cast<std::uint32_t>(
-                std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - t0).count()));
+            const auto us = std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - t0).count();
+            stats.installUs.push_back(static_cast<std::uint32_t>(us));
+            spent += fixedRequestMs_ ? kFixedInstallMs : static_cast<double>(us) / 1000.0;
+            ++installed;
+        }
+        if (countHere && g.ran) {
+            countRequest(stats, g.q.box, g.ms);
+            if (g.sweep) sweepCredit_ -= g.ms;  // the sweep's, charged to its credit
         }
         unmark(g);
         inFlight_.erase(inFlight_.begin() + static_cast<std::ptrdiff_t>(i));
@@ -647,6 +666,9 @@ bool TerrainBuilder::plan3D(BuildStats& stats, Candidates3D found) {
     });
     if (!anyOther) {
         if (sweepCredit_ < 0.0) return false;  // owing: nothing but the sweep's is wanted, and it waits
+        // Free-running workers (v0.2.31 d): one chain of the sweep's out at
+        // a time, charged as it lands (in place of one request a call).
+        if (freeRunning() && sweepOut()) return false;
         order.resize(1);
     }
     bool any = false;
@@ -817,7 +839,18 @@ bool TerrainBuilder::makeLeaf(TerrainNodeId leaf, BuildStats& stats) {
             if (t_.node(a).certain()) return false;
         }
         makeToward(leaf, {}, Rank::kSignal);
-        // Run inline to the end, then installed (parents first).
+        // Run inline to the end (free-running workers: waited for), then
+        // installed (parents first).
+        if (freeRunning()) {
+            const auto out = [&] {
+                for (SlabHandle h : inFlight_)
+                    if (const GoalState st = requestGoals_.get(h).state(); st == GoalState::Pending || st == GoalState::Running) return true;
+                return false;
+            };
+            while (out()) awaitWorkers();
+            installWithin(stats, std::numeric_limits<double>::infinity());
+            continue;
+        }
         while (runOne(stats)) {
         }
         installCompleted(stats);
@@ -845,6 +878,7 @@ BuildStats TerrainBuilder::build(double budgetMs, double budget3DMs) {
         (void)goals_.freeReturned(turn);
     }
     if (t_.requestsStale()) resolveRequests();
+    if (freeRunning()) return buildFree(budgetMs);
     BuildStats stats;
     // The inline executor (v0.2.21 f) over registration from the plan
     // (v0.2.22 a): what has completed is installed before anything more
@@ -880,4 +914,41 @@ BuildStats TerrainBuilder::build(double budgetMs, double budget3DMs) {
     sweepStep_ = false;
     stats.idle = idle();
     return stats;
+}
+
+BuildStats TerrainBuilder::buildFree(double budgetMs) {
+    // Free-running workers (v0.2.31 d): what is wanted registered, once a
+    // call (the step installed what had landed first); workers pull it,
+    // ranked against the published viewpoint. At startup (no budget), the
+    // 2D made in full before returning: its results installed as they land
+    // and the pass run again (installs lead to more), as the inline call
+    // made it.
+    BuildStats stats;
+    (void)registerWanted(stats);
+    if (std::isinf(budgetMs))
+        while (columnsOut()) {
+            awaitWorkers();
+            installWithin(stats, std::numeric_limits<double>::infinity());
+            (void)registerWanted(stats);
+        }
+    stats.idle = idle();
+    return stats;
+}
+
+void TerrainBuilder::awaitWorkers() {
+    dispenser::frameOffline();  // the wait holds nothing shared
+    std::this_thread::sleep_for(std::chrono::microseconds(200));
+    dispenser::frameOnline();
+}
+
+bool TerrainBuilder::sweepOut() const {
+    for (SlabHandle h : inFlight_)
+        if (requestGoals_.get(h).sweep) return true;
+    return false;
+}
+
+bool TerrainBuilder::columnsOut() const {
+    for (SlabHandle h : inFlight_)
+        if (requestGoals_.get(h).q.box.kind == NodeKind::Column) return true;
+    return false;
 }

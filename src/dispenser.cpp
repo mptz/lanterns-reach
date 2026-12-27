@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <atomic>
 #include <chrono>
+#include <condition_variable>
 #include <cstdint>
 #include <deque>
 #include <mutex>
@@ -118,6 +119,11 @@ private:
     void runContinuation(ParentTurn&);
     const Mode mode_;
     mutable std::mutex mutex_;  // nodes_, halt_, System's turn
+    // A source deregistering with free-running workers waits here for its
+    // batches in flight (v0.2.31); signalled as a node's count reaches 0
+    // while one waits.
+    std::condition_variable drained_;
+    int draining_ = 0;  // under mutex_
     std::mutex intentionsMutex_;
     std::deque<Intention> intentions_;
     std::atomic<SystemState> state_{SystemState::Running};
@@ -201,12 +207,20 @@ DispenserNode Dispenser::registerSource(DispenserSource& source, DispenserNode p
 }
 
 void Dispenser::deregisterSource(DispenserSource& source) {
-    const std::lock_guard<std::mutex> lock(mutex_);
+    std::unique_lock<std::mutex> lock(mutex_);
     FATAL_UNLESS(source.dispenser_.load() == this, "deregistering a source not registered here");
-    Node& n = nodes_[source.node_];
-    FATAL_UNLESS(n.inflight == 0, "deregistering a source with batches in flight");
-    n.source = nullptr;
-    n.live = false;
+    const DispenserNode id = source.node_;
+    // Never pulled again; with free-running workers, its batches in flight
+    // finish first (their turns end in the source). Inline and lockstep, none
+    // can be: the caller's turn and the worker's never overlap.
+    nodes_[id].source = nullptr;
+    nodes_[id].live = false;
+    if (mode_ == Mode::Free) {
+        ++draining_;
+        drained_.wait(lock, [&] { return nodes_[id].inflight == 0; });
+        --draining_;
+    }
+    FATAL_UNLESS(nodes_[id].inflight == 0, "deregistering a source with batches in flight");
     source.dispenser_.store(nullptr, std::memory_order_release);
 }
 
@@ -338,6 +352,7 @@ std::optional<Dispenser::Ran> Dispenser::runHere(const Budget& budget, bool chai
             --nodes_[a].inflight;
             if (a == kSystem) break;
         }
+        if (draining_ > 0 && nodes_[node].inflight == 0) drained_.notify_all();
         // The completion that makes a halted System quiet makes its
         // continuation runnable (model/Halts.tla: Finish).
         if (halt_ && halt_->stage == Halt::Stage::Waiting && nodes_[kSystem].inflight == 0) {

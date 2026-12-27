@@ -17,8 +17,8 @@
 // Built-in checks (fatal in every build): a goal actor is registered once,
 // after its dependencies; withdrawn exactly once, and only if registered; a
 // withdrawn goal actor is never pulled; a cleanup takes only goal actors
-// withdrawn (or never registered) and, while turns never overlap the
-// client's (lockstep), not running; a registered goal actor is destroyed only
+// withdrawn (or never registered), and a running one only when it retires
+// them through reclamation; a registered goal actor is destroyed only
 // by a cleanup.
 
 #include <array>

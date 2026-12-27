@@ -71,12 +71,15 @@ if [ ${#captures[@]} -eq 0 ]; then echo "$TAG has no scenarios/captures/*.json" 
 # The real mouse ignored (--no-mouse): the run moves only as scripted. A
 # build from before the option (v0.2.25) doesn't know it.
 NO_MOUSE=(); grep -qa -- '--no-mouse' "$WT/build-release/beacon" && NO_MOUSE=(--no-mouse)
+# In lockstep (--lockstep, v0.2.31: one worker taking turns with the frame
+# thread), as the references were made before free-running workers.
+LOCKSTEP=(); grep -qa -- '--lockstep' "$WT/build-release/beacon" && LOCKSTEP=(--lockstep)
 rm -rf "$OUT"
 mkdir -p "$OUT"
 fail=0
 for f in "${captures[@]}"; do
     n="$(basename "$f" .json)"
-    if "$WT/build-release/beacon" --scenario "$f" "${NO_MOUSE[@]}" --capture "$OUT/$n.png" >"$OUT/$n.log" 2>&1; then echo "captured $n"
+    if "$WT/build-release/beacon" --scenario "$f" "${NO_MOUSE[@]}" "${LOCKSTEP[@]}" --capture "$OUT/$n.png" >"$OUT/$n.log" 2>&1; then echo "captured $n"
     else echo "FAIL $n (see $OUT/$n.log)"; fail=1; fi
 done
 if [ "$fail" -ne 0 ]; then echo "not stamped: a capture failed" >&2; exit 1; fi

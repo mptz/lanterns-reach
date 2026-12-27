@@ -87,6 +87,7 @@ struct TerrainRequest final : GoalActor {
     std::vector<NodeMeshes> meshes;
     std::vector<std::shared_ptr<const occupancy::Grid>> occupancy;
     double ms = 0.0;  // the turn's time (or the fixed clock's cost)
+    bool ran = false;  // its turn ran (readable once it is terminal)
     // What its turn meshes with, copied when it was made (stage 4c: nothing
     // its turn reads changes while it is out); none, not meshed.
     std::optional<NodeMeshInputs> meshInputs;
@@ -122,7 +123,9 @@ public:
     void setDraw(SurveyorDraw* draw) { draw_ = draw; }  // the Surveyor's draw (stage 5a), if any
     // A fixed cost for every request, in place of the time it takes (--fixed-clock:
     // the build's budget and the sweep's credit then count requests, so a run
-    // makes the same nodes in the same frames whatever the machine's load).
+    // makes the same nodes in the same frames whatever the machine's load);
+    // with free-running workers each install costs kFixedInstallMs against
+    // the install budget too, so it counts installs.
     void setFixedRequestMs(std::optional<double> ms) { fixedRequestMs_ = ms; }
     // Runnable goal actors pulled in a random order from `seed`, in place
     // of by class and distance (v0.2.22 acceptance 3: what the tree ends
@@ -145,6 +148,12 @@ public:
     // Makes what is marked out: the 2D first (within `budgetMs` of
     // requests), then the 3D (within what is left, and `budget3DMs`). A
     // request is never cut short, so a call may overrun by one.
+    // With free-running workers (v0.2.31 d) the build drives no pulls: it
+    // registers what is wanted, and workers pull it on their own, the 2D
+    // first by its class (the 3D's share has nothing left to do); with an
+    // unlimited `budgetMs` it waits for the 2D to be made in full (startup),
+    // as the call made it inline. Their results are installed by
+    // installCompleted within the install budget.
     BuildStats build(double budgetMs = std::numeric_limits<double>::infinity(),
                      double budget3DMs = std::numeric_limits<double>::infinity());
     // Nothing in flight and nothing left to make (exact: stage 3f).
@@ -195,7 +204,16 @@ public:
     // they were registered (parents first), or drops those whose target has
     // changed or gone; then frees the goal actors nothing Pending depends on
     // (v0.2.21 d). The step calls it first; the build before each choice.
+    // With free-running workers (v0.2.31 d), within kInstallBudgetMs (at
+    // least one install), each request's cost counted as it lands, and the
+    // sweep's charged to its credit then; inline and lockstep, all of them
+    // (counted as they ran).
     void installCompleted(BuildStats& stats);
+    // The install budget a frame (a placeholder until measured with workers,
+    // v0.2.31 g; an install is 60 to 125 us), and an install's cost on the
+    // fixed clock (eight a frame).
+    static constexpr double kInstallBudgetMs = 1.0;
+    static constexpr double kFixedInstallMs = 0.125;
     std::size_t requestsInFlight() const { return inFlight_.size(); }
     // Whether a goal actor in flight is making the node (v0.2.22 a).
     bool beingMade(TerrainNodeId id) const { return makerOf(id).valid(); }
@@ -254,6 +272,18 @@ private:
     // Runs the best runnable goal actor (the inline executor), a cube
     // request only if `cube` allows; false if none is runnable (or allowed).
     bool runOne(BuildStats& stats, bool cube = true);
+    // Free-running workers (v0.2.31 d): whether the build's source is pulled
+    // by them; the build's call (registration, and at startup the wait for
+    // the 2D); the frame thread waiting a moment for their results
+    // (offline); installs within a budget; whether a goal actor out is the
+    // sweep's (one chain of it out at a time, its cost charged as it lands)
+    // or the 2D's.
+    bool freeRunning() const;
+    BuildStats buildFree(double budgetMs);
+    void awaitWorkers();
+    void installWithin(BuildStats& stats, double budgetMs);
+    bool sweepOut() const;
+    bool columnsOut() const;
     // A completed result installed, or dropped if its target changed or went.
     void installResult(TerrainRequest& g, BuildStats& stats);
     void dropResult(TerrainRequest& g, BuildStats& stats);

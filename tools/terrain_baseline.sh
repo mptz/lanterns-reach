@@ -24,11 +24,15 @@ case "$BEACON" in /*) ;; *) BEACON="$ROOT/$BEACON" ;; esac
 # The real mouse ignored (--no-mouse): the run moves only as scripted. A
 # build from before the option (v0.2.25) doesn't know it.
 NO_MOUSE=(); grep -qa -- '--no-mouse' "$BEACON" && NO_MOUSE=(--no-mouse)
+# In lockstep (--lockstep: one worker taking turns with the frame thread, the
+# reduced-concurrency mode refactor checks compare in; free-running workers
+# make no repeatable terrain). Builds before v0.2.31 had only lockstep.
+LOCKSTEP=(); grep -qa -- '--lockstep' "$BEACON" && LOCKSTEP=(--lockstep)
 mkdir -p "$OUT"
 for f in "$ROOT"/scenarios/terrain/baseline/*.json; do
     n="$(basename "$f" .json)"
     echo "== $n"
-    "$BEACON" --scenario "$f" "${NO_MOUSE[@]}" --fixed-clock --digest-terrain --capture "$OUT/$n.png" --dump-telemetry "$OUT/$n.tel" > "$OUT/$n.log" 2>&1 || echo "FAILED $n (see $OUT/$n.log)"
+    "$BEACON" --scenario "$f" "${NO_MOUSE[@]}" "${LOCKSTEP[@]}" --fixed-clock --digest-terrain --capture "$OUT/$n.png" --dump-telemetry "$OUT/$n.tel" > "$OUT/$n.log" 2>&1 || echo "FAILED $n (see $OUT/$n.log)"
 done
 python3 -I - "$OUT" <<'PY'
 import json, sys, glob, os, re

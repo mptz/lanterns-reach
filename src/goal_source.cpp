@@ -244,10 +244,10 @@ void GoalSource::runBatch(Batch& batch) { run(*batch.goal); }
 void GoalCleanup::add(GoalActor& g) {
     const GoalState s = g.state();
     FATAL_UNLESS(s == GoalState::Unregistered || g.withdrawn(), "goal cleanup: a goal actor not withdrawn");
-    // While turns never overlap the client's (lockstep) none can be running;
-    // with overlapping workers a running one is retired and freed after a
-    // grace period, and this check goes (v0.2.31).
-    FATAL_UNLESS(s != GoalState::Running, "goal cleanup: a running goal actor (turns don't overlap the client's yet)");
+    // A running one (free-running workers, v0.2.31) is safe to retire: its
+    // grace period can't pass until its worker's turn has ended, and the
+    // turn ends it terminal. Not one freed at once.
+    FATAL_UNLESS(s != GoalState::Running || (!now_ && dispenser::running()), "goal cleanup: a running goal actor freed at once");
     actors_.push_back(&g);
 }
 

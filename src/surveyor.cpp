@@ -480,6 +480,16 @@ StepStats Surveyor::advance(const WorldPos& viewpoint, double budgetMs, double b
     } else {
         st.build.idle = true;
     }
+    // What landed (with free-running workers, the requests too: counted
+    // as they land, v0.2.31 d; inline and lockstep none, counted as run).
+    for (const auto& [log2, b] : landed.bySize) {
+        st.build.bySize[log2].requests += b.requests;
+        st.build.bySize[log2].milliseconds += b.milliseconds;
+    }
+    st.build.requests += landed.requests;
+    st.build.columnRequests += landed.columnRequests;
+    st.build.cubeRequests += landed.cubeRequests;
+    st.build.milliseconds += landed.milliseconds;
     st.build.nodesMade += landed.nodesMade;
     st.build.chunksMade += landed.chunksMade;
     st.build.dropped += landed.dropped;

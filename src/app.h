@@ -21,6 +21,11 @@ struct RunOptions {
     // --no-mouse: the real mouse ignored (app_input.h App::mouseOff), for runs
     // whose movement is scripted, standing still included.
     bool noMouse = false;
+    // --lockstep: the Dispenser's one worker taking turns with the frame
+    // thread (refactor checks; v0.2.31: free-running workers otherwise);
+    // --workers N: how many free-running workers (0: dispenser::defaultWorkers).
+    bool lockstep = false;
+    int workers = 0;
     bool checkSeen = false;       // --check-seen: the signals go quiet (versions.md v0.2.13 acceptance 7)
     bool checkQuads = false;      // --check-quads: the shaders' quad unpacking against the C++ (no frames)
     std::string fault;            // --inject-fault NAME: drive a built-in check's mistake (tests only)

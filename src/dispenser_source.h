@@ -61,7 +61,9 @@ private:
 namespace dispenser {
 inline constexpr DispenserNode kSystem = 0;  // System, the root
 // A source registered under its parent's node; deregistered before it is
-// destroyed, once none of its batches is outstanding (fatal otherwise).
+// destroyed: never pulled again from then, and with free-running workers
+// it waits for its batches in flight to finish (v0.2.31); inline and in
+// lockstep none can be.
 DispenserNode registerSource(DispenserSource& source, DispenserNode parent);
 void deregisterSource(DispenserSource& source);
 }  // namespace dispenser

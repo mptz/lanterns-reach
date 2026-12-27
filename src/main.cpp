@@ -28,6 +28,12 @@
 //                        the terrain made, and captures, repeat exactly
 //   --no-mouse           the real mouse ignored (motion, buttons, wheel, focus):
 //                        a scripted run moves only as its script says
+//   --lockstep           the terrain made by one worker taking turns with the
+//                        frame thread, a counted share a frame (refactor
+//                        checks, with --fixed-clock: the run repeats exactly);
+//                        otherwise free-running workers make it as they can
+//   --workers N          free-running workers (default: the hardware threads
+//                        less 2 below 6 of them, less 3 from 6, at least 1)
 //   --digest-terrain     the terrain's digests (its trees' state, its meshes) logged at the run's end (a check)
 //   --count-uncovered    count the terrain's holes at each frame (SurveyorDraw::Coverage: wanted
 //                        leaves within the 3D's reach that the viewer can see into, with nothing
@@ -133,6 +139,8 @@ CommandLine parseCommandLine(int argc, char** argv) {
         else if (a == "--check-seen") c.run.checkSeen = true;
         else if (a == "--fixed-clock") c.run.fixedClock = true;
         else if (a == "--no-mouse") c.run.noMouse = true;
+        else if (a == "--lockstep") c.run.lockstep = true;
+        else if (a == "--workers") c.run.workers = std::max(1, std::atoi(value().c_str()));
         else if (a == "--digest-terrain") c.run.digestTerrain = true;
         else if (a == "--count-uncovered") c.run.countUncovered = true;
         else if (a == "--capture-now") c.run.captureNow = true;

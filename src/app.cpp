@@ -13,6 +13,7 @@
 #include <set>
 #include <stdexcept>
 #include <string>
+#include <thread>
 #include <vector>
 
 #include <GLFW/glfw3.h>
@@ -350,9 +351,12 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
         // The terrain: the Surveyor and, beside it, its render items (stage 3a).
         // The Dispenser (v0.2.23 b; System its root): before the Surveyor, so
         // it outlives it (the terrain's source deregisters as it goes).
-        // (v0.2.23 c: its one worker in lockstep; started here, destroyed
-        // as this goes: dispenser_lifecycle.h.)
-        const dispenser::Run dispenserRun(/*lockstep=*/true);
+        // (v0.2.23 c: its one worker in lockstep, with --lockstep; v0.2.31:
+        // free-running workers otherwise; started here, destroyed as this
+        // goes: dispenser_lifecycle.h.)
+        const int workers = opt.lockstep ? 1 : opt.workers > 0 ? opt.workers : dispenser::defaultWorkers(std::thread::hardware_concurrency());
+        const dispenser::Run dispenserRun(opt.lockstep ? dispenser::Mode::Lockstep : dispenser::Mode::Free, workers);
+        LOG_INFO(Engine, "dispenser: %s, %d worker%s", opt.lockstep ? "lockstep" : "free-running", workers, workers == 1 ? "" : "s");
         std::optional<Surveyor> terrainSurveyor;
         SurveyorDraw* terrainView = nullptr;  // the Surveyor's draw (attic/surveyor-overhaul.md stage 5a)
         // The totals as of the last frame, for the goals tab's counters (v0.2.25 d).
@@ -534,9 +538,13 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                     if (e.frame == frame) intentions.push(e.event);
                 int fbw = 0, fbh = 0;
                 glfwGetFramebufferSize(window, &fbw, &fbh);
-                while ((fbw == 0 || fbh == 0) && !glfwWindowShouldClose(window)) {  // minimized
-                    glfwWaitEvents();
-                    glfwGetFramebufferSize(window, &fbw, &fbh);
+                if ((fbw == 0 || fbh == 0) && !glfwWindowShouldClose(window)) {  // minimized
+                    dispenser::frameOffline();  // the wait may be long: holding nothing (v0.2.31 b)
+                    while ((fbw == 0 || fbh == 0) && !glfwWindowShouldClose(window)) {
+                        glfwWaitEvents();
+                        glfwGetFramebufferSize(window, &fbw, &fbh);
+                    }
+                    dispenser::frameOnline();
                 }
 
                 const double now = glfwGetTime();
@@ -894,6 +902,9 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                 TracyCZoneEnd(zoneUi);
                 if (opt.checkAbsorbance) check.frame(renderer, camera, registry);
                 frameOpts.light.toLight = sun.toLight(worldNow());
+                // Drawing waits (the timeline, the swapchain's pacing) and reads
+                // nothing reclamation frees: offline across it (v0.2.31 b).
+                dispenser::frameOffline();
                 if (lampOn) {  // first, so the renderer's limit never drops it
                     std::vector<PointLight> lit;
                     lit.reserve(lights.size() + 1);
@@ -903,6 +914,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                 } else {
                     renderer.drawFrame(camera, frameOpts, lights, lines, ghosts);
                 }
+                dispenser::frameOnline();
                 // Tests only (--inject-fault): each makes the mistake a built-in
                 // check guards against, and the check must end the run.
                 if (opt.fault == "timeline-wait" && frame == 0) renderer.waitForUnsignalledValue();
@@ -952,7 +964,12 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
         // the Surveyor withdraws and frees its goal actors and the Dispenser
         // joins its worker, as they go.
         dispenser::intend(dispenser::Intention::Shutdown);
-        for (int i = 0; i < 100 && dispenser::state() != dispenser::SystemState::ShutDown; ++i) dispenser::service();
+        // (Free-running: System's turn asked of a worker, its state polled.)
+        for (int i = 0; i < 2000 && dispenser::state() != dispenser::SystemState::ShutDown; ++i) {
+            dispenser::service();
+            if (dispenser::freeRunning() && dispenser::state() != dispenser::SystemState::ShutDown)
+                std::this_thread::sleep_for(std::chrono::milliseconds(1));
+        }
         if (dispenser::state() == dispenser::SystemState::ShutDown) {
             const dispenser::Reclaimed r = dispenser::reclaimed();
             LOG_INFO(Engine, "dispenser: shut down; reclamation retired %llu, freed %llu after a grace period, at most %zu pending",
