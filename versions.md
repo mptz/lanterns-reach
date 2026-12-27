@@ -341,12 +341,11 @@ step by step:
     counted share; no registration cap (withdrawal is cheap and pull-time
     ranking wants everything wanted registered; the pull's scan and the
     completed results awaiting install are what to watch).
-  - **Hi-Z pyramid timing and refinement** (placed here
-    2026-12-20): the pyramid is 1.51 ms of the 10.16 ms perf-1080p baseline
-    on the HD 620, and almost nothing is occluded at ground views; decide
-    before arc 4 builds on GPU culling: a coarser level 0 (`kHiZDivisor`),
-    building it every other frame, or dropping occlusion where it doesn't
-    pay.
+  - **Hi-Z pyramid timing and refinement: deferred,** unscheduled, to the
+    next pass over rendering (lighting, perhaps). Nothing arc 4 builds
+    touches GPU culling. v0.2.30's measurements are below; weighing the
+    pyramid's cost against its saving needs occlusion switched off on its
+    own (`render.cull` turns off frustum culling too).
   - **The terrain as a client, not modelled** (decided at v0.2.30): the
     Surveyor is one actor running one turn at a time, before and after
     v0.2.32, and workers touch only GoalSource, under its mutex, which
@@ -548,7 +547,10 @@ mobs; multiple dimensions; multiplayer; height-field ray-marching
   a millisecond at worst.
 - **The GPU** (`perf-1080p`, two runs): 10.73 and 10.83 ms a frame against
   v0.2.19's 10.16; the Hi-Z pyramid 1.51 ms as before; the G-buffer 1.86
-  and 1.90 ms against 1.45. Occlusion, from the last frames of the terrain
+  and 1.90 ms against 1.45. The scenario, its scene and the passes are as
+  at v0.2.19 (the only rendering change since is an item-table barrier
+  that runs only in frames whose table changes), so either the code or
+  the host has moved; a v0.2.19 build run beside today's would tell. Occlusion, from the last frames of the terrain
   runs: about 2% of 3D quads on the walk, 19% at the jump's last frame,
   45% of the far surface's triangles at the standing far field; the
   pyramid there 0.2 to 0.6 ms at those windows' sizes.
