@@ -43,7 +43,7 @@ counterexample (`*_TTrace_*`); they are ignored, not kept.
 | Configuration | Workers, items, batch | Checks | Expected | Result | States (distinct) | Time |
 |---|---|---|---|---|---|---|
 | `Eventcount` | 3, 4, 3 | all four | hold | no error | 558,093 | 65 s |
-| `Eventcount_Large` | 4, 6, 4 | all four | hold | pending (still running at this commit) | – | – |
+| `Eventcount_LargeSafety` | 4, 6, 4 | both invariants | hold | no error | 96,468,073 | 13.5 min |
 | `Eventcount_V_NoEpochCheck` | 3, 4, 3 | `NoLostWakeup` | violated | violated | 17,127 | 1 s |
 | `Eventcount_V_ScanBeforeRead` | 3, 4, 3 | `NoLostWakeup` | violated | violated | 13,039 | 1 s |
 | `Eventcount_V_BumpFirst` | 3, 4, 3 | `NoLostWakeup` | violated | violated | 31,634 | 2 s |
@@ -81,6 +81,12 @@ TLA2TOOLS=/path/to/tla2tools.jar model/run_eventcount.sh            # every conf
 TLA2TOOLS=/path/to/tla2tools.jar model/run_eventcount.sh Eventcount # one
 ```
 
-`Eventcount_Large` checks liveness over about two million distinct states
-or more and writes gigabytes of state to `$OUT`: point `OUT` at a disk, not
-a small tmpfs (`OUT=$HOME/tmp/eventcount-tlc`), and give it `TLC_HEAP=4g`.
+Liveness is checked at the base size only. At 4 workers and 6 items the
+state graph is about 96 million distinct states: the invariants take
+13.5 minutes, and liveness over it was stopped past 5.8 million states
+still growing. The bugs this protocol can have (a missed epoch change, a
+notify before the work appears, one wake for many items) show at the base
+size, where each variant fails within seconds, and nothing in the model is
+bounded in a way that a larger size would reach. `Eventcount_LargeSafety`
+writes gigabytes of state: point `OUT` at a disk, not a small tmpfs
+(`OUT=$HOME/tmp/eventcount-tlc`), and give it `TLC_HEAP=4g`.

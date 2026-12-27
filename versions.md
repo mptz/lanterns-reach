@@ -557,7 +557,9 @@ mobs; multiple dimensions; multiplayer; height-field ray-marching
 - **The eventcount model** (`model/Eventcount.tla`, `EVENTCOUNT-RESULTS.md`),
   v0.2.31's first step: no lost wakeup, no worker asleep while work waits
   that nobody else will take, ready work drained, every worker exiting
-  after `destroy()`; each of four variants fails its property.
+  after `destroy()` (3 workers, 4 items); the invariants also over 96
+  million states at 4 workers and 6 items; each of four variants fails its
+  property.
 
 ## v0.2.31 — Worker threads
 - Status: **SPECIFIED 2026-12-27.**
