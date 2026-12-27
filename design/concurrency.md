@@ -793,7 +793,7 @@ lost one is a nuisance, not a duplication route.
   - **Open until v0.2.30 prepares arc 4:** how lockstep is built on the
     pool, how budgets set by time are counted under `--fixed-clock`,
     which tests run on free-running workers, and whether lockstep is
-    still worth keeping (audited again at v0.2.35).
+    still worth keeping (audited again at v0.2.36).
   - Not to be confused with lockstep networking (`net/lockstep`, out of
     scope): this is two threads in one process.
 - **ThreadSanitizer** stress scenarios (streaming, edits while streaming,
@@ -1269,7 +1269,7 @@ pooled meshes, GPU culling, indirect draws) and `engine/reference-hardware`.
   nests).
 - **Output is append-only, written straight into staging** *[not reached:
   a mesh is built as a `WorldMesh` and copied into staging (`stageMesh`);
-  written straight in from v0.2.32]*. Each merged quad
+  written straight in from v0.2.33]*. Each merged quad
   is written once, in order, never read back (per-vertex AO is computed from
   voxel data at emission), so write-combined memory is fine: no cached
   host-visible memory type is required, and there is no intermediate copy.

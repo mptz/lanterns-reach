@@ -438,7 +438,7 @@ The invariants, the strata (underground, surface, sky) and coverage
 
 **Threads.** One, for now: everything above runs on the frame thread, and
 tools read the draw's and the trees' const API between turns. When
-planning or the draw moves off it (v0.2.30), the batches and a snapshot
+planning and the draw move off it (v0.2.32), the batches and a snapshot
 for tools are what crosses, handed over or read under QSBR; the trees
 stay private.
 

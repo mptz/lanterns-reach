@@ -1211,11 +1211,13 @@ ends with Operations and Cleanup.
     worldgen increment as arc 5 (later arcs renumbered); the design's
     status (intentions at the time, adapted by discussion); typed ids
     through the draw; arc 3's open items dispositioned.
-- **Arc 4, concurrency** (v0.2.30–.35): .31 N workers, eventcount, TSan,
+- **Arc 4, concurrency** (v0.2.30–.36): .31 N workers, eventcount, TSan,
   header gates (TLA+ models of eventcount and halts first; claim: the
-  terrain N workers make has the inline executor's data at every node); .32 concurrent meshing to the GPU;
-  .33 priorities and ageing (fast flight degrades to coarser, not gaps); .34
-  telemetry; .35 cleanup.
+  terrain N workers make has the inline executor's data at every node); .32 the
+  Surveyor off the frame thread (batches prototyped on it first; claim: a
+  plan is never a frame's cost); .33 concurrent meshing to the GPU; .34
+  priorities and ageing (fast flight degrades to coarser, not gaps); .35
+  telemetry; .36 cleanup.
 - **Arc 5, a worldgen increment** (v0.2.40–): once
   there is concurrency and before simulation and Vicinities; texture updates
   and stone and other variations on the surface; detailed when it starts.

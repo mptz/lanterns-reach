@@ -218,7 +218,7 @@ display-required) · Measurements.
   frame thread.)
 - **Replanning on the frame thread** within a budget a frame, and the
   height probes (`Terrain::heightAt`) synchronous there, cached at tile
-  centres (`world/trees`): until planning leaves the frame thread (arc 4;
+  centres (`world/trees`): until planning leaves the frame thread (v0.2.32;
   hysteresis landed in v0.2.16).
 - **No Bricks kept and no edits in terrain** (v0.2.12: the stand-in Vicinity
   and the edited leaf moved out): until the Vicinity (arc 6) and edits
@@ -296,7 +296,7 @@ residency. Both dropped at v0.2.26: far from origin is exercised by the
 teleport (±10⁹) and the scenarios' far places; render residency (priority
 classes, `visibleUntil`) is mostly built as the Surveyor's draw rule, held
 meshes, sub-cube timeouts and eviction, and its render classes are
-v0.2.33's. GPU-driven draws came back in v0.2.16 and were built there. The
+v0.2.34's. GPU-driven draws came back in v0.2.16 and were built there. The
 connectivity flood fill is dropped (visibility instead).
 
 **Arc 3 — Goals and the Dispenser** (v0.2.20–v0.2.26, closed 2026-12-26),
@@ -314,17 +314,20 @@ later releases keep is in the design docs.
 | v0.2.25 | F1's goals tab (goal actors by state, wasted work, reclamation's age); `--no-mouse` |
 | v0.2.26 | cleanup: ctest's time cut, the lockstep audit, the worldgen arc, the design's status, typed ids through the draw, open items dispositioned |
 
-**Arc 4 — Concurrency** (v0.2.30–v0.2.35), real workers, parallelising
+**Arc 4 — Concurrency** (v0.2.30–v0.2.36), real workers, parallelising
 step by step:
 - **v0.2.30 Preparation for concurrency:** contents decided when it starts;
-  whether the Surveyor's planning moves to a worker is decided here
-  (`attic/goals-for-worldgen.md`, b), and with it who maintains the
-  terrain's bookkeeping for goal actors (registration, the in-flight marks
-  and list): the tree, as from v0.2.21, or the Surveyor (expected to be the
-  Surveyor's job). If the Surveyor leaves the frame thread, the draw pass's
-  installed query (`SurveyorDraw::drawPass` reading the renderer's installed
-  versions) becomes a message by item, like the seen samples
-  (`attic/surveyor-overhaul.md`, the last decision).
+  it begins with a review of arc 4's designs against the code
+  (`engine/dispenser`'s worker pool: the eventcount, wake-one and chain
+  wake, work items and holds, I/O items, worker count, batching; and
+  `engine/frame-thread`'s pacing and waiting), separating what v0.2.31
+  needs from early detail to drop or defer. Two questions for it from
+  planning the Surveyor's move (v0.2.32): whether the renderer can evict an
+  installed mesh on its own (lagged install reports are safe only while
+  installed state only grows), and how control turns avoid waiting behind
+  generation (an urgent class, headroom kept from generation, or a lane of
+  their own). The Surveyor leaves the frame thread in v0.2.32, after
+  generation has.
   - **Hi-Z pyramid timing and refinement** (placed here
     2026-12-20): the pyramid is 1.51 ms of the 10.16 ms perf-1080p baseline
     on the HD 620, and almost nothing is occluded at ground views; decide
@@ -359,31 +362,48 @@ step by step:
   v0.2.30 to settle: how lockstep sits on the pool; how the install
   budget is counted under `--fixed-clock`; whether decisions' reads of
   time want a check; which tests move to free-running workers.
-- **v0.2.32 Concurrent meshing to the GPU:** goal actors writing meshes
+- **v0.2.32 The Surveyor off the frame thread:** first prototyped on the
+  frame thread, talking only through batches: once a frame the frame
+  thread posts the viewpoint, the seen samples and install reports (item,
+  version), calls the Surveyor's turn, and applies its output (uploads,
+  retirements, the draw delta) whole in one frame; refactor checks stay
+  identical. Then the turn moves to a worker as an urgent actor: a turn
+  when mail arrives and none is scheduled or running, taking everything
+  pending (installs first, then the signals, the replan, registration);
+  the frame thread picks up a finished turn's batch at a fixed point and
+  never waits for one (lockstep hands the turn over each frame and waits,
+  as now). The draw rule moves with it, reading reported installed state:
+  lagged but conservative, since installed state only grows and only the
+  Surveyor retires items, so swaps land a frame or two later and no gap
+  opens. The Surveyor's own height estimates stay synchronous inside its
+  turn; the frame thread's queries (the player's ground, the jump's aim,
+  tools) read a published snapshot. *Claim: a plan, cold or warm, is never
+  a frame's cost.* `world/surveyor`, `engine/dispenser`.
+- **v0.2.33 Concurrent meshing to the GPU:** goal actors writing meshes
   straight into staging, the descriptor vector under real concurrency, lock
   hold-time statistics, sync validation. *Claim: the frame thread never
   waits behind work.*
-- **v0.2.33 Priorities and ageing:** priorities by distance and render
+- **v0.2.34 Priorities and ageing:** priorities by distance and render
   class, ageing, rate caps; whether requests split (how wide masks are,
   one 8-child request against eight 1-child ones, measured with workers;
   moved from v0.2.22 e); the install budget's PI
   controller on the frame thread's time (moved from v0.2.22 d). *Claim: fast
   flight keeps frame time steady, and terrain degrades to coarser levels
   rather than gaps.*
-- **v0.2.34 Operations: concurrency telemetry:** per-source and per-class
+- **v0.2.35 Operations: concurrency telemetry:** per-source and per-class
   wait times, lock hold times and contention, worker utilisation. *Claim:
   a stall can be attributed from telemetry alone.* `engine/telemetry`,
   `engine/dispenser`. To evaluate, not necessarily build: the goals tab's
   list of live goal actors (target, kind, state, age), left out of
   v0.2.25.
-- **v0.2.35 Cleanup of arc 4:** contents decided when it starts; lockstep
+- **v0.2.36 Cleanup of arc 4:** contents decided when it starts; lockstep
   mode audited again.
 
 **Arc 5 — A worldgen increment** (v0.2.40–): once
 there is concurrency (arc 4) and before simulation and Vicinities (arcs 6
 and 7). It will include texture updates and stone and other variations on
 the surface; its releases are planned when it starts (its preparation,
-v0.2.40, is decided as v0.2.35 starts building). It goes before the
+v0.2.40, is decided as v0.2.36 starts building). It goes before the
 Vicinity's chunk actors so that the terrain they take over from leaf nodes
 is the richer one. Its preparation also decides whether the terrain tests
 move onto a synthetic source (raised at v0.2.26): the worldgen change will
