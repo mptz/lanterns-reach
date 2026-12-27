@@ -549,8 +549,11 @@ mobs; multiple dimensions; multiplayer; height-field ray-marching
   v0.2.19's 10.16; the Hi-Z pyramid 1.51 ms as before; the G-buffer 1.86
   and 1.90 ms against 1.45. The scenario, its scene and the passes are as
   at v0.2.19 (the only rendering change since is an item-table barrier
-  that runs only in frames whose table changes), so either the code or
-  the host has moved; a v0.2.19 build run beside today's would tell. Occlusion, from the last frames of the terrain
+  that runs only in frames whose table changes). **The host, not the
+  code:** v0.2.19 built and run beside today's build, alternating, gives
+  the same (G-buffer 1.79 and 1.87 ms against 1.89 and 1.82; totals 10.71
+  and 10.75 against 10.80 and 10.75). A GPU baseline from another day is
+  not a reference: compare builds run side by side. Occlusion, from the last frames of the terrain
   runs: about 2% of 3D quads on the walk, 19% at the jump's last frame,
   45% of the far surface's triangles at the standing far field; the
   pyramid there 0.2 to 0.6 ms at those windows' sizes.

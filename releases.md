@@ -58,7 +58,9 @@ What still holds from them:
 - **`perf-1080p` baseline** (v0.2.19, HD 620, the test scene's overview):
   10.16 ms a frame on the GPU (lighting 3.06, present 2.46, hiz 1.51,
   gbuffer 1.45, blur 1.29). Not comparable with earlier baselines on the
-  v0.1 scene.
+  v0.1 scene. On 2026-12-27 the same v0.2.19 build measured 10.71 and
+  10.75 ms (the G-buffer 1.79 and 1.87), as today's build does: the host
+  moves between days, so compare builds run side by side, alternating.
 - **Terrain scenarios** (`scenarios/terrain/README.md`) stand far from the
   origin with their own seeds and test the engine, not the game.
   `--fixed-clock` makes runs repeat exactly on one machine and build;
