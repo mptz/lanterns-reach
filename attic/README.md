@@ -6,6 +6,8 @@ roadmap entries (`versions-v0.2-arc1.md`), its release notes, summaries
 and the detailed notes for v0.2.0 to v0.2.7 (`releases-v0.2-arc1.md`),
 arc 2's specifications and roadmap entries (`versions-v0.2-arc2.md`) and
 its release notes for v0.2.10 to v0.2.19 (`releases-v0.2-arc2.md`),
+arc 3's specifications and roadmap entries (`versions-v0.2-arc3.md`) and
+its release notes for v0.2.20 to v0.2.26 (`releases-v0.2-arc3.md`),
 v0.2.12's specification as it evolved and
 its build log (`v0.2.12-history.md`), the v0.1 code review, retired
 concurrency ideas worth revisiting (`concurrency-history.md`), the

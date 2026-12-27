@@ -1191,7 +1191,8 @@ ends with Operations and Cleanup.
     the new `perf-1080p` baseline. A `beacon_util` library, root data in
     its own cache and the material selection were dropped.
 - **Arc 3, goals and the Dispenser** (v0.2.20–.26, single-threaded, then
-  turns in lockstep; tags to v0.2.25):
+  turns in lockstep; closed 2026-12-26, tags v0.2.20–v0.2.26; specs and
+  notes in `attic/versions-v0.2-arc3.md` and `attic/releases-v0.2-arc3.md`):
   - .20 preparation (the arcs re-aimed, the frame baseline); .21 goal
     actors for the terrain on an inline executor; the Surveyor overhaul
     (`attic/surveyor-overhaul.md`: the Surveyor decides what is drawn, the
