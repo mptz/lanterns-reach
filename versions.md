@@ -1358,6 +1358,38 @@ arc 3 or 4.
 - **f. Arc 3's open items** dispositioned (done, scheduled or dropped);
   the design docs and `BUILD.md` brought up to date.
 
+- **Built so far (2026-12-25):**
+  - **a.** `TIMED()` over both terrain runners.
+  - **b.** Three shared scenes. The filled "states test" scene: 6
+    observer cases, 14 s in place of about 60. The settled "states test"
+    scene: 25 cases in turn (the upgrade's lifecycle first, the moves after,
+    the long clock last), 43 s in place of about 140; each case takes a
+    node no earlier case took (`drawnCubeNode`: eight directions, the
+    ground inside the node), the timer cases a coarse sub-cube nobody saw.
+    The cave: frontier probes and coverage on one walk. Not combined, for
+    a small gain against what the cases mean: solid chunks with the unseen
+    probes, signals with registered at once, the mountains pair (their
+    rules differ).
+  - **Checks sharpened on the way:** a gap count over no ground points
+    fails (`Rig::undrawn`; one case had passed so on a node with no
+    ground); seen octants checks its stated property (coarse or fine),
+    over 151 nodes in place of 18; coarse first counts a fine sub-cube
+    wrong only if unseen; withdraw-all counts what its own run makes
+    twice.
+  - **d.** `terrain_states` and `terrain_tree` two ctest entries each.
+  - **Measured** (Release, one entry at a time): `terrain_states` 197 s to
+    78 s, `terrain_tree` 105 s to 99 s. ctest `-j4` wall time 124 s
+    Release, 220 s Debug (41/41); the host has 2 cores with 2 threads
+    each, so parallel entries each run about twice as slowly as alone.
+  - **Regressions still caught** (acceptance 2; each applied alone and
+    reverted): results withdrawn after completing installed in place of
+    dropped (the withdrawn result); no reinstall from held meshes (the
+    retreat, seen after a retreat); no backoff doubling (the backoff); the
+    probe rule without exposure (frontier probes); fine bytes miscounted
+    (the memory table). A gap found, not made: the memory table's count of
+    sub-cube probes isn't reached by its scene, before or after (no
+    sub-cube there has a probe item).
+
 ### Acceptance criteria
 1. Build and `ctest` pass, Release and Debug, no warnings.
 2. Every check the terrain tests made before is still made (each case's
