@@ -78,10 +78,13 @@ public:
     TerrainNodeId id() const { return id_; }
     bool valid() const { return id_ != kNoTerrainNode; }
     friend bool operator==(KindId, KindId) = default;
+    friend auto operator<=>(KindId, KindId) = default;  // keys of maps and sets
 
 private:
     explicit KindId(TerrainNodeId id) : id_(id) {}
     friend class Terrain;
+    template <cartographer::NodeKind>
+    friend class KindIds;
     TerrainNodeId id_ = kNoTerrainNode;
 };
 using ColumnId = KindId<cartographer::NodeKind::Column>;
@@ -126,6 +129,38 @@ private:
     std::array<TerrainNodeId, 8> ids_{};
     std::uint8_t n_ = 0;
 };
+
+// Ids a tree knows are all of its kind (a cube node's children or octant
+// nodes, a column node's children), as typed ids: a view of where the
+// store keeps them, valid while it does. Made only by the trees.
+template <cartographer::NodeKind K>
+class KindIds {
+public:
+    class Iterator {
+    public:
+        explicit Iterator(const TerrainNodeId* p) : p_(p) {}
+        KindId<K> operator*() const { return KindId<K>(*p_); }
+        Iterator& operator++() { return ++p_, *this; }
+        friend bool operator==(Iterator, Iterator) = default;
+
+    private:
+        const TerrainNodeId* p_;
+    };
+    std::size_t size() const { return n_; }
+    bool empty() const { return n_ == 0; }
+    KindId<K> operator[](std::size_t k) const { return KindId<K>(ids_[k]); }
+    Iterator begin() const { return Iterator(ids_); }
+    Iterator end() const { return Iterator(ids_ + n_); }
+
+private:
+    KindIds(const TerrainNodeId* ids, std::size_t n) : ids_(ids), n_(n) {}
+    friend class Octree;
+    friend class TerrainTree;
+    const TerrainNodeId* ids_;
+    std::size_t n_;
+};
+using CubeIds = KindIds<cartographer::NodeKind::Cube>;
+using ColumnIds = KindIds<cartographer::NodeKind::Column>;
 
 // The Surveyor's intent for a node (attic/surveyor-overhaul.md stage
 // 2a): wanted at a detail, perhaps eager and always fine, or retiring. Built
@@ -411,6 +446,8 @@ public:
     // Merges a root's tree and evicts it, once no cube root lies over it.
     void removeRoot(ColumnId root);
     const std::vector<ColumnId>& roots() const;
+    // A column node's children, typed (a column's are columns).
+    ColumnIds children(ColumnId id) const;
     // A column root classified by its surface alone (its data goes to the view).
     void installRoot(ColumnId root, const cartographer::SurfaceBounds& s);
     // The column root under a box; the finest classified column node whose
@@ -441,8 +478,11 @@ public:
     void retire(CubeId id);
     // A meshed cube node's 8 octant nodes (made on first use; x + 2y + 4z),
     // or null if none were made; whether a node is an octant, and which.
-    const std::array<TerrainNodeId, 8>& octantsOf(CubeId id);
-    const std::array<TerrainNodeId, 8>* octantsIfAny(CubeId id) const;
+    CubeIds octantsOf(CubeId id);
+    std::optional<CubeIds> octantsIfAny(CubeId id) const;
+    CubeIds octants(CubeId id) const;  // those already made (fatal if none)
+    // A cube node's children, typed (a cube's are cubes).
+    CubeIds children(CubeId id) const;
     bool isOctant(TerrainNodeId id) const;
     int octantIndexOf(CubeId octant) const;
     // Seen octants: as a mask; a sample landed on one (invariant 15); all

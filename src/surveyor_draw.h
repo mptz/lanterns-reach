@@ -283,8 +283,9 @@ public:
     SubCubeSet subCubes(TerrainNodeId id) const {
         SubCubeSet set;
         if (terrain_.node(id).box.kind != cartographer::NodeKind::Cube) return set;  // any node may be asked: a column node has none
-        const auto* octants = terrain_.cubes().octantsIfAny(terrain_.cube(id));
-        if (octants == nullptr || subCubeNodes_.count(id) == 0) return set;
+        const CubeId cube = terrain_.cube(id);
+        const auto octants = terrain_.cubes().octantsIfAny(cube);
+        if (!octants || subCubeNodes_.count(cube) == 0) return set;
         for (std::size_t k = 0; k < sub_cubes::kOctants; ++k) set.p_[k] = &subCubes_.at((*octants)[k]);
         return set;
     }
@@ -395,12 +396,17 @@ public:
     const Coverage& coverage() const { return coverage_; }
     // A probe's item for an unmade child (none: nullopt).
     std::optional<std::uint32_t> probeOf(TerrainNodeId child) const {
-        if (const auto it = frontierProbes_.find(child); it != frontierProbes_.end()) return it->second.item;
-        if (const auto h = held_.find(child); h != held_.end() && h->second.probeItem != 0) return h->second.probeItem;
+        const std::optional<CubeId> cube = asCube(child);
+        if (!cube) return std::nullopt;
+        if (const auto it = frontierProbes_.find(*cube); it != frontierProbes_.end()) return it->second.item;
+        if (const auto h = held_.find(*cube); h != held_.end() && h->second.probeItem != 0) return h->second.probeItem;
         return std::nullopt;
     }
     // Whether the view holds a node's sub-cube meshes off the GPU.
-    bool holds(TerrainNodeId id) const { return heldNodes_.count(id) != 0; }
+    bool holds(TerrainNodeId id) const {
+        const std::optional<CubeId> cube = asCube(id);
+        return cube && heldNodes_.count(*cube) != 0;
+    }
     // The view's invariants (design/terrain-states.md, 14 and 15's second
     // half): what is broken, a line each. Tests and dev views call it.
     std::vector<std::string> validate() const;
@@ -433,18 +439,24 @@ private:
     void addItems(TerrainNodeId id, std::vector<WorldMesh>& meshes);
     // A node's sub-cubes installed: an item each of `meshes`, which[k] the
     // octant of meshes[k], and the node in its chunk column.
-    void installSubCubes(TerrainNodeId id, SubCubes&& sc, std::vector<WorldMesh>& meshes, const std::vector<int>& which);
+    void installSubCubes(CubeId id, SubCubes&& sc, std::vector<WorldMesh>& meshes, const std::vector<int>& which);
     // A node's items retired and the node out of its chunk column; false if it
     // had none.
     bool dropItems(TerrainNodeId id);
     // A node's sub-cubes, moved out of one of the two maps (leaving none), put
     // in one, or dropped; by octant node, in index order.
-    using CubeMap = std::map<TerrainNodeId, SubCube>;
-    SubCubes takeCubes(CubeMap& map, std::set<TerrainNodeId>& nodes, TerrainNodeId node);
-    void putCubes(CubeMap& map, std::set<TerrainNodeId>& nodes, TerrainNodeId node, SubCubes&& cubes);
-    void eraseCubes(CubeMap& map, std::set<TerrainNodeId>& nodes, TerrainNodeId node);
+    // Keyed by cube node (typed: only cube nodes have sub-cubes).
+    using CubeMap = std::map<CubeId, SubCube>;
+    SubCubes takeCubes(CubeMap& map, std::set<CubeId>& nodes, CubeId node);
+    void putCubes(CubeMap& map, std::set<CubeId>& nodes, CubeId node, SubCubes&& cubes);
+    void eraseCubes(CubeMap& map, std::set<CubeId>& nodes, CubeId node);
     // A sub-cube item's octant node, or none: the sub-cube whose item it is.
-    TerrainNodeId octantOfItem(std::uint32_t item) const;
+    CubeId octantOfItem(std::uint32_t item) const;
+    // A node as a cube node, if it is one (the view is asked about any node).
+    std::optional<CubeId> asCube(TerrainNodeId id) const {
+        if (terrain_.node(id).box.kind != cartographer::NodeKind::Cube) return std::nullopt;
+        return terrain_.cube(id);
+    }
 
     const BlockRegistry& registry_;
     StateTable& states_;
@@ -469,8 +481,8 @@ private:
     std::vector<Upload> made_;  // handed out by the next update (or makeLeaf), retirements since the last included
     // The sub-cubes' state, keyed by octant node (Terrain::octantsOf), with the
     // nodes that have some, in order (unified nodes stage 1).
-    std::map<TerrainNodeId, SubCube> subCubes_;
-    std::set<TerrainNodeId> subCubeNodes_;
+    CubeMap subCubes_;
+    std::set<CubeId> subCubeNodes_;
     std::map<std::uint32_t, TerrainNodeId> itemNode_;   // each live item's node
     // (Octree step 5) uploads made outside update (switches to fine,
     // probes), handed out by the next; each item's first version (a node is
@@ -479,18 +491,18 @@ private:
     // retreating); the probes by the child they stand for.
     std::vector<Upload> pending_;
     std::map<std::uint32_t, std::uint64_t> firstVersion_;
-    std::map<TerrainNodeId, SubCube> held_;  // the same, held off the GPU, for retreat
-    std::set<TerrainNodeId> heldNodes_;
+    CubeMap held_;  // the same, held off the GPU, for retreat
+    std::set<CubeId> heldNodes_;
     // A frontier probe (TreeIndex::OwesProbe, probeOwed): over a leaf's
     // whole box, for a node no held mesh stands for. An upgrade's probe is a held
     // sub-cube's probeItem; a made node's, a sub-cube's Probe state.
     struct Probe {
         std::uint32_t item;
-        TerrainNodeId parent;
+        CubeId parent;
         bool seen = false;
     };
-    std::map<TerrainNodeId, Probe> frontierProbes_;
-    std::map<std::uint32_t, TerrainNodeId> probeChild_;  // a probe's item (frontier or held), the node it stands for
+    std::map<CubeId, Probe> frontierProbes_;
+    std::map<std::uint32_t, CubeId> probeChild_;  // a probe's item (frontier or held), the node it stands for
     long switches_ = 0, coarsened_ = 0, backoffs_ = 0, probesSeen_ = 0;
     SampleStats sampleStats_;
     std::size_t sampleRotate_ = 0;
@@ -532,8 +544,8 @@ private:
     // (TreeIndex::OwesProbe), within the 3D's reach, nothing drawn over it.
     bool probeOwed(TerrainNodeId id) const;
     static WorldMesh boxMesh(const cartographer::NodeBox& b, const int lo[3], const int hi[3], StateId state, const StateTable& states);
-    void retireProbe(TerrainNodeId child);  // its frontier probe or its held octant's
-    void retireHeldProbe(TerrainNodeId octant);
+    void retireProbe(CubeId child);  // its frontier probe or its held octant's
+    void retireHeldProbe(CubeId octant);
     // Probes whose child is drawn, gone or empty: retired.
     void sweepProbes(const Installed& installed);
     struct SweepFrom {

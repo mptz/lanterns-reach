@@ -37,10 +37,12 @@ SurveyorDraw::SurveyorDraw(Surveyor& surveyor, const BlockRegistry& registry, st
 
 NodeMeshInputs SurveyorDraw::meshInputs() const { return NodeMeshInputs{registry_, states_, translation_, surveyor_.rules()}; }
 
-bool SurveyorDraw::reinstall(TerrainNodeId id) {
+bool SurveyorDraw::reinstall(TerrainNodeId node) {
     // Held meshes reinstalled (octree step 5): a downgrade's replacement,
     // or a node merged back, whose sub-cubes the view holds.
-    if (heldNodes_.count(id) == 0) return false;
+    const std::optional<CubeId> cube = asCube(node);
+    if (!cube || heldNodes_.count(*cube) == 0) return false;
+    const CubeId id = *cube;
     SubCubes sc = takeCubes(held_, heldNodes_, id);  // its seen octants kept: the same meshes were seen
     std::vector<WorldMesh> meshes;
     std::vector<int> which;
@@ -60,9 +62,11 @@ bool SurveyorDraw::reinstall(TerrainNodeId id) {
 
 void SurveyorDraw::evicted(TerrainNodeId id) {
     meshHashes_.erase(id);
-    eraseCubes(subCubes_, subCubeNodes_, id);
-    eraseCubes(held_, heldNodes_, id);
-    retireProbe(id);  // a probe standing for it (its held parent's octant probes went with eraseCubes)
+    if (const std::optional<CubeId> cube = asCube(id)) {
+        eraseCubes(subCubes_, subCubeNodes_, *cube);
+        eraseCubes(held_, heldNodes_, *cube);
+        retireProbe(*cube);  // a probe standing for it (its held parent's octant probes went with eraseCubes)
+    }
     if (!dropItems(id)) return;
     // Its meshes gone: neither installed nor drawn (v0.2.16 b8,
     // invariant 1; the view writes these).
@@ -97,7 +101,7 @@ void SurveyorDraw::installNodeMeshes(TerrainNodeId id, const cartographer::NodeB
         case NodeMeshes::Kind::Slabs: addItems(id, m.slabs); return;
         case NodeMeshes::Kind::WaterBox:
             surveyor_.clearSeen(id);  // no sub-cubes for a sample to land on
-            eraseCubes(subCubes_, subCubeNodes_, id);
+            eraseCubes(subCubes_, subCubeNodes_, terrain_.cube(id));
             addItems(id, m.slabs);
             chunks_[{box.min.x, box.min.y}].insert(id);
             return;
@@ -106,7 +110,7 @@ void SurveyorDraw::installNodeMeshes(TerrainNodeId id, const cartographer::NodeB
     // Held, and each octant installed coarse (fine for an always fine
     // node, or where the coarse mesh is empty) until it is seen.
     const TerrainNode& node = terrain_.node(id);
-    eraseCubes(held_, heldNodes_, id);  // meshed anew: nothing held supersedes it
+    eraseCubes(held_, heldNodes_, terrain_.cube(id));  // meshed anew: nothing held supersedes it
     const bool fineNow = node.alwaysFine();
     // A node made for no sighting (the sweep's) stands at probes until seen
     // (octree step 6e), unless it is always fine (next to the viewpoint:
@@ -137,10 +141,10 @@ void SurveyorDraw::installNodeMeshes(TerrainNodeId id, const cartographer::NodeB
     std::uint8_t nonEmpty = 0;
     for (int o : which) nonEmpty = static_cast<std::uint8_t>(nonEmpty | (1u << o));
     surveyor_.clearSeen(id, nonEmpty);
-    installSubCubes(id, std::move(sc), meshes, which);
+    installSubCubes(terrain_.cube(id), std::move(sc), meshes, which);
 }
 
-void SurveyorDraw::installSubCubes(TerrainNodeId id, SubCubes&& sc, std::vector<WorldMesh>& meshes, const std::vector<int>& which) {
+void SurveyorDraw::installSubCubes(CubeId id, SubCubes&& sc, std::vector<WorldMesh>& meshes, const std::vector<int>& which) {
     addItems(id, meshes);
     const std::vector<std::uint32_t>& items = items_[id];
     for (std::size_t k = 0; k < which.size(); ++k) sc[static_cast<std::size_t>(which[k])].item = items[items.size() - which.size() + k];
@@ -176,12 +180,12 @@ void SurveyorDraw::addItems(TerrainNodeId id, std::vector<WorldMesh>& meshes) {
     drawDirty_ = true;
 }
 
-SurveyorDraw::SubCubes SurveyorDraw::takeCubes(CubeMap& map, std::set<TerrainNodeId>& nodes, TerrainNodeId node) {
+SurveyorDraw::SubCubes SurveyorDraw::takeCubes(CubeMap& map, std::set<CubeId>& nodes, CubeId node) {
     SubCubes out;
     if (nodes.count(node) == 0) return out;
-    const std::array<TerrainNodeId, 8>& octants = *terrain_.cubes().octantsIfAny(terrain_.cube(node));
+    const CubeIds octants = terrain_.cubes().octants(node);
     if (&map == &held_)
-        for (TerrainNodeId octant : octants) retireHeldProbe(octant);  // the held mesh leaves: its octants' probes with it
+        for (CubeId octant : octants) retireHeldProbe(octant);  // the held mesh leaves: its octants' probes with it
     nodes.erase(node);
     for (std::size_t k = 0; k < sub_cubes::kOctants; ++k) {
         const auto it = map.find(octants[k]);
@@ -191,28 +195,30 @@ SurveyorDraw::SubCubes SurveyorDraw::takeCubes(CubeMap& map, std::set<TerrainNod
     return out;
 }
 
-void SurveyorDraw::putCubes(CubeMap& map, std::set<TerrainNodeId>& nodes, TerrainNodeId node, SubCubes&& cubes) {
-    const std::array<TerrainNodeId, 8>& octants = surveyor_.octantsOf(node);
+void SurveyorDraw::putCubes(CubeMap& map, std::set<CubeId>& nodes, CubeId node, SubCubes&& cubes) {
+    const CubeIds octants = surveyor_.octantsOf(node);
     for (std::size_t k = 0; k < sub_cubes::kOctants; ++k) map[octants[k]] = std::move(cubes[k]);
     nodes.insert(node);
 }
 
-void SurveyorDraw::eraseCubes(CubeMap& map, std::set<TerrainNodeId>& nodes, TerrainNodeId node) {
+void SurveyorDraw::eraseCubes(CubeMap& map, std::set<CubeId>& nodes, CubeId node) {
     if (nodes.count(node) == 0) return;
     if (&map == &held_)
-        for (TerrainNodeId octant : *terrain_.cubes().octantsIfAny(terrain_.cube(node))) retireHeldProbe(octant);
+        for (CubeId octant : terrain_.cubes().octants(node)) retireHeldProbe(octant);
     nodes.erase(node);
-    for (TerrainNodeId octant : *terrain_.cubes().octantsIfAny(terrain_.cube(node))) map.erase(octant);
+    for (CubeId octant : terrain_.cubes().octants(node)) map.erase(octant);
 }
 
-TerrainNodeId SurveyorDraw::octantOfItem(std::uint32_t item) const {
+CubeId SurveyorDraw::octantOfItem(std::uint32_t item) const {
     const auto node = itemNode_.find(item);
-    if (node == itemNode_.end() || subCubeNodes_.count(node->second) == 0) return kNoTerrainNode;
-    for (TerrainNodeId octant : *terrain_.cubes().octantsIfAny(terrain_.cube(node->second))) {
+    if (node == itemNode_.end()) return {};
+    const std::optional<CubeId> cube = asCube(node->second);
+    if (!cube || subCubeNodes_.count(*cube) == 0) return {};
+    for (CubeId octant : terrain_.cubes().octants(*cube)) {
         const SubCube& c = subCubes_.at(octant);
         if (c.quads > 0 && c.item == item) return octant;
     }
-    return kNoTerrainNode;
+    return {};
 }
 
 void SurveyorDraw::noteSamples(const std::vector<seen::Sample>& samples, double now) {
@@ -234,8 +240,8 @@ void SurveyorDraw::noteSamples(const std::vector<seen::Sample>& samples, double 
             surveyor_.probeSeen(p->second, now);
             continue;
         }
-        const TerrainNodeId octant = octantOfItem(item);
-        if (octant == kNoTerrainNode) continue;  // not a sub-cube's (a column node's, a water box's), or retired since
+        const CubeId octant = octantOfItem(item);
+        if (!octant.valid()) continue;  // not a sub-cube's (a column node's, a water box's), or retired since
         if (!terrain_.node(terrain_.node(octant).parent).meshed()) continue;
         subCubes_.at(octant).seenAt = now;
         surveyor_.octantSeen(octant);
@@ -317,10 +323,10 @@ void SurveyorDraw::dropUnseenFine() {
     // A node no longer always fine (the plan moved its eager chunks): its
     // sub-cubes fine only for that, never seen, go coarse now (invariant 16),
     // not at the next readback, and it counts as no timeout.
-    for (TerrainNodeId id : subCubeNodes_) {
+    for (CubeId id : subCubeNodes_) {
         const TerrainNode& n = terrain_.node(id);
         if (n.alwaysFine() || !n.meshed()) continue;
-        for (TerrainNodeId octant : *terrain_.cubes().octantsIfAny(terrain_.cube(id))) {
+        for (CubeId octant : terrain_.cubes().octants(id)) {
             SubCube& c = subCubes_.at(octant);
             if (c.mesh == SubMesh::Fine && !c.coarse.empty() && !std::isfinite(c.seenAt)) switchMesh(c, SubMesh::Coarse);
         }
@@ -329,10 +335,10 @@ void SurveyorDraw::dropUnseenFine() {
 
 void SurveyorDraw::refreshSubCubes(double now) {
     const SurveyorRules& rules = surveyor_.rules();
-    for (TerrainNodeId id : subCubeNodes_) {
+    for (CubeId id : subCubeNodes_) {
         const TerrainNode& n = terrain_.node(id);
         if (!n.meshed()) continue;
-        const std::array<TerrainNodeId, 8>& octants = *terrain_.cubes().octantsIfAny(terrain_.cube(id));
+        const CubeIds octants = terrain_.cubes().octants(id);
         const double reach = fineReach(n);  // (an always fine node's sub-cubes go fine below, before it is read)
         for (int o = 0; o < sub_cubes::kOctants; ++o) {
             SubCube& c = subCubes_.at(octants[static_cast<std::size_t>(o)]);
@@ -489,21 +495,22 @@ void SurveyorDraw::syncFrontierProbes() {
     // Dropped where an unmade leaf no longer owes one (out of reach, not
     // open any more, no longer wanted). A made or split node's probe goes in
     // sweepProbes, once what replaces it covers it (make before break).
-    std::vector<TerrainNodeId> drop;
+    std::vector<CubeId> drop;
     for (const auto& [child, p] : frontierProbes_) {
         const TerrainNode& n = terrain_.node(child);
         if (!n.live || (n.isLeaf() && !n.classified() && !probeOwed(child))) drop.push_back(child);
     }
-    for (TerrainNodeId child : drop) retireProbe(child);
+    for (CubeId child : drop) retireProbe(child);
     // Made for every leaf that owes one, over its whole box, and uploaded
     // with this update's meshes (stage 2e: not an update later).
     static constexpr int kLo[3] = {0, 0, 0}, kHi[3] = {64, 64, 64};
     for (TerrainNodeId id : terrain_.indexed(TreeIndex::OwesProbe)) {
         if (probeOf(id) || !probeOwed(id)) continue;
         const TerrainNode& n = terrain_.node(id);
+        const CubeId cube = terrain_.cube(id);  // only cube leaves owe probes
         const std::uint32_t item = takeItem();
-        frontierProbes_[id] = {item, n.parent, false};
-        probeChild_[item] = id;
+        frontierProbes_[cube] = {item, n.parent == kNoTerrainNode ? CubeId{} : terrain_.cube(n.parent), false};
+        probeChild_[item] = cube;
         chunkFlagsDirty_ = true;  // its flags set (chunkFlags)
         firstVersion_[item] = ++versions_[item];
         made_.push_back({item, versions_[item], boxMesh(n.box, kLo, kHi, probeState_, states_)});
@@ -511,13 +518,15 @@ void SurveyorDraw::syncFrontierProbes() {
     }
 }
 
-void SurveyorDraw::addProbes(TerrainNodeId parent) {
-    const TerrainNode& p = terrain_.node(parent);
-    if (heldNodes_.count(parent) == 0 || p.isLeaf() || probeState_.value == 0) return;
-    const std::array<TerrainNodeId, 8>& octants = *terrain_.cubes().octantsIfAny(terrain_.cube(parent));
-    const std::vector<TerrainNodeId>& kids = p.children();
+void SurveyorDraw::addProbes(TerrainNodeId node) {
+    const TerrainNode& p = terrain_.node(node);
+    const std::optional<CubeId> held = asCube(node);
+    if (!held || heldNodes_.count(*held) == 0 || p.isLeaf() || probeState_.value == 0) return;
+    const CubeId parent = *held;
+    const CubeIds octants = terrain_.cubes().octants(parent);
+    const CubeIds kids = terrain_.cubes().children(parent);
     for (std::size_t k = 0; k < kids.size() && k < 8; ++k) {
-        const TerrainNodeId child = kids[k];
+        const CubeId child = kids[k];
         FATAL_UNLESS(child == octants[k], "invariant 18: a held node's child not its octant node");
         const TerrainNode& c = terrain_.node(child);
         SubCube& sc = held_.at(child);
@@ -534,7 +543,7 @@ void SurveyorDraw::addProbes(TerrainNodeId parent) {
     drawDirty_ = true;
 }
 
-void SurveyorDraw::retireProbe(TerrainNodeId child) {
+void SurveyorDraw::retireProbe(CubeId child) {
     if (const auto it = frontierProbes_.find(child); it != frontierProbes_.end()) {
         probeChild_.erase(it->second.item);
         retire(it->second.item);
@@ -543,7 +552,7 @@ void SurveyorDraw::retireProbe(TerrainNodeId child) {
     retireHeldProbe(child);
 }
 
-void SurveyorDraw::retireHeldProbe(TerrainNodeId octant) {
+void SurveyorDraw::retireHeldProbe(CubeId octant) {
     if (const auto h = held_.find(octant); h != held_.end() && h->second.probeItem != 0) {
         probeChild_.erase(h->second.probeItem);
         retire(h->second.probeItem);
@@ -553,8 +562,8 @@ void SurveyorDraw::retireHeldProbe(TerrainNodeId octant) {
 }
 
 void SurveyorDraw::sweepProbes(const Installed& installed) {
-    std::vector<TerrainNodeId> done;
-    std::vector<std::pair<TerrainNodeId, TerrainNodeId>> standing;  // (node, the node its probe's mesh is held under, or none)
+    std::vector<CubeId> done;
+    std::vector<std::pair<CubeId, TerrainNodeId>> standing;  // (node, the node its probe's mesh is held under, or none)
     for (const auto& [child, p] : frontierProbes_) standing.emplace_back(child, p.parent);
     for (const auto& [octant, sc] : held_)
         if (sc.probeItem != 0) standing.emplace_back(octant, terrain_.node(octant).parent);
@@ -583,7 +592,7 @@ void SurveyorDraw::sweepProbes(const Installed& installed) {
         }
         if (gone) done.push_back(child);
     }
-    for (TerrainNodeId child : done) retireProbe(child);
+    for (CubeId child : done) retireProbe(child);
 }
 
 std::vector<std::string> SurveyorDraw::validate() const {
@@ -595,9 +604,9 @@ std::vector<std::string> SurveyorDraw::validate() const {
                       static_cast<long long>(b.min.y), static_cast<long long>(b.min.z));
         out.emplace_back(line);
     };
-    for (TerrainNodeId id : subCubeNodes_) {
+    for (CubeId id : subCubeNodes_) {
         const TerrainNode& n = terrain_.node(id);
-        const std::array<TerrainNodeId, 8>& octants = *terrain_.cubes().octantsIfAny(terrain_.cube(id));
+        const CubeIds octants = terrain_.cubes().octants(id);
         std::uint8_t nonEmpty = 0;
         for (int o = 0; o < sub_cubes::kOctants; ++o) {
             const SubCube& c = subCubes_.at(octants[static_cast<std::size_t>(o)]);
@@ -612,7 +621,7 @@ std::vector<std::string> SurveyorDraw::validate() const {
             if (c.mesh == SubMesh::Fine && !n.alwaysFine() && !c.coarse.empty() && !std::isfinite(c.seenAt)) fail("16: fine, never seen, not always fine", id);
         }
         // 15. seen octants among its non-empty sub-cubes.
-        if ((terrain_.cubes().seenOctants(terrain_.cube(id)) & ~nonEmpty) != 0) fail("15: a seen octant with nothing to draw", id);
+        if ((terrain_.cubes().seenOctants(id) & ~nonEmpty) != 0) fail("15: a seen octant with nothing to draw", id);
     }
     // 17 (step 5; unified nodes stage 3b; overhaul stage 2e). A probe stands
     // for a live, wanted node until what replaces it covers its box (make
@@ -628,21 +637,21 @@ std::vector<std::string> SurveyorDraw::validate() const {
     for (const auto& [octant, sc] : held_) {
         if (sc.probeItem == 0) continue;
         const TerrainNode& c = terrain_.node(octant);
-        const bool ok = c.live && heldNodes_.count(c.parent) != 0 && !terrain_.node(c.parent).isLeaf() && sc.quads > 0 &&
+        const std::optional<CubeId> heldParent = c.live && c.parent != kNoTerrainNode ? asCube(c.parent) : std::nullopt;
+        const bool ok = heldParent && heldNodes_.count(*heldParent) != 0 && !terrain_.node(c.parent).isLeaf() && sc.quads > 0 &&
                         probeChild_.count(sc.probeItem) != 0 && probeChild_.at(sc.probeItem) == octant;
         if (!ok) fail("17: a held octant's probe for no live child of a held node, or with no quads", octant);
         else if (c.detail() == Detail::None) fail("17: a held octant's probe for a node not wanted", octant);
     }
     // The view's own bookkeeping: what it holds is for live nodes, each record
     // in one place (eviction leaves nothing behind).
-    for (const std::set<TerrainNodeId>* nodes : {&subCubeNodes_, &heldNodes_})
-        for (TerrainNodeId id : *nodes)
-            if (!terrain_.node(id).live || terrain_.node(id).box.kind != cartographer::NodeKind::Cube ||
-                !terrain_.cubes().octantsIfAny(terrain_.cube(id)))
+    for (const std::set<CubeId>* nodes : {&subCubeNodes_, &heldNodes_})
+        for (CubeId id : *nodes)
+            if (!terrain_.node(id).live || !terrain_.cubes().octantsIfAny(id))
                 fail("view: sub-cubes for a node not live, or with no octant nodes", id);
     if (subCubes_.size() != 8 * subCubeNodes_.size() || held_.size() != 8 * heldNodes_.size())
         out.emplace_back("view: sub-cubes keyed by an octant of no node with them");
-    for (TerrainNodeId id : heldNodes_) {
+    for (CubeId id : heldNodes_) {
         if (subCubeNodes_.count(id) != 0) fail("view: a node's sub-cubes both installed and held", id);
         if (items_.count(id) != 0) fail("view: a held node with items", id);
     }
@@ -855,10 +864,10 @@ std::vector<std::pair<std::uint32_t, bool>> SurveyorDraw::drawFlags(const Instal
             // Its sub-cube meshes held off the GPU, for retreating (octree
             // step 5), and probes for its unmade children whose octants had
             // quads.
-            if (subCubeNodes_.count(id) != 0) {
-                SubCubes sc = takeCubes(subCubes_, subCubeNodes_, id);  // invariant 14: no installed sub-cube on a node not meshed
+            if (const std::optional<CubeId> cube = asCube(id); cube && subCubeNodes_.count(*cube) != 0) {
+                SubCubes sc = takeCubes(subCubes_, subCubeNodes_, *cube);  // invariant 14: no installed sub-cube on a node not meshed
                 for (SubCube& c : sc) c.item = 0;
-                putCubes(held_, heldNodes_, id, std::move(sc));
+                putCubes(held_, heldNodes_, *cube, std::move(sc));
             }
             surveyor_.reportDraw(id, false, false);  // invariant 1: its meshes gone
             reported_.erase(id);
@@ -1060,7 +1069,7 @@ std::vector<std::pair<std::uint32_t, bool>> SurveyorDraw::computeDrawFlags(const
             // The swap per octant (unified nodes stage 3): a child that covers its
             // octant by drawing is shown and the held node's mesh for that octant
             // is not; a child that doesn't is hidden and the held node's mesh shows.
-            const auto* octants = terrain_.cubes().octantsIfAny(terrain_.cube(id));
+            const std::optional<CubeIds> octants = terrain_.cubes().octantsIfAny(terrain_.cube(id));
             bool anyOn = false;
             for (std::size_t k = 0; k < kids.size() && k < 8; ++k)
                 if (!covers[k].real) hide3(kids[k], hide3);
@@ -1193,10 +1202,10 @@ void SurveyorDraw::checkMeshes(WorldReport& r) const {
     };
     for (const auto* set : {&subCubeNodes_, &heldNodes_}) {
         const CubeMap& map = set == &subCubeNodes_ ? subCubes_ : held_;
-        for (TerrainNodeId node : *set) {
-            const auto* octants = terrain_.cubes().octantsIfAny(terrain_.cube(node));
+        for (CubeId node : *set) {
+            const std::optional<CubeIds> octants = terrain_.cubes().octantsIfAny(node);
             if (!octants) continue;
-            for (TerrainNodeId o : *octants)
+            for (CubeId o : *octants)
                 if (const auto it = map.find(o); it != map.end()) {
                     check(node, it->second.fine);
                     check(node, it->second.coarse);

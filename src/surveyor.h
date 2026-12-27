@@ -147,7 +147,7 @@ public:
     void clearSeen(TerrainNodeId id, std::uint8_t keep = 0) { t_.cubes().clearSeen(t_.cube(id), keep); }
     // A meshed cube node's octant nodes, made on first use (the output side
     // keys its sub-cube state by them).
-    const std::array<TerrainNodeId, 8>& octantsOf(TerrainNodeId id) { return t_.cubes().octantsOf(t_.cube(id)); }
+    CubeIds octantsOf(CubeId id) { return t_.cubes().octantsOf(id); }
     // A drawable leaf made now, with no budget (tests and timing tools).
     bool makeLeaf(TerrainNodeId leaf, BuildStats& stats) { return b_.makeLeaf(leaf, stats); }
     // The build's counts and state (tests, telemetry, the harness checks).

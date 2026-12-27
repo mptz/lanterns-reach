@@ -1154,8 +1154,24 @@ void Octree::removeRoot(CubeId root) { t_.removeRoot(root); }
 const std::vector<CubeId>& Octree::roots() const { return t_.cubeRoots_; }
 void Octree::certify(CubeId id) { t_.certify(id); }
 void Octree::retire(CubeId id) { t_.retire(id); }
-const std::array<TerrainNodeId, 8>& Octree::octantsOf(CubeId id) { return t_.octantsOf(id); }
-const std::array<TerrainNodeId, 8>* Octree::octantsIfAny(CubeId id) const { return t_.octantsIfAny(id); }
+ColumnIds TerrainTree::children(ColumnId id) const {
+    const ChildIds& c = t_.node(id).children();
+    return ColumnIds(c.begin(), c.size());
+}
+CubeIds Octree::octantsOf(CubeId id) { return CubeIds(t_.octantsOf(id).data(), 8); }
+std::optional<CubeIds> Octree::octantsIfAny(CubeId id) const {
+    if (const auto* o = t_.octantsIfAny(id)) return CubeIds(o->data(), 8);
+    return std::nullopt;
+}
+CubeIds Octree::octants(CubeId id) const {
+    const auto* o = t_.octantsIfAny(id);
+    FATAL_UNLESS(o != nullptr, "the octant nodes of a cube node that has none");
+    return CubeIds(o->data(), 8);
+}
+CubeIds Octree::children(CubeId id) const {
+    const ChildIds& c = t_.node(id).children();
+    return CubeIds(c.begin(), c.size());
+}
 bool Octree::isOctant(TerrainNodeId id) const { return t_.isOctant(id); }
 int Octree::octantIndexOf(CubeId octant) const { return t_.octantIndexOf(octant); }
 std::uint8_t Octree::seenOctants(CubeId id) const { return t_.seenOctants(id); }

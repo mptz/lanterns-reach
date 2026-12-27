@@ -442,9 +442,17 @@ planning or the draw moves off it (v0.2.30), the batches and a snapshot
 for tools are what crosses, handed over or read under QSBR; the trees
 stay private.
 
-**Open:** typed children and typed ids in the build's and the draw's
-maps; cover by the 2D and the surface stratum (`testCoverage` waits on
-it); the second hole mechanism (sky rays at installed probes).
+**Typed ids** (v0.2.26): the draw's sub-cubes, held meshes and probes are
+keyed by `CubeId`; each tree gives its nodes' children and octant nodes
+typed (`Octree::children`, `octants`, `octantsOf`;
+`TerrainTree::children`). The builder's records stay plain, since its
+requests make children of either kind and it keys by box or request.
+
+**Open:** cover by the 2D in the surface stratum (`testFrontierProbes`,
+which holds coverage now, waits on it): seeing the 2D through a missing
+surface leaf is not a hole, so the count should take the 2D drawn over a
+leaf's footprint as cover; what it still counts after that is where the
+2D can't stand for the 3D (cliffs, overhangs).
 
 ## Contracts (the actor convention)
 - **The World's turn** does the compute through it, on turn-only state

@@ -194,6 +194,13 @@ struct SurveyorTestAccess {
 };
 namespace {
 
+// A cube node's octant ids as plain ids, to compare and keep.
+std::array<TerrainNodeId, 8> plainIds(const CubeIds& ids) {
+    std::array<TerrainNodeId, 8> out{};
+    for (std::size_t k = 0; k < 8 && k < ids.size(); ++k) out[k] = ids[k];
+    return out;
+}
+
 // A made column root's samples, as the tree hands them to its visitor (it
 // keeps none; v0.2.16).
 struct RootSamples {
@@ -478,7 +485,7 @@ void testFatalChecks() {
     // A column node retired (release walks only the cube trees).
     CHECK(fires([&] { t.cubes().retire(t.cube(col)); }));
     // 15, at reportSeen: a seen octant on a node not meshed.
-    const std::array<TerrainNodeId, 8> octants = t.cubes().octantsOf(t.cube(c));
+    const std::array<TerrainNodeId, 8> octants = plainIds(t.cubes().octantsOf(t.cube(c)));
     CHECK(fires([&] { t.cubes().reportSeen(t.cube(octants[0])); }));
     std::printf("  fatal checks: invariants 1, 4 and 15 and a column node retired, each fired on its bad state\n");
 }
@@ -3424,6 +3431,21 @@ std::vector<std::array<double, 3>> groundIn(Rig& rig, const NodeBox& b) {
 
 }  // namespace
 
+// The memory table's probes and VRAM against the view's counts (v0.2.26:
+// shared by the memory table's case and an upgrade's, where a held
+// sub-cube carries a probe): the rows' probes equal the view's, and the
+// VRAM (one byte an item here) is every live node's items and every probe.
+bool memoryProbesAgree(Rig& rig) {
+    const SurveyorDraw::Memory m = rig.view.memory([](std::uint32_t) { return std::uint64_t{1}; });
+    const SurveyorDraw::SubCubeStats st = rig.view.subCubeStats();
+    std::uint64_t items = 0, vram = 0;
+    int probes = 0;
+    for (TerrainNodeId id = 0; id < static_cast<TerrainNodeId>(rig.view.terrain().nodeSlots()); ++id)
+        if (rig.view.terrain().node(id).live) items += rig.view.itemsOf(id).size();
+    for (const SurveyorDraw::MemoryRow& r : m.rows) vram += r.vram, probes += r.probes;
+    return probes == st.probes && vram == items + static_cast<std::uint64_t>(st.probes);
+}
+
 // Case 6, restated (v0.2.16 b6; octree step 5): an upgrade makes only what
 // its swap waits for, the eager chunks and the seen children, each alone;
 // once they are drawn the held node isn't, no ground point in them is drawn
@@ -3454,6 +3476,11 @@ void caseStatesUpgradeCandidates(Rig& rig, const WorldPos& vp) {
             }
     CHECK(undrawn == 0);
     CHECK(u->made < static_cast<int>(u->children.size()));
+    // The memory table, with a held sub-cube's probe standing (the only
+    // state that reaches its count of held probes).
+    int heldProbes = 0;
+    for (TerrainNodeId c : u->unseen) heldProbes += rig.view.holds(u->parent) && rig.view.probeOf(c) ? 1 : 0;
+    CHECK(heldProbes > 0 && memoryProbesAgree(rig));
     std::printf("  states, upgrade by seen children: %zu children, %zu eager, %zu seen, %zu unseen with quads (%d probed), %d made; of %d "
                 "ground points in the seen and eager, %d not drawn by the 3D\n",
                 u->children.size(), u->eager.size(), u->seen.size(), u->unseen.size(), probed, u->made, points, undrawn);
@@ -3805,9 +3832,10 @@ void caseStatesOctantNodes(Rig& rig, const WorldPos& vp) {
     const TerrainNodeId id = *made;
     const NodeBox box = t.node(id).box;
     const std::size_t live = t.liveNodes();
-    const std::array<TerrainNodeId, 8> octants = t.cubes().octantsOf(t.cube(id));
+    const std::array<TerrainNodeId, 8> octants = plainIds(t.cubes().octantsOf(t.cube(id)));
     const std::int64_t half = std::int64_t{1} << (box.log2Size - 1);
-    bool shaped = &t.cubes().octantsOf(t.cube(id)) == t.cubes().octantsIfAny(t.cube(id)) && t.cubes().octantsOf(t.cube(id)) == octants && t.liveNodes() == live && t.node(id).isLeaf();
+    // Made once: asked again, the same nodes, and nothing more made.
+    bool shaped = plainIds(*t.cubes().octantsIfAny(t.cube(id))) == octants && plainIds(t.cubes().octantsOf(t.cube(id))) == octants && t.liveNodes() == live && t.node(id).isLeaf();
     for (int k = 0; k < 8; ++k) {
         const TerrainNode& o = t.node(octants[static_cast<std::size_t>(k)]);
         const glm::i64vec3 at{box.min.x + ((k & 1) != 0 ? half : 0), box.min.y + ((k & 2) != 0 ? half : 0), box.min.z + ((k & 4) != 0 ? half : 0)};
@@ -3823,10 +3851,10 @@ void caseStatesOctantNodes(Rig& rig, const WorldPos& vp) {
                          t.node(octants[5]).seen && !t.node(octants[4]).seen && t.cubes().seenOctants(t.cube(id)) == (1u << 5);
     // A child's own octant nodes, then merged: the children back beside the
     // tree, that child's octants freed.
-    const std::array<TerrainNodeId, 8> grand = t.cubes().octantsOf(t.cube(octants[0]));
+    const std::array<TerrainNodeId, 8> grand = plainIds(t.cubes().octantsOf(t.cube(octants[0])));
     t.merge(id);
-    bool back = t.node(id).isLeaf() && t.cubes().octantsIfAny(t.cube(id)) && *t.cubes().octantsIfAny(t.cube(id)) == octants && t.liveNodes() == live &&
-                t.cubes().seenOctants(t.cube(id)) == (1u << 5) && t.cubes().octantsIfAny(t.cube(octants[0])) == nullptr;
+    bool back = t.node(id).isLeaf() && t.cubes().octantsIfAny(t.cube(id)) && plainIds(*t.cubes().octantsIfAny(t.cube(id))) == octants && t.liveNodes() == live &&
+                t.cubes().seenOctants(t.cube(id)) == (1u << 5) && !t.cubes().octantsIfAny(t.cube(octants[0]));
     for (TerrainNodeId o : octants) back = back && t.node(o).live && t.cubes().isOctant(o) && t.node(o).detail() == Detail::None && t.node(o).isLeaf();
     int freed = 0;
     for (TerrainNodeId g : grand) freed += t.node(g).live ? 0 : 1;
