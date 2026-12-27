@@ -4,12 +4,14 @@
 
 #include <atomic>
 #include <chrono>
+#include <cstdint>
 #include <cstdio>
 #include <memory>
 #include <mutex>
 #include <thread>
 #include <vector>
 
+#include "append_only.h"
 #include "qsbr.h"
 #include "test_support.h"
 
@@ -169,9 +171,46 @@ void testQsbrStress() {
                 kReaders, kWriters, borrows.load(), static_cast<unsigned long long>(q.freed()), q.mostPending(), seenDead.load());
 }
 
+// v0.2.31 e: AppendOnlyArray (the state table's rows) read while one
+// thread appends: each reader reads only indices published after their
+// append (an atomic count, as an id reaches a worker), and every element
+// read is the value appended there, across every growth.
+void testAppendOnlyArray() {
+    AppendOnlyArray<std::uint64_t> a;
+    std::atomic<std::size_t> published{0};
+    std::atomic<bool> done{false};
+    std::atomic<int> wrong{0};
+    std::atomic<std::uint64_t> reads{0};
+    constexpr std::size_t kCount = 200000;
+    std::vector<std::thread> readers;
+    for (int r = 0; r < 3; ++r)
+        readers.emplace_back([&, r] {
+            std::uint64_t n = 0, seed = static_cast<std::uint64_t>(r) * 7919u + 1u;
+            while (!done.load(std::memory_order_acquire)) {
+                const std::size_t upTo = published.load(std::memory_order_acquire);
+                if (upTo == 0) continue;
+                seed = seed * 6364136223846793005ull + 1442695040888963407ull;
+                const std::size_t i = static_cast<std::size_t>(seed >> 33) % upTo;
+                if (a[i] != i * 3 + 1) wrong.fetch_add(1);
+                ++n;
+            }
+            reads.fetch_add(n);
+        });
+    for (std::size_t i = 0; i < kCount; ++i) {
+        a.push_back(i * 3 + 1);
+        published.store(i + 1, std::memory_order_release);
+    }
+    done.store(true, std::memory_order_release);
+    for (std::thread& t : readers) t.join();
+    CHECK(a.size() == kCount && wrong.load() == 0 && reads.load() > 0);
+    std::printf("  append-only array: %zu appended (capacity %zu) under 3 readers, %llu reads, %d wrong\n", a.size(), a.capacity(),
+                static_cast<unsigned long long>(reads.load()), wrong.load());
+}
+
 }  // namespace
 
 void runQsbrTests() {
     testQsbrOrdering();
     testQsbrStress();
+    testAppendOnlyArray();
 }

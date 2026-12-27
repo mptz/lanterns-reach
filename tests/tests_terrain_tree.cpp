@@ -15,7 +15,10 @@
 #include <cstdlib>
 #include <limits>
 #include <map>
+#include <optional>
 #include <set>
+#include <sstream>
+#include <thread>
 
 #include "cartographer/terra_toy.h"
 #include "chunk_walk.h"
@@ -4939,7 +4942,58 @@ void caseTerrainMemory(Rig& rig, const WorldPos& vp) {
                 static_cast<unsigned long long>(items), static_cast<double>(fine) / 1024.0);
 }
 
-void runLockstepTests() { testLockstepBuild(); }
+// v0.2.31 f: the terrain built by free-running workers (three, pulling on
+// their own while the build registers and installs) has the inline
+// executor's data at every node both made (the world records, box by box:
+// data and meshes), the ranked order and a random one; settled from one
+// viewpoint, they made the same nodes too. Workers' results land as they
+// finish, so nothing about the order is checked.
+void testFreeRunningBuild() {
+    auto record = [](bool free, std::optional<std::uint64_t> seed) {
+        Surveyor s("free test");
+        SurveyorDraw& view = s.enableDrawing(registry(), 1);
+        s.setRecordingWorld(true);
+        if (seed) s.setRandomGoalOrder(*seed);
+        if (free) s.useDispenser();
+        const WorldPos vp = groundViewpoint("free test");
+        bool settled = false;
+        for (int i = 0; i < 40000 && !settled; ++i) {
+            (void)view.update(vp);
+            settled = view.settled();
+            if (free && !settled) std::this_thread::sleep_for(std::chrono::microseconds(500));
+        }
+        // Each made node's line by its box (the record's first six fields).
+        std::map<std::string, std::string> nodes;
+        std::istringstream in(s.worldRecord({}));
+        for (std::string line; std::getline(in, line);) {
+            if (line.rfind("node ", 0) != 0) continue;
+            std::size_t at = 0;
+            for (int f = 0; f < 6 && at != std::string::npos; ++f) at = line.find(' ', at + 1);
+            nodes[line.substr(0, at)] = at == std::string::npos ? "" : line.substr(at);
+        }
+        return std::pair{settled, nodes};
+    };
+    const auto [inlineSettled, inlineNodes] = record(false, std::nullopt);
+    const dispenser::Run run(dispenser::Mode::Free, 3);
+    for (const std::optional<std::uint64_t> seed : {std::optional<std::uint64_t>{}, std::optional<std::uint64_t>{2026122701u}}) {
+        const auto [settled, nodes] = record(true, seed);
+        int both = 0, differ = 0, onlyOne = 0;
+        for (const auto& [box, line] : nodes) {
+            const auto it = inlineNodes.find(box);
+            if (it == inlineNodes.end()) ++onlyOne;
+            else ++both, differ += it->second == line ? 0 : 1;
+        }
+        for (const auto& [box, line] : inlineNodes) onlyOne += nodes.count(box) ? 0 : 1;
+        CHECK(inlineSettled && settled && both > 0 && differ == 0 && onlyOne == 0);
+        std::printf("  free-running (%s): 3 workers, %d nodes made by both, %d with other data, %d made by one only\n",
+                    seed ? "a random order" : "ranked", both, differ, onlyOne);
+    }
+}
+
+void runLockstepTests() {
+    testLockstepBuild();
+    testFreeRunningBuild();
+}
 
 // The settled "states test" scene with the 3D filled (v0.2.26 b: several
 // things tested per built terrain, what matters being that some test fails
@@ -5032,6 +5086,7 @@ void runTerrainStatesTests(int part) {
         TIMED(testStatesAboveGround);
         TIMED(testStatesBeyondReach);
         TIMED(testLockstepBuild);
+        TIMED(testFreeRunningBuild);
         TIMED(testSeamCaps);
     }
     std::printf("  states: %d expected failures (each a case still to fix)\n", check::expected());

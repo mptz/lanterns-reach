@@ -12,8 +12,15 @@
 // needs ahead of time (world/block-states), and moving between states of one
 // definition is a lookup in that definition's dense index, not a hash.
 //
-// Single-threaded here: rows are appended, never moved or changed, so the
-// concurrent version changes the locking, not the layout.
+// Threads (v0.2.31 e): interning and everything that may intern (parse,
+// the moves between states) on one thread, the frame thread; the reads by
+// id (a state's row: its definition, orientation, visibility, appearance,
+// digest term) from any thread, for an id learnt after it was interned
+// (workers' meshing reads the ids the terrain's translation interned
+// before any request). Rows are appended, never changed: an
+// AppendOnlyArray, so a row a worker reads never moves. The definitions
+// are added before anything runs; the payloads and the hash index are the
+// frame thread's.
 
 #include <array>
 #include <compare>
@@ -27,6 +34,7 @@
 #include <unordered_map>
 #include <vector>
 
+#include "append_only.h"
 #include "appearance.h"
 #include "uid.h"
 #include "orientation.h"
@@ -176,7 +184,7 @@ private:
     StateId internDense(std::uint32_t definition, std::uint32_t dense);
 
     std::vector<Definition> definitions_;
-    std::vector<Row> rows_;
+    AppendOnlyArray<Row> rows_;
     std::unordered_map<StateHash, StateId, UidHash> byHash_;
     std::unordered_map<Ulid, std::uint32_t, UidHash> byUlid_;
     std::vector<FacePayload> payloads_;

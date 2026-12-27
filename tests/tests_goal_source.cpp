@@ -2,7 +2,11 @@
 // a) and the slab with generations (slab.h). Registered through
 // beacon_tests.cpp.
 
+#include <atomic>
+#include <chrono>
 #include <map>
+#include <random>
+#include <thread>
 
 #include "actor_owned.h"
 #include "dispenser_frame.h"
@@ -487,6 +491,189 @@ void testCounts() {
     CHECK(byState(0, 0, 0, 0) && src.registered() == 0 && src.totals().freed == 7 && p.slab.live() == 0);
 }
 
+// v0.2.31 f: free-running workers under a client that keeps registering,
+// withdrawing (Pending, Running and Completed goal actors alike) and
+// retiring while they pull. Every goal actor runs at most once, never
+// before its dependency completed, and none withdrawn while Pending runs;
+// a Completed one's data is readable by the client; a running one retired
+// is freed only after its turn (its grace period); the counts balance and
+// everything is freed by the client, in its turn, by the end.
+struct Counted final : GoalActor {
+    std::string describe() const override { return "counted"; }
+    void runTurn(GoalTurn&) override {
+        if (runs.fetch_add(1, std::memory_order_relaxed) > 0) twice->fetch_add(1);
+        if (dep && dep->state() != GoalState::Completed) early->fetch_add(1);
+        for (int i = 0; i < spin; ++i) sink.fetch_add(1, std::memory_order_relaxed);
+        if (sleepUs) std::this_thread::sleep_for(std::chrono::microseconds(sleepUs));
+        data = 1;  // its data, written in its turn
+    }
+    const GoalActor* dep = nullptr;
+    std::atomic<int> runs{0};
+    std::atomic<bool> unrunAtWithdraw{false};
+    std::atomic<int>*twice = nullptr, *early = nullptr;
+    int spin = 0, sleepUs = 0, data = 0;
+    std::atomic<int> sink{0};
+};
+
+void testFreeRunningStress() {
+    const dispenser::Run run(dispenser::Mode::Free, 3);
+    Slab<Counted> slab;
+    std::map<const GoalActor*, SlabHandle> handles;
+    GoalSource src;
+    src.registerWith(dispenser::kSystem);
+    std::atomic<int> twice{0}, early{0};
+    int ranWithdrawnPending = 0, unreadable = 0, freedCount = 0;
+    std::mt19937_64 rng(2026122702u);
+    std::vector<Counted*> out;  // registered, not yet retired
+    auto freer = [&](GoalActor& g) {
+        Counted& c = static_cast<Counted&>(g);
+        if (c.unrunAtWithdraw && c.runs.load() > 0) ++ranWithdrawnPending;
+        ++freedCount;
+        const SlabHandle h = handles.at(&g);
+        handles.erase(&g);
+        slab.free(h);
+    };
+    ClientTurn t;
+    constexpr int kRounds = 400;
+    int registered = 0;
+    for (int round = 0; round < kRounds + 1; ++round) {
+        // New chains (1 to 4 links, each depending on the one before).
+        if (round < kRounds)
+            for (int c = 0; c < 3; ++c) {
+                Counted* prev = nullptr;
+                const int links = 1 + static_cast<int>(rng() % 4);
+                const GoalPriority prio = static_cast<GoalPriority>(rng() % 3);
+                for (int l = 0; l < links; ++l) {
+                    const SlabHandle h = slab.emplace();
+                    Counted& g = slab.get(h);
+                    handles[&g] = h;
+                    g.dep = prev;
+                    g.twice = &twice, g.early = &early;
+                    g.spin = static_cast<int>(rng() % 2000);
+                    GoalActor* d[] = {prev};
+                    src.registerGoal(t, g, std::span<GoalActor* const>(d, prev ? 1 : 0), prio);
+                    out.push_back(&g);
+                    prev = &g;
+                    ++registered;
+                }
+            }
+        // Some withdrawn at random, whatever their state (the last round: all).
+        for (Counted* g : out)
+            if (!g->withdrawn() && (round == kRounds || rng() % 8 == 0)) {
+                const bool pending = g->state() == GoalState::Pending;
+                src.withdraw(t, *g);
+                if (pending && g->runs.load() == 0 && g->state() == GoalState::Abandoned) g->unrunAtWithdraw = true;
+            }
+        // Retired: withdrawn (or terminal, then withdrawn), and nothing not
+        // yet terminal depends on it; a Running one too.
+        GoalCleanup cleanup(src, freer);
+        for (std::size_t i = 0; i < out.size();) {
+            Counted* g = out[i];
+            const GoalState st = g->state();
+            if (st == GoalState::Completed && g->data != 1) ++unreadable;
+            const bool terminal = st == GoalState::Completed || st == GoalState::Abandoned;
+            if ((terminal || g->withdrawn()) && !src.hasDependents(*g)) {
+                if (!g->withdrawn()) src.withdraw(t, *g);
+                cleanup.add(*g);
+                out[i] = out.back();
+                out.pop_back();
+                continue;
+            }
+            ++i;
+        }
+        cleanup.run();
+        (void)src.freeReturned(t);
+        dispenser::frameQuiescent();
+        if (rng() % 4 == 0) std::this_thread::sleep_for(std::chrono::microseconds(200));
+    }
+    for (int i = 0; i < 2000 && (src.retiredOut() > 0 || !out.empty()); ++i) {
+        GoalCleanup cleanup(src, freer);
+        for (std::size_t k = 0; k < out.size();) {
+            if (!src.hasDependents(*out[k])) {
+                cleanup.add(*out[k]);
+                out[k] = out.back();
+                out.pop_back();
+                continue;
+            }
+            ++k;
+        }
+        cleanup.run();
+        dispenser::reclaim();
+        (void)src.freeReturned(t);
+        std::this_thread::sleep_for(std::chrono::microseconds(500));
+    }
+    src.deregister();
+    const GoalSource::Totals tot = src.totals();
+    CHECK(twice == 0 && early == 0 && ranWithdrawnPending == 0 && unreadable == 0);
+    CHECK(out.empty() && src.retiredOut() == 0 && slab.live() == 0 && freedCount == registered && src.registered() == 0);
+    CHECK(tot.registered == static_cast<std::uint64_t>(registered) && tot.freed == tot.registered &&
+          tot.completed + tot.abandonedRun + tot.abandonedUnrun == tot.registered && tot.run == tot.completed + tot.abandonedRun);
+    std::printf("  free-running stress: 3 workers, %d goal actors (%llu run: %llu completed, %llu abandoned running; %llu abandoned unrun), "
+                "%llu batches; twice %d, before their dependency %d\n",
+                registered, static_cast<unsigned long long>(tot.run), static_cast<unsigned long long>(tot.completed),
+                static_cast<unsigned long long>(tot.abandonedRun), static_cast<unsigned long long>(tot.abandonedUnrun),
+                static_cast<unsigned long long>(dispenser::batchesRun()), twice.load(), early.load());
+}
+
+// v0.2.31 f: System's halts with free-running workers: a pause taken while
+// workers are busy completes once their batches have ended, and then no
+// batch runs though work is runnable; a resume restores the pulls and the
+// work drains.
+void testFreeRunningHalts() {
+    using S = dispenser::SystemState;
+    const dispenser::Run run(dispenser::Mode::Free, 3);
+    Slab<Counted> slab;
+    std::map<const GoalActor*, SlabHandle> handles;
+    GoalSource src;
+    src.registerWith(dispenser::kSystem);
+    std::atomic<int> twice{0}, early{0};
+    ClientTurn t;
+    std::vector<GoalActor*> all;
+    for (int i = 0; i < 600; ++i) {
+        const SlabHandle h = slab.emplace();
+        Counted& g = slab.get(h);
+        handles[&g] = h;
+        g.twice = &twice, g.early = &early;
+        g.sleepUs = 300;
+        src.registerGoal(t, g, {}, 0);
+        all.push_back(&g);
+    }
+    auto await = [](S want) {
+        for (int i = 0; i < 4000 && dispenser::state() != want; ++i) {
+            dispenser::service();
+            std::this_thread::sleep_for(std::chrono::microseconds(500));
+        }
+        return dispenser::state() == want;
+    };
+    dispenser::intend(dispenser::Intention::Pause);
+    const bool paused = await(S::Paused);
+    const std::uint64_t atPause = dispenser::batchesRun();
+    std::this_thread::sleep_for(std::chrono::milliseconds(20));
+    const bool still = dispenser::batchesRun() == atPause && src.runnable() > 0;
+    dispenser::intend(dispenser::Intention::Resume);
+    const bool resumed = await(S::Running);
+    for (int i = 0; i < 4000 && src.count(GoalState::Completed) < all.size(); ++i) std::this_thread::sleep_for(std::chrono::microseconds(500));
+    const bool drained = src.count(GoalState::Completed) == all.size();
+    {
+        GoalCleanup cleanup(src, [&](GoalActor& g) {
+            const SlabHandle h = handles.at(&g);
+            handles.erase(&g);
+            slab.free(h);
+        });
+        src.withdraw(t, all);
+        for (GoalActor* g : all) cleanup.add(*g);
+    }
+    for (int i = 0; i < 100 && src.retiredOut() > 0; ++i) {
+        dispenser::reclaim();
+        (void)src.freeReturned(t);
+        std::this_thread::sleep_for(std::chrono::microseconds(200));
+    }
+    src.deregister();
+    CHECK(paused && still && resumed && drained && twice == 0 && slab.live() == 0);
+    std::printf("  free-running halts: paused after %llu of %zu batches, none ran while paused; resumed and drained\n",
+                static_cast<unsigned long long>(atPause), all.size());
+}
+
 }  // namespace
 
 void runGoalSourceTests() {
@@ -501,4 +688,6 @@ void runGoalSourceTests() {
     testGoalChecks();
     testRandomOrder();
     testCounts();
+    testFreeRunningStress();
+    testFreeRunningHalts();
 }

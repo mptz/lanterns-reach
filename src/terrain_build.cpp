@@ -252,7 +252,7 @@ bool TerrainBuilder::childrenCurrent(const TerrainRequest& g) const {
 SlabHandle TerrainBuilder::makerOf(TerrainNodeId id) const { return t_.node(id).inFlight; }
 
 SlabHandle TerrainBuilder::registerRequest(TerrainRequest::Kind kind, TerrainNodeId target, SlabHandle dep, GoalPriority rank,
-                                    const NodeBox& rankBox) {
+                                    const NodeBox& rankBox, const std::function<void(TerrainRequest&)>& fill) {
     const SlabHandle h = requestGoals_.emplace();
     TerrainRequest& g = requestGoals_.get(h);
     g.self = h;
@@ -262,6 +262,9 @@ SlabHandle TerrainBuilder::registerRequest(TerrainRequest::Kind kind, TerrainNod
     g.sweep = sweepStep_;
     g.rankBox = rankBox;
     if (draw_) g.meshInputs.emplace(draw_->meshInputs());
+    // Everything its turn reads set before it is registered: from then a
+    // free-running worker may pull it (v0.2.31).
+    fill(g);
     ClientTurn turn;
     GoalActor* deps[] = {dep.valid() ? &requestGoals_.get(dep) : nullptr};
     goals_.registerGoal(turn, g, std::span<GoalActor* const>(deps, dep.valid() ? 1 : 0), rank);
@@ -274,14 +277,15 @@ SlabHandle TerrainBuilder::registerRoot(TerrainNodeId id, SlabHandle dep, GoalPr
     FATAL_UNLESS(n.isRoot() && !n.classified() && !n.inFlight.valid(), "a root registered made, or twice");
     // Every column request is the 2D's, whatever it leads to.
     if (n.box.kind == NodeKind::Column) rank = Rank::k2D;
-    const SlabHandle h = registerRequest(TerrainRequest::Kind::Root, id, dep, rank,
-                                         n.box.kind == NodeKind::Column ? n.box : rankBox);
-    TerrainRequest& g = requestGoals_.get(h);
-    g.q = Request{Dimension::Terra, n.box};
-    // A root drawn whole (unsplit, at its rung's size: octree, unified nodes) is
-    // meshed from its own Brick, so the request builds one.
-    if (n.box.kind == NodeKind::Cube) g.q.coarseBricks = n.isLeaf() && isCoarse(n.detail());
-    g.atRung = {n.atRungSize()};
+    const SlabHandle h = registerRequest(TerrainRequest::Kind::Root, id, dep, rank, n.box.kind == NodeKind::Column ? n.box : rankBox,
+                                         [&](TerrainRequest& g) {
+                                             g.q = Request{Dimension::Terra, n.box};
+                                             // A root drawn whole (unsplit, at its rung's size: octree,
+                                             // unified nodes) is meshed from its own Brick, so the
+                                             // request builds one.
+                                             if (n.box.kind == NodeKind::Cube) g.q.coarseBricks = n.isLeaf() && isCoarse(n.detail());
+                                             g.atRung = {n.atRungSize()};
+                                         });
     t_.setMark(id, h);
     return h;
 }
@@ -290,11 +294,11 @@ SlabHandle TerrainBuilder::registerMesh(TerrainNodeId id, GoalPriority rank) {
     const TerrainNode& n = t_.node(id);
     FATAL_UNLESS(n.classified() && n.atRungSize() && !n.meshed() && !n.inFlight.valid(),
                  "meshing a node not classified at its rung's size, meshed, or already in flight");
-    const SlabHandle h = registerRequest(TerrainRequest::Kind::Mesh, id, {}, rank, n.box);
-    TerrainRequest& g = requestGoals_.get(h);
-    g.q = Request{Dimension::Terra, n.box, Produce::Node};
-    g.q.coarseBricks = isCoarse(n.detail());
-    g.atRung = {true};
+    const SlabHandle h = registerRequest(TerrainRequest::Kind::Mesh, id, {}, rank, n.box, [&](TerrainRequest& g) {
+        g.q = Request{Dimension::Terra, n.box, Produce::Node};
+        g.q.coarseBricks = isCoarse(n.detail());
+        g.atRung = {true};
+    });
     t_.setMark(id, h);
     return h;
 }
@@ -305,24 +309,26 @@ SlabHandle TerrainBuilder::registerChildren(TerrainNodeId id, std::uint32_t mask
     FATAL_UNLESS((n.classified() ? !n.certain() : dep.valid()) && !n.isLeaf(),
                  "making the children of a node not made (or being made), certain or without them");
     if (n.box.kind == NodeKind::Column) rank = Rank::k2D;
-    const SlabHandle h = registerRequest(TerrainRequest::Kind::Children, id, dep, rank, rankBox);
-    TerrainRequest& g = requestGoals_.get(h);
-    g.q = Request{Dimension::Terra, n.box, Produce::Children};
-    g.q.childMask = mask;
-    g.mask = mask;
-    // Coarse Bricks when a child being made is a coarse leaf (v0.2.14 step
-    // b). The request then builds them for every child above chunk size it
-    // makes, so an inner sibling may get one it doesn't need.
-    const ChildIds& kids = n.children();
-    for (std::size_t k = 0; k < kids.size(); ++k) {
-        if (mask && !(mask & (1u << k))) continue;
-        const TerrainNode& c = t_.node(kids[k]);
-        FATAL_UNLESS(!c.inFlight.valid(), "a child registered while another goal actor makes it");
-        if (c.isLeaf() && isCoarse(c.detail())) g.q.coarseBricks = true;
-        g.atRung.push_back(c.atRungSize());
-        g.made.push_back(t_.ref(kids[k]));
-    }
-    for (const NodeRef& r : g.made) t_.setMark(r.id, h);
+    std::vector<NodeRef> made;
+    const SlabHandle h = registerRequest(TerrainRequest::Kind::Children, id, dep, rank, rankBox, [&](TerrainRequest& g) {
+        g.q = Request{Dimension::Terra, n.box, Produce::Children};
+        g.q.childMask = mask;
+        g.mask = mask;
+        // Coarse Bricks when a child being made is a coarse leaf (v0.2.14
+        // step b). The request then builds them for every child above chunk
+        // size it makes, so an inner sibling may get one it doesn't need.
+        const ChildIds& kids = n.children();
+        for (std::size_t k = 0; k < kids.size(); ++k) {
+            if (mask && !(mask & (1u << k))) continue;
+            const TerrainNode& c = t_.node(kids[k]);
+            FATAL_UNLESS(!c.inFlight.valid(), "a child registered while another goal actor makes it");
+            if (c.isLeaf() && isCoarse(c.detail())) g.q.coarseBricks = true;
+            g.atRung.push_back(c.atRungSize());
+            g.made.push_back(t_.ref(kids[k]));
+        }
+        made = g.made;
+    });
+    for (const NodeRef& r : made) t_.setMark(r.id, h);
     return h;
 }
 

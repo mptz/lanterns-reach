@@ -235,8 +235,9 @@ private:
     SlabHandle registerMesh(TerrainNodeId id, GoalPriority rank);
     SlabHandle registerChildren(TerrainNodeId id, std::uint32_t mask, SlabHandle dep, GoalPriority rank,
                                 const cartographer::NodeBox& rankBox);
+    // `fill` sets the rest of what its turn reads, before it is registered.
     SlabHandle registerRequest(TerrainRequest::Kind kind, TerrainNodeId target, SlabHandle dep, GoalPriority rank,
-                               const cartographer::NodeBox& rankBox);
+                               const cartographer::NodeBox& rankBox, const std::function<void(TerrainRequest&)>& fill);
     // The classes goal actors are pulled by (v0.2.22 a),
     // highest first; within one, the nearest. A dependency ranks as its
     // dependents (GoalSource: no inversion).
