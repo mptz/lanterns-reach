@@ -176,7 +176,7 @@ target GPU has mesh shaders, hence compute culling and indirect-count draws.
   uniform chunks H(s)·K, octant drill-down for free; 8 bytes per chunk per
   subsystem. Digests only canonical state (block states plus
   last-materialized time), never caches, hidden state or markers. Uses:
-  representation-swap invariance, lockstep vs N-worker comparison, save/load
+  representation-swap invariance, equality across configurations, save/load
   round trips, worldgen reproducibility, sampled desync detection.
 - **`data/cheap-invariants`:** always-on release checks that cost O(1)
   (conservation totals, single location at save, canonical orientation);
@@ -541,8 +541,9 @@ vary by platform or quality. Desktop GPUs only.
 6. Memory safety comes from seven ownership rules, checked fatally in release
    at about one load and compare per dereference.
 7. Three threads sit outside the model (frame, audio callback, network), and
-   no thread waits behind another's work. Verification: lockstep as
-   reference, ThreadSanitizer, TLA+.
+   no thread waits behind another's work. Verification: equal node data
+   across configurations, invariants, ThreadSanitizer on free-running
+   workers, TLA+; lockstep for repeatable refactor checks.
 
 ### Actors and the hierarchy
 - **Kinds:** chunk (generation, load, mail, checks, meshing, save handover;
@@ -678,9 +679,10 @@ pointers with pre-reserved capacity.
   (bottom-up). Three levels: Vicinity (merges, cleaves, frozen saves), World
   (pause, shutdown), System (process shutdown). Mail and nudges still mark
   halted nodes pending.
-- **Lockstep mode:** one worker strictly alternates with the frame thread or
-  a test driver through a baton, running a seeded count of turns per handoff;
-  real threads, so TSan still sees the edges. Default worker count: cores − 2,
+- **Lockstep mode:** one worker takes turns with the frame thread or a test
+  driver through a baton, a counted share per handoff: the pool with one
+  worker, for repeatable refactor checks and reading bugs, not a reference
+  and nothing promised (audit, v0.2.26); tests run in one mode each. Default worker count: cores − 2,
   at least one.
 - **Invariants** (`invariant/dispenser/…`): `invisible-pool`, `no-submit`,
   `stores-no-work`, `waits-only-at-acquisition`, `no-lost-wakeup`,

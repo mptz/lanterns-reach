@@ -629,26 +629,28 @@ client owns. One per World.
   sends them exit items and joins them (cold).
 
 ## Lockstep mode
-A debugging configuration (owner, 2026-12-21: not a reference; what
-verification relies on is `sim/concurrency-model`'s "Determinism and
-verification", which also says when lockstep is audited): one worker in
-strict alternation with the frame thread (or a test driver), passing a
-baton (two binary semaphores, or a condition variable with a turn flag):
+Reduced concurrency for repeatable refactor checks and for reading bugs
+(audited at v0.2.26; `sim/concurrency-model`, "Determinism and
+verification", says what it is for, what it isn't, and when it is
+audited again): one worker taking turns with the frame thread (or a test
+driver), passing a baton (two binary semaphores, or a condition variable
+with a turn flag):
 - **a baton, not just a mutex:** a mutex alone gives exclusion but lets
   the OS pick the order;
-- the worker runs a **counted** share of turns per handoff (a fixed number,
-  or until the ready set is empty), never a timed one, chosen by the
-  Dispenser's seeded draw; intentions are tagged with base ticks and
-  viewpoints are published at the handoff, so the frame thread's inputs
-  land at defined points (the GPU's readbacks don't: runs repeat in
-  practice, not by promise);
+- **the pool with one worker, not a second scheduler:** the pull, the
+  turn, halts and reclamation are the same code; the frame thread hands
+  over a counted share (the build's budget, counted under `--fixed-clock`)
+  and waits for it. Only who waits differs;
 - the frame thread still runs no turn, so every check stays unconditional,
-  and the threads are real, so ThreadSanitizer still sees the handoff's
-  happens-before edges;
-- lockstep versus N workers: each node's generated data exactly equal;
-  the rest by invariants and metrics (`sim/concurrency-model`). Selected
-  only by tests or a debug flag; play always has at least one
-  free-running worker.
+  and the threads are real, so ThreadSanitizer sees the handoff's
+  happens-before edges (but no overlap: races are found on free-running
+  workers);
+- no determinism promised, and nothing built for it (dropped at v0.2.26:
+  turn counts by a seeded draw, intentions tagged with ticks, viewpoints
+  published at the handoff);
+- selected only by tests or a flag of verification runs; play always has
+  at least one free-running worker. Tests run in one mode each, chosen by
+  what they test (`sim/concurrency-model`).
 
 ## Worker count
 - A setting, defaulting to the number of cores minus two: one for the frame

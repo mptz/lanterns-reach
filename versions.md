@@ -175,13 +175,17 @@ display-required) · Measurements.
     running goals in a chosen or random order, dropping or duplicating
     nudges), kept out of production: compiled only into test builds or
     reachable only through a test-only access type.
-  - **Tests may run under tighter constraints than production,** above
-    all **lockstep mode** (one worker in strict alternation with the frame
-    thread or a test driver, `engine/dispenser`), with separate tests
-    (lockstep versus N-worker equivalence, TSan) proving that concurrency
-    changes nothing.
+  - **Tests may run under tighter constraints than production,** each in
+    one mode chosen by what it tests (owner, 2026-12-25: never every test
+    in two modes): the bulk inline (no worker); a targeted set on
+    free-running workers under TSan, so that every concurrent mechanism
+    has one (lockstep hides races, lost wakes and late results); lockstep
+    (one worker taking turns with the frame thread, `engine/dispenser`)
+    for a check that it builds the inline terrain and for the app's
+    "nothing moved" runs (`sim/concurrency-model`).
   - **Once workers exist, play always has at least one free-running
-    worker;** lockstep is selected only by tests or a debug flag.
+    worker;** lockstep is selected only by tests or a flag of verification
+    runs.
   - A new test-only API or test-only representation is called out in
     `releases.md`.
 
@@ -405,12 +409,19 @@ step by step:
   chain wake (their TLA+ model first), GoalSource's mutex and batched
   `withdraw`, `done()` as a condition, TSan. *Claim: generation no longer
   stalls the frame (the worst frames beat the v0.2.20 baseline's), and
-  once quiet the terrain's digests match lockstep's (tried; narrowed or
-  dropped if keeping it doesn't pay, owner 2026-12-20).* `deps/tooling`.
+  the terrain N workers make has the inline executor's data at every
+  node.* `deps/tooling`.
   The install budget a frame, moved from v0.2.22 d (owner, 2026-12-21):
   a fixed time, at least one install a frame, sized from the bursts
   workers produce (`terrain.install_us`, `install_frame_us`,
-  `installs_frame`).
+  `installs_frame`); counted under `--fixed-clock`, as requests are.
+  From the lockstep audit (v0.2.26): lockstep becomes the pool with one
+  worker and a counted share per handoff, not a second scheduler, behind
+  a flag the verification runs pass (with `--fixed-clock` and
+  `--no-mouse`); a check that decisions in the terrain's sources read
+  time only through world time or counted costs; GoalSource's and the
+  Dispenser's threaded tests move to free-running workers (they run
+  inline and in lockstep today), with the eventcount's and wakes'.
 - **v0.2.32 Concurrent meshing to the GPU:** goal actors writing meshes
   straight into staging, the descriptor vector under real concurrency, lock
   hold-time statistics, sync validation. *Claim: the frame thread never
@@ -427,7 +438,9 @@ step by step:
   a stall can be attributed from telemetry alone.* `engine/telemetry`,
   `engine/dispenser`.
 - **v0.2.35 Cleanup of arc 4:** contents decided when it starts; lockstep
-  mode audited again.
+  mode audited again (v0.2.26's conditions: its own code still small,
+  runs still repeat under `--fixed-clock`, no bug found that
+  lockstep-only testing masked).
 
 **Arc 5 — A worldgen increment** (v0.2.40–; owner, 2026-12-25): once
 there is concurrency (arc 4) and before simulation and Vicinities (arcs 6
@@ -1389,6 +1402,29 @@ arc 3 or 4.
     (the memory table). A gap found, not made: the memory table's count of
     sub-cube probes isn't reached by its scene, before or after (no
     sub-cube there has a probe item).
+
+- **e. The lockstep audit (2026-12-25, with the owner):**
+  - **The question** was not whether to keep a baton but whether to keep
+    the old intention of a fully deterministic mode. **No:** with
+    GPU-driven feedback and budgets set by time, a guarantee would be very
+    hard to make, and the machinery to enforce it (a deterministic
+    scheduler for free-running workers) would make the mode stop
+    predicting play (owner). Dropped: turn counts by a seeded draw,
+    intentions tagged with ticks, viewpoints published at the handoff.
+  - **What holds today, single-threaded:** under `--fixed-clock` a run is
+    a function of the frame number (requests counted, world time the
+    frame count, cameras placed by frame, readbacks a fixed number of
+    frames late after the fence, resolved by `atomicMax`), so runs repeat
+    in practice; `--no-mouse` closed the last input that broke it.
+  - **Kept:** lockstep as reduced concurrency (the pool with one worker,
+    from v0.2.31), for "nothing moved" refactor checks and reading bugs;
+    repeatable in practice, not promised. Tests in one mode each,
+    selectively. Record and replay at the input boundaries noted as the
+    fallback for a CPU-side bug that needs exact reproduction, not built.
+  - **Written into** `sim/concurrency-model` ("Lockstep mode"),
+    `engine/dispenser`, `engine/frame-thread`, `data/content-digest`,
+    `design/sim.md`, `design/deps.md`, the overview, the testing rules
+    above, v0.2.31 and v0.2.35.
 
 ### Acceptance criteria
 1. Build and `ctest` pass, Release and Debug, no warnings.

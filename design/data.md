@@ -440,10 +440,12 @@ entity ledger, and dimension garbage collection.
   - **Rep-swap invariance** (`world/chunk-meshing`, `world/chunk-representation`):
     the same content in any representation must give the identical digest — a
     single 8-byte comparison, checkable in release (`data/cheap-invariants`).
-  - **Concurrency checks:** lockstep runs must reproduce each other's
-    digests; N-worker runs must match lockstep exactly for generation,
-    edits and conserved state, and converge once the soft layer settles,
-    since the soft layer need not be deterministic (`sim/concurrency-model`).
+  - **Concurrency checks:** each node's generated data equal between any
+    configurations (inline, lockstep, N workers); edits and conserved
+    state as `sim/exact-core` decides; the soft layer converges once it
+    settles, since it need not be deterministic (`sim/concurrency-model`).
+    Whole-run digests are a check on demand for refactors, in lockstep or
+    inline with `--fixed-clock`, repeatable in practice, not promised.
     Digests are compared first, with drill-down only on mismatch.
   - **Persistence round-trips:** save → load must reproduce every digest;
     a stored digest detects on-disk corruption (`persist/edit-atomicity`).

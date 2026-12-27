@@ -55,11 +55,14 @@ and the network thread (`design/network-thread.md`).
   audio callback, the network thread), and no thread ever waits behind
   another's work: locks are short, never nested, and guard only moves of
   indices and pointers.
-- **Verification:** lockstep mode (one worker alternating with the frame
-  thread) is the reference; runs with many workers must match it exactly
-  for generation, edits and conserved state and converge for soft
-  simulation; ThreadSanitizer builds; TLA+ models of the reclamation and
-  GoalSource protocols (`model/`).
+- **Verification:** exact equality only of what is a function of its
+  inputs (each node's generated data; edits and conserved state are
+  `sim/exact-core`'s question), between any configurations; the rest by
+  invariants and metrics; soft simulation converges; ThreadSanitizer over
+  free-running workers; TLA+ models of the reclamation and GoalSource
+  protocols (`model/`). Lockstep mode (one worker taking turns with the
+  frame thread) is a reduced-concurrency configuration for repeatable
+  refactor checks and reading bugs, not a reference.
 
 The rest of this file drills down in that order: actors and turns; how
 actors interact; shared memory, ownership and locking; the threads
@@ -277,8 +280,9 @@ on:
   (Vicinity, World, System), and **System is the Dispenser's root actor**:
   from outside, only intentions to System (shut down, load, pause,
   resume) and reading its published state are possible.
-- **Lockstep mode** (one worker alternating with the frame thread) and **at
-  least one free-running worker in play** are its configurations.
+- **At least one free-running worker in play**, and **lockstep mode** (one
+  worker taking turns with the frame thread, for tests and verification
+  runs only) are its configurations.
 
 ### Work allocation and the worker loop
 **Specified in `design/dispenser.md`** (`engine/dispenser`): vocabulary
@@ -761,20 +765,50 @@ lost one is a nuisance, not a duplication route.
     configurations is `sim/exact-core`'s question.
   - **Digests** of the trees' state and the meshes stay a check on
     demand (never in play) for refactors, where nothing should move.
-- **Lockstep mode: a debugging configuration, not a reference.** One
-  worker in strict alternation with the frame thread (in headless tests, a
-  test-driver thread), specified in `engine/dispenser` ("Lockstep mode"),
-  with the frame thread's side in `engine/frame-thread`: a defined order
-  between the threads for reading a bug, and real threads for
-  ThreadSanitizer. Under `--fixed-clock` its runs repeat in practice, but
-  nothing promises it: the terrain is driven by the GPU's readbacks of
-  what was seen, which land when the GPU finishes, and making them land
-  at reproducible points would thread determinism through the renderer
-  (owner: fundamentally at odds with visibility-driven generation). A run
-  that doesn't repeat is tolerated, not a bug. **Audited periodically**
-  (owner, 2026-12-21): at each arc's cleanup, whether the complexity
-  lockstep adds (the baton, counted shares, inputs published at the
-  handoff) still pays for what it is used for; dropped if not.
+- **Lockstep mode: reduced concurrency, repeatable in practice, not a
+  reference** (audited at v0.2.26; owner, 2026-12-25). One worker taking
+  turns with the frame thread through a baton (in headless tests, with a
+  test driver), specified in `engine/dispenser` ("Lockstep mode"), the
+  frame thread's side in `engine/frame-thread`.
+  - **What it is for:** "nothing moved" checks of refactors (with
+    `--fixed-clock` and `--no-mouse`, on the same GPU), and reading a bug
+    in a defined order. With the fixed clock a run is a function of the
+    frame number: requests cost a counted share of the build's budget,
+    world time is the frame count, scenario cameras are placed by frame,
+    and readbacks land a fixed number of frames late (the renderer reads a
+    frame slot's seen samples after its fence, resolved by `atomicMax`,
+    so independent of fragment order). With free-running workers a result
+    lands in whichever frame it completes, so only lockstep (or inline)
+    keeps that property.
+  - **Not promised, and nothing built to promise it:** a run that doesn't
+    repeat is tolerated, not a bug. Making free-running workers repeat
+    would take scheduler machinery that stops resembling play (owner:
+    the infrastructure would make the mode no longer predict
+    production). Dropped from the design (v0.2.26): turn counts chosen by
+    a seeded draw, intentions tagged with ticks, viewpoints published at
+    the handoff. If a CPU-side bug ever needs exact reproduction, the
+    fallback is record and replay at the input boundaries (a recorded
+    clock, readbacks and input) of a single-threaded run, not built.
+  - **What it costs to keep, and the rules:** it is the thread pool with
+    one worker, the frame thread handing over a counted share and waiting
+    for it, not a second scheduler (only who waits differs); every budget
+    that admits work by time is counted under `--fixed-clock` (requests
+    now, installs from v0.2.31); decisions read time only through world
+    time or counted costs, wall-clock reads are telemetry (a check of the
+    terrain's sources, from v0.2.31).
+  - **Selective testing, one mode a test** (owner, 2026-12-25: never
+    every test in two modes): the bulk of logic tests inline (no worker);
+    a targeted set on free-running workers, under ThreadSanitizer (the
+    pool, wakes, GoalSource and the Dispenser under real threads, QSBR's
+    stress, one terrain build against inline by each node's data); in
+    lockstep only a check that it builds the inline terrain, and the
+    app's verification runs. Play always runs free-running workers. Every
+    concurrent mechanism has a free-running test: lockstep never stands
+    in for that coverage, since it hides races, lost wakes, late results
+    and contention.
+  - **Kept while** its code stays small (sharing the pool's), runs still
+    repeat under `--fixed-clock`, and no bug turns up that lockstep-only
+    testing masked; audited again at v0.2.35.
   - Not to be confused with lockstep networking (`net/lockstep`, out of
     scope): this is two threads in one process.
 - **ThreadSanitizer** stress scenarios (streaming, edits while streaming,

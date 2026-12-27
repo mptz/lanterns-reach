@@ -493,8 +493,8 @@ the authoritative coordinate type.
 ### deps/verification — formal model and conformance tooling (PLANNED, out of build)
 - For `sim/exact-core`: **TLA+/PlusCal with the TLC
   model checker** (or **Quint**) for the hard simulation's specs, and
-  property-based conformance tests (random interleavings against lockstep
-  mode, content digests as oracle, `data/content-digest`). The spec tooling
+  property-based conformance tests (random interleavings against a
+  single-threaded run, content digests as oracle, `data/content-digest`). The spec tooling
   sits outside the game build; the property-based tests run in CTest and may
   justify revisiting `deps/testing`'s "no framework" stance. Library choice
   open.

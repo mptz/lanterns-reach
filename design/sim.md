@@ -68,8 +68,8 @@ Read with: `core/chunk-locality`, `core/opaque-chunk-queries`,
   - **Abstractions:** hashes and closed-form arithmetic are nondeterministic
     choices; the model checks the protocol, not the math.
 - **Conformance (the model can't prove the C++ matches it):** property-based
-  tests drive the engine through random interleavings against lockstep mode
-  and content digests as the oracle; optionally, engine traces replayed
+  tests drive the engine through random interleavings against a
+  single-threaded run, with content digests as the oracle; optionally, engine traces replayed
   against the spec (trace validation).
 - **Open:** the first formal model, not yet written.
 
@@ -82,8 +82,8 @@ Read with: `core/chunk-locality`, `core/opaque-chunk-queries`,
   schedulable, so chunks' turns (in a Vicinity) and goal actors' turns
   (generation, refinement and meshing of terrain nodes,
   `engine/goal-source`) are the parallel work by construction. How the
-  pool works (no work-stealing, lock-free validated reads, lockstep mode as
-  the reference for tests) is specified in `engine/dispenser` and
+  pool works (no work-stealing, lock-free validated reads, lockstep mode for
+  repeatable refactor checks) is specified in `engine/dispenser` and
   `sim/concurrency-model`.
 - **This is the execution model; `world/chunk-scheduling` is the policy on
   top** (what runs next when oversubscribed). This says how work runs in
@@ -318,8 +318,8 @@ Read with: `core/chunk-locality`, `core/opaque-chunk-queries`,
   - Result: **unpredictable to the player** (no direction, position or
     order bias to notice or exploit — the wires don't show), and no
     dependence on turn order or thread count. Where results must be
-    reproducible (generation, edits, conserved state), lockstep mode and N
-    workers match exactly; soft simulation converges
+    reproducible (generation, edits, conserved state), every configuration
+    matches exactly; soft simulation converges
     (`sim/concurrency-model`, "Determinism and verification"). Same move as
     `worldgen/metered-information`: variety from a hash, free and
     reproducible.

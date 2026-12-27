@@ -306,16 +306,16 @@ role, loop, invariants and open questions.
   item changes.
 
 ## Lockstep mode
-The reference configuration for tests and reproducing bugs is **one worker
-in strict alternation with the frame thread** (`sim/concurrency-model`): the
-frame thread runs its part of the frame, hands a baton to the worker and
-waits; the worker runs a counted share of turns and hands it back. The frame
-thread still runs no turn, so its role and every check stay the same in all
+A reduced-concurrency configuration for repeatable refactor checks and for
+reading bugs, not a reference (`sim/concurrency-model`): the frame thread
+runs its part of the frame, hands a baton to the worker and waits; the
+worker runs a counted share of turns and hands it back. The frame thread
+still runs no turn, so its role and every check stay the same in all
 modes. The one rule relaxed, by declaration, is waiting: in lockstep the
 frame thread waits behind the worker on purpose, and its blocked-time
 statistic (lock statistics, "Checks") is not counted. Lockstep is selected
-only explicitly, by tests or a debug flag; play always has at least one
-free-running worker.
+only explicitly, by tests or a flag of verification runs; play always has
+at least one free-running worker.
 
 ## Checks
 These mechanisms check the invariants below; each invariant's
