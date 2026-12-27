@@ -423,3 +423,42 @@ What still holds from them:
   their captures, walk, jump); the walk validated every frame broke nothing
   (1.3 ms mean). Release and Debug ctest 39/39, no warnings; ThreadSanitizer
   quiet. The owner judged the tab: it spikes with movement, then drains.
+
+## v0.2.26: cleanup of arc 3 (closed 2026-12-26)
+- **ctest's time:** the terrain tests now test several things on one built
+  terrain. 25 cases run in turn on the settled "states test" scene, 6 on
+  the filled one; the cave's frontier probes and coverage share a walk.
+  Each case takes a node no earlier case took. `terrain_states` went from
+  197 s to about 78 s in Release, one entry at a time; `terrain_tree` from
+  105 to 99 s. Both are two ctest entries now, so `ctest -j4` takes about
+  2 minutes in Release and 4 in Debug on the reference laptop (2 cores, 4
+  threads). `TIMED()` and `BEACON_TEST_TIMES` show each test's time.
+  Checks sharpened on the way: a gap count over no points fails; seen
+  octants checks its stated property over 151 nodes; coarse first and
+  withdraw-all judge only their own state. Five deliberate regressions,
+  each applied alone, still fail a test, and a sixth that no test caught
+  before (the memory table's count of held probes) now does.
+- **The lockstep audit:** no determinism promise, and nothing built for
+  one; the design's turn counts by a seeded draw, intentions tagged with
+  ticks and viewpoints published at the handoff dropped. Under
+  `--fixed-clock`, single-threaded, a run is a function of the frame
+  number (requests counted, readbacks a fixed number of frames late after
+  the fence, resolved by `atomicMax`), so runs repeat in practice.
+  Lockstep stays as reduced concurrency for refactor checks; tests run in
+  one mode each; how lockstep sits on the pool is v0.2.30's question.
+- **The roadmap:** a worldgen increment is arc 5 (v0.2.40–), and the arcs
+  after arc 4 moved up one (the final release is v0.2.80).
+- **The design's status:** it captures our intentions at the time, open
+  to adapting as building teaches us, never silently; rule 8's
+  just-in-time detail covers the design docs too. Decision attributions
+  removed outside the attic.
+- **Typed ids** through the draw (`CubeId` keys, typed children and octant
+  nodes from each tree); a dangling read of a temporary's octants caught
+  on the way.
+- **Open items** dispositioned (`versions.md`, v0.2.26 f); the docs, the
+  glossary and the flag list brought up to date.
+- **Checked:** identical on the HD 620 on `--fixed-clock` (baselines and
+  captures, walk, jump) after the refactors; ctest 41/41 Release and
+  Debug; the end-of-arc headless check on lavapipe 51/51 Release (7 min)
+  and 52/52 Debug (8 min), the stored captures identical to
+  `baseline/captures-1`.

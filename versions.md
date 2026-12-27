@@ -366,7 +366,7 @@ single-threaded, then turns in lockstep:
   requests run then withdrawn); grace-period age and pending cleanups.
   *Claim: the terrain's goal actors and reclamation can be inspected live.*
   `engine/telemetry`, `engine/goal-source`, `engine/dispenser`.
-- **v0.2.26 Cleanup of arc 3** (detailed below): ctest's time cut by
+- **v0.2.26 Cleanup of arc 3** (detailed below; closed 2026-12-26): ctest's time cut by
   testing several things on one built terrain; the first audit of lockstep
   mode (whether its complexity still pays;
   `sim/concurrency-model`); arc 3's open items dispositioned.
@@ -1331,7 +1331,9 @@ arc 3 or 4.
    frontier, reclamation's pending emptied within a few frames.
 
 ## v0.2.26 — Cleanup of arc 3
-- Status: **SPECIFIED 2026-12-25.**
+- Status: **CLOSED 2026-12-26** (a to f; criteria 1 to 4 pass; the end-of-arc
+  headless check 51/51 Release and 52/52 Debug, the stored captures
+  identical). Closes arc 3.
 - **Decided while planning (2026-12-25):**
   - **A worldgen increment as arc 5** (done at the start: the roadmap
     renumbered, arcs after arc 4 up one).
