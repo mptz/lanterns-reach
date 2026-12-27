@@ -181,11 +181,13 @@ void testAppendOnlyArray() {
     std::atomic<bool> done{false};
     std::atomic<int> wrong{0};
     std::atomic<std::uint64_t> reads{0};
+    std::atomic<int> started{0};
     constexpr std::size_t kCount = 200000;
     std::vector<std::thread> readers;
     for (int r = 0; r < 3; ++r)
         readers.emplace_back([&, r] {
             std::uint64_t n = 0, seed = static_cast<std::uint64_t>(r) * 7919u + 1u;
+            started.fetch_add(1);
             while (!done.load(std::memory_order_acquire)) {
                 const std::size_t upTo = published.load(std::memory_order_acquire);
                 if (upTo == 0) continue;
@@ -196,9 +198,11 @@ void testAppendOnlyArray() {
             }
             reads.fetch_add(n);
         });
+    while (started.load() < 3) std::this_thread::yield();  // the readers running first (a loaded host)
     for (std::size_t i = 0; i < kCount; ++i) {
         a.push_back(i * 3 + 1);
         published.store(i + 1, std::memory_order_release);
+        if (i % 1024 == 0) std::this_thread::yield();
     }
     done.store(true, std::memory_order_release);
     for (std::thread& t : readers) t.join();

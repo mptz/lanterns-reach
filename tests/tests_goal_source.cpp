@@ -505,12 +505,14 @@ struct Counted final : GoalActor {
         if (dep && dep->state() != GoalState::Completed) early->fetch_add(1);
         for (int i = 0; i < spin; ++i) sink.fetch_add(1, std::memory_order_relaxed);
         if (sleepUs) std::this_thread::sleep_for(std::chrono::microseconds(sleepUs));
+        while (gate && !gate->load(std::memory_order_acquire)) std::this_thread::sleep_for(std::chrono::microseconds(100));
         data = 1;  // its data, written in its turn
     }
     const GoalActor* dep = nullptr;
     std::atomic<int> runs{0};
     std::atomic<bool> unrunAtWithdraw{false};
     std::atomic<int>*twice = nullptr, *early = nullptr;
+    const std::atomic<bool>* gate = nullptr;  // its turn waits until this opens
     int spin = 0, sleepUs = 0, data = 0;
     std::atomic<int> sink{0};
 };
@@ -615,10 +617,10 @@ void testFreeRunningStress() {
                 static_cast<unsigned long long>(dispenser::batchesRun()), twice.load(), early.load());
 }
 
-// v0.2.31 f: System's halts with free-running workers: a pause taken while
-// workers are busy completes once their batches have ended, and then no
-// batch runs though work is runnable; a resume restores the pulls and the
-// work drains.
+// v0.2.31 f: System's halts with free-running workers: a pause asked while
+// every worker is inside a turn (held at a gate) completes once their
+// batches have ended, and then no batch runs though work is runnable; a
+// resume restores the pulls and the work drains.
 void testFreeRunningHalts() {
     using S = dispenser::SystemState;
     const dispenser::Run run(dispenser::Mode::Free, 3);
@@ -627,6 +629,7 @@ void testFreeRunningHalts() {
     GoalSource src;
     src.registerWith(dispenser::kSystem);
     std::atomic<int> twice{0}, early{0};
+    std::atomic<bool> gate{false};
     ClientTurn t;
     std::vector<GoalActor*> all;
     for (int i = 0; i < 600; ++i) {
@@ -634,7 +637,7 @@ void testFreeRunningHalts() {
         Counted& g = slab.get(h);
         handles[&g] = h;
         g.twice = &twice, g.early = &early;
-        g.sleepUs = 300;
+        g.gate = &gate;
         src.registerGoal(t, g, {}, 0);
         all.push_back(&g);
     }
@@ -645,7 +648,13 @@ void testFreeRunningHalts() {
         }
         return dispenser::state() == want;
     };
+    for (int i = 0; i < 4000 && src.count(GoalState::Running) < 3; ++i) std::this_thread::sleep_for(std::chrono::microseconds(200));
+    const bool held = src.count(GoalState::Running) == 3;
     dispenser::intend(dispenser::Intention::Pause);
+    dispenser::service();  // asked of a worker: none is free until the gate opens
+    std::this_thread::sleep_for(std::chrono::milliseconds(5));
+    const bool waited = dispenser::state() == S::Running && dispenser::batchesRun() == 0;
+    gate.store(true, std::memory_order_release);
     const bool paused = await(S::Paused);
     const std::uint64_t atPause = dispenser::batchesRun();
     std::this_thread::sleep_for(std::chrono::milliseconds(20));
@@ -669,7 +678,7 @@ void testFreeRunningHalts() {
         std::this_thread::sleep_for(std::chrono::microseconds(200));
     }
     src.deregister();
-    CHECK(paused && still && resumed && drained && twice == 0 && slab.live() == 0);
+    CHECK(held && waited && paused && still && resumed && drained && twice == 0 && slab.live() == 0);
     std::printf("  free-running halts: paused after %llu of %zu batches, none ran while paused; resumed and drained\n",
                 static_cast<unsigned long long>(atPause), all.size());
 }
