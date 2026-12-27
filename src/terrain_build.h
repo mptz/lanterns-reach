@@ -58,6 +58,10 @@ struct BuildStats {
     // transition and the draw's install of its meshes), in microseconds.
     std::vector<std::uint32_t> installUs;
     double milliseconds = 0;    // in requests
+    // Goal actors handed back by their cleanups and freed at the build's
+    // start, and the time that took (v0.2.31 g: the hand-back's cost).
+    int handedBack = 0;
+    std::uint32_t handBackUs = 0;
     bool idle = false;          // nothing marked out is left to make
 };
 
@@ -215,6 +219,9 @@ public:
     static constexpr double kInstallBudgetMs = 1.0;
     static constexpr double kFixedInstallMs = 0.125;
     std::size_t requestsInFlight() const { return inFlight_.size(); }
+    // Results completed and not yet installed (v0.2.31 g: the backlog the
+    // install budget leaves).
+    std::size_t awaitingInstall() const;
     // Whether a goal actor in flight is making the node (v0.2.22 a).
     bool beingMade(TerrainNodeId id) const { return makerOf(id).valid(); }
     // The goal actors' marks and list against the trees (Surveyor::validate).
@@ -281,6 +288,7 @@ private:
     // or the 2D's.
     bool freeRunning() const;
     BuildStats buildFree(double budgetMs);
+    BuildStats buildInline(double budgetMs, double budget3DMs);  // inline and lockstep: the build drives the pulls
     void awaitWorkers();
     void installWithin(BuildStats& stats, double budgetMs);
     bool sweepOut() const;

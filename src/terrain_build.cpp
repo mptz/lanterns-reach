@@ -879,12 +879,22 @@ bool TerrainBuilder::registerWanted(BuildStats& stats) {
 BuildStats TerrainBuilder::build(double budgetMs, double budget3DMs) {
     
     ZoneScopedN("terrain.build");
+    std::size_t handedBack = 0;
+    const auto handBack0 = std::chrono::steady_clock::now();
     {
         ClientTurn turn;  // cleanups past their grace period handed back: freed in our turn (v0.2.31)
-        (void)goals_.freeReturned(turn);
+        handedBack = goals_.freeReturned(turn);
     }
+    const auto handBackUs = static_cast<std::uint32_t>(
+        std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - handBack0).count());
     if (t_.requestsStale()) resolveRequests();
-    if (freeRunning()) return buildFree(budgetMs);
+    BuildStats stats = freeRunning() ? buildFree(budgetMs) : buildInline(budgetMs, budget3DMs);
+    stats.handedBack = static_cast<int>(handedBack);
+    stats.handBackUs = handBackUs;
+    return stats;
+}
+
+BuildStats TerrainBuilder::buildInline(double budgetMs, double budget3DMs) {
     BuildStats stats;
     // The inline executor (v0.2.21 f) over registration from the plan
     // (v0.2.22 a): what has completed is installed before anything more
@@ -945,6 +955,12 @@ void TerrainBuilder::awaitWorkers() {
     dispenser::frameOffline();  // the wait holds nothing shared
     std::this_thread::sleep_for(std::chrono::microseconds(200));
     dispenser::frameOnline();
+}
+
+std::size_t TerrainBuilder::awaitingInstall() const {
+    std::size_t n = 0;
+    for (SlabHandle h : inFlight_) n += requestGoals_.get(h).state() == GoalState::Completed ? 1 : 0;
+    return n;
 }
 
 bool TerrainBuilder::sweepOut() const {

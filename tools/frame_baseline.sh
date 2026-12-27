@@ -16,10 +16,14 @@
 # record); on lavapipe the rendering swamps them, though the terrain's and
 # the requests' times (CPU) still hold.
 #
-# usage: tools/frame_baseline.sh OUT_DIR [beacon]
+# Arguments after the binary go to every run (v0.2.31: --lockstep, or
+# --workers N, to compare the Dispenser's modes side by side).
+#
+# usage: tools/frame_baseline.sh OUT_DIR [beacon [beacon args...]]
 set -euo pipefail
-OUT="${1:?usage: tools/frame_baseline.sh OUT_DIR [beacon]}"
+OUT="${1:?usage: tools/frame_baseline.sh OUT_DIR [beacon [beacon args...]]}"
 BIN="${2:-build-release/beacon}"
+EXTRA=("${@:3}")
 SCN="$(dirname "$0")/../scenarios/terrain"
 # The real mouse ignored (--no-mouse): the run moves only as scripted. A
 # build from before the option (v0.2.25) doesn't know it.
@@ -28,7 +32,7 @@ mkdir -p "$OUT"
 fail=0
 for c in walk:walk.json standing:baseline/standing-far-field.json jump:jump.json; do
     name="${c%%:*}"
-    if "$BIN" --scenario "$SCN/${c#*:}" "${NO_MOUSE[@]}" --dump-telemetry "$OUT/$name.json" >"$OUT/$name.log" 2>&1; then echo "ran $name"
+    if "$BIN" --scenario "$SCN/${c#*:}" "${NO_MOUSE[@]}" "${EXTRA[@]}" --dump-telemetry "$OUT/$name.json" >"$OUT/$name.log" 2>&1; then echo "ran $name"
     else echo "FAIL $name (see $OUT/$name.log)"; fail=1; fi
 done
 [ "$fail" -eq 0 ] || exit 1

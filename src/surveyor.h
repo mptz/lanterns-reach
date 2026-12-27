@@ -155,6 +155,7 @@ public:
     int remade() const { return b_.remade(); }
     std::size_t requestCount() const { return t_.requestCount(); }
     std::size_t requestsInFlight() const { return b_.requestsInFlight(); }
+    std::size_t awaitingInstall() const { return b_.awaitingInstall(); }  // TerrainBuilder::awaitingInstall
     bool beingMade(TerrainNodeId id) const { return b_.beingMade(id); }
     double sweepCredit() const { return b_.sweepCredit(); }
     bool idle() const { return b_.idle(); }  // nothing in flight or left to make (no plan needed)

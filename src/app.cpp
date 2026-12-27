@@ -73,6 +73,10 @@ struct EngineMetrics {
     telemetry::StatId frameUs, rebuildUs, mergeUs, sampleUs, sweepUs, terrainUpdateUs;
     telemetry::StatId planUs, requestToMadeUs, frontierScanUs;  // the terrain's plans, requests and frontier scans
     telemetry::StatId installUs, installFrameUs, installsFrame;  // each result's install, and a frame's (v0.2.22 d)
+    // v0.2.31 g: results completed awaiting install (a frame's end); the
+    // hand-back's frees and their time, a build call.
+    telemetry::StatId awaitingInstall, handBackUs, handedBack;
+    telemetry::StatId runnableFrame;  // v0.2.31 g: the runnable set a pull scans, each frame
     telemetry::StatId validateUs;  // --validate-every
     telemetry::CounterId plans;
     // The build's goal actors (v0.2.22 b): requests run, withdrawn before
@@ -116,6 +120,10 @@ struct EngineMetrics {
                 .installUs = r.stat("terrain.install_us", "us"),
                 .installFrameUs = r.stat("terrain.install_frame_us", "us"),
                 .installsFrame = r.stat("terrain.installs_frame", "count"),
+                .awaitingInstall = r.stat("terrain.awaiting_install", "count"),
+                .handBackUs = r.stat("goals.hand_back_us", "us"),
+                .handedBack = r.stat("goals.handed_back", "count"),
+                .runnableFrame = r.stat("goals.runnable_frame", "goal actors"),
                 .validateUs = r.stat("terrain.validate_us", "us"),
                 .plans = r.counter("terrain.plans", "count"),
                 .requests = r.counter("terrain.goals.run", "count"),
@@ -407,6 +415,11 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                 for (std::uint32_t us : st.build.installUs) reg.record(metrics.installUs, us), frameUs += us;
                 reg.record(metrics.installFrameUs, frameUs);
                 reg.record(metrics.installsFrame, st.build.installUs.size());
+            }
+            reg.record(metrics.awaitingInstall, terrainSurveyor->awaitingInstall());
+            if (st.build.handedBack > 0) {
+                reg.record(metrics.handBackUs, st.build.handBackUs);
+                reg.record(metrics.handedBack, static_cast<std::uint64_t>(st.build.handedBack));
             }
             // The signals it handled first (stage 5b: the last frame's).
             if (terrainView->samplesHandled())
@@ -788,6 +801,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                         const GoalSource& gs = terrainSurveyor->goals();
                         reg.set(metrics.goalsPending, static_cast<double>(gs.count(GoalState::Pending)));
                         reg.set(metrics.goalsRunnable, static_cast<double>(gs.runnable()));
+                        reg.record(metrics.runnableFrame, gs.runnable());
                         reg.set(metrics.goalsRunning, static_cast<double>(gs.count(GoalState::Running)));
                         reg.set(metrics.goalsCompleted, static_cast<double>(gs.count(GoalState::Completed)));
                         reg.set(metrics.goalsAbandoned, static_cast<double>(gs.count(GoalState::Abandoned)));
