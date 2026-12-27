@@ -7,6 +7,11 @@
 #include "dispenser_reclaim.h"
 #include "fatal.h"
 
+// Locking (v0.2.31): every public call takes mutex_ except run()'s turn,
+// which runs outside it; the private helpers (abandon, cascade, detach,
+// makeRunnable, unrun, effective, readvertise, setState, claim, release)
+// expect it held.
+
 const char* goalStateName(GoalState s) {
     switch (s) {
         case GoalState::Unregistered: return "unregistered";
@@ -24,6 +29,7 @@ GoalActor::~GoalActor() {
 }
 
 void GoalSource::registerGoal(ClientTurn&, GoalActor& g, std::span<GoalActor* const> deps, GoalPriority priority) {
+    const std::lock_guard<std::mutex> lock(mutex_);
     FATAL_UNLESS(g.state() == GoalState::Unregistered, "goal source: a goal actor registered twice");
     bool dead = false;
     for (GoalActor* d : deps) {
@@ -51,6 +57,7 @@ void GoalSource::registerGoal(ClientTurn&, GoalActor& g, std::span<GoalActor* co
 }
 
 void GoalSource::withdraw(ClientTurn&, std::span<GoalActor* const> gs) {
+    const std::lock_guard<std::mutex> lock(mutex_);
     for (GoalActor* g : gs) {
         FATAL_UNLESS(g->state() != GoalState::Unregistered, "goal source: withdrawing a goal actor never registered");
         FATAL_UNLESS(!g->withdrawn(), "goal source: a goal actor withdrawn twice");
@@ -65,6 +72,12 @@ void GoalSource::withdraw(ClientTurn&, std::span<GoalActor* const> gs) {
     }
 }
 
+void GoalSource::update(ClientTurn&, const std::function<void()>& f) {
+    const std::lock_guard<std::mutex> lock(mutex_);
+    f();
+    readvertise();
+}
+
 GoalPriority GoalSource::effective(const GoalActor& g) const {
     GoalPriority p = g.priority_;
     for (const GoalActor* d : g.dependents_)
@@ -72,8 +85,17 @@ GoalPriority GoalSource::effective(const GoalActor& g) const {
     return p;
 }
 
+GoalActor* GoalSource::claim(GoalActor* g) {
+    if (!g) return nullptr;
+    FATAL_UNLESS(!g->withdrawn(), "goal source: a withdrawn goal actor pulled");
+    unrun(*g);
+    setState(*g, GoalState::Running);
+    return g;
+}
+
 GoalActor* GoalSource::pull(const std::function<double(const GoalActor&)>& cost,
                              const std::function<bool(const GoalActor&)>& eligible) {
+    const std::lock_guard<std::mutex> lock(mutex_);
     GoalActor* best = nullptr;
     GoalPriority bestP = std::numeric_limits<GoalPriority>::min();
     double bestC = 0.0;
@@ -83,29 +105,25 @@ GoalActor* GoalSource::pull(const std::function<double(const GoalActor&)>& cost,
         const double c = cost(*g);
         if (!best || p > bestP || (p == bestP && c < bestC)) best = g, bestP = p, bestC = c;
     }
-    if (!best) return nullptr;
-    FATAL_UNLESS(!best->withdrawn(), "goal source: a withdrawn goal actor pulled");
-    unrun(*best);
-    setState(*best, GoalState::Running);
-    return best;
+    return claim(best);
 }
 
 GoalActor* GoalSource::pullRandom(std::mt19937_64& rng, const std::function<bool(const GoalActor&)>& eligible) {
+    const std::lock_guard<std::mutex> lock(mutex_);
     std::vector<GoalActor*> from;
     for (GoalActor* x : runnable_)
         if (!eligible || eligible(*x)) from.push_back(x);
     if (from.empty()) return nullptr;
-    GoalActor* g = from[std::uniform_int_distribution<std::size_t>(0, from.size() - 1)(rng)];
-    FATAL_UNLESS(!g->withdrawn(), "goal source: a withdrawn goal actor pulled");
-    unrun(*g);
-    setState(*g, GoalState::Running);
-    return g;
+    return claim(from[std::uniform_int_distribution<std::size_t>(0, from.size() - 1)(rng)]);
 }
 
 void GoalSource::run(GoalActor& g) {
     FATAL_UNLESS(g.state() == GoalState::Running, "goal source: running a goal actor not pulled");
-    GoalTurn turn;
-    g.runTurn(turn);
+    {
+        GoalTurn turn;
+        g.runTurn(turn);  // outside the mutex: the work
+    }
+    const std::lock_guard<std::mutex> lock(mutex_);
     runTotal_.fetch_add(1, std::memory_order_relaxed);
     if (g.withdrawn() || g.abandonedInTurn_) {
         setState(g, GoalState::Abandoned);  // publishes nothing
@@ -175,8 +193,37 @@ void GoalSource::readvertise() {
     advertise(!runnable_.empty(), best);
 }
 
+void GoalSource::release(GoalActor& g) {
+    // Dependents still listed would be Running (the withdrawal's cascade
+    // took the Pending ones; the terminal ones have left).
+    FATAL_UNLESS(g.dependents_.empty(), "goal cleanup: a goal actor with dependents still running");
+    if (const GoalState s = g.state(); s != GoalState::Unregistered) {
+        --registered_;
+        byState_[static_cast<std::size_t>(s)].fetch_sub(1, std::memory_order_relaxed);
+        freedTotal_.fetch_add(1, std::memory_order_relaxed);
+    }
+    g.released_ = true;
+}
+
+std::size_t GoalSource::freeReturned(ClientTurn&) {
+    std::vector<Returned> batches;
+    {
+        const std::lock_guard<std::mutex> lock(mutex_);
+        batches.swap(returned_);
+        for (Returned& b : batches)
+            for (GoalActor* g : b.actors) release(*g);
+    }
+    std::size_t n = 0;
+    for (Returned& b : batches) {
+        for (GoalActor* g : b.actors) b.free(*g), ++n;  // the client's storage, in its turn
+        retiredOut_.fetch_sub(1, std::memory_order_acq_rel);
+    }
+    return n;
+}
+
 DispenserNode GoalSource::registerWith(DispenserNode parent) {
     const DispenserNode n = dispenser::registerSource(*this, parent);
+    const std::lock_guard<std::mutex> lock(mutex_);
     readvertise();
     return n;
 }
@@ -206,30 +253,23 @@ void GoalCleanup::add(GoalActor& g) {
 
 void GoalCleanup::run() {
     if (actors_.empty()) return;
-    // Freed after a grace period while the Dispenser runs (v0.2.24): their
-    // use ends now, their life later; at once otherwise.
-    auto free = [source = source_, freeOne = free_, actors = std::move(actors_)] {
-        for (GoalActor* g : actors) {
-            // Dependents still listed would be Running (the withdrawal's
-            // cascade took the Pending ones; the terminal ones have left).
-            FATAL_UNLESS(g->dependents_.empty(), "goal cleanup: a goal actor with dependents still running");
-            if (const GoalState s = g->state(); s != GoalState::Unregistered) {
-                --source->registered_;
-                source->byState_[static_cast<std::size_t>(s)].fetch_sub(1, std::memory_order_relaxed);
-                source->freedTotal_.fetch_add(1, std::memory_order_relaxed);
-            }
-            g->released_ = true;
-            freeOne(*g);
-        }
-    };
+    std::vector<GoalActor*> actors = std::move(actors_);
     actors_.clear();
     if (now_ || !dispenser::running()) {
-        free();
+        // At once: in the client's turn already.
+        {
+            const std::lock_guard<std::mutex> lock(source_->mutex_);
+            for (GoalActor* g : actors) source_->release(*g);
+        }
+        for (GoalActor* g : actors) free_(*g);
         return;
     }
+    // After a grace period (v0.2.24), handed back to the client, which frees
+    // them in its next turn (freeReturned; v0.2.31: its storage is its own,
+    // single-threaded).
     source_->retiredOut_.fetch_add(1, std::memory_order_acq_rel);
-    dispenser::retire([source = source_, free = std::move(free)] {
-        free();
-        source->retiredOut_.fetch_sub(1, std::memory_order_acq_rel);
+    dispenser::retire([source = source_, free = free_, actors = std::move(actors)]() mutable {
+        const std::lock_guard<std::mutex> lock(source->mutex_);
+        source->returned_.push_back({std::move(free), std::move(actors)});
     });
 }

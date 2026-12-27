@@ -130,10 +130,13 @@ TerrainBuilder::~TerrainBuilder() {
     if (dispenser_) goals_.deregister();
     // Its cleanups retired and not yet run free into its slab: run first
     // (nothing of its source is in flight now; two attempts normally).
-    for (int i = 0; i < 8 && goals_.retiredOut() > 0; ++i) dispenser::reclaim();
+    ClientTurn turn;
+    for (int i = 0; i < 8 && goals_.retiredOut() > 0; ++i) {
+        dispenser::reclaim();
+        (void)goals_.freeReturned(turn);  // handed back once past their grace period: freed here (v0.2.31)
+    }
     FATAL_UNLESS(goals_.retiredOut() == 0, "the build destroyed with its goal actors' cleanups still pending");
     // The goal actors still out, withdrawn and freed (each exactly once).
-    ClientTurn turn;
     std::vector<GoalActor*> all;
     for (SlabHandle h : inFlight_) all.push_back(&requestGoals_.get(h));
     for (SlabHandle h : settled_) all.push_back(&requestGoals_.get(h));
@@ -322,7 +325,7 @@ SlabHandle TerrainBuilder::registerChildren(TerrainNodeId id, std::uint32_t mask
 }
 
 double TerrainBuilder::rankCost(const TerrainRequest& g) const {
-    return boxDistance(focus_, g.rankBox, g.rankBox.kind == NodeKind::Column);
+    return boxDistance(rankFocus_, g.rankBox, g.rankBox.kind == NodeKind::Column);
 }
 
 bool TerrainBuilder::runOne(BuildStats& stats, bool cube) {
@@ -396,7 +399,7 @@ void TerrainBuilder::retireSettled() {
     GoalCleanup cleanup(goals_, [this](GoalActor& g) { requestGoals_.free(static_cast<TerrainRequest&>(g).self); });
     for (std::size_t i = 0; i < settled_.size();) {
         TerrainRequest& g = requestGoals_.get(settled_[i]);
-        if (g.hasDependents()) {
+        if (goals_.hasDependents(g)) {
             ++i;
             continue;
         }
@@ -707,7 +710,10 @@ bool TerrainBuilder::makeToward(TerrainNodeId leaf, const std::vector<TerrainNod
         }
         if (const SlabHandle m = makerOf(a); m.valid()) {
             TerrainRequest& g = requestGoals_.get(m);
-            if (g.state() == GoalState::Pending && g.rankBox.kind == NodeKind::Cube && leafD < rankCost(g)) g.rankBox = leafBox;
+            if (g.state() == GoalState::Pending && g.rankBox.kind == NodeKind::Cube && leafD < rankCost(g)) {
+                ClientTurn turn;  // a pull may be ranking it (v0.2.31)
+                goals_.update(turn, [&] { g.rankBox = leafBox; });
+            }
             above = m;
             continue;
         }
@@ -834,6 +840,10 @@ bool TerrainBuilder::registerWanted(BuildStats& stats) {
 BuildStats TerrainBuilder::build(double budgetMs, double budget3DMs) {
     
     ZoneScopedN("terrain.build");
+    {
+        ClientTurn turn;  // cleanups past their grace period handed back: freed in our turn (v0.2.31)
+        (void)goals_.freeReturned(turn);
+    }
     if (t_.requestsStale()) resolveRequests();
     BuildStats stats;
     // The inline executor (v0.2.21 f) over registration from the plan

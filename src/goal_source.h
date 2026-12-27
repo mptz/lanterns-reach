@@ -6,11 +6,13 @@
 // started, recursively (the cascade). Freeing goes only through a cleanup,
 // after the withdrawal.
 //
-// As built in v0.2.21: single-threaded, run by an inline executor on the
-// frame thread (pull, then run); no mutex yet (v0.2.31), `done()` is the
-// state, cleanups retire through QSBR while the Dispenser runs (v0.2.24). The states
-// are atomics with the design's orderings already, so nothing reads them
-// differently when threads come.
+// Threads (v0.2.31): one mutex guards its lists and every transition
+// (registration, withdrawal, the pull and its ranking, completion, the
+// counts); a goal actor's turn runs outside it. The states are atomics with
+// the design's orderings, so a client reads a goal actor's state without
+// the lock (Completed, acquire: its data readable). Cleanups retire through
+// QSBR while the Dispenser runs (v0.2.24) and hand the goal actors back to
+// the client, which frees them in its own turn (freeReturned).
 //
 // Built-in checks (fatal in every build): a goal actor is registered once,
 // after its dependencies; withdrawn exactly once, and only if registered; a
@@ -21,6 +23,7 @@
 
 #include <array>
 #include <atomic>
+#include <mutex>
 #include <cstdint>
 #include <functional>
 #include <random>
@@ -60,9 +63,6 @@ public:
     GoalState state() const { return state_.load(std::memory_order_acquire); }
     bool withdrawn() const { return withdrawn_.load(std::memory_order_acquire); }
     GoalPriority priority() const { return priority_; }
-    // Whether a goal actor not yet terminal depends on it (its client retires
-    // it only once none does: withdrawing it would abandon them).
-    bool hasDependents() const { return !dependents_.empty(); }
     virtual std::string describe() const = 0;  // logs, telemetry, replay
 
 protected:
@@ -133,8 +133,28 @@ public:
     // it was withdrawn or abandoned itself.
     void run(GoalActor& g);
 
-    std::size_t runnable() const { return runnable_.size(); }
-    std::size_t registered() const { return registered_; }
+    std::size_t runnable() const {
+        const std::lock_guard<std::mutex> lock(mutex_);
+        return runnable_.size();
+    }
+    std::size_t registered() const {
+        const std::lock_guard<std::mutex> lock(mutex_);
+        return registered_;
+    }
+    // Whether a goal actor not yet terminal depends on `g` (its client retires
+    // it only once none does: withdrawing it would abandon them).
+    bool hasDependents(const GoalActor& g) const {
+        const std::lock_guard<std::mutex> lock(mutex_);
+        return !g.dependents_.empty();
+    }
+    // What the ranking reads changes (the client's viewpoint, a goal actor's
+    // rank): `f` runs under the mutex, so no pull ranks against a half-made
+    // change, and the source readvertises after it.
+    void update(ClientTurn&, const std::function<void()>& f);
+    // Goal actors whose cleanups' grace periods have passed, freed now, in
+    // the client's turn (its storage is the client's; v0.2.31: frees by the
+    // owner). Returns how many were freed.
+    std::size_t freeReturned(ClientTurn&);
 
     // Counts (v0.2.25 a; telemetry, the goals tab): goal actors by state,
     // registered and not yet freed (Unregistered unused), kept as states
@@ -148,8 +168,9 @@ public:
     };
     std::size_t count(GoalState s) const { return byState_[static_cast<std::size_t>(s)].load(std::memory_order_relaxed); }
     Totals totals() const;
-    // Cleanups retired and not yet run (v0.2.24): a client waits for them
-    // (dispenser::reclaim) before its goal actors' storage goes.
+    // Cleanups retired and not yet freed (v0.2.24; freed by freeReturned from
+    // v0.2.31): a client waits for them (dispenser::reclaim, then
+    // freeReturned) before its goal actors' storage goes.
     int retiredOut() const { return retiredOut_.load(std::memory_order_acquire); }
 
 private:
@@ -160,6 +181,16 @@ private:
     void unrun(GoalActor& g);     // leaves the runnable set
     GoalPriority effective(const GoalActor& g) const;
     void setState(GoalActor& g, GoalState s);  // the store, and the counts by state
+    GoalActor* claim(GoalActor* g);            // under the mutex: Runnable → Running
+    void release(GoalActor& g);                // under the mutex: a freed goal actor out of the counts
+    mutable std::mutex mutex_;
+    // Cleanups past their grace period, waiting for the client's turn: each
+    // with the client's free function (v0.2.31).
+    struct Returned {
+        std::function<void(GoalActor&)> free;
+        std::vector<GoalActor*> actors;
+    };
+    std::vector<Returned> returned_;  // under mutex_
     std::vector<GoalActor*> runnable_;
     std::size_t registered_ = 0;  // registered and not yet freed
     std::array<std::atomic<std::size_t>, 5> byState_{};

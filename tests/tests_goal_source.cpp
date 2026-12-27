@@ -198,7 +198,10 @@ void testThroughDispenser(bool lockstep) {
     cl.run();
     // Retired: counted Completed until freed (v0.2.25 a).
     CHECK(src.retiredOut() == 0 || (src.count(GoalState::Completed) == 4 && src.totals().freed == 0));
-    for (int i = 0; i < 4 && src.retiredOut() > 0; ++i) dispenser::reclaim();  // retired: freed after a grace period (v0.2.24)
+    for (int i = 0; i < 4 && src.retiredOut() > 0; ++i) {  // retired: freed after a grace period (v0.2.24)
+        dispenser::reclaim();
+        (void)src.freeReturned(t);  // handed back to us, freed in our turn (v0.2.31)
+    }
     src.deregister();
     CHECK(p.slab.live() == 0 && src.registered() == 0);
     CHECK(src.count(GoalState::Completed) == 0 && src.totals().freed == 4 && src.totals().completed == 4 && src.totals().run == 4);
@@ -268,7 +271,10 @@ void testHalts(bool lockstep) {
     src.withdraw(t, all);
     for (GoalActor* g : all) cl.add(*g);
     cl.run();
-    for (int i = 0; i < 4 && src.retiredOut() > 0; ++i) dispenser::reclaim();  // retired: freed after a grace period (v0.2.24)
+    for (int i = 0; i < 4 && src.retiredOut() > 0; ++i) {  // retired: freed after a grace period (v0.2.24)
+        dispenser::reclaim();
+        (void)src.freeReturned(t);  // handed back to us, freed in our turn (v0.2.31)
+    }
     src.deregister();
     CHECK(p.slab.live() == 0 && src.registered() == 0);
 }

@@ -110,7 +110,11 @@ public:
     TerrainBuilder& operator=(const TerrainBuilder&) = delete;
 
     // Nearest first, to here.
-    void setFocus(const WorldPos& p) { focus_ = p; }
+    void setFocus(const WorldPos& p) {
+        focus_ = p;
+        ClientTurn turn;  // the ranking's copy, read by pulls under GoalSource's mutex (v0.2.31)
+        goals_.update(turn, [&] { rankFocus_ = p; });
+    }
     // The output side (stage 4c): what meshing reads, the meshes to install,
     // and (octree step 5) whether held meshes can be installed again before
     // a classified node is meshed again (merged back, a downgrade's
@@ -288,6 +292,7 @@ private:
     std::vector<SlabHandle> settled_;
     BuildStats landed_;  // installs between builds, counted into the next
     WorldPos focus_{};
+    WorldPos rankFocus_{};  // focus_ as the ranking sees it: written only under GoalSource's mutex
     bool lastRunSweep_ = false;  // the last goal actor run was the sweep's
     bool lastRunCube_ = false;   // and a cube request (the 3D's share)
     std::vector<std::uint64_t> madeWaits_;  // takeMadeWaits
