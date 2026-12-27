@@ -62,6 +62,23 @@ bool SurveyorDraw::reinstall(TerrainNodeId node) {
 
 void SurveyorDraw::evicted(TerrainNodeId id) {
     meshHashes_.erase(id);
+    meshless_.erase(id);
+    // An octant node going (discarded, or merged back into its parent) has
+    // had what was seen of it folded into its parent's octant
+    // (Terrain::foldSeen). Where the parent's installed sub-cube draws
+    // nothing there (the child's finer mesh had quads the parent's lacks),
+    // it isn't kept, as when the parent is meshed anew or reinstalled
+    // (invariant 15).
+    if (terrain_.cubes().isOctant(id)) {
+        const std::optional<CubeId> parent = asCube(terrain_.node(id).parent);
+        if (parent && subCubeNodes_.count(*parent)) {
+            std::uint8_t nonEmpty = 0;
+            const CubeIds octants = terrain_.cubes().octants(*parent);
+            for (int o = 0; o < sub_cubes::kOctants; ++o)
+                if (subCubes_.at(octants[static_cast<std::size_t>(o)]).quads > 0) nonEmpty = static_cast<std::uint8_t>(nonEmpty | (1u << o));
+            surveyor_.clearSeen(terrain_.node(id).parent, nonEmpty);
+        }
+    }
     if (const std::optional<CubeId> cube = asCube(id)) {
         eraseCubes(subCubes_, subCubeNodes_, *cube);
         eraseCubes(held_, heldNodes_, *cube);
@@ -95,6 +112,8 @@ void SurveyorDraw::installNodeMeshes(TerrainNodeId id, const cartographer::NodeB
         for (const WorldMesh& w : m.fine) add(w);
         for (const WorldMesh& w : m.coarse) add(w);
         meshHashes_[id] = h;
+        if (m.kind == NodeMeshes::Kind::None) meshless_.insert(id);
+        else meshless_.erase(id);
     }
     switch (m.kind) {
         case NodeMeshes::Kind::None: return;

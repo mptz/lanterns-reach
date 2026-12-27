@@ -167,6 +167,15 @@ public:
         std::uint64_t freed = 0;
     };
     std::size_t count(GoalState s) const { return byState_[static_cast<std::size_t>(s)].load(std::memory_order_relaxed); }
+    // The counts by state, the runnable and the registered, taken under the
+    // mutex with `f` (a client's read of its goal actors' states): no
+    // transition falls between them, so they agree however workers run
+    // (v0.2.31: the client's validation).
+    struct Counts {
+        std::array<std::size_t, 5> byState{};
+        std::size_t runnable = 0, registered = 0;
+    };
+    Counts countsWith(const std::function<void()>& f) const;
     Totals totals() const;
     // Cleanups retired and not yet freed (v0.2.24; freed by freeReturned from
     // v0.2.31): a client waits for them (dispenser::reclaim, then

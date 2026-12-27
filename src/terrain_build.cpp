@@ -104,19 +104,24 @@ std::vector<std::string> TerrainBuilder::validate() const {
     // registered and not yet freed, summed; Pending and Running only in
     // flight; Completed and Abandoned also retired, awaiting their grace
     // period, so at least as many as listed.
+    // The lists read and the counts taken under GoalSource's mutex, so
+    // free-running workers' transitions can't fall between (v0.2.31).
     {
         std::array<std::size_t, 5> listed{};
-        for (const std::vector<SlabHandle>* list : {&inFlight_, &settled_})
-            for (SlabHandle h : *list)
-                if (requestGoals_.alive(h)) ++listed[static_cast<std::size_t>(requestGoals_.get(h).state())];
+        const GoalSource::Counts c = goals_.countsWith([&] {
+            for (const std::vector<SlabHandle>* list : {&inFlight_, &settled_})
+                for (SlabHandle h : *list)
+                    if (requestGoals_.alive(h)) ++listed[static_cast<std::size_t>(requestGoals_.get(h).state())];
+        });
+        const auto count = [&](GoalState s) { return c.byState[static_cast<std::size_t>(s)]; };
         std::size_t sum = 0;
-        for (GoalState s : {GoalState::Pending, GoalState::Running, GoalState::Completed, GoalState::Abandoned}) sum += goals_.count(s);
-        if (sum != goals_.registered()) out.emplace_back("goal counts: by state, not summing to those registered");
+        for (GoalState s : {GoalState::Pending, GoalState::Running, GoalState::Completed, GoalState::Abandoned}) sum += count(s);
+        if (sum != c.registered) out.emplace_back("goal counts: by state, not summing to those registered");
         for (GoalState s : {GoalState::Pending, GoalState::Running})
-            if (goals_.count(s) != listed[static_cast<std::size_t>(s)]) out.emplace_back(std::string("goal counts: ") + goalStateName(s) + " not as listed");
+            if (count(s) != listed[static_cast<std::size_t>(s)]) out.emplace_back(std::string("goal counts: ") + goalStateName(s) + " not as listed");
         for (GoalState s : {GoalState::Completed, GoalState::Abandoned})
-            if (goals_.count(s) < listed[static_cast<std::size_t>(s)]) out.emplace_back(std::string("goal counts: fewer ") + goalStateName(s) + " than listed");
-        if (goals_.runnable() > goals_.count(GoalState::Pending)) out.emplace_back("goal counts: more runnable than pending");
+            if (count(s) < listed[static_cast<std::size_t>(s)]) out.emplace_back(std::string("goal counts: fewer ") + goalStateName(s) + " than listed");
+        if (c.runnable > count(GoalState::Pending)) out.emplace_back("goal counts: more runnable than pending");
     }
     return out;
 }

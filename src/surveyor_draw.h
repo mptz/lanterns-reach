@@ -178,7 +178,8 @@ public:
     // A node's meshes' digest, with digesting on (none: off, or no meshes).
     std::optional<std::uint64_t> meshDigestOf(TerrainNodeId id) const {
         const auto it = meshHashes_.find(id);
-        return it == meshHashes_.end() ? std::nullopt : std::optional<std::uint64_t>(it->second);
+        if (it == meshHashes_.end() || meshless_.count(id)) return std::nullopt;
+        return it->second;
     }
     // The draw's part of checking one tree in depth (v0.2.23 a): every
     // sub-cube mesh it holds (installed or held) within its node's box; no
@@ -430,6 +431,12 @@ private:
     // (a 3D node's fine and coarse sub-cubes, a column node's slabs), kept by
     // node and dropped with it.
     std::map<TerrainNodeId, std::uint64_t> meshHashes_;
+    // Those installed with no meshes (not a draw node when made): hashed for
+    // the digest as before, but no mesh digest of their own in the world's
+    // record, as a node made without a Brick has none (another run may make
+    // the same box as a draw node; tools/compare_worlds.py compares parts
+    // both have).
+    std::set<TerrainNodeId> meshless_;
     bool digesting_ = false;
     void installNodeMeshes(TerrainNodeId id, const cartographer::NodeBox& box, NodeMeshes&& m);
     void retire(std::uint32_t item);

@@ -3358,6 +3358,69 @@ void caseStatesUpgradeDowngrade(Rig& rig, const WorldPos& vp) {
                 points.size(), upgradeGap, downgradeGap);
 }
 
+// Invariant 15 through a merge (v0.2.31: scenarios/terrain/walk.json broke
+// it on the wall clock, from frame 606): the walk's seed, its camera at
+// frame 120 over a 2^8 node, split, whose octant 2 draws nothing at its own
+// cells though its child there (2^7, finer cells over a sliver of ground)
+// has quads; the child seen, then the camera where it is at frame 600, so
+// the child's data is released under the drawn node. What was seen of the
+// child folds into the node's octant, but not where the node draws nothing;
+// flags() validates after every step.
+void testSeenFoldOverEmpty() {
+    Rig rig("01M9N6XMC0MY4VZ3EWDP56B229", SurveyorRules{});
+    const WorldPos over{-508492483.8, -97106744.0, 533.8}, away{-508492711.7, -97106367.6, 503.6};
+    rig.settle(over);
+    const Terrain& t = rig.view.terrain();
+    TerrainNodeId node = kNoTerrainNode;
+    for (TerrainNodeId id = 0; id < t.nodeSlots(); ++id) {
+        const NodeBox& b = t.node(id).box;
+        if (t.node(id).live && b.kind == NodeKind::Cube && b.log2Size == 8 && b.min.x == -508492800 && b.min.y == -97106944 && b.min.z == 512)
+            node = id;
+    }
+    // Its child at octant 2 wanted (the walk's samples asked for it), made and drawn.
+    if (node != kNoTerrainNode && !t.node(node).isLeaf()) {
+        const NodeBox& cb = t.node(t.node(node).children()[2]).box;
+        const double h = static_cast<double>(std::int64_t{1} << cb.log2Size) / 2.0;
+        // Its ground is a sliver over the child's floor (the walk's: 491 to
+        // 513 under a floor at 512), so wanted just above the floor.
+        for (double x = 4.0; x < 2.0 * h; x += 8.0)
+            for (double y = 4.0; y < 2.0 * h; y += 8.0)
+                (void)rig.surveyor.want(cb.min.x + static_cast<std::int64_t>(x), cb.min.y + static_cast<std::int64_t>(y), cb.min.z + 1,
+                                        Why::Sample3D, rig.now);
+        rig.settle(over);
+    }
+    bool split = false, seen = false;
+    if (node != kNoTerrainNode && !t.node(node).isLeaf()) {
+        split = true;
+        const TerrainNodeId child = t.node(node).children()[2];
+        if (const auto sc = rig.view.subCubes(child)) {
+            for (const auto& sub : sc) seen = seen || sub.quads > 0;
+            rig.see(child, 0xff);  // all of it with quads
+        }
+    }
+    const int before = check::failures();
+    // Away, past the wants' expiry (TerrainBuilder::kRequestExpiry), so
+    // nothing holds the child.
+    for (int i = 0; i < 300; ++i) {
+        rig.update(away);
+        rig.install();
+        rig.flags();
+    }
+    rig.settle(away);
+    const bool valid = check::failures() == before;
+    // The child's data gone (discarded, or merged away), the node drawn.
+    bool emptyThere = false, merged = false;
+    if (node != kNoTerrainNode && t.node(node).live && t.node(node).drawn()) {
+        const TerrainNode& n = t.node(node);
+        merged = n.isLeaf() || !t.node(n.children()[2]).classified();
+        if (const auto sc = rig.view.subCubes(node)) emptyThere = (*sc)[2].quads == 0;
+    }
+    CHECK(split && seen && merged && emptyThere && valid);
+    std::printf("  a seen child over an octant drawing nothing: the 2^8 node %s, its child at octant 2 %s, then %s, the node's octant 2 %s: %s\n",
+                split ? "split" : "NOT SPLIT", seen ? "seen" : "NOT SEEN", merged ? "gone" : "NOT GONE", emptyThere ? "empty" : "NOT EMPTY",
+                valid ? "valid" : "BROKEN");
+}
+
 // An upgrade's setting for cases 6 (restated in b6) and 20: a drawn 2-unit
 // draw node (128) beyond the 1-unit cells' range, the viewpoint moved over it, so
 // it splits into chunks; then built with no signal asking, so only what the
@@ -5041,6 +5104,7 @@ void testStatesSettledScene() {
     TIMED([&] { caseStatesOneRung(rig, vp); });
     rig.settle(vp);
     TIMED([&] { caseStatesUpgradeDowngrade(rig, vp); });
+
     rig.settle(vp);
     TIMED([&] { caseStatesMergeBack(rig, vp); });
     rig.settle(vp);
@@ -5086,6 +5150,7 @@ void runTerrainStatesTests(int part) {
         TIMED(testStatesAboveGround);
         TIMED(testStatesBeyondReach);
         TIMED(testLockstepBuild);
+        TIMED(testSeenFoldOverEmpty);
         TIMED(testFreeRunningBuild);
         TIMED(testSeamCaps);
     }

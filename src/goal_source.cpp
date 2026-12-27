@@ -72,6 +72,16 @@ void GoalSource::withdraw(ClientTurn&, std::span<GoalActor* const> gs) {
     }
 }
 
+GoalSource::Counts GoalSource::countsWith(const std::function<void()>& f) const {
+    const std::lock_guard<std::mutex> lock(mutex_);
+    f();
+    Counts c;
+    for (std::size_t s = 0; s < c.byState.size(); ++s) c.byState[s] = byState_[s].load(std::memory_order_relaxed);
+    c.runnable = runnable_.size();
+    c.registered = registered_;
+    return c;
+}
+
 void GoalSource::update(ClientTurn&, const std::function<void()>& f) {
     const std::lock_guard<std::mutex> lock(mutex_);
     f();
