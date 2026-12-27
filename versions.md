@@ -216,19 +216,14 @@ display-required) · Measurements.
   v0.2.23 d; the frame thread's synchronous height estimates are its one
   named exception, `TerrainSource::heightAt`, until planning leaves the
   frame thread.)
-- **Replanning on the frame thread** within a budget a frame: until
-  the Dispenser and workers (hysteresis landed in v0.2.16).
+- **Replanning on the frame thread** within a budget a frame, and the
+  height probes (`Terrain::heightAt`) synchronous there, cached at tile
+  centres (`world/trees`): until planning leaves the frame thread (arc 4;
+  hysteresis landed in v0.2.16).
 - **No Bricks kept and no edits in terrain** (v0.2.12: the stand-in Vicinity
   and the edited leaf moved out): until the Vicinity (arc 6) and edits
   through it (v0.2.51), several chunks (v0.2.52). **The simulation distance
   as a constant** of 256 blocks: until the Vicinity.
-- **Generation called directly by the planner** on the frame thread,
-  within a per-frame budget: until v0.2.21, when its requests become goal
-  actors.
-  Height probes (`Terrain::heightAt`) are synchronous on the frame thread
-  too, cached at tile centres (`world/trees`), until planning moves off it.
-- **Goals run on an inline executor** (on the frame thread, within a
-  per-frame budget): until v0.2.23, the Dispenser.
 - **Edited chunks are held at full detail and never coarsened** (no
   override grids in ancestors): until override grids are designed
   (`world/surveyor`'s open question).
@@ -297,8 +292,11 @@ in the design docs.
 | v0.2.19 | cleanup: tests and performance scenarios off the v0.1 scene, to the test scene or fixtures of their own |
 
 **Moved out of arc 2**: far from origin and render
-residency, to be placed when arcs 3 and 4 are prepared. GPU-driven draws,
-moved out the same day, came back in v0.2.16 and were built there. The
+residency. Both dropped at v0.2.26: far from origin is exercised by the
+teleport (±10⁹) and the scenarios' far places; render residency (priority
+classes, `visibleUntil`) is mostly built as the Surveyor's draw rule, held
+meshes, sub-cube timeouts and eviction, and its render classes are
+v0.2.33's. GPU-driven draws came back in v0.2.16 and were built there. The
 connectivity flood fill is dropped (visibility instead).
 
 **Arc 3 — Goals and the Dispenser** (v0.2.20–v0.2.26), goals
@@ -432,7 +430,9 @@ step by step:
 - **v0.2.34 Operations: concurrency telemetry:** per-source and per-class
   wait times, lock hold times and contention, worker utilisation. *Claim:
   a stall can be attributed from telemetry alone.* `engine/telemetry`,
-  `engine/dispenser`.
+  `engine/dispenser`. To evaluate, not necessarily build: the goals tab's
+  list of live goal actors (target, kind, state, age), left out of
+  v0.2.25.
 - **v0.2.35 Cleanup of arc 4:** contents decided when it starts; lockstep
   mode audited again.
 
@@ -442,7 +442,10 @@ and 7). It will include texture updates and stone and other variations on
 the surface; its releases are planned when it starts (its preparation,
 v0.2.40, is decided as v0.2.35 starts building). It goes before the
 Vicinity's chunk actors so that the terrain they take over from leaf nodes
-is the richer one.
+is the richer one. Its preparation also decides whether the terrain tests
+move onto a synthetic source (raised at v0.2.26): the worldgen change will
+alter the scenes they search seeds for, and generation is most of their
+time.
 
 **Arc 6 — Chunks in a Vicinity** (v0.2.50–v0.2.56):
 - **v0.2.50 Preparation for the Vicinity:** contents decided when it starts.
@@ -1418,6 +1421,36 @@ arc 3 or 4.
     `engine/dispenser`, `engine/frame-thread`, `data/content-digest`,
     `design/sim.md`, `design/deps.md`, the overview, the testing rules
     above, and v0.2.31's questions.
+
+- **f. Arc 3's open items (2026-12-26):**
+  - **Done here:** typed ids (the overhaul's leftover): the draw's
+    sub-cubes, held meshes and probes keyed by `CubeId`, typed children and
+    octant nodes from each tree; on the way, a dangling read of a
+    temporary's octants caught by the compiler. The memory table's count
+    of held probes, reached by no test before, now checked in the upgrade
+    case.
+  - **Scheduled:** the install budget, GoalSource's mutex, QSBR's ticker
+    and the frame thread offline across its pacing wait, the running-goal
+    cleanup check, the sweep's credit as lowest-class work (v0.2.31); the
+    install budget's PI controller and the request-splitting measurement
+    (v0.2.33); node slots through QSBR with persistent Bricks (arc 6); the
+    goals tab's live list, to evaluate (v0.2.34); the terrain tests on a
+    synthetic source, to decide (v0.2.40).
+  - **Unscheduled:** cover by the 2D in the surface stratum, the coverage
+    test's expected failure. Seeing the 2D through a missing surface leaf
+    is not a hole (not sky), so the count should take the 2D drawn over a
+    leaf's footprint as cover; what it still counts after that is where
+    the 2D can't stand for the 3D (cliffs, overhangs), the hard part.
+  - **Waiting:** splitting the settled scene across two rigs for `ctest
+    -j` (its Debug entry is the longest, 174 s), until the multithreaded
+    builds show how fast the tests run.
+  - **Dropped:** the second hole mechanism (rays escaping at installed
+    probes, never explained); far from origin and render residency (above,
+    "Moved out of arc 2"). The ADL-N flicker is not arc 3's and stays open
+    (`proposals/adl-n-flicker.md`).
+  - **Housekeeping:** the stand-ins that expired in arc 3 removed (the
+    planner calling generation, the inline executor); replanning on the
+    frame thread now until arc 4.
 
 ### Acceptance criteria
 1. Build and `ctest` pass, Release and Debug, no warnings.
