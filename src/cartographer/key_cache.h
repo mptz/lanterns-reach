@@ -1,6 +1,6 @@
 #pragma once
 // The keys the Cartographer has been given and what each one's region
-// derives (versions.md v0.2.14 step a; owner, 2026-12-04: set a key up once,
+// derives (versions.md v0.2.14 step a: set a key up once,
 // so nothing after its retrieval derives anything again). Above the noise in
 // the library's layering (seed_keys: ids, derivation and blending; noise:
 // an octave prepared and evaluated; here: the keys with their prepared

@@ -25,7 +25,7 @@ inline constexpr int kOctants = 8;
 // there (so close to what meshing each 32³ sub-cube alone gives).
 std::array<WorldMesh, kOctants> splitByOctant(const WorldMesh& m, int half = 32);
 
-// A Brick's cells downsampled 2× by point sampling (owner, 2026-12-12: each
+// A Brick's cells downsampled 2× by point sampling (each
 // 2×2×2 block takes its minimum corner's kind (air, water, solid; a solid
 // one, the material of the corner's column's topmost solid cell in the
 // block, so a top keeps its grass), as the Cartographer's Bricks
@@ -33,24 +33,23 @@ std::array<WorldMesh, kOctants> splitByOctant(const WorldMesh& m, int half = 32)
 // Brick made at twice the spacing where both read the same fields; the
 // average height kept to within half a fine cell, at any slope). Thin
 // features may vanish or stay by their alignment (natural terrain; player
-// builds, often a block thick, may want another rule, owner 2026-12-12).
+// builds, often a block thick, may want another rule).
 // The coarse 32³ in the low corner of a 64³ cell array (index
 // brickCellIndex), the rest air.
 std::vector<cartographer::WorldgenMaterial> downsample(const Brick<cartographer::WorldgenMaterial>& b);
 
-// Seam caps (design/terrain-states.md, "Sub-cubes"; owner, 2026-12-12:
-// isotropic), across an internal octant plane (fine 32, coarse 16, on every
-// axis) between a coarse sub-cube and a fine one. Each mesh carries the caps
-// that fill a crack beside the other kind and lie buried in solid beside
-// its own kind. "Solid": neither air nor water.
-// A coarse mesh's: a coarse cell solid beside fine cells that aren't, its
-// face toward the plane, added where the coarse cell across is solid too
-// (else the coarse mesh has that face already) and any of the 2×2 fine
-// cells just across the plane isn't solid.
+// Seam caps (design/terrain-states.md, "Sub-cubes": isotropic), across an
+// internal octant plane (fine 32, coarse 16, on every axis) between a coarse
+// sub-cube and a fine one. Each mesh carries the caps that fill a crack
+// beside the other kind and lie buried in solid beside its own kind.
+// "Solid": neither air nor water. A coarse mesh's: a coarse cell solid
+// beside fine cells that aren't, its face toward the plane, added where the
+// coarse cell across is solid too (else the coarse mesh has that face
+// already) and any of the 2×2 fine cells just across the plane isn't solid.
 // `appearance(material, face)` gives the face's appearance id. Opaque quads,
-// one coarse cell each, no slope normal.
-// `normal(cell)`, if given, is a cap's slope normal code (slope_normal.h; a
-// mesh coarser than 1 unit): the cell's, as the faces beside it carry.
+// one coarse cell each, no slope normal. `normal(cell)`, if given, is a
+// cap's slope normal code (slope_normal.h; a mesh coarser than 1 unit): the
+// cell's, as the faces beside it carry.
 using CapNormal = std::function<std::uint32_t(glm::ivec3 cell)>;
 void addCaps(WorldMesh& coarse, const Brick<cartographer::WorldgenMaterial>& fine, const std::vector<cartographer::WorldgenMaterial>& coarseCells,
              const std::function<std::uint32_t(cartographer::WorldgenMaterial, int face)>& appearance, const CapNormal& normal = {});

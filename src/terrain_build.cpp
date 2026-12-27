@@ -609,7 +609,7 @@ TerrainBuilder::Candidates3D TerrainBuilder::candidates3D() const {
 bool TerrainBuilder::plan3D(BuildStats& stats, Candidates3D found) {
     // The leaves wanted: unmade drawable leaves of any rung that are eager,
     // or that a request (sample, probe, sweep) wants, not under a certain node; the
-    // eager ones first (owner, 2026-12-04: the Surveyor's must-load).
+    // eager ones first (the Surveyor's must-load).
     // Also wanted (v0.2.16 b4): what completes a swap, since a held node
     // draws its area, so no request lands there: the unmade draw nodes
     // under a split node still holding its meshes (an upgrade), and a

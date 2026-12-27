@@ -82,7 +82,7 @@ chunk voxel data.
   The remaining octaves' amplitude bounds which cells a later stage can still
   flip between solid and air, so large structures never change: the shape
   form of "stone never resolves into a lake". `render/shadows` uses the same
-  octave-bounded intervals. (v0.2.15, owner, 2026-12-05: terrain
+  octave-bounded intervals. (v0.2.15: terrain
   classification no longer uses octave-derived amplitude bounds; see the
   decision in `world/octave-pyramid`. Whether shadows keep intervals is
   theirs to settle.)
@@ -142,7 +142,7 @@ chunk voxel data.
   - **bounds:** when a stage's remaining octaves can't move any cell across
     the threshold, the chunk is certainly solid or certainly air at full
     detail and needs no fine evaluation.
-    (Superseded, owner 2026-12-05: classification from samples, relative to
+    (Superseded: classification from samples, relative to
     the level, and Certain Air from exact full-detail surface extremes;
     `world/octave-pyramid`'s decision.)
 - **Errors are transient and self-correcting, not forbidden**: players
@@ -361,12 +361,12 @@ declared surface range and sampled extremes, not octave amplitudes.)
   measured at the Euclidean distance from the viewer to the nearest point of
   each node's box, the same in every direction (for a column node, its
   square at z = 0, `world/surveyor`). **As built:** the Surveyor's level rule allows a
-  grid spacing of d / K beyond the handover, K = 128 (owner, 2026-12-05;
-  first 125, from the 125 λ above, now a power of two so every switch
-  distance is one); with 4 samples a wavelength, an octave is sampled out
-  to 32 λ (512 to 2¹⁴). The 2D stops refining by sample density and the
-  haze's contrast alone: spacing at most d / (K × contrast(d)), where
-  contrast is the haze's 1 − tint · h, floored at 5% (v0.2.15).
+  grid spacing of d / K beyond the handover, K = 128 (first 125, from the 125 λ
+  above, now a power of two so every switch distance is one); with 4 samples a
+  wavelength, an octave is sampled out to 32 λ (512 to 2¹⁴). The 2D stops
+  refining by sample density and the haze's contrast alone: spacing at most d /
+  (K × contrast(d)), where contrast is the haze's 1 − tint · h, floored at 5%
+  (v0.2.15).
 - **Storage is cumulative, per field:** a box at level k holds the
   composed field `Pₖ` of each field whose octaves reach its level, on its
   node-sized grid with its apron; a terrain node's content at level k is exactly that
@@ -420,7 +420,7 @@ declared surface range and sampled extremes, not octave amplitudes.)
      materials, meshed by a mesh goal actor as a smooth, face-weighted surface
      with skirts (`render/terrain`; v0.2.15 builds far column nodes as
      right-triangle-bisection meshes within a pixel tolerance, plainly
-     smooth-shaded, owner, 2026-12-05). This far node is a column node
+     smooth-shaded). This far node is a column node
      (`world/surveyor`), so once its mesh is uploaded it keeps only
      metadata; refining later regenerates these composed fields from the
      root and adds the next level's octaves.
@@ -441,7 +441,7 @@ declared surface range and sampled extremes, not octave amplitudes.)
   classification, `render/shadows`'s intervals). **Replaced in v0.2.15 for
   terrain classification by the decision below;** it stands as the idea,
   not as built.
-- **Decision (owner, 2026-12-05; built in v0.2.15 step i): no bounds
+- **Decision (built in v0.2.15 step i): no bounds
   derived from the generator's formulas.** The bounds above, and the
   margins built on them (`surfaceMargin`, `cavesMargin`, `omittedAmplitude`
   and `betweenSamples` as level-of-detail inputs, `highestSurface` and
@@ -479,7 +479,7 @@ declared surface range and sampled extremes, not octave amplitudes.)
      so whether it splits, depends on what was made before, not on the
      viewpoint alone. Considered:
      certifying a box by resampling its bottom four children down to
-     chunk size (owner; sound under the same contract, nothing solid above
+     chunk size (sound under the same contract, nothing solid above
      the surface, but checking the whole footprint at full detail just the
      same, about 0.5 µs a column: 9 s for a 2¹² box), so the column
      extremes carry it instead.

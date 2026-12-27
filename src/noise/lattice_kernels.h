@@ -12,7 +12,7 @@ namespace noise::detail {
 // register set: AVX-512's 16 lanes, two registers).
 inline constexpr std::size_t kPad = 32;
 
-// Who owns each corner a box's points read (owner, 2026-12-11: one path
+// Who owns each corner a box's points read (one path
 // for every box, no test skipped): on each world axis at most one region
 // boundary (a box takes at most 2 regions an axis), the corner's region
 // index on that axis 1 if it is at or past it, and a seed per region (index

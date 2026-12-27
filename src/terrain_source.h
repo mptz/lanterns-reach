@@ -21,7 +21,7 @@ public:
     // An estimate of the ground's height at (x, y) for planning: the
     // surface's octaves down to the finest the 2D draws (kHeightWavelength),
     // summed at the point (Cartographer::estimateSurface). Synchronous, not
-    // memoized (owner, 2026-12-04: a placeholder; it runs inside the plan).
+    // memoized (a placeholder; it runs inside the plan).
     double heightAt(double x, double y);
     static constexpr double kHeightWavelength = 16.0;  // 8-unit 2D blocks sample it twice
     // The Cartographer (the F1 terrain tab: its key cache).

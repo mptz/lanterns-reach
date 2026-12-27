@@ -2,7 +2,7 @@
 // One level of the depth pyramid (v0.2.16 c4; gbuffer.h HI-Z): each texel
 // the farthest depth (reverse-Z: the least) over every texel below (the
 // depth itself under level 0) that its footprint touches. The pyramid is
-// unpadded (owner, 2026-12-11), so a level is not always exactly half the
+// unpadded, so a level is not always exactly half the
 // one below (odd sizes; level 0 any ratio of the depth): the footprints are
 // hiz_footprint.glsl's. Every texel below is covered, which keeps the test
 // conservative.

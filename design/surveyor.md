@@ -89,7 +89,7 @@ contracts, invariants and open questions.
      (`sim/vicinity`).
   So a chunk's life is a terrain node that gets an actor when it joins a
   Vicinity and becomes a terrain node again when it leaves.
-- **Superseded in part (owner, 2026-12-04; versions.md v0.2.12, "Two
+- **Superseded in part (versions.md v0.2.12, "Two
   trees"):** the quadtree of column nodes covers the whole view in 2D,
   capped at the 3D region's detail; a separate octree of cube nodes is
   laid out geometrically around the viewpoint; the Surveyor marks out
@@ -147,7 +147,7 @@ contracts, invariants and open questions.
     holds 3D fields as well, and splits into eight.
   - **One operation, split** (a column into four half-size columns, a cube
     into eight half-size cubes). A column node is never converted to cube
-    nodes (owner, 2026-12-04): the quadtree and the octree are separate
+    nodes: the quadtree and the octree are separate
     trees, and the octree's roots lie over the loaded column roots
     (`design/world-trees.md`).
   - **The tree is a store; the Surveyor decides** (v0.2.12): the tree
@@ -179,7 +179,7 @@ contracts, invariants and open questions.
     needed for now. The exceptions: the Vicinity's chunks keep their
     authoritative Bricks, and edited chunks keep their blob (the Brick is
     rebuilt from it to remesh). *[current: since v0.2.16 the roots keep no
-    fields either (`terrain_tree.h`, owner, 2026-12-11): regenerating any
+    fields either (`terrain_tree.h`): regenerating any
     node is one Cartographer request that samples its own grid
     (`worldgen/cartographer`).]* The cost is regeneration, background work
     at a walk; the earlier design's chain of ancestors per chunk is not
@@ -226,7 +226,7 @@ contracts, invariants and open questions.
        ancestors' footprints), and later structures with 3D form;
     Bounding each node's hidden structure (the ramp's width, the size of
     cave mouths) could later replace the fixed radii.
-    (v0.2.15, owner, 2026-12-05: cube nodes are planned by distance
+    (v0.2.15: cube nodes are planned by distance
     alone, knowing nothing of the surface, so the plan stays a pure
     function of the viewpoint. Where the 3D and the 2D both exist, the
     3D is drawn first and writes a stencil, and the 2D draws only where it
@@ -280,45 +280,44 @@ contracts, invariants and open questions.
   sibling set has completed. *[arc 3 (v0.2.21): a goal actor per request,
   owned by the terrain as GoalSource's client, there being no World actor
   yet; whether the Surveyor or the tree keeps that bookkeeping is decided
-  with planning's thread, v0.2.30 (owner, 2026-12-20: expected the
+  with planning's thread, v0.2.30 (expected the
   Surveyor's)]* **Shape
   refinement makes all of a node's children at once** (four or eight), by one sibling set per parent
   in the quadtree (`world/octave-pyramid`); for the octree all eight children
-  exist as nodes, but only the seen ones are made on an upgrade (owner,
-  2026-12-12; `design/world-trees.md`, "Decisions"; `design/terrain-states.md`,
-  "The upgrade"; the Cartographer's `Request::childMask` makes a subset), since siblings share internal aprons and
-  evaluate 2D fields once per footprint; the drawing needs all of them whenever
-  a parent is refined for drawing, and where only a chain is needed (the
-  server case: a server's Vicinities and their halo) the unused siblings cost about
-  1.3–1.7× at the leaf level, counted by telemetry (siblings computed but
-  never used). **The stages after shape are per node:** materials and
-  features are each a goal actor of one node, depending on its previous
-  stage (and on structure plans where they need them), never coupled to
-  siblings. The feature stage stamps every tree rooted within the node's
-  box plus a halo (`worldgen/tree-generation`), so it needs no neighbour;
-  only huge trees continue across chunks, as soft simulation
-  (`worldgen/feature-continuations`). A sibling set deep in the tree runs only
-  after its ancestors, coarse to fine by construction; siblings never wait on
-  each other. The Surveyor registers a mesh goal actor for each node to be
-  drawn, depending on the node's sibling set, and the chunks its
+  exist as nodes, but only the seen ones are made on an upgrade
+  (`design/world-trees.md`, "Decisions"; `design/terrain-states.md`, "The
+  upgrade"; the Cartographer's `Request::childMask` makes a subset), since
+  siblings share internal aprons and evaluate 2D fields once per footprint;
+  the drawing needs all of them whenever a parent is refined for drawing, and
+  where only a chain is needed (the server case: a server's Vicinities and
+  their halo) the unused siblings cost about 1.3–1.7× at the leaf level,
+  counted by telemetry (siblings computed but never used). **The stages after
+  shape are per node:** materials and features are each a goal actor of one
+  node, depending on its previous stage (and on structure plans where they
+  need them), never coupled to siblings. The feature stage stamps every tree
+  rooted within the node's box plus a halo (`worldgen/tree-generation`), so it
+  needs no neighbour; only huge trees continue across chunks, as soft
+  simulation (`worldgen/feature-continuations`). A sibling set deep in the
+  tree runs only after its ancestors, coarse to fine by construction; siblings
+  never wait on each other. The Surveyor registers a mesh goal actor for each
+  node to be drawn, depending on the node's sibling set, and the chunks its
   Vicinities need; replanning is registering what is new and withdrawing what
-  is no longer wanted, the tree's own index deduplicating. Evicting a node
-  is unlinking its sibling set from the tree, then `withdraw`, which
-  abandons every dependent not yet started, then a cleanup that frees it
-  after a grace period (`engine/dispenser`'s reclamation); a planning
-  turn withdraws everything it evicts in one call and frees it with one
-  cleanup. Nodes classified as certainly solid or
-  certainly air have no children and no data, so most of the world's
-  vertical extent is never subdivided; the same tree serves Terra and
-  cave worlds. (Revised, owner 2026-12-05, `world/octave-pyramid`'s
-  decision: only Certain Air, from exact full-detail surface extremes or
-  the declared ceiling, and chunk-sized Solid stop splitting; a node Air
-  by its own samples carries no data but splits by distance. Built in
-  v0.2.15: no bound is derived from the generator's formulas, only its
-  declared surface range, and Certain Air's extremes are remembered per
-  64-unit square from chunk-sized nodes sampled at full detail, and propagated
-  up to 2^13 (`design/cartographer.md`), so whether a node is proven depends on what
-  was made before, not on the viewpoint alone.)
+  is no longer wanted, the tree's own index deduplicating. Evicting a node is
+  unlinking its sibling set from the tree, then `withdraw`, which abandons
+  every dependent not yet started, then a cleanup that frees it after a grace
+  period (`engine/dispenser`'s reclamation); a planning turn withdraws
+  everything it evicts in one call and frees it with one cleanup. Nodes
+  classified as certainly solid or certainly air have no children and no data,
+  so most of the world's vertical extent is never subdivided; the same tree
+  serves Terra and cave worlds. (Revised, `world/octave-pyramid`'s decision:
+  only Certain Air, from exact full-detail surface extremes or the declared
+  ceiling, and chunk-sized Solid stop splitting; a node Air by its own samples
+  carries no data but splits by distance. Built in v0.2.15: no bound is
+  derived from the generator's formulas, only its declared surface range, and
+  Certain Air's extremes are remembered per 64-unit square from chunk-sized
+  nodes sampled at full detail, and propagated up to 2^13
+  (`design/cartographer.md`), so whether a node is proven depends on what was
+  made before, not on the viewpoint alone.)
 - **Residency centres on the drawn nodes:** a boundary across the tree
   such that every point in view is covered by exactly one node, fine near
   the viewer and coarse far away, each node drawn at its own level (in the
@@ -387,8 +386,7 @@ decisions are in `attic/surveyor-overhaul.md`). This is the terrain part
 of the Surveyor as it stands; the rest of this file is its design for the
 whole residency plan.
 
-**Layers.** One component decides; those around it are passive (owner,
-2026-12-21, option A).
+**Layers.** One component decides; those around it are passive (option A).
 
 | Part | Owns | Doesn't |
 |---|---|---|
@@ -612,7 +610,7 @@ it); the second hole mechanism (sky rays at installed probes).
     for 2D is to be fast enough that its order doesn't
     matter; the priority of progressive generation (which of the nodes
     free to start goes first) is the 3D layer's concern.
-- **Terms** (owner, 2026-12-03): *coarse to fine* is the constraint, a
+- **Terms**: *coarse to fine* is the constraint, a
   node after its parent (formerly "outside in", which read as far before
   near; generation isn't ordered in space); *priority* is the free choice
   among the nodes the constraint allows, decided by the Surveyor.
@@ -621,8 +619,7 @@ it); the second hole mechanism (sky rays at installed probes).
   the setting's granularity is independent of the chunk size, and
   hysteresis bands keep a chunk at the edge from flickering in and out.
   It is runtime-configurable, and it sets a floor on the real-block
-  radius: chunks that may run are drawn as real blocks (`render/terrain`,
-  owner 2026-11-29).
+  radius: chunks that may run are drawn as real blocks (`render/terrain`).
   - **Settings**: about 128 blocks on low-spec
     hardware, 256 by default, 512 at most, about Minecraft's mobile, typical
     and maximum simulation distances by simulated volume. The full sphere

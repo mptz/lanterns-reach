@@ -98,7 +98,7 @@ only, cosmopolitan silent; left as distinct_from); names of `victoria` and ocean
 join `bitter-aloe`. europe-mediterranean is at 125 against a target of about 110.
 
 ## Step 3
-- The pilot `europe-mediterranean-1` (25 records) is approved (owner, 2026-12-14), with these
+- The pilot `europe-mediterranean-1` (25 records) is approved, with these
   conventions, now in record-brief.md: at most 2 web pages per plant; flavourings and teas rated
   `edible` or `edible-with-care`; ornamental-only plants get "garden ornamental" in `cultivated`;
   shade tolerance and climate bands may be judged from habitat text.

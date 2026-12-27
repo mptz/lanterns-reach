@@ -466,7 +466,7 @@ private:
     // The table entry for an item as it stands (a freed or hidden one: not drawable).
     GpuItem tableEntry(std::uint32_t id) const;
     // An item's culling box, units from its origin: its geometry's bounds
-    // padded by a cell of its mesh on every side (owner, 2026-12-11: room for
+    // padded by a cell of its mesh on every side (room for
     // a shader's nudge, and no depth ties at the box's faces).
     static MeshBounds cullBox(const RenderItem& it);
     // Stages the changed entries and records their copy into the table.

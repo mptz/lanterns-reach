@@ -327,7 +327,7 @@ file once decided.
   concurrency; recorded as architecturally sound, not planned.
   (`net/client-server-boundary`, `sim/fluids`, `core/chunk-locality`,
   `core/cross-chunk-mechanism`)
-- **render/near-water** — (opened 2026-12-09, owner; moved out of v0.2.16:
+- **render/near-water** — (opened 2026-12-09; moved out of v0.2.16:
   the water is a placeholder whose appearance needs a deep dive first, this
   with it; before fluids, `sim/fluids`) near water is expensive on the HD 620:
   at `coast.json` the translucency passes take 13.4 ms of 23.8, since water is

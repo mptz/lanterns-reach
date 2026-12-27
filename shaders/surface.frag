@@ -1,9 +1,8 @@
 #version 460
 #extension GL_GOOGLE_include_directive : require
-// A far surface's G-buffer output (versions.md v0.2.15 step c; owner,
-// 2026-12-05: ordinary shading first): the smooth normal and the top
-// blocks' average colour interpolated from the corners (surface.vert),
-// through the lighting pass as any opaque face.
+// A far surface's G-buffer output (versions.md v0.2.15 step c: ordinary shading first): the
+// smooth normal and the top blocks' average colour interpolated from the corners
+// (surface.vert), through the lighting pass as any opaque face.
 #include "common.glsl"
 #include "material.glsl"
 

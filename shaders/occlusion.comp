@@ -1,20 +1,17 @@
 #version 460
 #extension GL_EXT_buffer_reference : require
 #extension GL_EXT_buffer_reference_uvec2 : require
-// The occlusion test and the second draw list (v0.2.16 c4b; owner,
-// 2026-12-11: two passes). Each item in the frustum (draw_list.comp's
-// state) has its box tested against the depth pyramid built from the first
-// G-buffer pass's depth: occluded if the box's nearest point is farther
-// than the farthest depth over the pixels its projection covers. The items
-// not occluded are this frame's visible set, the first pass's next frame
-// (state bit 0, and the visibility bits read back); those of them not drawn
-// in the first pass are written into the G-buffer arrays for the second
-// pass (the others drawn already), and every visible item's
-// translucent quads for the translucency passes. Conservative: a box
-// crossing the near plane passes; the pixels are those of the projected
-// corners' bounding rectangle, read at the first level where it spans at
-// most 2×2 texels (the pyramid is unpadded: texels are found by each level's
-// ratio to the one below, not by halving).
+// The occlusion test and the second draw list (v0.2.16 c4b: two passes). Each item in the
+// frustum (draw_list.comp's state) has its box tested against the depth pyramid built from
+// the first G-buffer pass's depth: occluded if the box's nearest point is farther than the
+// farthest depth over the pixels its projection covers. The items not occluded are this
+// frame's visible set, the first pass's next frame (state bit 0, and the visibility bits
+// read back); those of them not drawn in the first pass are written into the G-buffer
+// arrays for the second pass (the others drawn already), and every visible item's
+// translucent quads for the translucency passes. Conservative: a box crossing the near
+// plane passes; the pixels are those of the projected corners' bounding rectangle, read at
+// the first level where it spans at most 2×2 texels (the pyramid is unpadded: texels are
+// found by each level's ratio to the one below, not by halving).
 
 layout(local_size_x = 64) in;
 

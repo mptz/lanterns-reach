@@ -263,10 +263,9 @@ Language, rendering backend, and target platform.
   `engine/goal-source`'s counts of goal actors abandoned by cascade), accumulated per
   thread and merged once a frame, readable by the developer UI and dumped
   by headless runs. Measurements recorded in `releases.md` come from it.
-- **Stats are summaries, not distributions** (v0.2.18 b, owner
-  2026-12-19; `attic/stats.md`): basic statistics without storing or
-  bucketing values, so adding a few more metrics costs nothing worth
-  weighing.
+- **Stats are summaries, not distributions** (v0.2.18 b; `attic/stats.md`): basic
+  statistics without storing or bucketing values, so adding a few more metrics
+  costs nothing worth weighing.
   - **Per window,** a stat keeps the count, sum, min, max and sum of
     squares of its values, so their mean and standard deviation, exactly:
     inputs are integers (microseconds, bytes, counts; fractions scaled
@@ -277,7 +276,7 @@ Language, rendering backend, and target platform.
   - **Thresholds,** opt-in at registration (up to 4): each counts the
     values over a limit, in every window. Budget questions ("frames over
     16.7 ms", "uploads later than a frame") are answered exactly by these.
-  - **No percentiles** (owner, 2026-12-19: try without). If one is missed,
+  - **No percentiles** (try without). If one is missed,
     it comes back for that metric alone, on the run window.
   - **F1's "now" and sd are smoothed:** the merger keeps each stat's
     exponentially weighted count, sum and sum of squares, decayed by

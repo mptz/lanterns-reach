@@ -1,7 +1,7 @@
 #pragma once
-// Slope normals for coarse blocks (versions.md v0.2.15 step d2; owner,
-// 2026-12-05): in a mesh coarser than 1 unit, an opaque or cutout quad's
-// bits 33–40 (packed_quad.h; side and corner bits at full detail) hold a
+// Slope normals for coarse blocks (versions.md v0.2.15 step d2): in a mesh
+// coarser than 1 unit, an opaque or cutout quad's bits 33–40
+// (packed_quad.h; side and corner bits at full detail) hold a
 // low-resolution normal of the terrain's slope, so the G-buffer pass can
 // blend a distant face's lighting normal from its axis toward the slope
 // (shaders/gbuffer_body.glsl mirrors the decoding).
@@ -28,7 +28,7 @@ std::uint32_t encode(const glm::dvec3& n);
 glm::dvec3 decode(std::uint32_t code);
 
 // The average of codes, for a merged face: faces merge whatever their
-// normals, and the quad carries its cells' mean (owner, 2026-12-05). kNone
+// normals, and the quad carries its cells' mean. kNone
 // codes are skipped; all kNone (or a zero sum) gives kNone.
 class Average {
 public:
@@ -71,11 +71,11 @@ private:
 // ofBrick's, from a field already made.
 std::vector<std::uint8_t> ofBrick(const Field& field);
 
-// A coarse mesh's normals from its fine Brick (octree step 5b; owner,
-// 2026-12-12: the seams' lighting): per exposed cell of the coarse Brick
-// (its 32³ in the low corner), the fine field's block code, so a coarse
-// face and the fine faces beside it light the same slope alike (the fine
-// mesh's radius in units, not twice it, and not the coarser Brick's).
+// A coarse mesh's normals from its fine Brick (octree step 5b: the seams'
+// lighting): per exposed cell of the coarse Brick (its 32³ in the low
+// corner), the fine field's block code, so a coarse face and the fine faces
+// beside it light the same slope alike (the fine mesh's radius in units,
+// not twice it, and not the coarser Brick's).
 std::vector<std::uint8_t> ofCoarse(const Field& fine, const PaletteBrick<StateId>& coarse, const StateTable& states);
 
 }  // namespace slope

@@ -1,6 +1,6 @@
 # Commits
 
-- **Commit after every significant increment of work** (owner, 2026-12-20):
+- **Commit after every significant increment of work**:
   a step that builds and passes its checks, a spec, a doc pass. Local
   commits are cheap to roll back, and this is a solo project (several
   hosts, no concurrent development), so don't hold work uncommitted

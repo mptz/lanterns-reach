@@ -77,13 +77,13 @@ glm::dvec3 decodeNormal(std::uint32_t x, std::uint32_t y);
 // at the far field, releases.md): a vertex keeps its sample's, and the
 // colour is interpolated between a triangle's corners. Where one triangle splits, so does the one
 // across its long edge, so the node has no cracks within it (its edges
-// meet its neighbours' as they fall: owner, 2026-12-05). A negative
+// meet its neighbours' as they fall). A negative
 // tolerance meshes the whole grid (step c). One WorldMesh, its origin at
 // the node's minimum corner in x and y and at the lowest height its
 // vertices use in z (floored to a unit), cellLog2 the node's spacing; only
 // the vertices its triangles use, each with the grid's normal there.
 //
-// Skirts (octree tuning, the 2D's gaps; owner, 2026-12-12): a node meshes
+// Skirts (octree tuning, the 2D's gaps): a node meshes
 // its border on its own, so the polylines of two neighbours' shared border
 // disagree (different vertices kept, and the finer side's samples between
 // the coarser side's), and where one is higher a slit opens between them,

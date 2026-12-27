@@ -104,7 +104,7 @@ GBuffer::GBuffer(VkContext& ctx, vk::Extent2D ext) : extent(ext) {
         hazeExtent[i] = e;
         haze[i] = AllocatedImage(ctx, kHDR, e, U::eColorAttachment | U::eSampled, A::eColor, names[i]);
     }
-    // The depth pyramid, unpadded (owner, 2026-12-11): level 0 the depth's
+    // The depth pyramid, unpadded: level 0 the depth's
     // size over kHiZDivisor, each level above Vulkan's mip size (half,
     // rounded down, at least 1). Each texel covers every texel below that
     // its footprint touches (shaders/hiz.comp), so any ratio stays

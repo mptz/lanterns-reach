@@ -71,10 +71,10 @@ struct WorldMesh {
     }
 };
 
-// A mesh's geometry's exact extent, in units from its origin (v0.2.16;
-// owner, 2026-12-11: the culling boxes): every quad's corners and every
-// surface vertex, as the shaders place them (shaders/quad.glsl quadCorner,
-// shaders/surface.glsl). Empty (lo > hi) for a mesh with neither.
+// A mesh's geometry's exact extent, in units from its origin (v0.2.16: the
+// culling boxes): every quad's corners and every surface vertex, as the
+// shaders place them (shaders/quad.glsl quadCorner, shaders/surface.glsl).
+// Empty (lo > hi) for a mesh with neither.
 struct MeshBounds {
     glm::vec3 lo{1.0f}, hi{-1.0f};
     bool empty() const { return lo.x > hi.x; }

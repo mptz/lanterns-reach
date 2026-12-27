@@ -19,7 +19,7 @@ double at(double d, double pixels) { return pixels / contrast(d) * d / kPixelsPe
 
 namespace {
 // Whether a node may stop early: its children would be far surfaces too
-// (never blocks: the blocks keep their reach, owner 2026-12-05).
+// (never blocks: the blocks keep their reach).
 bool mayStop(int log2, std::int64_t blockSpacingMax) {
     return (std::int64_t{1} << log2) / cartographer::kGridSamples / 2 > blockSpacingMax;
 }

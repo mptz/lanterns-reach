@@ -155,7 +155,7 @@ public:
     // reason tags it otherwise). False, and nothing wanted, unless it is
     // Pending, or if the set is full (or the sweep's share of it).
     bool request(std::int64_t x, std::int64_t y, std::int64_t z, Why why, double now);
-    // Drops what no signal has named for kRequestExpiry (owner, 2026-12-04).
+    // Drops what no signal has named for kRequestExpiry.
     void expireRequests(double now);
     static constexpr double kRequestExpiry = 3.0;      // seconds (a placeholder)
     static constexpr std::size_t kMaxMadeWaits = 4096;  // left undrained (tests), the oldest stay
@@ -215,7 +215,7 @@ private:
                                 const cartographer::NodeBox& rankBox);
     SlabHandle registerRequest(TerrainRequest::Kind kind, TerrainNodeId target, SlabHandle dep, GoalPriority rank,
                                const cartographer::NodeBox& rankBox);
-    // The classes goal actors are pulled by (v0.2.22 a, owner 2026-12-20),
+    // The classes goal actors are pulled by (v0.2.22 a),
     // highest first; within one, the nearest. A dependency ranks as its
     // dependents (GoalSource: no inversion).
     struct Rank {

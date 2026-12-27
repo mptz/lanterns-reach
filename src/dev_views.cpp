@@ -20,7 +20,7 @@ constexpr FeatureInfo kFeatures[kFeatureCount] = {
     {"bounds", "bounds", 'B', true, "each meshed chunk's box"},
     {"terrainNodes", "terrain nodes", 'N', true, "each drawn terrain node's boundary: a column node's square at its top, a cube node's box"},
     {"seenSamples", "seen samples", 'S', true, "the latest readback's samples as dots: the probes' (slot 0) yellow, the 2D standing as a probe's (slot 1) green, every other drawn pixel's (slot 2) cyan"},
-    // Each tree alone (v0.2.16; owner, 2026-12-09: replacing v0.2.15's "no
+    // Each tree alone (v0.2.16: replacing v0.2.15's "no
     // far 2D" and "no 2D", whose near/far distinction is gone).
     {"no2D", "no 2D", '2', true, "the 2D isn't drawn"},
     {"no3D", "no 3D", '3', true, "the 3D isn't drawn"},

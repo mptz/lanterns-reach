@@ -21,7 +21,7 @@ ALLOWED = {
     "coords.h", "chunk_coord.h",                     # coordinates
     "brick.h", "digest.h", "hash.h", "fatal.h",      # the Brick and what it needs
     "log.h", "telemetry.h", "profiling.h",           # side effects outside the API
-    "uid.h",                                         # BLAKE3 key derivation (owner, 2026-11-29)
+    "uid.h",                                         # BLAKE3 key derivation
     "noise/lattice.h",                               # the worldwide noise field (v0.2.16 step d)
     "worker_marker.h",                               # the worker marker the entry checks read (v0.2.23 d)
 }

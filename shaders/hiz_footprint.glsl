@@ -1,4 +1,4 @@
-// The depth pyramid's footprints (v0.2.16 c4; owner, 2026-12-11: unpadded,
+// The depth pyramid's footprints (v0.2.16 c4: unpadded,
 // any ratio at level 0), along one axis: between a level S texels across and
 // the level D across above it (D ≤ S), texel i above covers texels
 // hizFirst..hizLast below, and texel p below lies under texel hizAbove

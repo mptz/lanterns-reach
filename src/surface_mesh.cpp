@@ -159,7 +159,7 @@ WorldMesh meshColumnSurface(const NodeBox& box, const ColumnTop& top, const Worl
     }
     // Heights in 16 bits above the base: a span past what they hold (rare:
     // the declared range is twice it) keeps the top and clamps the lowest
-    // up (owner, 2026-12-05: clamp, never fail, on rare extremes).
+    // up (clamp, never fail, on rare extremes).
     const double maxSpan = surface::kMaxHeight * surface::kHeightStep;
     const double base = std::max(std::floor(lo), std::ceil(hi - maxSpan));
 

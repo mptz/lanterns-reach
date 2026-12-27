@@ -2,7 +2,7 @@
 
 **After review** (step 2 and the central pass). Now 109 entries (tiers 1: 29, 2: 59, 3: 21;
 shrub 33, graminoid 12, forb 60, fern 4). Superseded below: `peyote` is in
-central-south-america by the owner's ruling, not dropped by a checker tie; prairie crocus is
+central-south-america by ruling, not dropped by a checker tie; prairie crocus is
 folded into a `pasqueflower` genus entry here (with the European pasqueflower), not kept
 separate or sent to europe-mediterranean; `cardinal-flower` is its own entry, split from
 `indian-tobacco`; heartbreak grass is east-asia's `heartbreak-grass`. Of the cuts,

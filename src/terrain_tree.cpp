@@ -690,7 +690,7 @@ std::vector<std::string> Terrain::validate() const {
             // uniform) and 5 (eager, always fine => wanted) can't be stored
             // (TerrainNode's made state and Intent; overhaul stage 2a).
             // 3. a split node isn't chunk-sized. A split node the build finds
-            // certain is a valid state (owner, 2026-12-09): nothing under it
+            // certain is a valid state: nothing under it
             // is made or drawn, the point query answers from it, and the
             // next plan merges it. The walk checks for invalid state only,
             // not for configurations the planning happens not to produce.
@@ -897,7 +897,7 @@ TerrainNodeId Terrain::drawnAt(std::int64_t x, std::int64_t y, std::int64_t z) c
 std::optional<WalkEnd> Terrain::firstAlong(const WorldPos& from, const glm::dvec3& dir, double reach) const {
     // Built on the two point queries, at each cell's centre (every 64-unit
     // cell lies wholly in one node at or above chunk size); a traversal of
-    // the nodes may replace it if its cost shows (owner, 2026-12-09).
+    // the nodes may replace it if its cost shows.
     return walkRay(from, dir, reach, [&](const ChunkMin& c) {
         const std::int64_t cx = c.x + 32, cy = c.y + 32, cz = c.z + 32;
         const PlannedAt p = plannedAt(cx, cy, cz);

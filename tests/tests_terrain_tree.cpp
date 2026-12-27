@@ -39,8 +39,8 @@
 
 namespace {
 
-// The scenarios' places the tests use (scenarios/terrain; owner,
-// 2026-12-11, chosen on the worldwide field): their seeds and cameras.
+// The scenarios' places the tests use (scenarios/terrain, chosen on the
+// worldwide field): their seeds and cameras.
 constexpr const char* kGround3dSeed = "01M9N6XMC0MY4VZ3EWDP56B229";
 const WorldPos kGround3dCamera{-508492483.8, -97106744.0, 533.8};
 constexpr const char* kMountainsSeed = "01M9N6VRF00QFP59ZJ7EM5Q9WH";
@@ -195,7 +195,7 @@ struct SurveyorTestAccess {
 namespace {
 
 // A made column root's samples, as the tree hands them to its visitor (it
-// keeps none; v0.2.16, owner, 2026-12-11).
+// keeps none; v0.2.16).
 struct RootSamples {
     cartographer::NodeBox box{};
     std::vector<cartographer::FieldGrid> fields;
@@ -801,8 +801,7 @@ void testColumnSurface() {
     const WorldMesh f = meshColumnSurface(box, open, tr, testStates(), 0.0);
     CHECK(f.surfaceIndices.size() == 6 && f.surfaceVertices.size() == 4 && f.origin.z == 0.0);
     // A tile spanning more than 16 bits of eighths (the sea at 0 and a peak
-    // at the 8,192 ceiling): no failure; the top kept, the lowest clamped up
-    // (owner, 2026-12-05).
+    // at the 8,192 ceiling): no failure; the top kept, the lowest clamped up.
     std::vector<float> tall(static_cast<std::size_t>(n * n), 0.0f);
     for (int j = 0; j < n; ++j)
         for (int i = n / 2; i < n; ++i) tall[static_cast<std::size_t>(i + n * j)] = static_cast<float>(terra::kSurfaceCeiling);
@@ -934,7 +933,7 @@ void testSlopeNormals() {
     bool ramp = true;
     for (int x = 8; x < 56; ++x) ramp = ramp && glm::dot(slope::decode(normalAt(x, 48)), rampN) > std::cos(0.3);
     CHECK(ramp);
-    // Meshed with them: normals never split a merge (owner, 2026-12-05), so
+    // Meshed with them: normals never split a merge, so
     // the quads are those meshed without, each carrying its cells' average;
     // the flat part's top is straight up.
     WorldMesh m;
@@ -965,7 +964,7 @@ void testSlopeNormals() {
     CHECK(!quad::slopeNormals(0) && quad::slopeNormals(1));
 }
 
-// Seam normals (octree step 5b; owner, 2026-12-12: the seams were the
+// Seam normals (octree step 5b: the seams were the
 // slope normals'): on rolling, steep and rugged made-up ground, each coarse
 // top's normal against the mean of the fine ones on its block's four
 // columns' tops, in degrees: the coarse Brick's own (before) and the fine
@@ -1154,7 +1153,7 @@ WorldPos groundViewpoint(const std::string& seed) {
     return {land.x, land.y, ground.value_or(0.0) + 2.0};
 }
 
-// The octree (owner, 2026-12-04): around a viewpoint on the ground, the
+// The octree: around a viewpoint on the ground, the
 // chunks made are the eager ones (checkOctree): the 3×3×3 seed; building again makes
 // nothing; far above the ground no chunk is made; and moving a root away
 // removes the octree.
@@ -1357,7 +1356,7 @@ void testView() {
             }
             if (t.node(r).classified() && area != static_cast<double>(kRoot) * static_cast<double>(kRoot)) gaps = true;
         }
-        // Retiring (v0.2.13; owner, 2026-12-04: released at once): a
+        // Retiring (v0.2.13: released at once): a
         // retiring chunk is never drawn.
         for (TerrainNodeId r : t.cubes().roots()) {
             std::vector<TerrainNodeId> stack{r};
@@ -1791,9 +1790,8 @@ void testProbes() {
     // departs from it by about its amplitude (the toy's sines: about 57).
     // Simplex changes up to 8.93 a wavelength (testNoise), 1.42 times a
     // sine's 2π, and departs further between samples (FastNoise2, v0.2.15
-    // step e2: about 74). The probe is a planning estimate (owner,
-    // 2026-12-04), so the tolerance is that octave's amplitude scaled by
-    // that ratio, and the rounding.
+    // step e2: about 74). The probe is a planning estimate, so the tolerance is
+    // that octave's amplitude scaled by that ratio, and the rounding.
     CHECK(worst <= 64.0 * 1.42 + 4.0);
     std::printf("  probes: %d against a 512-unit node's tops at (%lld, %lld): mean %.2f, worst %.2f units off; %.2f us a sample\n", n,
                 static_cast<long long>(topBox.min.x), static_cast<long long>(topBox.min.y), sum / n, worst, us);
@@ -1852,7 +1850,7 @@ void testRungs() {
         }
     }
     CHECK(splitsRight && leavesRight);
-    // Nothing is dropped (owner, 2026-12-05: planned by distance
+    // Nothing is dropped (planned by distance
     // everywhere, knowing nothing of the surface).
     CHECK(eager == 27 && leaves[0] >= 27 && leaves[1] > 0 && leaves[2] > 0 && leaves[3] > 0 && none == 0);
     std::printf("  rungs: %d Full, %d 2-unit, %d 4-unit, %d 8-unit, %d 16-unit (roots drawn whole) leaves, %d None\n", leaves[0], leaves[1], leaves[2], leaves[3], leaves[4], none);
@@ -1986,7 +1984,7 @@ void testCoarseBricks() {
         for (TerrainNodeId id : rung) (void)ds.makeLeaf(id, bs);
     CHECK(bricks > 0 && columnsLand > 0);
     CHECK(grassTopped >= columnsLand * 95 / 100);  // grass where the top is land (a little randomness accepted)
-    // Grass depth may vary (owner, 2026-12-04: decided at the cell, no
+    // Grass depth may vary (decided at the cell, no
     // search of the column): a column may have two grass cells; reported.
     std::printf("  coarse bricks: %d meshes at their cell size; %d Bricks, %d of %d land columns grass-topped, %d with two grass cells\n",
                 meshes, bricks, grassTopped, columnsLand, twoGrass);
@@ -2503,7 +2501,7 @@ void testMeshExtent() {
 }
 
 // Underground (v0.2.15 step g): under 2D tiles the 3D is planned by
-// distance, knowing nothing of the surface (owner, 2026-12-05; where both
+// distance, knowing nothing of the surface (where both
 // exist both are drawn, the glitches deferred), and made when seen. Deep in
 // the rock (no 3D tile within the handover) a leaf past the eager chunks
 // can be wanted and is made; at the ground leaves are planned under 2D
@@ -2823,8 +2821,8 @@ void testFrontierProbes() {
     CHECK(viewSurveyor.validate().empty());
     {
         // Coverage over the settling and the walk: underground, held since
-        // stage 2e; the surface stratum waits for cover by the 2D (owner,
-        // 2026-12-21: with the new design).
+        // stage 2e; the surface stratum waits for cover by the 2D (with the new
+        // design).
         const SurveyorDraw::Coverage& c = view.coverage();
         CHECK(c.maxByStratum[static_cast<std::size_t>(Terrain::Stratum::Underground)] == 0);
         EXPECT_UNTIL("cover by the 2D (the surface stratum)", c.max == 0);
@@ -3876,10 +3874,9 @@ void caseStatesOneRung(Rig& rig, const WorldPos& vp) {
 }
 
 
-// The replan score (attic/surveyor-overhaul.md stage 3e; owner,
-// 2026-12-21): movement and time add up while refinement is held back, so
-// half the distance and half the wait together replan, where the either-or
-// rule waited; settled, time adds nothing.
+// The replan score (attic/surveyor-overhaul.md stage 3e): movement and time add
+// up while refinement is held back, so half the distance and half the wait
+// together replan, where the either-or rule waited; settled, time adds nothing.
 void caseReplanScore(Rig& rig, const WorldPos& vp) {
     rig.settle(vp);
     const auto coarse = drawnCubeNode(rig, vp, cartographer::kChunkLog2 + 2, 600.0);
@@ -4050,12 +4047,12 @@ void caseStatesIntent(Rig& rig, const WorldPos& vp) {
                 stack.pop_back();
                 const TerrainNode& n = t.node(id);
                 ++checked;
-                // Eager is a priority (owner, 2026-12-09): it implies wanted,
+                // Eager is a priority: it implies wanted,
                 // nothing about its shape or detail.
                 if (n.eager() && n.detail() == Detail::None) ++bad;
                 if (noneAbove && n.detail() != Detail::None) ++bad;
-                // Always fine (octree): a detail, kept apart from eager
-                // (owner, 2026-12-12), set today on the eager chunks alone.
+                // Always fine (octree): a detail, kept apart from eager,
+                // set today on the eager chunks alone.
                 if (n.alwaysFine() != n.eager()) ++bad;
                 if (!n.isLeaf())
                     for (TerrainNodeId c : n.children()) stack.push_back({c, noneAbove || n.detail() == Detail::None});
@@ -4503,7 +4500,7 @@ void caseStatesSample3D(Rig& rig, const WorldPos& vp) {
                 took, byWhy);
 }
 
-// The background sweep (octree step 6d; owner, 2026-12-12). Its directions:
+// The background sweep (octree step 6d). Its directions:
 // unit, the same from the same seed, weighted toward the horizon when still
 // (more than a uniform sphere's half within 30° of it) and, moving, mostly
 // within 30° of the motion. Its requests: the lowest priority, built only
@@ -4611,7 +4608,7 @@ void testSweep() {
                 rays, found, made, 100 * low / kRays);
 }
 
-// The sweep's line-of-sight (octree step 6d; owner, 2026-12-12). A node's
+// The sweep's line-of-sight (octree step 6d). A node's
 // occupancy: one bit per 2×2×2 block of its Brick, set where any cell is
 // solid (water and air don't count), a uniform Brick all or none; a segment
 // through it blocked exactly where it crosses a set block. Then in a view:
@@ -5055,8 +5052,8 @@ void runTerrainTreeTests(int part) {
 }
 
 // beacon_tests --time-far-field (Release): the quadtree alone (no 3D, no
-// cap) out to the view radius for a few viewpoints (versions.md v0.2.12;
-// owner, 2026-11-29: measure the 2D layer alone first).
+// cap) out to the view radius for a few viewpoints (versions.md v0.2.12:
+// measure the 2D layer alone first).
 void timeFarField() {
     SurveyorRules rules;
     rules.threeD = false;

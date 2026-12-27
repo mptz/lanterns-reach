@@ -221,8 +221,8 @@ differently. The decisions below remove the overload structurally instead.
   | Right Alt + B | Bounds |
   | Right Alt + N | Terrain nodes: each drawn node's boundary |
   | Right Alt + G | Gap candidates: pixels where nothing was drawn, in magenta |
-  | Right Alt + 2 | No 2D: the 2D is not drawn (owner, 2026-12-09: replacing 2026-12-05's "no far 2D" on F and "no 2D" on D) |
-  | Right Alt + 3 | No 3D: the 3D is not drawn (owner, 2026-12-09) |
+  | Right Alt + 2 | No 2D: the 2D is not drawn (replacing 2026-12-05's "no far 2D" on F and "no 2D" on D) |
+  | Right Alt + 3 | No 3D: the 3D is not drawn |
 
   Mnemonics are first letters where they can be (or a digit, for the
   trees: 2 and 3), unique, and listed in the legend and the launcher; new
@@ -250,11 +250,11 @@ differently. The decisions below remove the overload structurally instead.
   | W A S D | Move | hold | — |
   | C / V | Ascend / descend (flight: along the camera's up; swimming, fluids, ropes per medium) | hold | `input/vertical-movement` |
   | Space | Jump; kick while swimming | press | `input/vertical-movement` |
-  | J | Jump to the terrain under the crosshairs, eye height above it; nothing if no terrain is hit within the view radius (exploring terrain; owner, 2026-12-05) | press | — |
-  | ? (Shift + /) | Teleport to a random point, x and y uniform within ±1,000,000,000, as high above the new ground as above the old (owner, 2026-12-05) | press | — |
-  | = | Land: set the camera down 5 above the surface below it (the sea's top over water), to judge terrain from the ground (owner, 2026-12-05) | press | — |
-  | L | A lamp at the camera on or off, to judge caves (owner, 2026-12-05) | press | — |
-  | . | "Here": log the terrain's seed and the camera's position and look (100 ahead) as a scenario's `world` and `camera` fields, to paste (owner, 2026-12-05) | press | — |
+  | J | Jump to the terrain under the crosshairs, eye height above it; nothing if no terrain is hit within the view radius (exploring terrain) | press | — |
+  | ? (Shift + /) | Teleport to a random point, x and y uniform within ±1,000,000,000, as high above the new ground as above the old | press | — |
+  | = | Land: set the camera down 5 above the surface below it (the sea's top over water), to judge terrain from the ground | press | — |
+  | L | A lamp at the camera on or off, to judge caves | press | — |
+  | . | "Here": log the terrain's seed and the camera's position and look (100 ahead) as a scenario's `world` and `camera` fields, to paste | press | — |
   | Shift | Crouch; modifier: off-hand hotbar, Shift+F2 cycles backward | hold | `input/hotbars` |
   | Caps Lock (the physical key), Right Ctrl | Sprint | hold | — |
   | LMB / RMB | Use left / right hand's item; Shift+click = secondary action | press/hold | `input/per-hand-use` |

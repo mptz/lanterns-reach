@@ -1,6 +1,6 @@
 #pragma once
 // The translation from a generator's worldgen materials to the World's
-// interned block states (worldgen/cartographer, owner 2026-11-29; versions.md
+// interned block states (worldgen/cartographer; versions.md
 // v0.2.11 step a). Outside the Cartographer, which never sees the state
 // table: built once per generator at startup from its worldgen palette, then
 // applied to each Brick the Cartographer returns before it enters a chunk.

@@ -139,15 +139,15 @@ void forEachCell(const TerrainInputs& in, F&& f) {
             const int si = i + kApronSamples, sj = j + kApronSamples;
             const double surface = c.at(si, sj);
             // Each cell's material from what is known at the cell: its
-            // solidity and its depth below the column's `surface` (owner,
-            // 2026-12-04: generation stays local, no search of the column for
-            // its topmost solid cell; grass where a cave cuts just under the
-            // surface is lost and its depth may vary, accepted). The same at
-            // every cell size, so coarse Bricks follow the same rule; the
-            // cell's topmost point decides (render/terrain: a coarse block's
-            // material is its topmost visible cell's).
-            // A coarse Brick's water shows its depth straight down by band
-            // (v0.2.14 step f: drawn opaque); a chunk's is plain water.
+            // solidity and its depth below the column's `surface` (generation
+            // stays local, no search of the column for its topmost solid
+            // cell; grass where a cave cuts just under the surface is lost
+            // and its depth may vary, accepted). The same at every cell size,
+            // so coarse Bricks follow the same rule; the cell's topmost point
+            // decides (render/terrain: a coarse block's material is its
+            // topmost visible cell's). A coarse Brick's water shows its depth
+            // straight down by band (v0.2.14 step f: drawn opaque); a chunk's
+            // is plain water.
             const WorldgenMaterial water = in.box.log2Size > kChunkLog2 ? terra::waterBand(terra::kSeaLevel - surface) : terra::kWater;
             for (int k = 0; k < kChunkSize; ++k) {
                 const int sk = k + kApronSamples;
@@ -178,7 +178,7 @@ Classification classifyKinds(const NodeBox& box, const Kinds& k) {
     Classification c;
     if (k.air) c.content = Content::Air;
     else if (k.water) c.content = Content::Water;
-    // Solid only at chunk size (owner, 2026-12-05): a coarse node's rock
+    // Solid only at chunk size: a coarse node's rock
     // stays Mixed, so its faces beside air are drawn.
     else if (chunk && k.solid) c.content = Content::Solid;
     // Exact at chunk size (its cells are the voxels); and air at any size

@@ -471,8 +471,8 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
             if (!opt.writeWorld.empty() || opt.checkWorld) terrainSurveyor->setRecordingWorld(true);
             if (opt.digestTerrain) terrainView->setDigesting(true);
             if (opt.countUncovered) terrainView->setCountingUncovered(true);  // about a cube request's mean (31 to 48 ms on the HD 620)
-            // Without camera.pos, a random start, standing on it, as ? does
-            // (owner, 2026-12-05). Logged either way.
+            // Without camera.pos, a random start, standing on it, as ? does.
+            // Logged either way.
             if (!sc.cameraPosSet) {
                 std::uniform_real_distribution<double> anywhere(-Camera::kTeleportReach, Camera::kTeleportReach);
                 camera.position.x = anywhere(teleportRng);

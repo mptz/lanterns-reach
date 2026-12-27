@@ -4,10 +4,10 @@
 // request needs (requiredKeys), and each field's octave seeds per region. The
 // noise is one worldwide field per octave (src/noise/lattice.h): each lattice
 // corner hashed with the seed of the region it lies in, so there is no
-// blending and no per-region rotation (v0.2.16 step d, owner 2026-12-11).
+// blending and no per-region rotation (v0.2.16 step d).
 //
 // Stub keys stand in for v0.3's real derivation: BLAKE3 in key-derivation
-// mode (the crypto hash, owner 2026-11-29) over the world seed, dimension,
+// mode (the crypto hash) over the world seed, dimension,
 // tier, grid and region coordinates. They are one-way, so a client given keys
 // can't recover the world seed; only one kind of key exists until clients do.
 
@@ -27,7 +27,7 @@
 namespace cartographer {
 
 // Release tiers (worldgen/seed-keys): octaves grouped by wavelength, each
-// tier with its own grid of key regions (owner, 2026-12-05: two tiers, no
+// tier with its own grid of key regions (two tiers, no
 // mid and no world-wide continental key): near, octaves of 512 and finer,
 // what is seen nearby (the caves' coarsest octave and the surface's fine
 // detail), released within 32 × 512 = 2¹⁴ units (the level rule, levelK
@@ -45,7 +45,7 @@ struct TierSpec {
     int log2Spacing;      // a key region's edge, 2^log2Spacing units
     std::int64_t offset;  // the grid's offset on every axis (units)
 };
-// Spacings (owner, 2026-12-05; worldgen/seed-keys): near 2¹³, the least a
+// Spacings (worldgen/seed-keys): near 2¹³, the least a
 // 2¹³ cube node (which samples the 512 octave) allows, so no box spans more
 // than 3 regions an axis; far 2²⁰, 4 of the top octave's wavelengths.
 // Offsets are odd and differ modulo the near spacing, so the tiers' region

@@ -747,7 +747,7 @@ lost one is a nuisance, not a duplication route.
   needs correctness by construction: conservation and "in exactly one place"
   hold whatever the thread timing. Whether it needs determinism is
   its own question (`sim/exact-core`).
-- **What verification relies on** (owner, 2026-12-21, after v0.2.22
+- **What verification relies on** (after v0.2.22
   showed the terrain's whole state depends on the order of making):
   - **Exact: each node's generated data.** Generation stays pure, so a
     node's data is a function of its key alone, whatever the order, the

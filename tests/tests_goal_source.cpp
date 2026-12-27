@@ -125,13 +125,13 @@ void testCascade() {
     CHECK(p.slab.live() == 0 && src.registered() == 0);
 }
 
-// Correct whichever way a race goes (versions.md v0.2.22 b; owner,
-// 2026-12-20): the client reads a goal actor Pending, decides to withdraw
-// it, and before the withdrawal it is still Pending, claimed, or claimed and
-// completed. Each way, the withdrawal is legal, its Pending dependent is
-// abandoned, nothing it published is lost or half-made (a Running one ends
-// Abandoned and publishes nothing; a Completed one stays Completed, its data
-// readable until freed), and every goal actor is freed through the cleanup.
+// Correct whichever way a race goes (versions.md v0.2.22 b): the client
+// reads a goal actor Pending, decides to withdraw it, and before the
+// withdrawal it is still Pending, claimed, or claimed and completed. Each
+// way, the withdrawal is legal, its Pending dependent is abandoned, nothing
+// it published is lost or half-made (a Running one ends Abandoned and
+// publishes nothing; a Completed one stays Completed, its data readable
+// until freed), and every goal actor is freed through the cleanup.
 void testWithdrawRaces() {
     for (int outcome = 0; outcome < 3; ++outcome) {
         Pool p;

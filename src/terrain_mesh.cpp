@@ -107,7 +107,7 @@ std::vector<WorldMesh> meshColumnNode(const NodeBox& box, const ColumnTop& top, 
         }
     greedy(h, topApp);
     // A merged top's normal is its columns' average: normals never split a
-    // merge (owner, 2026-12-05).
+    // merge.
     if (slopes)
         for (Face& f : faces) {
             slope::Average mean;

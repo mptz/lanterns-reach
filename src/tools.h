@@ -118,7 +118,7 @@ orient::Rot turnAbout(orient::Rot current, glm::ivec3 n, bool counterclockwise);
 
 // X ghost turns. Both depend only on the already-placed block face the
 // ghost is placed against (the clicked support face, normal n) and the
-// camera — never on the ghost's own faces (owner, 2026-11-03). Each records
+// camera — never on the ghost's own faces. Each records
 // the result as the type's choice, even when it equals the inferred
 // orientation: the choice stays locked until X is released.
 //

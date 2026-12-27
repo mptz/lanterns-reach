@@ -75,7 +75,7 @@ constexpr std::size_t kMaxThreads = 16;
 constexpr long kRunWarmupFrames = 120;  // the run window starts after these (the soak's and --gpu-report's warm-up)
 // The exponential weights' time constant (attic/stats.md, section 6):
 // a value's weight falls to 1/e after it, to half after 0.35 s; about what
-// a 1-second window's mean carries, updated smoothly (owner, 2026-12-19).
+// a 1-second window's mean carries, updated smoothly.
 constexpr double kNowTauSeconds = 0.5;
 
 enum class Kind : std::uint8_t { Counter, Gauge, Stat };

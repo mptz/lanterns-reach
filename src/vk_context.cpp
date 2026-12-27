@@ -97,8 +97,8 @@ VkContext::VkContext(GLFWwindow* w, bool enableValidation) : window(w), validati
     f12.drawIndirectCount = VK_TRUE;  // the draw list's compacted arrays (octree tuning)
     f12.timelineSemaphore = VK_TRUE;  // frame completion and deferred release (v0.2.6)
     // 64-bit buffer atomics (the octree overhaul's seen samples: drawn
-    // pixels compete for each screen tile's samples by a 64-bit key; owner,
-    // 2026-12-12: required, for Linux and Windows of the last decade).
+    // pixels compete for each screen tile's samples by a 64-bit key:
+    // required, for Linux and Windows of the last decade).
     f12.shaderBufferInt64Atomics = VK_TRUE;
 
     // Fragment shader stores and atomics: the lighting pass counts hole

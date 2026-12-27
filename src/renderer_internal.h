@@ -18,7 +18,7 @@ namespace renderer_detail {
 // to win the depth test on the face a line lies on, small enough not to show
 // hidden lines; lines.vert), the wireframe's colour (Right Alt+W; linear),
 // and the segments per great circle of a light gizmo's radius sphere.
-// The sky, and the haze's colour (v0.2.15 step a; owner, 2026-12-05: a
+// The sky, and the haze's colour (v0.2.15 step a: a
 // daytime blue, to judge realism): linear HDR, chosen through AgX at 0 EV to
 // show about sRGB (120, 165, 216); was (0.02, 0.03, 0.05), a dark slate.
 inline constexpr glm::vec3 kBackground(0.068f, 0.372f, 1.377f);

@@ -24,21 +24,21 @@ constexpr Binding kBindings[] = {
     {D::Key, GLFW_KEY_V, S::Any, K::Descend},
     // J: jump to the terrain under the crosshairs, nothing if none is hit;
     // ? (Shift + /, by position: the US layout's): teleport to a random point
-    // of the world, to explore (owner, 2026-12-05).
+    // of the world, to explore.
     {D::Key, GLFW_KEY_J, S::Any, K::JumpToAim},
     // P: the terrain's making paused, or resumed (System halts its sources,
     // v0.2.23 e); the plan and the draw go on.
     {D::Key, GLFW_KEY_P, S::Any, K::PauseTerrain},
     {D::Key, GLFW_KEY_SLASH, S::With, K::Teleport},
-    // =: land, eye height above the surface, to judge terrain from the ground (owner, 2026-12-05).
+    // =: land, eye height above the surface, to judge terrain from the ground.
     {D::Key, GLFW_KEY_EQUAL, S::Any, K::Land},
-    // .: "here", the seed and the camera logged for pasting into a scenario (owner, 2026-12-05).
+    // .: "here", the seed and the camera logged for pasting into a scenario.
     {D::Key, GLFW_KEY_PERIOD, S::Any, K::Here},
-    // L: a lamp at the camera, to judge caves (owner, 2026-12-05).
+    // L: a lamp at the camera, to judge caves.
     {D::Key, GLFW_KEY_L, S::Any, K::ToggleLamp},
     // Fast: the physical Caps Lock key (GLFW reports keys by position, so
     // with Caps Lock and Ctrl swapped it is still the key beside A) and
-    // Right Ctrl; not Left Ctrl (owner, 2026-12-04).
+    // Right Ctrl; not Left Ctrl.
     {D::Key, GLFW_KEY_CAPS_LOCK, S::Any, K::Fast},
     {D::Key, GLFW_KEY_RIGHT_CONTROL, S::Any, K::Fast},
 

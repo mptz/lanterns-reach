@@ -8,7 +8,7 @@
 //   - Kernels: our own Simplex 2D, SuperSimplex 2D and Simplex 3D, ported
 //     from FastNoise2's (lattice_simd.inl), compiled once per SIMD level with
 //     strict floating point, so every level gives the same bits.
-//   - Precision (owner, 2026-12-11): f32 holds only a point's offset from an
+//   - Precision: f32 holds only a point's offset from an
 //     anchor lattice point a few cells away, never a world coordinate; the
 //     anchor's integer indices go to the hash. A point's anchor comes from a
 //     fixed global grid of anchor blocks, never from the box it is sampled
@@ -17,7 +17,7 @@
 //     3D: blocks 3 cells across, their corners lattice points (the points
 //     3 cells apart on every axis are), so a block's anchor and a point's
 //     offset are separable by axis and the offsets are exact.
-//   - Ownership (owner, 2026-12-11: axis-aligned key regions, no bands): a
+//   - Ownership (axis-aligned key regions, no bands): a
 //     corner belongs to the region its world position lies in, decided in
 //     the kernel for every corner of every box (one path: no test skipped
 //     inside a region) by exact integer tests on its indices, so every box

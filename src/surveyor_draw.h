@@ -22,21 +22,21 @@
 //     the plan wants it, the 3D too; the renderer draws the 3D first and
 //     the 2D only where the 3D drew nothing (the stencil). Column nodes
 //     beyond the view radius aren't drawn: the far edge is round.
-//   - Retiring (owner, 2026-12-04: the Surveyor marks intent, the tree
+//   - Retiring (the Surveyor marks intent, the tree
 //     carries it out): a leaf whose detail is None isn't drawn, and the
 //     tree releases it at the next update, before the plan
-//     (Terrain::release, nothing held). Between rungs (v0.2.14 step d;
-//     owner, 2026-12-04: no holding until the replacement is drawn): an
-//     upgrade holds the old leaf's meshes until its seen children are drawn (b4); a
-//     downgrade retires the finer leaves, and the coarse leaf is made as
-//     one when a seen sample, a probe or the sweep asks for it. The gap either
-//     leaves lies inside marked 3D, so those refill it.
+//     (Terrain::release, nothing held). Between rungs (v0.2.14 step d: no
+//     holding until the replacement is drawn): an upgrade holds the old leaf's
+//     meshes until its seen children are drawn (b4); a downgrade retires the
+//     finer leaves, and the coarse leaf is made as one when a seen sample, a
+//     probe or the sweep asks for it. The gap either leaves lies inside marked
+//     3D, so those refill it.
 //   - Requests come from three sources: the seen samples (seen_samples.h),
 //     the probes, and the background sweep.
-//   - No 2D below the surface's lowest point (versions.md v0.2.13 step b;
-//     owner, 2026-12-04): from a viewpoint below kLowest2DTop no column
-//     node is drawn, by that global bound alone (no test of the terrain at
-//     the viewpoint: a cave can look out at distant terrain).
+//   - No 2D below the surface's lowest point (versions.md v0.2.13 step b):
+//     from a viewpoint below kLowest2DTop no column node is drawn, by that
+//     global bound alone (no test of the terrain at the viewpoint: a cave can
+//     look out at distant terrain).
 
 #include <deque>
 #include <algorithm>
@@ -205,7 +205,7 @@ public:
     }
     // Where a ray from `from` along `dir` first meets that standing surface
     // (the ground, or the sea's top), within the view radius (2¹⁷
-    // across): J, to go where the crosshairs are (owner, 2026-12-05).
+    // across): J, to go where the crosshairs are.
     // Marched in steps of a quarter of the ray's height above the surface
     // (at least 2 units and 0.2% of the distance), then bisected; nothing
     // from at or below the surface, or a ray that leaves the view.
@@ -321,7 +321,7 @@ public:
     // from the camera to just before its point (Terrain::firstAlong) and
     // requests the first unmade cell (Why::Sample3D: a 2D hill hidden by the
     // stencil in front of drawn 3D; with nothing to tell unmade air from
-    // ground, air in front may be made first, owner 2026-12-12: a slow fix
+    // ground, air in front may be made first: a slow fix
     // for now), at most kSampleWalks a call, rotating. No sample carries a
     // guarantee; the stream does.
     void requestFromSamples(const WorldPos& camera, const glm::mat4& invViewProj, std::uint32_t width, std::uint32_t height,

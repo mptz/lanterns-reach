@@ -263,7 +263,7 @@ target GPU has mesh shaders, hence compute culling and indirect-count draws.
   recursion Pₖ = Iₖ(Pₖ₋₁) + bin): every node samples its own grid (N = 64 per
   axis plus a far edge and apron) with every octave whose wavelength is at
   least 4× its spacing; no parent data, no interpolation; a point query
-  equals a grid sample. The owner has committed to neither approach long
+  equals a grid sample. Neither approach is committed to long
   term; the intent is a per-level mix chosen for performance.
 - **No formula bounds** (v0.2.15 step i): a declared surface range per
   generator (Terra ±8,192, clamped, nothing solid above the surface);
@@ -1102,14 +1102,14 @@ process (`mix64`/SplitMix64 in `src/hash.h`).
   and `views/terrain_tab.json`, the soak, fault checks and, in Debug, the
   missing-validation-layer check: 50 checks in Release, 51 in Debug. Streamlined
   in v0.2.18 (it was 57–78 captures); its run time is not measured since.
-  **Run it at the end of an arc, or when owner and agent agree** (owner,
-  2026-12-20); otherwise ctest plus captures of the affected scenarios
-  compared with `tools/imgdiff.py` is enough. Reference captures aren't
-  stored: `tools/capture_baseline.sh` builds the newest annotated
-  `baseline/captures-N` tag in Release into `build-capture/<tag>/`
-  (cached by commit, compiler and Mesa), and `tools/compare_captures.sh REF
-  NEW` compares. A rebaseline is reviewed images, then a new tag whose
-  message records why, which images changed, version, compiler and Mesa.
+  **Run it at the end of an arc, or when owner and agent agree**; otherwise
+  ctest plus captures of the affected scenarios compared with
+  `tools/imgdiff.py` is enough. Reference captures aren't stored:
+  `tools/capture_baseline.sh` builds the newest annotated
+  `baseline/captures-N` tag in Release into `build-capture/<tag>/` (cached by
+  commit, compiler and Mesa), and `tools/compare_captures.sh REF NEW`
+  compares. A rebaseline is reviewed images, then a new tag whose message
+  records why, which images changed, version, compiler and Mesa.
   `tools/terrain_baseline.sh OUT_DIR` runs the five terrain baselines on
   `--fixed-clock` and `--no-mouse` (the real mouse ignored; every tool's
   scripted run passes it) for changes that should move nothing.
@@ -1176,11 +1176,11 @@ ends with Operations and Cleanup.
       a lighting survey (6c).
     - Moved out or dropped: near water's cost (13.4 ms of 23.8 at the coast
       on the HD 620; waits for the water's appearance, noted in
-      `versions.md`); the Cartographer's material selection (dropped by the
-      owner). The claim check and the transition-table audit (j) are done.
-  - **.17 the moving sun** (`src/sun.h`; replaced the planned sky and joining,
-    owner 2026-12-19): the sun moves round the sky with world time, in closed
-    form, or stands fixed (`render.sun`); every compared scenario fixes it.
+      `versions.md`); the Cartographer's material selection (dropped). The
+      claim check and the transition-table audit (j) are done.
+  - **.17 the moving sun** (`src/sun.h`; replaced the planned sky and
+    joining): the sun moves round the sky with world time, in closed form, or
+    stands fixed (`render.sun`); every compared scenario fixes it.
   - **.18 operations:** F1's tabs renamed (render, terrain added), telemetry
     summaries in place of histograms, the 64³ test scene, seven stored
     captures, `baseline/captures-N` tags with `tools/capture_baseline.sh`,
@@ -1188,7 +1188,7 @@ ends with Operations and Cleanup.
   - **.19 cleanup:** tests and perf scenarios off the deleted v0.1 scene
     (the test scene for realistic tests, narrow fixtures for one mechanism),
     the new `perf-1080p` baseline. A `beacon_util` library, root data in
-    its own cache and the material selection were dropped (owner).
+    its own cache and the material selection were dropped.
 - **Arc 3, goals and the Dispenser** (v0.2.20–.26): .21 GoalSource on an
   inline executor (claim: run order doesn't change digests); .22 replanning
   (register/withdraw each plan, distance-ring priorities); .23 the

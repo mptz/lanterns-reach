@@ -49,7 +49,7 @@ combination or none:
    viewpoint), and Terrain's remembered surface extremes (per 64-unit square,
    from chunk-sized nodes sampled at full detail, propagated up), which let a
    node be proven air. So whether a node is proven depends on what was made
-   before (owner, 2026-12-05).
+   before.
 
 **Client and server.** A server holds no meshes, since it doesn't draw, and its
 fine regions follow several players' needs; a client's follow its own player's.
@@ -190,7 +190,7 @@ given skirts, so neighbours' borders leave no crack. The view radius is 2¹⁷.
 
 Settled, so they aren't reopened by accident.
 
-- **Stored ids carry generations** (owner, 2026-12-20; v0.2.21): node,
+- **Stored ids carry generations** (v0.2.21): node,
   sibling set and render item ids, checked wherever a stored id is used (a
   goal actor's target, an in-flight mark, a seen sample naming an item),
   since ids are reused at once and work or samples can outlive them.
@@ -229,7 +229,7 @@ Settled, so they aren't reopened by accident.
   sky-coloured hole from 3 to 600 frames after it; only a start-up gap of
   about 100 sky pixels at `standing-ground-3d` until frame 400 to 800.
 - The remembered surface extremes are never evicted and must be invalidated
-  where a chunk is altered (owner, 2026-12-05: remembering is fine).
+  where a chunk is altered (remembering is fine).
 - Edits: remaking a node must discard its ancestors' held meshes; player
   builds, often a block thick, may want another downsampling rule.
 - Generation off the frame thread: a cube request takes 20 to 180 ms there, so

@@ -16,7 +16,7 @@
 
 // The translucent depth range, an engine limit: nothing translucent beyond
 // kOitFar adds absorbance. 384 covers full-detail terrain (chunks reach
-// about 370 units; v0.2.14 step f, owner 2026-12-05: the rungs' settings
+// about 370 units; v0.2.14 step f: the rungs' settings
 // don't move it); farther water is opaque. F_k is measured from kOitNear
 // (limits fp32 cancellation).
 const float kOitNear = 0.05f;

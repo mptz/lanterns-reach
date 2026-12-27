@@ -18,7 +18,7 @@ struct DrawItem {
 layout(buffer_reference, std430, buffer_reference_align = 16) readonly buffer DrawItems { DrawItem items[]; };
 
 // The camera-relative position of an item's origin: the cells' difference in
-// integers (exact), then the fractions (owner, 2026-12-09: f64 never reaches
+// integers (exact), then the fractions (f64 never reaches
 // the GPU; the camera's cell and fraction are pushed once a pass).
 // Each field read alone (a vertex loads only what it uses, not the whole
 // 160-byte item).

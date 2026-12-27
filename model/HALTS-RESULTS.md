@@ -6,7 +6,7 @@ one leaf source (the terrain's GoalSource) for pause or shutdown, its
 continuation the wait, N workers.
 
 Checked 2026-12-25 with OpenJDK 25 and `tla2tools.jar` 1.8 (TLC
-2026.12.24, rev cc8aa01; the owner's choice of the latest, over the
+2026.12.24, rev cc8aa01; the latest, chosen over the
 versions the other models used): every configuration as expected. Raw
 output in `model/halts-out/`.
 

@@ -13,7 +13,7 @@ namespace cartographer {
 enum class Dimension : std::uint8_t { Terra };
 
 // Terra's tree constants, hard-coded until another dimension needs otherwise
-// (world/surveyor, owner 2026-11-29).
+// (world/surveyor).
 inline constexpr int kChunkLog2 = 6;          // full-detail leaves: 64 units, a chunk
 inline constexpr int kRootLog2 = 17;          // roots: 2¹⁷ units, the view radius
 inline constexpr int kCubeCeilingLog2 = 13;   // no cube node above 2¹³ units
@@ -49,7 +49,7 @@ inline constexpr std::int64_t kRoot2DSpacing = 1024;
 // What a request produces: the node itself, or its children, made together
 // from one grid at their spacing (world/octave-pyramid: refinement makes a
 // node's children at once): a column's four columns, a cube's eight cubes.
-// Columns and cubes are separate trees (owner, 2026-12-04: two trees); a
+// Columns and cubes are separate trees (two trees); a
 // column never becomes cubes.
 enum class Produce : std::uint8_t { Node, Children };
 
@@ -59,7 +59,7 @@ struct Request {
     Produce produce = Produce::Node;
     // Children: which of outputBoxes to make, bit k for box k
     // (0: all). Only those are composed (the grids cover just their
-    // region) and returned, in outputBoxes' order (owner, 2026-12-03: make
+    // region) and returned, in outputBoxes' order (make
     // only what the Surveyor's plan needs).
     std::uint32_t childMask = 0;
     // Bricks for cube nodes above chunk size too (coarse Bricks, for their

@@ -5,10 +5,9 @@
 // It holds:
 //   - the fields and their octaves (wavelength, amplitude, tier), each tier's
 //     octaves one fractal (FBm) field per key region (worldgen/seed-keys);
-//   - which octaves a grid samples: those at least 4 samples a wavelength
-//     (owner, 2026-12-05);
+//   - which octaves a grid samples: those at least 4 samples a wavelength;
 //   - `surface`, the height: `landmass` itself, in units, symmetric about
-//     sea level (owner, 2026-12-05: `uplift`, `erosion`, `detail`,
+//     sea level (`uplift`, `erosion`, `detail`,
 //     `weirdness` and `overhang` off for now, back as needed);
 //   - the caves' rule (v0.2.15 step g): they only carve, so nothing is
 //     solid above `surface`; below it a piecewise-linear bias in depth
@@ -51,7 +50,7 @@ const char* fieldName(Field f);
 constexpr std::uint32_t fieldId(Field f) { return static_cast<std::uint32_t>(f); }
 constexpr bool is3D(Field f) { return f == Field::Caves; }
 constexpr KeyGrid grid(Field f) { return is3D(f) ? KeyGrid::Cell : KeyGrid::Column; }
-// Each field's kind of noise (owner, 2026-12-11, v0.2.16 step d):
+// Each field's kind of noise (v0.2.16 step d):
 // SuperSimplex 2D where its look matters, `landmass` and the ridged
 // `mountains`; Simplex 2D, faster, for the fields that only steer them
 // (erosion, the terrace control, the trigger, the land and ridge styles);
@@ -62,7 +61,7 @@ constexpr noise::Kind noiseKind(Field f) {
 }
 
 // A grid samples the octaves of wavelength at least this many times its
-// spacing (owner, 2026-12-05: 2, at the Nyquist limit, aliases Simplex,
+// spacing (2, at the Nyquist limit, aliases Simplex,
 // which isn't band-limited).
 inline constexpr double kSamplesPerWavelength = 4.0;
 constexpr double finestSampled(std::int64_t spacing) { return kSamplesPerWavelength * static_cast<double>(spacing); }
@@ -97,7 +96,7 @@ std::span<const Octave> octaves(Field f);
 double totalAmplitude(Field f);
 
 // --- erosion (v0.2.15 step h; being tuned) ----------------------------------
-// `erosion` (E) weathers `landmass` octave by octave (owner, 2026-12-05: a
+// `erosion` (E) weathers `landmass` octave by octave (a
 // full-scale field read per octave, like the terrace control, in place of
 // two one-octave fields and their percentiles and triangle waves): its own
 // octaves at landmass's wavelengths from 262,144 down to 1,024, read as a
@@ -108,7 +107,7 @@ double totalAmplitude(Field f);
 // Each octave of landmass, after its terracing, is scaled by
 // eᵢ = (1 − dᵢ) + 2dᵢ × smoothstep((Eᵢ/σᵢ − at) / spread + 1/2),
 // so it varies cliff heights too. dᵢ, the octave's contrast, is a table by
-// octave (owner, 2026-12-05: in place of three curve points, far, mid and
+// octave (in place of three curve points, far, mid and
 // near, whose floor and max were interpolated): the factor runs from 1 − d
 // to 1 + d, and with `at` 0 its mean is 1, so each octave keeps its listed
 // relief on average and erosion only moves it around (flat where E is low,
@@ -116,7 +115,7 @@ double totalAmplitude(Field f);
 // noise averages zero, E a separate field). The defaults: the continental
 // octaves left alone, 65,536 ramping into the hills, which peak from 32,768
 // to 4,096 (one octave below the ridged mountains' top), and the finer
-// octaves rough in patches too (owner, 2026-12-05: rougher in some places
+// octaves rough in patches too (rougher in some places
 // than others): 0.9 from 512 down, the near tier's gain 0.65 so the rough
 // patches show, E stopping at 1,024 so the patches are regions.
 inline constexpr int kLandmassOctaves = 17;  // 262,144 down to 4
@@ -138,10 +137,10 @@ constexpr bool ridgedField(Field f) { return f == Field::Mountains; }
 
 // --- mountains (v0.2.15 steps h and j) -----------------------------------------
 // A ridged surface M, `mountains` (65,536 down to 4), sharp-crested and
-// uneroded (owner, 2026-12-05: sharp, cresty terrain first; a max of the
+// uneroded (sharp, cresty terrain first; a max of the
 // terrain and the mountains, not an uplift), standing where the triggers
 // let it rise above the base.
-//   - The height, land and sea alike (owner, 2026-12-05: the coasts from
+//   - The height, land and sea alike (the coasts from
 //     the mountains themselves, no fade, no coast rule): h = base +
 //     f(M − P − base), f the smooth ramp (0 below −talus, (x + talus)² /
 //     (4 talus) within, x above): the max of base and M − P, a concave
@@ -153,21 +152,21 @@ constexpr bool ridgedField(Field f) { return f == Field::Mountains; }
 //     (In place of two coasts mixed by a `ranges` field, with a shelf's
 //     smoothstep damping and cuts; belts, likewise, gone.)
 //   - M = height × R / A + L, A the ridged octaves' summed amplitude, R
-//     centred, L landmass's first `lift` octaves (owner, 2026-12-05: 2, so
+//     centred, L landmass's first `lift` octaves (2, so
 //     inland ranges stand higher than coastal ones; they still shape the
-//     base too). Linear (owner: no exponent; u² concentrated the relief at
+//     base too). Linear (no exponent; u² concentrated the relief at
 //     the peaks and flattened the ground below, and 4 made spires), so the
 //     engine accumulates M itself, coarsest first: L once landmass's
 //     `lift`th octave is in, plus each ridged octave at height / A of its
 //     own (its terracing in those units).
-//   - Where they stand (owner, 2026-12-05: no filter that fades them in;
+//   - Where they stand (no filter that fades them in;
 //     mountains where M, offset, stands above the base, so their edges are
 //     a contour of a many-octave sum, ragged at every scale like a
 //     coastline): P = −the larger of the triggers on.
 //       - The ranges': βD + γ min(L, 0), D = (1 − 2|T|) − triggerLevel, T
 //         the `trigger` field (262,144 and 131,072, in full), highest along
 //         T's winding zero lines (β triggerHeight); buried where L is below
-//         sea level at the continental rate (owner, 2026-12-05: with the
+//         sea level at the continental rate (with the
 //         sea floor taking the max too, unburied ranges stood over it as
 //         often as over land: land 64.7% of the map, from 48.9%; γ 4 at
 //         sea level, 54.0%, islands 22 per 1,000 square miles of sea, from
@@ -177,23 +176,23 @@ constexpr bool ridgedField(Field f) { return f == Field::Mountains; }
 //         unbounded raise lifted the high ground's peaks to the ceiling (γ
 //         2: 0.17% of the map clamped).
 //     Each is off at 0 (triggerHeight, continentGain); none on, P is 0
-//     (owner, 2026-12-05: both together not too mountainous).
+//     (both together not too mountainous).
 //   - The ridged octaves are weighted (`strength`, FastNoise2's weighted
 //     strength, NoiseField::weighted): each octave's change adds strength
 //     × its amplitude × the change of every octave above it in its band.
 struct MountainTuning {
-    double height;          // the ridged part's highest (units; 0: none; owner, 2026-12-05: 5,500 with the lift; the rare peak past the ceiling clamped)
+    double height;          // the ridged part's highest (units; 0: none: 5,500 with the lift; the rare peak past the ceiling clamped)
     double talus;           // the apron's width at the foot (units)
-    double strength;        // the ridged octaves' weighting [0, 1] (owner, 2026-12-05: 0.25, less needle-like than 0.5)
+    double strength;        // the ridged octaves' weighting [0, 1] (0.25, less needle-like than 0.5)
     double triggerHeight;   // β: D's offset to M per unit (units; 0: off)
     double triggerLevel;    // D's level: D = (1 − 2|T|) − it, positive within (1 − it) / 2 of T's zero lines
     double continentGain;   // γ: the continental offset per unit of L below continentLevel (0: off)
-    double continentLevel;  // L's level for the continental mountains (units; owner, 2026-12-05: 2,000, from 1,025, once the shelf fade was gone)
-    int lift;               // landmass's first octaves in M too [0, 9] (owner, 2026-12-05: 2, inland ranges standing higher)
+    double continentLevel;  // L's level for the continental mountains (units: 2,000, from 1,025, once the shelf fade was gone)
+    int lift;               // landmass's first octaves in M too [0, 9] (2, inland ranges standing higher)
 };
 inline constexpr MountainTuning kDefaultMountains{5500.0, 300.0, 0.25, 6000.0, 0.9, 4.0, 2000.0, 2};
 // (M purely ridged: its terracing is the engine's, per octave; the cliff
-// bands on M gone, owner 2026-12-05.)
+// bands on M gone.)
 // The weighted strength of a ridged field's octaves (0 for others).
 float ridgedWeighting(Field f);
 // A column's height with the mountains: from its base (landmass with
@@ -210,23 +209,23 @@ bool mountainsOn();
 //   - F += eᵢ aᵢ nᵢ: eᵢ erosion's factor from E (see erosion above).
 //   - R: rᵢ = 1 − 2|nᵢ|, wᵢ = wᵢ₋₁ lerp(1, 1 − |nᵢ₋₁|, strength), R += bᵢ wᵢ
 //     rᵢ: FastNoise2's ridged weighting run across all the octaves.
-//   - Cᵢ = decay × Cᵢ₋₁ + nᵢ (owner, 2026-12-05: a decaying sum, as E's):
+//   - Cᵢ = decay × Cᵢ₋₁ + nᵢ (a decaying sum, as E's):
 //     never in the height; σᵢ its sd (kNoiseSd × √(Σ decay²ʲ)). Each
 //     octave's terracing mix from C/σ: for F mᶠ =
-//     smoothstep((C/σ − atF) / spreadF + 1/2); for R, apart from F's
-//     (owner, 2026-12-05), from a triangle wave of C/σ (kTriangle cycles
+//     smoothstep((C/σ − atF) / spreadF + 1/2); for R, apart from F's,
+//     from a triangle wave of C/σ (kTriangle cycles
 //     a σ: up and down each two thirds of a σ), mᴿ = smoothstep((tri −
 //     atR) / spreadR + 1/2).
 //   - Each far, mid and near octave's own contribution quantised before
-//     it is added (owner, 2026-12-05: not the running sum, so no strata
+//     it is added (not the running sum, so no strata
 //     and no octave re-quantising another's cliffs): F += eᵢ Q(aᵢ nᵢ; k aᵢ),
 //     R += Q(bᵢ wᵢ rᵢ; k bᵢ), Q(x) = x + m (stair(x / step) step − x), the
 //     stair flat for 1 − riser of a step and up by a smoothstep over the
-//     rest, the tread at the step's foot so it only takes away (owner,
-//     2026-12-05: in place of the centred overlay, whose lips stood as
-//     walls along the step contours). A cliff is m × step tall
-//     along its octave's contour, so it tapers where C's mix fades along it.
-//   - Winding (owner, 2026-12-05: the cliffs' size from their octave, their
+//     rest, the tread at the step's foot so it only takes away (in place of
+//     the centred overlay, whose lips stood as walls along the step
+//     contours). A cliff is m × step tall along its octave's contour, so it
+//     tapers where C's mix fades along it.
+//   - Winding (the cliffs' size from their octave, their
 //     line from finer ones, so they don't run long and straight): an
 //     octave's stair is taken of its contribution plus the next `winding`
 //     finer octaves' of its field (F: aⱼnⱼ, unweathered, F += eᵢ mᵢ
@@ -237,7 +236,7 @@ bool mountainsOn();
 //     settles what waits for octaves not sampled at the spacing. Winding 0
 //     is the octave's own contour, as before. Terracing from `top` down
 //     (65,536), so the lift (L, landmass's first two) takes no stair.
-//   - Styles (owner, 2026-12-05: cliffs and winding not everywhere, one
+//   - Styles (cliffs and winding not everywhere, one
 //     style mostly in view, varying at continental scale): two independent
 //     fields, `landStyle` and `ridgeStyle`, 262,144 and 131,072 (gain ½),
 //     read as S/σ. Landmass: winding windingF[0], [1], [2] by thirds (S/σ
@@ -257,8 +256,8 @@ struct TerraceTuning {
     double spreadF;  // the C/σ it rises over (0, 8]
     double atR;      // R's: the triangle wave there
     double spreadR;  // (0, 2]
-    double decay;    // C's decay [0, 1): Cᵢ = decay × Cᵢ₋₁ + nᵢ (owner, 2026-12-05: decay, as E)
-    double top;      // the coarsest wavelength terraced (owner, 2026-12-05: 65,536)
+    double decay;    // C's decay [0, 1): Cᵢ = decay × Cᵢ₋₁ + nᵢ (decay, as E)
+    double top;      // the coarsest wavelength terraced (65,536)
     // The windings by style (the finer octaves in a cliff line's contour,
     // [0, 3]; 0: its own octave's): landmass's by thirds of LandStyle; the
     // ridged octaves' in RidgeStyle's upper quarters (its lower half
@@ -267,7 +266,7 @@ struct TerraceTuning {
     std::array<int, 2> windingR;
     double blend;
 };
-// (owner, 2026-12-05: the ridged octaves' stairs of their own octave left
+// (the ridged octaves' stairs of their own octave left
 // shark fins along the crests, a V's top in a riser's band; with winding,
 // to be judged.)
 inline constexpr TerraceTuning kDefaultTerraces{0.5, 0.1, 0.7, 0.5, 0.75, 0.2, 0.6, 65536.0, {0, 2, 3}, {0, 1}, 0.1};
@@ -334,10 +333,10 @@ void finish(ShapeGrid& g);
 
 // --- surface ---------------------------------------------------------------
 inline constexpr double kSeaLevel = 0.0;  // z of the sea's surface (units)
-// The generator's declared surface range (owner, 2026-12-05;
-// world/octave-pyramid's decision: no bounds derived from the formulas):
-// `surface` is clamped to it, so whatever needs "below everything" or
-// "above everything" reads these, whatever the tuning.
+// The generator's declared surface range (world/octave-pyramid's decision:
+// no bounds derived from the formulas): `surface` is clamped to it, so
+// whatever needs "below everything" or "above everything" reads these,
+// whatever the tuning.
 inline constexpr double kSurfaceFloor = -8192.0, kSurfaceCeiling = 8192.0;
 // And its contract: nothing solid above the surface (a height field whose
 // caves only carve), so a box above the surface over its footprint is air.
@@ -353,13 +352,13 @@ struct BiasProfile {
     double deepFloor;    // the bias below that: caves cut where the field is under −deepFloor
 };
 // Terra's one profile by default. The crust (1.5, above the caves' bound of
-// 1) keeps caves buried for now, briefly (owner, 2026-12-05: nothing is
-// built on that); the floor 0.15 (owner, 2026-12-05: bigger, more common
+// 1) keeps caves buried for now, briefly (nothing is
+// built on that); the floor 0.15 (bigger, more common
 // caves than 0.25's; about 21% of the deep volume carved).
 inline constexpr BiasProfile kDefaultBias{1.5, 8.0, 40.0, 0.15};
 
 // --- tuning ------------------------------------------------------------------
-// Values to judge by eye, set from a scenario (owner, 2026-12-05: many
+// Values to judge by eye, set from a scenario (many
 // combinations to try): once, before anything is generated, and read only
 // after (the tables are built from them once, so no cost per sample).
 struct Tuning {
@@ -378,7 +377,7 @@ const BiasProfile& biasProfile();
 double bias(double d, const BiasProfile& p = biasProfile());
 
 // Solid where bias + caves > 0 (world: the density threshold), below
-// `surface` only: caves only carve (owner, 2026-12-05).
+// `surface` only: caves only carve.
 inline constexpr double kDensityThreshold = 0.0;
 // At depth d below `surface` (negative above), with the caves field's value
 // n there (not read above `surface`, where it isn't sampled).
@@ -386,7 +385,7 @@ inline bool solidAt(double d, double n, const BiasProfile& p = biasProfile()) { 
 
 // --- materials -------------------------------------------------------------
 inline constexpr WorldgenMaterial kGrass{1}, kDirt{2}, kStone{3}, kGravel{4}, kWater{5};
-// Coarse water by its depth straight down (v0.2.14 step f; owner, 2026-12-05):
+// Coarse water by its depth straight down (v0.2.14 step f):
 // coarse Bricks and the 2D draw water opaque, so it shows its depth by
 // band, shallowest first (water under 2 units deep, under 6, 14, 30, then
 // deeper). Full-detail chunks hold kWater (static water). A band is local:
@@ -399,13 +398,13 @@ WorldgenMaterial waterBand(double depth);
 inline constexpr double kSoilDepth = 4.0;  // dirt (or gravel under water) this deep below the top
 
 // A cell's material at height z (its topmost point), from what is known at
-// the cell (owner, 2026-12-04: generation stays local, no probing of the
+// the cell (generation stays local, no probing of the
 // column): `solid` from the density, `top` the column's `surface` there
 // (the 2D's top: a node's own surface). Grass within a unit of `top` (or
 // above it, on a shelf) above sea level, dirt to kSoilDepth, stone below;
 // gravel instead of grass and dirt under the sea. Open air below sea level
 // is water down to `crustDepth` below `top` (the column's bias profile's
-// crust depth; owner, 2026-12-05: caves deeper stay dry, one reaching
+// crust depth: caves deeper stay dry, one reaching
 // within the crust takes water at its top); air elsewhere.
 WorldgenMaterial material(double z, bool solid, double top, double crustDepth);
 // Terra's worldgen palette (water is static water until fluids; coarse

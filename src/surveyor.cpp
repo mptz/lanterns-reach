@@ -307,7 +307,7 @@ void Surveyor::markCubes(const std::vector<NodeBox>& wantedRoots, PlanStats& sta
         }
         t_.cubes().retire(t_.cube(id));
     };
-    // Refinement one rung at a time (v0.2.16 b6; owner, 2026-12-09): a
+    // Refinement one rung at a time (v0.2.16 b6): a
     // drawn node split by distance goes one level this plan, its new
     // children not split by distance until a later plan (toward the eager
     // chunks they still are: that isn't refinement). An unmade leaf, with
@@ -322,7 +322,7 @@ void Surveyor::markCubes(const std::vector<NodeBox>& wantedRoots, PlanStats& sta
             const TerrainNode& n = t_.node(id);
             const bool eagerHere = meetsEager(n.box);
             // A node is planned by distance like any other, knowing nothing
-            // of the surface (owner, 2026-12-05: the plan a pure function of
+            // of the surface (the plan a pure function of
             // the viewpoint and what is split): its leaves are made only when
             // asked for (a seen sample, a probe or the sweep), like every leaf
             // but the eager ones, so a cave's walls fill in. Where the 2D and
@@ -348,7 +348,7 @@ void Surveyor::markCubes(const std::vector<NodeBox>& wantedRoots, PlanStats& sta
                 // to split) takes the rung at its centre (v0.2.14 step f:
                 // open sea at full detail is drawn), not its size's.
                 // Always fine (octree): today the eager chunks, kept apart
-                // from eager, which is a priority (owner, 2026-12-12).
+                // from eager, which is a priority.
                 t_.want(id, n.certain() ? rungAt(d) : leafDetail(n.box.log2Size), eager, eager);
                 if (!n.isLeaf()) {  // its children are no longer wanted
                     if (!t_.anyLeafMade(id)) {
@@ -414,7 +414,7 @@ PlanStats Surveyor::plan() {
 }
 
 double Surveyor::replanScore(const WorldPos& viewpoint, std::optional<double> now) const {
-    // Movement and time both add to one score (owner, 2026-12-21; stage 3e),
+    // Movement and time both add to one score (stage 3e),
     // a plan at 1: the distance moved since the last plan over
     // kReplanDistance, and, while refinement is held back (not when settled),
     // the time since it over kRefineWait (with no clock given, as tests run:

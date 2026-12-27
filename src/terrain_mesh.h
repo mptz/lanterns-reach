@@ -8,7 +8,7 @@
 //     (WorldMesh::cellLog2 = the node's spacing, log2).
 //   - Top faces merge greedily where neighbours are level and alike; side
 //     faces don't merge.
-//   - Skirts (owner, 2026-12-04, after seeing the seams: v0.2.12 had none):
+//   - Skirts (after seeing the seams: v0.2.12 had none):
 //     at the tile's edge a side reaches two cells below the neighbour's top
 //     (from the apron), and is drawn unless the neighbour is two or more
 //     cells higher. A neighbour may be coarser, up to twice the spacing

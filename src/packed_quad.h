@@ -14,11 +14,11 @@
 //               (−R−U), (+R−U), (−R+U), (+R+U); translucent faces only
 //   bits 41–63  appearance id (state_table.h), 23 bits
 //
-// In a mesh coarser than 1 unit (slopeNormals(cellLog2); v0.2.15 step d2,
-// owner 2026-12-05), bits 33–40 of an opaque or cutout quad hold instead
-// its slope normal's code (slope_normal.h: 0 none), sides in its low four
-// bits and corners in its high four; such meshes have no frames (the
-// mesher checks). The renderer tells the shaders which by a per-draw flag.
+// In a mesh coarser than 1 unit (slopeNormals(cellLog2); v0.2.15 step d2),
+// bits 33–40 of an opaque or cutout quad hold instead its slope normal's code
+// (slope_normal.h: 0 none), sides in its low four bits and corners in its
+// high four; such meshes have no frames (the mesher checks). The renderer
+// tells the shaders which by a per-draw flag.
 //
 // A face's axes: ±x faces run their bit axis along y and rows along z; ±y
 // faces bits along x, rows along z; ±z faces bits along x, rows along y. The

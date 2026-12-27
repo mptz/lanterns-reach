@@ -521,9 +521,9 @@ void testFieldSampler() {
 // far above); a grid samples the octaves
 // of at least 4 samples a wavelength; the omitted amplitude falls to zero
 // at full detail.
-// Erosion's pure parts (v0.2.15 step h; owner, 2026-12-05: a per-octave
+// Erosion's pure parts (v0.2.15 step h: a per-octave
 // field, its sum decaying): the defaults; each landmass octave's factor
-// range 1 ∓ its contrast (owner, 2026-12-05: a table by octave), so its
+// range 1 ∓ its contrast (a table by octave), so its
 // mean is 1 with `at` 0; E's and C's σ the decaying sums' (0.42 √(Σ
 // decay²ʲ)), C and E before F, F before R, at each wavelength.
 void testErosion() {
@@ -581,10 +581,9 @@ void testOctaves() {
         }
     }
     // landmass: 262,144 down to 4, the far octaves' amplitude a fixed
-    // fraction of their wavelength (owner, 2026-12-05), the near band
-    // starting on that line at 512 and falling by its own gain (owner,
-    // 2026-12-05: rougher fine octaves). caves: 512 down to 4, amplitudes
-    // summing to 1.
+    // fraction of their wavelength, the near band
+    // starting on that line at 512 and falling by its own gain (rougher fine
+    // octaves). caves: 512 down to 4, amplitudes summing to 1.
     const auto& top = terra::octaves(Field::Landmass).front();
     CHECK(top.wavelength == 262144.0);
     for (const auto& o : terra::octaves(Field::Landmass))
@@ -623,7 +622,7 @@ void testSurfaceAndBias() {
     for (double d = 0.01; d < p.fallDepth + 2.0; d += 0.01)
         continuous = continuous && std::abs(terra::bias(d + 0.01) - terra::bias(d)) <= 0.01 * slope + 1e-9;
     CHECK(continuous);
-    // No holes through the crust for now (owner, 2026-12-05: briefly).
+    // No holes through the crust for now (briefly).
     CHECK(p.crust > caves);
     // Tuning is once, before the tables are used (they are by now).
     CHECK(fires([] { terra::tune(terra::defaultTuning()); }));
@@ -642,7 +641,7 @@ void testMaterials() {
     CHECK(material(-30.5, true, -20.0, 8.0) == terra::kStone);
     CHECK(material(-10.5, false, -20.0, 8.0) == terra::kWater);
     CHECK(material(0.5, false, -20.0, 8.0) == cartographer::kWorldgenAir);    // above sea level
-    // Under the sea floor (owner, 2026-12-05): water within the crust depth
+    // Under the sea floor: water within the crust depth
     // (a cave's top leaking), dry below it.
     CHECK(material(-25.5, false, -20.0, 8.0) == terra::kWater);
     CHECK(material(-28.5, false, -20.0, 8.0) == cartographer::kWorldgenAir);
@@ -1079,15 +1078,15 @@ void testCoarseBricks(TerrainFixture& f) {
     }
 }
 
-// The octree's downsample against the Cartographer (octree step 5b; owner,
-// 2026-12-12: point sampling): each child's Brick downsampled, against its
-// parent's Brick made at twice the spacing, cell by cell, at the surface
-// (parents of 128 to 1,024 units, several places). They read slightly
-// different fields (a coarser grid's octaves), so they match only nearly:
-// under 3% of the cells not air differ in kind (air, water, solid), with no
-// bias (solid in each alone within 60:40; the old any-solid rule's were 98%
-// solid in the downsample alone, the visible step up), and under 0.1% of the
-// tops both share differ in material.
+// The octree's downsample against the Cartographer (octree step 5b: point
+// sampling): each child's Brick downsampled, against its parent's Brick made
+// at twice the spacing, cell by cell, at the surface (parents of 128 to 1,024
+// units, several places). They read slightly different fields (a coarser
+// grid's octaves), so they match only nearly: under 3% of the cells not air
+// differ in kind (air, water, solid), with no bias (solid in each alone
+// within 60:40; the old any-solid rule's were 98% solid in the downsample
+// alone, the visible step up), and under 0.1% of the tops both share differ
+// in material.
 void testDownsampleMatchesNative(TerrainFixture& f) {
     const std::int64_t places[][2] = {{4096, 4096}, {-9216, 3072}, {20480, -14336}, {1024, 61440}};
     for (int log2 = 7; log2 <= 10; ++log2) {

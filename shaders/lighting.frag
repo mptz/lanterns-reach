@@ -58,7 +58,7 @@ uint seenScramble(uint seed) { return ((seed * 2654435761u) >> 7u) & kIndexMask;
 // its largest key first, so one lane reads the stored key and does the atomic
 // only if its own is larger; when they also share a class, one reduction does
 // it. A subgroup across tiles offers lane by lane. The random bits need no
-// quality (owner): one multiply.
+// quality: one multiply.
 void offerKey(uint slot, uint first, uint r, uint idx, uint item, float depth) {
     // Its view distance, log-encoded (octree step 6a: depth = near / z).
     float z = kSampleNear / depth;

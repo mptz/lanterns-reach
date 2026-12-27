@@ -13,7 +13,7 @@
 #include "tools.h"
 #include "world_query.h"
 
-inline constexpr double kReach = 12.0;  // blocks (owner, 2026-10-30: revised from 16)
+inline constexpr double kReach = 12.0;  // blocks (revised from 16)
 
 struct Game {
     WorldQuery& world;  // everything the game does goes through the WorldQuery API

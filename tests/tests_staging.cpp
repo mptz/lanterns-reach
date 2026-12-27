@@ -169,7 +169,7 @@ void testStageMesh() {
 // A far surface staged (versions.md v0.2.15 step c): after the quads, its
 // appearances two a word, vertices one, indices four, each array from its
 // own word, the gaps zero.
-// A mesh's bounds (meshBounds; v0.2.16, owner, 2026-12-11): each quad's
+// A mesh's bounds (meshBounds; v0.2.16): each quad's
 // corners as quadCorner places them (a positive face on its cell's far
 // side), scaled by the mesh's cells; a surface's vertices in cells and
 // height steps; nothing for an empty mesh.

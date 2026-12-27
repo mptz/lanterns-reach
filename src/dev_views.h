@@ -44,7 +44,7 @@ std::optional<Feature> featureNamed(std::string_view name);
 // view's cycle, F6–F10 are favourites.
 std::optional<Screen> screenOnKey(int fkey);
 // Each screen's tabs, in order: the names the screen draws them by and a
-// scenario's `view.tabs` selects (owner, 2026-12-11). Empty: none.
+// scenario's `view.tabs` selects. Empty: none.
 std::span<const char* const> tabsOf(Screen s);
 std::optional<std::size_t> tabNamed(Screen s, std::string_view name);
 inline constexpr int kFirstFavouriteKey = 6, kFavouriteCount = 5;  // F6..F10

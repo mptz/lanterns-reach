@@ -1,5 +1,5 @@
 #pragma once
-// A made 3D node's occupancy (octree step 6d; owner, 2026-12-12): one bit per
+// A made 3D node's occupancy (octree step 6d): one bit per
 // 2×2×2 block of its Brick's cells (32³ bits, 4 KB), set where any cell of
 // the block is solid (not air, not water), so a ray tested against it errs
 // toward blocking: thin walls the point-sampled coarse mesh may lose still

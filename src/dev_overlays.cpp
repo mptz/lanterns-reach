@@ -193,7 +193,7 @@ constexpr ImGuiWindowFlags kPanelFlags = ImGuiWindowFlags_AlwaysAutoResize | ImG
 constexpr int kNumberChars = 10;
 
 // A tab of a screen's (dev_views.h tabsOf), selected while a scenario's
-// `view.tabs` asks for it, until it has been drawn (owner, 2026-12-11).
+// `view.tabs` asks for it, until it has been drawn.
 bool tabItem(DevViews& views, Screen screen, const char* name) {
     const std::optional<std::size_t> k = tabNamed(screen, name);
     FATAL_UNLESS(k.has_value(), "dev views: a tab missing from its screen's list (dev_views.cpp)");
@@ -208,7 +208,7 @@ bool tabItem(DevViews& views, Screen screen, const char* name) {
 }
 
 // F1's smoothed columns, refreshed kNowRefreshHz times a second rather than
-// every frame (owner, 2026-12-19: a value redrawn every frame can't be
+// every frame (a value redrawn every frame can't be
 // read, and 6 Hz reads well; attic/stats.md, section 6): each metric's
 // value as of the last refresh. A stat's is its exponentially weighted mean
 // and standard deviation (Registry::now, nowStddev), a counter's its total,
@@ -258,7 +258,7 @@ void metricRow(const telemetry::Registry& reg, std::uint32_t i) {
     ImGui::TextUnformatted(reg.name(i).c_str());
     ImGui::TableNextColumn();
     // Numbers right-aligned at a fixed width (the font is monospace), so a
-    // column stays put as magnitudes change (owner, 2026-12-11).
+    // column stays put as magnitudes change.
     const double now = gShownNow[i];
     switch (reg.kind(i)) {
         case Kind::Counter:
@@ -485,7 +485,7 @@ void statsScreen(DevViews& views, const VkContext& ctx, const Camera& camera, co
                             {"render.gpu.", "render.records_", "render.drawn.", "render.occluded."}, {"render.gpu.all_passes_us"});
                 ImGui::EndTabItem();
             }
-            // The GPU's fine-grained metrics (owner, 2026-12-11: their own tab,
+            // The GPU's fine-grained metrics (their own tab,
             // out of the frame tab, which keeps their total): each pass's
             // time, in the pipeline's order, and what was drawn, culled and
             // occluded.
@@ -503,7 +503,7 @@ void statsScreen(DevViews& views, const VkContext& ctx, const Camera& camera, co
             if (tabItem(views, Screen::Stats, "world")) {
                 const WorldPos& p = camera.position;
                 ImGui::Text("camera (f64)  %.4f  %.4f  %.4f", p.x, p.y, p.z);
-                // Facing (owner, 2026-12-05): yaw from east (+x) toward north
+                // Facing: yaw from east (+x) toward north
                 // (+y), pitch up; and a scenario's "look" 100 ahead.
                 {
                     constexpr double kDeg = 180.0 / 3.14159265358979323846;

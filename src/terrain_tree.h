@@ -1,6 +1,6 @@
 #pragma once
-// The terrain trees (world/surveyor; versions.md v0.2.12, "Two trees"; owner,
-// 2026-12-04): the Surveyor marks out, the tree builds.
+// The terrain trees (world/surveyor; versions.md v0.2.12, "Two trees"): the
+//   Surveyor marks out, the tree builds.
 //   - Two trees in one store. The quadtree: column nodes (2D) from roots on
 //     the fixed 2¹⁷ grid, covering the whole view. The octree: cube nodes
 //     (3D) from cube roots of 2^cubeRootLog2 on a fixed grid around the
@@ -18,9 +18,8 @@
 //     transition.
 //   - A node is metadata only (box, kind, certainty, surface bounds, links).
 //     Its data goes to the output side and is dropped (a draw node keeps its
-//     occupancy, for the sweep), a root's too (v0.2.16;
-//     owner, 2026-12-11: nothing read a root's kept fields since each
-//     request samples its own, v0.2.15 step f).
+//     occupancy, for the sweep), a root's too (v0.2.16: nothing read a root's
+//     kept fields since each request samples its own, v0.2.15 step f).
 //   - Nodes live in a slab, each holding its children's ids (overhaul stage
 //     2c: no sibling-set object). A node is never evicted while it has
 //     children: merging evicts the deepest first.
@@ -65,7 +64,7 @@ struct NodeRef {
     friend bool operator==(const NodeRef&, const NodeRef&) = default;
 };
 
-// A node's identity within its tree (stage 4f; owner, 2026-12-21: the two
+// A node's identity within its tree (stage 4f: the two
 // trees have separate identities over one store): a column node's or a cube
 // node's id, made only by the trees, so neither can stand for the other. It
 // converts to the plain id for what both share (maps keyed by node, walks);
@@ -88,7 +87,7 @@ private:
 using ColumnId = KindId<cartographer::NodeKind::Column>;
 using CubeId = KindId<cartographer::NodeKind::Cube>;
 
-// The detail the Surveyor intends for a node (owner, 2026-12-04: the
+// The detail the Surveyor intends for a node (the
 // intended level of detail is part of a node's state). A cube node: Full, a
 // chunk's 1-unit cells (and every node above the drawn ones); Coarse2/4/8, a coarse
 // rung's leaf (v0.2.14); None, nothing 3D (a made node with None is
@@ -220,7 +219,7 @@ struct TerrainNode {
     // The Surveyor's intent (cube nodes; a column node is Full, or None when
     // no longer wanted): its detail, whether it is eager (a priority: make it
     // first; today the chunks around the viewpoint's) and always fine
-    // (octree; owner, 2026-12-12: its sub-cubes drawn fine at once, never
+    // (octree: its sub-cubes drawn fine at once, never
     // coarse first nor waiting to be seen; today the eager chunks).
     const Intent& intent() const { return intent_; }
     Detail detail() const { return intent_.detail(); }
@@ -345,7 +344,7 @@ public:
                (certain() || (detail() == Detail::Full && box.log2Size == cartographer::kChunkLog2) || isCoarse(detail()));
     }
     bool atDrawSize() const { return isLeaf() && atRungSize(); }
-    // Open sea at full detail (v0.2.14 step f; owner, 2026-12-05): an
+    // Open sea at full detail (v0.2.14 step f): an
     // unsplit cube node of water, drawn as a box of water so a ray through
     // deep sea absorbs down to the floor.
     bool waterBox() const {
@@ -356,7 +355,7 @@ public:
     // The goal actor making it, if one is in flight (a root's, a re-mesh's, or
     // a children request's that makes it among its siblings): the tree's index
     // to it, not its owner (v0.2.21). On the node itself, never on its parent
-    // (v0.2.22 b; owner, 2026-12-21: what is about a child lives on the
+    // (v0.2.22 b: what is about a child lives on the
     // child), so siblings can be made by different goal actors at once.
     SlabHandle inFlight;
 };
@@ -541,7 +540,7 @@ public:
     std::size_t requestCount() const { return indexes_[static_cast<std::size_t>(TreeIndex::Wanted)].size() + orphanWants_.size(); }
 
     // ---- Visitors.
-    // The trees' digest (versions.md v0.2.21 g; owner, 2026-12-20: a check
+    // The trees' digest (versions.md v0.2.21 g: a check
     // on demand, never computed in play): every live node of both trees in
     // box order (no ids, which depend on the order things were made), with
     // its kind, box, intent, classification, surface and whether it is a
@@ -627,7 +626,7 @@ private:
     void resetOctantNode(TerrainNodeId id);  // fresh but for its box, parent, octant identity and seen flag
 public:
     // Where a cube box lies against the 2D's surface (proposals/surveyor-
-    // overhaul.md, owner 2026-12-21), from the finest classified column node
+    // overhaul.md), from the finest classified column node
     // over its footprint, its sampled bounds widened by kStratumPadSpacings
     // of that node's sample spacing: Underground, wholly below the lowest
     // sample and so not intersecting the surface; Sky, wholly above the

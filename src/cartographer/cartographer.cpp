@@ -183,7 +183,7 @@ NodeContent contentOf(const Request& request, const NodeBox& b, const std::vecto
         content.top = columnTop(in);
         return content;
     }
-    // Bricks only where they are drawn: chunks (owner, 2026-12-03: full
+    // Bricks only where they are drawn: chunks (full
     // detail first; coarse cube nodes' Bricks come with their meshes). The
     // cells are kept only where a Brick may be made from them.
     const bool brick = b.log2Size == kChunkLog2 || request.coarseBricks;

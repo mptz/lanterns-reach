@@ -8,7 +8,7 @@
 // (pixels; 0: no samples) and a spare word, then the seen samples' keys, then
 // their pixels for the seen-samples view (the dots).
 //
-// Seen samples (owner, 2026-12-12: a trickle): per tile and frame
+// Seen samples (a trickle): per tile and frame
 // kSamplesPerTile 64-bit keys, the largest a pixel offers winning. Each drawn
 // pixel is in exactly one class (octree step 6e) and offers its key to that
 // class's slot. Slot 0 is the probes': only pixels of a probe's material

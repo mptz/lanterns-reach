@@ -5,7 +5,7 @@ nodes, the 3D): `Terrain` holds the trees, the `Surveyor` decides what should
 exist at what detail, and its draw (`SurveyorDraw`, the Surveyor's own part
 since attic/surveyor-overhaul.md stage 5a) holds the meshes and decides what
 is drawn; the GPU side only applies what it publishes. Their overlap, the 2D and the 3D's especially, has been a main source of
-bugs (owner, 2026-12-09). This file is the model the three share, so states,
+bugs. This file is the model the three share, so states,
 transitions and the draw rule can be checked one by one.
 
 **Status:** the state model of the world's spatial trees, whose purpose and
@@ -16,8 +16,7 @@ to be is in `attic/terrain-states-history.md` and the overhaul's record in
 
 ## Owners
 
-The work will become multithreaded, so no field has two writers (owner,
-2026-12-09).
+The work will become multithreaded, so no field has two writers.
 - **The Surveyor** owns each tree's shape and intent: it creates and removes
   the subdivisions and sets each node's detail.
 - **A node's maker** owns its generated state: what calls the Cartographer for
@@ -48,7 +47,7 @@ Surveyor's **intent**, and a few **flags**.
   - **eager:** a priority, make it first. Today only the chunks around the
     viewpoint are eager.
   - **always fine:** its sub-cubes are drawn fine at once, never coarse first
-    and never waiting to be seen. Kept apart from eager (owner, 2026-12-12):
+    and never waiting to be seen. Kept apart from eager:
     eager is a scheduling priority, this a desired detail.
 - **Flags:**
   - **classified:** its content (Mixed, Air, Water or Solid, as its own samples
@@ -86,8 +85,8 @@ A 3D draw node is drawn as its 8 octants, its **sub-cubes**, each with two
 meshes made together: **fine**, at the node's cell size, and **coarse**, at
 twice it. A sub-cube shows one at a time, or a **probe** (a box standing in for
 a mesh until a sample lands on it), under one item. Each node keeps its own
-coarse mesh, though its parent's fine one covers the same ground (owner,
-2026-12-17): a node often wants both, some sub-cubes coarse and some fine.
+coarse mesh, though its parent's fine one covers the same ground: a node often wants both, some sub-cubes coarse and
+some fine.
 
 **Seen** is the tree's record, per octant node, of what samples showed: the
 input for refining only what is seen and for which children an upgrade waits
@@ -100,7 +99,7 @@ rather than standing probes over it.
   fine); a sample on a coarse sub-cube switches it to fine. A switch is a new
   version of the same item, the old mesh drawn until the new one installs, so a
   switch never hides the node.
-- **Coarsening** (owner, 2026-12-12: memory, and a lid on quads): a sub-cube is
+- **Coarsening** (memory, and a lid on quads): a sub-cube is
   fine while it was seen recently and lies within its band's fine reach; the
   rest go coarse. "Recently" is a timeout that grows when a sub-cube is seen
   again soon after going coarse, so terrain looked at on and off stops
@@ -109,7 +108,7 @@ rather than standing probes over it.
 - **Splitting:** a node splits where its children's fine detail would be
   wanted, with a lead for the time a child takes to make (`design/world-trees.md`).
   Until a child is made, the unsplit node draws its octant.
-- **Downsampling** (owner, 2026-12-12: point sampling, for natural terrain):
+- **Downsampling** (point sampling, for natural terrain):
   each 2×2×2 block takes its minimum corner's kind, as a Brick's cell takes the
   sample at its minimum corner, so the coarse mesh nearly matches the next
   band's own and keeps the average height. A solid block's material is its
@@ -117,7 +116,7 @@ rather than standing probes over it.
   surface up to 2 fine cells high on slopes, the visible step from fine to
   coarse. Thin features may vanish or stay by their alignment; player builds may
   need another rule once terrain is editable.
-- **Seams** (owner, 2026-12-12: isotropic): between a coarse and a fine
+- **Seams** (isotropic): between a coarse and a fine
   sub-cube, across an octant plane of any orientation, each mesh carries the
   caps that fill the cracks beside the other kind, buried in solid beside its
   own. Node boundaries need none: outside a node reads as air, so their faces
@@ -169,12 +168,12 @@ at once when the plan stops splitting it (it kept its mesh), and removes a
 column root with its subtree once it leaves the wanted area and no cube root
 lies over it.
 
-**Kept per node, not worked out each frame** (owner, 2026-12-09: the draw pass
+**Kept per node, not worked out each frame** (the draw pass
 at 60 fps stays cheap). Each node's drawn flag, and whether its area is covered,
 are updated by the events that change them (an install, a retire, a split, a
 merge); the draw pass checks flags rather than computing them.
 
-**What the trees answer about a point, and along a ray** (owner, 2026-12-09):
+**What the trees answer about a point, and along a ray**:
 two questions, two queries, each defined by what it means, never by the
 octree's shape, so nodes made below the one that answers don't change an
 answer.
@@ -201,7 +200,7 @@ answer.
 
 ## Invariants
 
-State combinations that must never exist (owner, 2026-12-09: invalid states,
+State combinations that must never exist (invalid states,
 not the trees' structure). Cheap ones are fatal checks in every build at the
 transition that could break them; whole-tree walks run in tests only, after
 every update. Where a node's types can't hold the bad state, the invariant
@@ -215,10 +214,9 @@ octant nodes and its children one set, split or not (stage 2b).
    installed, for column nodes too. A node whose meshes go is reported neither
    installed nor drawn at once.
 2. Proven implies uniform; edited implies Brick kept (once those flags exist).
-3. A split node isn't chunk-sized. A split node may be certain (owner,
-   2026-12-09: a valid state, not an error): nothing under it is made or drawn,
-   and the next plan merges or retires its children. Tests check for invalid
-   state, not for configurations the planning happens not to produce.
+3. A split node isn't chunk-sized. A split node may be certain (a valid state, not an error): nothing under it is made
+   or drawn, and the next plan merges or retires its children. Tests check for invalid state, not for configurations
+   the planning happens not to produce.
 
 **Intent**
 
@@ -229,7 +227,7 @@ octant nodes and its children one set, split or not (stage 2b).
 
 **Terrain**
 
-7. Nothing solid above the surface (owner, 2026-12-09): a classified cube node
+7. Nothing solid above the surface: a classified cube node
    wholly above its footprint's surface, as its own samples have it, is air or
    water. (Not "a node above Certain Air is Certain Air", which caves break.)
 8. Cube roots lie over loaded column roots.
@@ -251,7 +249,7 @@ octant nodes and its children one set, split or not (stage 2b).
     theirs.
 13. **The claim:** during a swap every point that was drawn stays drawn by some
     node, and once the swap is done by exactly one; for an upgrade, every point
-    in a seen or eager child (owner, 2026-12-09). A child seen only after the
+    in a seen or eager child. A child seen only after the
     parent is dropped shows its probe until a sample on it pulls the child in.
 
 **Sub-cubes**
@@ -288,7 +286,7 @@ octant nodes and its children one set, split or not (stage 2b).
     ground with a margin; and a probe reaches the GPU an update after what
     it replaces is gone.
 
-**Strata** (owner, 2026-12-21). A cube box lies in one of three strata
+**Strata**. A cube box lies in one of three strata
 against the 2D's surface (`Terrain::stratumOf`), from the finest classified
 column node over its footprint, its sampled bounds widened by three of its
 sample spacings: **underground**, wholly below the lowest sample, so not
@@ -346,18 +344,16 @@ Each row is a change of state, by who makes it.
 | draw, undraw | installed → drawn and back, per octant while a split node is held |
 | evict | a node freed or its data discarded → its meshes, probes and items gone, reported neither installed nor drawn |
 
-The 2D keeps a split column node's mesh while its children are drawn (owner,
-2026-12-09): a merge then draws it again at once, for about a third more than
-the drawn 2D. The 3D, where memory is watched more closely, takes a split
-node's meshes off the GPU once its children cover it and keeps them in the view
-for a retreat.
+The 2D keeps a split column node's mesh while its children are drawn: a merge then draws it again at once, for about a
+third more than the drawn 2D. The 3D, where memory is watched more closely, takes a split node's meshes off the GPU
+once its children cover it and keeps them in the view for a retreat.
 
 ## The upgrade: seen children and probes
 
 An upgrade swaps finer meshes in for a coarser one without a seam, and doesn't
-defeat the seen samples, which pull in what is seen (owner, 2026-12-09). Making
+defeat the seen samples, which pull in what is seen. Making
 every child of a split node stalls the frame and makes nodes that may never be
-seen, so only the seen ones are made (owner, 2026-12-12).
+seen, so only the seen ones are made.
 - **A seen child** is made for the upgrade: child k is octant k, and it is made
   if octant k was seen. Eager, probe, sample and sweep requests make others.
 - **The swap, per octant:** a child that covers its octant by drawing is shown,
@@ -367,11 +363,10 @@ seen, so only the seen ones are made (owner, 2026-12-12).
 - **A probe** stands for each unmade child whose octant drew something in the
   parent: a box over that part of the parent's mesh. A sample on it requests the
   child; the probe goes once the child is installed.
-- **One rung at a time:** a drawn node split by distance goes one level per plan
-  (owner, 2026-12-09).
+- **One rung at a time:** a drawn node split by distance goes one level per plan.
 - **Retreating:** a downgrade's replacement whose meshes are held reinstalls
   them, made again only if they are gone. (Once terrain is editable, remaking a
-  child must discard its ancestors' held meshes; owner, 2026-12-12.)
+  child must discard its ancestors' held meshes.)
 - **Made one per request,** nearest first, so a frame's budget spreads them.
 
 ## Probes
@@ -441,7 +436,7 @@ case.
 - **2D:** from each root down, a node is drawn if it is installed and its
   children don't all cover its area; a node beyond the view radius counts as
   covered and isn't drawn; no 2D below the 2D's lowest top.
-- **Between them** (owner, 2026-12-12): both are drawn wherever they exist, and
+- **Between them**: both are drawn wherever they exist, and
   the renderer decides per pixel. The 3D is drawn first and marks the stencil
   where it draws; the 2D draws only where the stencil is clear, so it never lands
   on a pixel the 3D drew, whatever the depths.
@@ -449,7 +444,7 @@ case.
     floating above are the 3D's alone.
   - Nothing divides the ground between them on the CPU: no sinking, no coverage
     bookkeeping.
-  - Accepted (owner, 2026-12-12): far 3D behind a 2D hill whose own 3D isn't
+  - Accepted: far 3D behind a 2D hill whose own 3D isn't
     made shows through it until that 3D is made; a 3D node's boundary faces
     below the ground likewise show through the 2D ground in front of them until
     the 3D toward the camera is made; a thin band of 2D above the 3D's skyline

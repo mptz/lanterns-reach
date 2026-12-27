@@ -32,7 +32,7 @@ Clear winners, no contest; VMA and Vulkan-Hpp are effectively the standard.
 
 ### deps/noise — procedural noise generation (COMMITTED, added in v0.2.15)
 
-**As integrated since v0.2.16 (step d, owner, 2026-12-11):** the noise is our
+**As integrated since v0.2.16 (step d):** the noise is our
 own SIMD kernels in `src/noise` (Simplex 2D, SuperSimplex 2D and Simplex
 3D, ported from FastNoise2's and dispatched by FastSIMD), one worldwide
 field per octave (`worldgen/seed-keys`). Each lattice corner is hashed with
@@ -46,23 +46,22 @@ FastNoise2, weighted by real requests. The text below is the v0.2.15
 integration and the analysis behind the choice; where it describes
 blending or says FastNoise2 is called by the Cartographer, it is superseded.
 
-**As integrated (v0.2.15 step e2, owner, 2026-12-05):** FastNoise2 v1.1.1
+**As integrated (v0.2.15 step e2):** FastNoise2 v1.1.1
 and the FastSIMD commit it pins, vendored unmodified (`third_party/`,
 `deps/acquisition`), with `FASTNOISE2_STRICT_FP` on. The goal is
-same-machine determinism only (owner, 2026-12-09;
-`invariant/cartographer/same-machine-determinism`): a world needn't
-generate bit for bit the same on another machine. Strict floating point
-happens to give the same bits at every SIMD level today (`testNoise`
-checks the levels the CPU has: SSE2, SSE4.1 and AVX2 here), at a few
-percent of build time; that is the current state, not a requirement, and
-may be given up for speed. The toy noise it replaced is gone, with no toggle (owner,
-2026-12-05). SuperSimplex makes every 2D field and Simplex makes `caves`,
-the 3D one (owner), keyed by blending fields as below. In v0.2.15 only
-`src/cartographer/noise.cpp` included FastNoise2's headers (removed in
-v0.2.16; now only the reference and timing code in `tests/` does). Since step f,
-each tier of a field is one FastNoise2 FBm node (lacunarity 2) per key,
-sampled at the node's grid points. Each octave stays within [−1, 1],
-which FastNoise2 documents and `testNoise` checks.
+same-machine determinism only
+(`invariant/cartographer/same-machine-determinism`): a world needn't generate bit
+for bit the same on another machine. Strict floating point happens to give the
+same bits at every SIMD level today (`testNoise` checks the levels the CPU has:
+SSE2, SSE4.1 and AVX2 here), at a few percent of build time; that is the current
+state, not a requirement, and may be given up for speed. The toy noise it
+replaced is gone, with no toggle. SuperSimplex makes every 2D field and Simplex
+makes `caves`, the 3D one, keyed by blending fields as below. In v0.2.15 only
+`src/cartographer/noise.cpp` included FastNoise2's headers (removed in v0.2.16;
+now only the reference and timing code in `tests/` does). Since step f, each tier
+of a field is one FastNoise2 FBm node (lacunarity 2) per key, sampled at the
+node's grid points. Each octave stays within [−1, 1], which FastNoise2 documents
+and `testNoise` checks.
 
 **Pick (v0.2.15; since v0.2.16 the kernels are our own ports of FastNoise2's,
 above): [FastNoise2](https://github.com/Auburn/FastNoise2) (Auburn), unmodified,
@@ -75,7 +74,7 @@ it is NOT a differentiating part of the engine, so we take the best off-the-shel
 accelerated library and do not over-invest in a bespoke one.** Short- or even
 long-term compromises in exchange for keeping that acceleration are acceptable.
 
-**Superseded in part (owner, 2026-12-09):** with same-machine determinism
+**Superseded in part:** with same-machine determinism
 the goal, worlds aren't expected to match across machines, so the
 cross-machine hazard and the gate below (ignoring or quantising the low
 bits) are not required. They stay as the analysis and the option if
@@ -159,7 +158,7 @@ exact gating mechanism is recorded for `worldgen/noise-fields` when worldgen is
 implemented.
 
 **Keyed noise on stock FastNoise2, by blending fields** (`worldgen/seed-keys`).
-**Superseded (owner, 2026-12-11):** the blending below was replaced by one
+**Superseded:** the blending below was replaced by one
 worldwide field per octave on our own kernels (above); the analysis of why
 stock FastNoise2 can't be keyed per region and the precision bound stay as
 the reasons. FastNoise2's API can't key noise per region directly:
@@ -210,7 +209,7 @@ the fields are blended with smooth, warped, variance-normalised weights
   open to us: forking, modifying and shipping are allowed, provided the
   copyright and permission notice stay with every copy or substantial
   portion.
-- **Fallback: a fork** (`worldgen/seed-keys`; taken, owner, 2026-12-11,
+- **Fallback: a fork** (`worldgen/seed-keys`; taken,
   built as our own kernels in `src/noise` rather than a patch to
   FastNoise2's tree): if blended transitions show,
   or a node type can't be blended (cellular noise), a fork changes two
@@ -586,7 +585,7 @@ Clear winner; the de facto standard for in-engine tool UI.
 | SQL store | **Yes** | SQLite | uncontested for embedded transactional SQL |
 | Windowing/input | **Yes** | GLFW | keyboard+mouse primary; weak/no gamepad fine for Linux/desktop v1 |
 | Bulk store | **Lean** | LMDB *or* own region format | crash-safe; NOT LevelDB (Bedrock's, the fragile one); or SQLite-only to start |
-| Noise | **Yes** | in-house SIMD kernels (`src/noise`) ported from FastNoise2, which stays vendored as the reference (v0.2.16) | same-machine determinism is enough (owner); strict floating point, tested to give the same bits at every SIMD level; one worldwide field keyed by corner ownership; fastest SIMD path |
+| Noise | **Yes** | in-house SIMD kernels (`src/noise`) ported from FastNoise2, which stays vendored as the reference (v0.2.16) | same-machine determinism is enough; strict floating point, tested to give the same bits at every SIMD level; one worldwide field keyed by corner ownership; fastest SIMD path |
 | Job scheduler | **Yes** | in-house (the Dispenser) | `sim/concurrency-model`; TBB / Taskflow set aside |
 | Compiler | **Yes** | Clang (`clang-cl` on Windows) | analyses fit the actor convention; one compiler on every platform |
 | Profiler | **Yes** | Tracy | the common choice in games; CPU and Vulkan GPU zones, locks; compiled out when off |

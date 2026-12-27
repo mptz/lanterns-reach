@@ -38,7 +38,7 @@
 #include <atomic>
 //
 // One instance a process, here, with internal linkage (design/dispenser.md,
-// "access by header"; owner, 2026-12-21: one scheduler a host's threads),
+// "access by header": one scheduler a host's threads),
 // reached by role: dispenser_lifecycle.h (start, destroy: startup,
 // shutdown, tests), dispenser_source.h (DispenserSource, registration:
 // sources), dispenser_frame.h (a turn handed to the worker, System's turn:

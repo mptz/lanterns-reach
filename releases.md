@@ -70,7 +70,7 @@ What still holds from them:
   per octave, each lattice corner hashed with its key region's seed, no
   blending or rotation, the same bits at every SIMD level. FastNoise2 stays
   vendored as the reference for tests and `--time-noise`.
-- **Debug stays playable** (owner): the Cartographer, the noise, the
+- **Debug stays playable**: the Cartographer, the noise, the
   surface mesher and the slope normals build at -O2 in Debug. Requests
   over the 4 ms build budget still drop frames until the Dispenser's
   workers.
@@ -80,7 +80,7 @@ What still holds from them:
   is in `attic/octree-overhaul.md` and `attic/octree-overhaul-history.md`.
 
 ## v0.2.20: preparation for goals (closed 2026-12-20)
-- **f. The baseline** (owner, 2026-12-20; HD 620, Release,
+- **f. The baseline** (HD 620, Release,
   `tools/frame_baseline.sh`; each stat from frame 120; ms):
 
   | Case | Frames | Frame mean | Frame max | > 16.7 | > 33.3 | > 66.7 | > 100 | Terrain update mean / max | Cube requests: n, mean, max | Column requests: n, mean, max |
@@ -97,7 +97,7 @@ What still holds from them:
   - Tooling: `engine.frame_us` limits at 66.7 and 100 ms too,
     `terrain.update_us` (the frame thread's time in the terrain's update),
     `scenarios/terrain/jump.json`, `tools/frame_baseline.sh`.
-- **The plan** (`attic/goals-for-worldgen.md`, owner 2026-12-20: enough to
+- **The plan** (`attic/goals-for-worldgen.md`: enough to
   plan the arcs, expected to change in contact with the code): arc 3 makes
   each Cartographer request a goal actor with the terrain as its client,
   run inline (v0.2.21), then cancelled by replanning (v0.2.22), then on
@@ -123,7 +123,7 @@ What still holds from them:
   anything requests are too coarse (up to 200 ms uncancellable), which
   v0.2.22 measures.
 - **Acceptance 1–4:** the arcs rewritten; the baseline above; v0.2.21 and
-  v0.2.22 agreed by the owner (2026-12-20); the only code is the
+  v0.2.22 agreed (2026-12-20); the only code is the
   baseline's (two frame-time limits, `terrain.update_us`,
   `scenarios/terrain/jump.json`, `tools/frame_baseline.sh`), Release
   ctest 37/37.
@@ -144,12 +144,12 @@ What still holds from them:
   chain registered at once, each link depending on the one above. The
   build installs what has completed before each choice, runs a runnable
   goal actor within the budget, and chooses a target only when nothing is
-  runnable (one chain at a time, today's pace and order; owner,
-  2026-12-20). The view installs at the start of its update, before
-  release and the plan. A result whose target changed or went is dropped
-  (`BuildStats::dropped`), its surface extremes kept. A goal actor is
-  retired once nothing Pending depends on it. `Terrain::validate` checks
-  the marks and the list; freeing a node or set clears its mark.
+  runnable (one chain at a time, today's pace and order). The view installs
+  at the start of its update, before release and the plan. A result whose
+  target changed or went is dropped (`BuildStats::dropped`), its surface
+  extremes kept. A goal actor is retired once nothing Pending depends on it.
+  `Terrain::validate` checks the marks and the list; freeing a node or set
+  clears its mark.
 - **c. The mesher split:** `meshTerrainNode` (`src/terrain_node_mesh.*`,
   `src/node_meshes.h`), the pure half, run in the goal actor's turn with
   the draw node's occupancy; `TerrainView::installNodeMeshes`, the install
@@ -208,13 +208,13 @@ What still holds from them:
   walk covers its full distance, so it is the heavier case and replaces
   v0.2.20's walk row as the reference. The motion judged by the owner on
   the HD 620: fine, no obvious regression (2026-12-20).
-- **Closed** (owner, 2026-12-20): the terrain baselines' changes
+- **Closed**: the terrain baselines' changes
   (`underground`'s 63 nodes and 384 items, the made-by shifts) accepted as
   sequencing changes at rough parity; the stored captures against
   `baseline/captures-1` go to the arc's headless check.
 
 ## v0.2.22: replanning and cancelling (closed 2026-12-21)
-- **a. Registration from the plan** (complete, owner 2026-12-21): `step2D` and `step3D`'s pick-one
+- **a. Registration from the plan** (complete): `step2D` and `step3D`'s pick-one
   replaced by a registration pass (`Terrain::registerWanted`: `plan2D`,
   `plan3D`), at the start of each build call and again whenever nothing
   allowed is runnable (installs lead to more). Every wanted 2D root and set
@@ -274,25 +274,25 @@ What still holds from them:
   actor leading to nothing wanted is withdrawn (its node gone or reset, or
   for the 3D no wanted leaf at or under it), the cascade's dependents
   unmarked and settled; each goal actor withdrawn once, as
-  `model/GoalSource.tla` requires. In-flight marks on the children (owner:
-  what is about a child lives on the child): every node carries the mark
-  of the goal actor making it, a children request keeps a reference to
-  each node it makes, and the parent's children mark and split generation
-  are gone; a chain needing a sibling no one is making registers its own
-  request at once, so nothing waits to be created and no request is
-  replaced. Counters `terrain.goals.{run,withdrawn,abandoned,dropped}`.
-  Tests: the race each way (Pending, claimed, completed), a chain withdrawn
-  under a held parent (no ground point drawn by nobody), a merged set's
-  result dropped, not installed into the reused octants, every goal actor
-  withdrawn mid-build (the trees' state unchanged).
+  `model/GoalSource.tla` requires. In-flight marks on the children (what is
+  about a child lives on the child): every node carries the mark of the goal
+  actor making it, a children request keeps a reference to each node it
+  makes, and the parent's children mark and split generation are gone; a
+  chain needing a sibling no one is making registers its own request at
+  once, so nothing waits to be created and no request is replaced. Counters
+  `terrain.goals.{run,withdrawn,abandoned,dropped}`. Tests: the race each
+  way (Pending, claimed, completed), a chain withdrawn under a held parent
+  (no ground point drawn by nobody), a merged set's result dropped, not
+  installed into the reused octants, every goal actor withdrawn mid-build
+  (the trees' state unchanged).
 - **c.** A result withdrawn after it completed (workers only) is dropped at
   install, its surface extremes kept.
-- **d and e moved** (owner: wait until the pipeline can fill): the install
+- **d and e moved** (wait until the pipeline can fill): the install
   budget to v0.2.31 (inline, an install is 60 to 125 µs, one or two a
   frame: no burst), its PI controller and the request-splitting
   measurement to v0.2.33. `terrain.install_us`, `install_frame_us` and
   `installs_frame` kept.
-- **Acceptance 3 restated** (owner: no full determinism; the terrain
+- **Acceptance 3 restated** (no full determinism; the terrain
   follows what was seen): `--goal-order ranked|random:SEED`, the run going
   on until the terrain is whole and validating at its end. Every standing
   baseline and the walk, in the ranked order and three random ones, ends
@@ -332,8 +332,8 @@ What still holds from them:
   data digest kept on it while recording; two runs compared part by part,
   coverage by size, the merged tree's bounds), both after `validate`.
   Found `Terrain::columnOver` answering a large cube node by the column at
-  its corner (fixed). `--validate-every N`, and validate only when asked
-  (owner); `Terrain::exposed` walked per face (validate 59 to about 10 ms
+  its corner (fixed). `--validate-every N`, and validate only when asked;
+  `Terrain::exposed` walked per face (validate 59 to about 10 ms
   in Debug, 3.0 to 1.3 in Release).
 - **a2. The halts' TLA+ model** (`model/Halts.tla`, OpenJDK 25, TLC 1.8):
   no error with 1 to 3 workers and up to 6 intentions; four variants
@@ -354,7 +354,7 @@ What still holds from them:
 - **f. Types and header gates:** `ParentTurn`, `ActorOwned<T, Key>`; the
   Dispenser's one instance in `dispenser.cpp` behind role headers
   (lifecycle, source, frame, system), checked by
-  `tools/check_dispenser_headers.py` (owner: one scheduler a host's
+  `tools/check_dispenser_headers.py` (one scheduler a host's
   threads).
 - **g. ThreadSanitizer:** `BEACON_TSAN`, `build-tsan`, `tsan_concurrency`
   in ctest: no report, and a deliberately broken baton is caught.
@@ -370,7 +370,7 @@ What still holds from them:
   owner judged the motion fine.
 
 ## v0.2.24: reclamation (global QSBR) (closed 2026-12-25)
-- **A light pass** (owner: QSBR comes into full relevance with real
+- **A light pass** (QSBR comes into full relevance with real
   multithreading and the shared world data it will free). Decided while
   planning: QSBR is for world data shared among threads; goal actors'
   cleanups its first users; tree node slots wait for persistent Bricks;

@@ -90,8 +90,8 @@ private:
 };
 
 // A Dispenser source (v0.2.23 b), privately: only the Dispenser pulls it
-// that way. The inline executor's pull and run stay for tests (owner,
-// 2026-12-21: tests keep an inline executor).
+// that way. The inline executor's pull and run stay for tests (tests keep an
+// inline executor).
 class GoalSource : private DispenserSource {
 public:
     // Registered as a source under `parent` (the app's terrain, under

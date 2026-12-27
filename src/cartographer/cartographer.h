@@ -63,14 +63,13 @@ public:
     void giveKey(const KeyId& id, const Key& key) { keys_.give(id, key); }
     const KeyCache& keys() const { return keys_; }
 
-    // `surface` at (x, y), for planning (versions.md v0.2.14 step a; owner,
-    // 2026-12-04): its octaves of wavelength at least `minWavelength`, summed
-    // at the point as a grid sums its samples, so it equals a grid's sample
-    // there when `minWavelength` is the grid's finest. Or the keys it needs.
-    // In a worker's turn, or TerrainSource's height estimate
-    // (worker_marker.h; v0.2.23 d). A probe isn't a request: it declares no key
-    // set, it asks the key cache for each region it blends, and a missing
-    // one is returned as needed.
+    // `surface` at (x, y), for planning (versions.md v0.2.14 step a): its
+    // octaves of wavelength at least `minWavelength`, summed at the point as a
+    // grid sums its samples, so it equals a grid's sample there when
+    // `minWavelength` is the grid's finest. Or the keys it needs. In a worker's
+    // turn, or TerrainSource's height estimate (worker_marker.h; v0.2.23 d). A
+    // probe isn't a request: it declares no key set, it asks the key cache for
+    // each region it blends, and a missing one is returned as needed.
     std::variant<double, NeedsKeys> estimateSurface(double x, double y, double minWavelength) const;
 
     // The result, or the declared keys not yet given. Fatal outside a

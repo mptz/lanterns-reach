@@ -1053,9 +1053,9 @@ std::vector<std::pair<std::uint32_t, bool>> SurveyorDraw::computeDrawFlags(const
             return {true, real};
         }
         // An upgrade held: drawn until its children cover it. Retiring, only
-        // as a retiring leaf is, under a replacement still to come (owner,
-        // 2026-12-11: else, with nothing above to replace it, as after a
-        // teleport, it stayed drawn and release never freed it).
+        // as a retiring leaf is, under a replacement still to come (else, with
+        // nothing above to replace it, as after a teleport, it stayed drawn and
+        // release never freed it).
         if (ready(id) && !replacement && (n.detail() != Detail::None || replacementAbove)) {
             // The swap per octant (unified nodes stage 3): a child that covers its
             // octant by drawing is shown and the held node's mesh for that octant

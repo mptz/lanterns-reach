@@ -58,14 +58,14 @@ set(GLFW_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
 set(GLFW_INSTALL OFF CACHE BOOL "" FORCE)
 add_subdirectory(${THIRD_PARTY_DIR}/glfw ${CMAKE_CURRENT_BINARY_DIR}/third_party/glfw SYSTEM)
 
-# FastNoise2 with exact floating point (owner, 2026-12-05): every SIMD level
+# FastNoise2 with exact floating point: every SIMD level
 # gives the same bits (no fast-math, no FMA). Its CPM fetch of FastSIMD is
 # pointed at the vendored copy, so configuring needs no network. At -O2 in
 # Debug, as the rest of generation.
 set(FASTNOISE2_TOOLS OFF CACHE BOOL "" FORCE)
 set(FASTNOISE2_TESTS OFF CACHE BOOL "" FORCE)
 set(FASTNOISE2_UTILITY OFF CACHE BOOL "" FORCE)
-set(FASTNOISE2_STRICT_FP ON CACHE BOOL "FastNoise2: the same bits at every SIMD level (owner, 2026-12-05)")
+set(FASTNOISE2_STRICT_FP ON CACHE BOOL "FastNoise2: the same bits at every SIMD level")
 set(CPM_FastSIMD_SOURCE ${THIRD_PARTY_DIR}/fastsimd CACHE PATH "" FORCE)
 add_subdirectory(${THIRD_PARTY_DIR}/fastnoise2 ${CMAKE_CURRENT_BINARY_DIR}/third_party/fastnoise2 SYSTEM)
 foreach(t FastNoise FastSIMD FastSIMD_FastNoise)
@@ -300,7 +300,7 @@ target_include_directories(beacon_cartographer PUBLIC src)
 # No fused multiply-adds: composition's sums must be the same expression in
 # every grid (cartographer/compose.h), and the tests' reference recursion too.
 target_compile_options(beacon_cartographer PRIVATE ${BEACON_WARNINGS} -ffp-contract=off)
-# Optimised in Debug too (owner, 2026-12-04: Debug stays playable): a
+# Optimised in Debug too (Debug stays playable): a
 # request is never cut short, so at -O0 each one stalls a frame for up to a
 # second. Checks and debug info stay; without contraction the bits don't
 # change (the composition tests compare with an unoptimised reference).
@@ -547,7 +547,7 @@ add_test(NAME gen_block_texture
           ${CMAKE_CURRENT_BINARY_DIR}/test_out/gen_block_texture)
 
 # The gap signals go quiet (versions.md v0.2.13 acceptance 7): a short run
-# under Xvfb on lavapipe, Release only (owner, 2026-12-04: in ctest if 20 s or
+# under Xvfb on lavapipe, Release only (in ctest if 20 s or
 # less); skipped without Xvfb or lavapipe.
 if(CMAKE_BUILD_TYPE STREQUAL "Release")
   add_test(NAME seen_check

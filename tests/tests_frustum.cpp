@@ -134,12 +134,11 @@ void testChunkWalk() {
 
 }  // namespace
 
-// The depth pyramid's footprints (hiz_footprint.glsl; v0.2.16 c4, owner,
-// 2026-12-11: unpadded, any ratio at level 0), over every pair of sizes the
-// pyramid makes and other ratios: each footprint within the level below and
-// not empty, every texel below covered, and a texel below always under a
-// texel above whose footprint holds it, monotonically (the occlusion test's
-// rectangles).
+// The depth pyramid's footprints (hiz_footprint.glsl; v0.2.16 c4: unpadded,
+// any ratio at level 0), over every pair of sizes the pyramid makes and
+// other ratios: each footprint within the level below and not empty, every
+// texel below covered, and a texel below always under a texel above whose
+// footprint holds it, monotonically (the occlusion test's rectangles).
 void testHiZFootprints() {
     using namespace hiz_footprint;
     int bad = 0;

@@ -8,7 +8,7 @@
 // drawn band by band, nearest first, each band up to its count (octree
 // tuning; the c2 plan's counts), in no fixed order within a band. Items whose box lies wholly outside the view frustum draw nothing
 // (c3). Of those in it, only the items visible last frame are drawn in the
-// first G-buffer pass (c4b, owner, 2026-12-11: two passes, so nothing is
+// first G-buffer pass (c4b: two passes, so nothing is
 // missing for a frame); occlusion.comp then tests every item in the frustum
 // against the depth pyramid built from that pass, and writes the second
 // pass's commands and the translucent ones, over the same arrays. The 2D within

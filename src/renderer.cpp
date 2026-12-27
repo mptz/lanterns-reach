@@ -436,9 +436,8 @@ void Renderer::readTimestamps(Frame& f) {
         vk::QueryResultFlagBits::e64 | vk::QueryResultFlagBits::eWait);
     if (result == vk::Result::eSuccess) {
         const std::uint64_t mask = ctx_.timestampBits >= 64 ? ~0ull : (1ull << ctx_.timestampBits) - 1;
-        // Each pass, the haze's blur passes as one (owner, 2026-12-09:
-        // render.gpu.blur_us, not one metric per blur pass), and the sum of
-        // every pass.
+        // Each pass, the haze's blur passes as one (render.gpu.blur_us, not
+        // one metric per blur pass), and the sum of every pass.
         double all = 0.0, blur = 0.0;
         for (std::uint32_t i = 0; i < n; ++i) {
             const std::uint64_t dt = (ticks[2 * i + 1] - ticks[2 * i]) & mask;
@@ -761,7 +760,7 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
         const GpuItem ghost{glm::ivec4(o.cell.x, o.cell.y, o.cell.z, 0), o.frac};
         frame.ghostItem->write(&ghost, sizeof ghost);
     }
-    // The draw list's counters zeroed by the host (owner, 2026-12-09: the
+    // The draw list's counters zeroed by the host (the
     // buffer is host-visible, so no Vulkan command for it; its slot's fence
     // has signalled, and the submit makes the write visible).
     std::memset(frame.drawStats->mapped(), 0, sizeof(std::uint32_t) * kDrawStats);
@@ -1124,7 +1123,7 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
         },
     });
     // The haze's blur (v0.2.15 step a): HDR, dual-Kawase down to ½, ¼ and up
-    // to ½ (owner, 2026-12-05: no ⅛ level, the blur was stronger than
+    // to ½ (no ⅛ level, the blur was stronger than
     // needed); none when the blur strength is 0 (present then doesn't
     // read it). Translucency is left out: it is only drawn within kOitFar
     // (384), where the haze is about 0.

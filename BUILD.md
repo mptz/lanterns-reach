@@ -111,7 +111,7 @@ every scenario uses it. The run time with the current suite hasn't been
 measured; the earlier "about 10 minutes" belonged to the suite before
 v0.2.18.
 
-**When to run it** (owner, 2026-12-20): at the end of an arc, or when the
+**When to run it**: at the end of an arc, or when the
 owner and the agent agree to. For every step, ctest and captures of the
 scenarios the step concerns (for terrain, `scenarios/terrain/far-field.json`
 with `--capture`), compared with `tools/imgdiff.py`, are enough.

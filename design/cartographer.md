@@ -67,31 +67,29 @@ it generates lives in `design/worldgen.md` (fields), `design/regions.md`
   Every node samples its own grid points with all the octaves its spacing
   allows, so regenerating a node and refining one are the same request,
   and no fields stay resident (the roots' stopped being kept in v0.2.16; every request samples its own grid). Neither direct sampling nor
-  the ancestor path below is committed long-term (owner, 2026-12-09):
+  the ancestor path below is committed long-term:
   whichever performs better, possibly both by level, is the intent.) The ancestor's data is the Cartographer's own earlier
   output, const and opaque to callers, from which refinement starts: a
-  root's fields, which stay resident (`world/surveyor`, owner
-  2026-11-29; *[not reached: the roots keep no data now]*), when one request composes every level from the root down,
-  or a node's data produced earlier in the same turn; none at a root.
-  Nodes keep only metadata between turns, so
-  regeneration and refinement are the same request. The box is a chunk,
-  or a world-aligned power-of-two volume no larger than the key region of
-  its coarsest octave (`worldgen/seed-keys`). The result is the content of
-  the box at that level: cells at full detail; at a coarse level, its
-  composed fields on the node's sample grid, for each field with an
-  octave at that level, rather than cells. **Refinement is one request for
-  up to a node's children**, masked to those wanted (`Request::childMask`:
-  four column nodes or up to eight cube nodes; the octree's upgrade asks
-  only for seen children, `world/world-trees`; a column
-  never converts to cubes, owner 2026-12-04: two trees), given the node's
-  data as the ancestor if any, and returns the sibling set (`world/octave-pyramid`,
-  `world/chunk`). Requests for coarse nodes are first-class, not
-  an optimization.
+  root's fields, which stay resident (`world/surveyor`; *[not reached: the roots
+  keep no data now]*), when one request composes every level from the root down, or
+  a node's data produced earlier in the same turn; none at a root. Nodes keep only
+  metadata between turns, so regeneration and refinement are the same request. The
+  box is a chunk, or a world-aligned power-of-two volume no larger than the key
+  region of its coarsest octave (`worldgen/seed-keys`). The result is the content
+  of the box at that level: cells at full detail; at a coarse level, its composed
+  fields on the node's sample grid, for each field with an octave at that level,
+  rather than cells. **Refinement is one request for up to a node's children**,
+  masked to those wanted (`Request::childMask`: four column nodes or up to eight
+  cube nodes; the octree's upgrade asks only for seen children,
+  `world/world-trees`; a column never converts to cubes: two trees), given the
+  node's data as the ancestor if any, and returns the sibling set
+  (`world/octave-pyramid`, `world/chunk`). Requests for coarse nodes are
+  first-class, not an optimization.
 - **`requiredKeys(request) → KeySet`** (pure, cheap): the Cartographer's
   own prediction of the key regions the request will touch, per release
   tier of the requested level: the box widened by the noise's reach
   (`worldgen/seed-keys`); there is no transition band and no boundary warp
-  (dropped, owner, 2026-12-11). Only the Cartographer knows the octave schedule, so
+  (dropped). Only the Cartographer knows the octave schedule, so
   only it can answer. (As built, v0.2.16 d: for each field of the node's grid, the
   regions of every tier that holds one of the octaves its spacing samples,
   over the box widened by the grid's apron and by the noise's reach at the
@@ -182,7 +180,7 @@ These mechanisms check the invariants below; each invariant's
     As built (v0.2.16 d): our own noise kernels (`src/noise`)
     are compiled with strict floating point, and the tests check that every
     SIMD level gives the same bits; that goes beyond the invariant and may
-    be given up for speed (owner, 2026-12-09).
+    be given up for speed.
 - **`invariant/cartographer/never-reads-world`** — The Cartographer never
   reads the world: no Surveyor, chunk, Vicinity or edited state; it
   generates the baseline only, and saved edits are applied by the chunk on
@@ -300,7 +298,7 @@ commutative so the untouched world stays order-independent.
   bound on the remaining octaves' amplitude (`world/octave-pyramid`) show, before any fine
   evaluation, which parts of a box are certainly solid or certainly air,
   so the finest octaves run only near the threshold.
-  (Superseded, owner 2026-12-05: no bounds derived from the generator's
+  (Superseded: no bounds derived from the generator's
   formulas; a box's classification is from its own samples, relative to its
   level, Certain Air from exact full-detail surface extremes and the
   generator's declared surface range; `world/octave-pyramid`. As built in

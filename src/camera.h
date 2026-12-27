@@ -25,10 +25,10 @@ public:
     void update(const CameraInput& in, double dt);
     void lookAt(const WorldPos& target);
     // ?: a random (x, y), uniform within ±this of the origin: the world's
-    // bounds (owner, 2026-12-05).
+    // bounds.
     static constexpr double kTeleportReach = 1e9;
     // L: set down with the eye this far above the ground (5 feet at
-    // `world/voxel-scale`; owner, 2026-12-05, until a player has one).
+    // `world/voxel-scale`, until a player has one).
     static constexpr double kEyeHeight = 5.0;
 
     glm::dvec3 forward() const;

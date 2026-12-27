@@ -481,7 +481,7 @@ void parseInto(const json& j, Scenario& s, const std::string& directory, int dep
         if (v.contains("features"))
             s.features = namesList<kFeatureCount>(v["features"], "view.features", featureNamed, featureNames());
         if (v.contains("preview")) s.preview = boolean(v["preview"], "view.preview");
-        // A screen's tab to show (owner, 2026-12-11): {"stats": "GPU
+        // A screen's tab to show: {"stats": "GPU
         // performance"}; the screen must be open.
         if (v.contains("tabs")) {
             const json& t = v["tabs"];

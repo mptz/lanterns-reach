@@ -38,7 +38,7 @@ if [ -n "$(git -C "$SOURCE" status --porcelain --untracked-files=no)" ]; then
 fi
 echo "Tracy $TAG ($COMMIT) from $SOURCE into $OUT"
 mkdir -p "$OUT/bin"
-# A pointer back to how these are built and used (owner, 2026-12-05).
+# A pointer back to how these are built and used.
 cat > "$OUT/README.md" <<README
 # Tracy's tools for Beacon
 

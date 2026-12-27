@@ -18,17 +18,15 @@ namespace {
 
 // Placeholders, all, judged by eye (v0.2.15 steps f to h).
 //   landmass, the height in units: one series at gain ½ from 262,144 down
-//   to 4 (owner, 2026-12-05: the top octave 262,144, continents about 25
+//   to 4 (the top octave 262,144, continents about 25
 //   miles across; height to come from the ridged mountains, so landmass's
-//   own relief gentle), its top amplitude kLandmassTop (owner, 2026-12-05:
-//   2,800, from 3,000, to keep the mountains clear of the ceiling once
-//   erosion's contrast left the continental octaves at full amplitude):
-//   every octave's steepest slope the same. Peaks (1024² samples at 4,096
-//   spacing, seed "lantern"): 4,736, lowest −4,831 (0.86 of the summed
-//   amplitude, about 5,600).
-//   caves, the 3D field that carves: 512 down to 4 (owner, 2026-12-05: 512
-//   added for bigger chambers), gain 0.6, normalised so the amplitudes sum
-//   to 1.
+//   own relief gentle), its top amplitude kLandmassTop (2,800, from 3,000, to
+//   keep the mountains clear of the ceiling once erosion's contrast left the
+//   continental octaves at full amplitude): every octave's steepest slope the
+//   same. Peaks (1024² samples at 4,096 spacing, seed "lantern"): 4,736,
+//   lowest −4,831 (0.86 of the summed amplitude, about 5,600). caves, the 3D
+//   field that carves: 512 down to 4 (512 added for bigger chambers), gain
+//   0.6, normalised so the amplitudes sum to 1.
 // Tiers by wavelength (seed_keys.h): near up to 512, far from 1,024.
 constexpr double kLandmassTop = 2800.0;
 constexpr double kCavesSum = 2.4580096;  // Σ 0.6^i, i = 0..7
@@ -38,7 +36,7 @@ constexpr Band kLandmass[] = {
 };
 static_assert(9 + 8 == kLandmassOctaves, "erosion's contrast, one a landmass octave");
 // erosion (E): landmass's wavelengths down to 1,024, each octave weighing 1
-// (its sum decays: terra_toy.h). None finer (owner, 2026-12-05): the finer
+// (its sum decays: terra_toy.h). None finer: the finer
 // landmass octaves read E as it stands at 1,024, so their roughness varies
 // by patches of ground hundreds of feet to miles across, not at their own
 // scale (with E's own octaves there, about 64% of each one's spread was
@@ -46,12 +44,11 @@ static_assert(9 + 8 == kLandmassOctaves, "erosion's contrast, one a landmass oct
 constexpr Band kErosion[] = {
     {Tier::Far, 0, 9, 262144.0, 1.0, 1.0f},
 };
-// trigger (T): 262,144 and 131,072, the ranges along its zero lines (owner,
-// 2026-12-05: up from 131,072 and 65,536 with triggerLevel 0.9 and β
-// 6,000, about half as many ranges, each about as wide and tall);
-// mountains: ridged, 65,536 down to 4 (owner, 2026-12-05: features at the
-// trigger's scale, knife-edges to a few feet), gain 0.5 throughout
-// (amplitudes relative: the height scales).
+// trigger (T): 262,144 and 131,072, the ranges along its zero lines (up from
+// 131,072 and 65,536 with triggerLevel 0.9 and β 6,000, about half as many
+// ranges, each about as wide and tall); mountains: ridged, 65,536 down to 4
+// (features at the trigger's scale, knife-edges to a few feet), gain 0.5
+// throughout (amplitudes relative: the height scales).
 constexpr Band kTrigger[] = {
     {Tier::Far, 0, 2, 262144.0, 1.0, 0.5f},
 };
@@ -315,7 +312,7 @@ inline double smoothClamped(double x) {
 
 // Q (terra_toy.h): z to steps of `step` (its reciprocal given), mixed in by
 // m (m 0: z exactly, z + 0 × y). The tread at its step's foot, so the stair
-// only takes away (owner, 2026-12-05: the centred stair, an overlay half a
+// only takes away (the centred stair, an overlay half a
 // step above z past each riser, raised walls along every step contour,
 // the ridged octaves' crests worst): up to (1 − riser) of a step, riser /
 // 2 − 1/2 of one on average, and above z only in a sliver at the riser's
@@ -529,7 +526,7 @@ void shape(const Step& s, std::span<const double> noise, ShapeGrid& g) {
         }
         default: return;
     }
-    // Landmass's first `lift` octaves go into M too (owner, 2026-12-05):
+    // Landmass's first `lift` octaves go into M too:
     // added to it once they are all in.
     if (s.lifts)
         for (std::size_t k = 0; k < n; ++k) {

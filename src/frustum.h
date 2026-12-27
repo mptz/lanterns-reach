@@ -1,5 +1,5 @@
 #pragma once
-// View-frustum culling (versions.md v0.2.13 step a; owner, 2026-12-04): the
+// View-frustum culling (versions.md v0.2.13 step a): the
 // frustum's planes from a view-projection matrix, and a box test against
 // them. Since v0.2.16 c3 the draw list's compute pass tests the items with
 // these planes (shaders/draw_list.comp, the same test); on the CPU only the

@@ -382,9 +382,9 @@ Renderer::Renderer(VkContext& ctx, const BlockRegistry& registry)
     metrics_.surfaceVertices = reg.gauge("render.drawn.surface_vertices", "vertices");
     metrics_.seenRecent = reg.gauge("render.seen.recent", "items");
     metrics_.seenNew = reg.stat("render.seen.new", "items");
-    // The GPU's passes, together and in the frame's order (owner,
-    // 2026-12-09), the haze's blur passes as one, then their sum; a pass not
-    // listed (a capture's, a probe's) is added after them when first seen.
+    // The GPU's passes, together and in the frame's order, the haze's blur
+    // passes as one, then their sum; a pass not listed (a capture's, a
+    // probe's) is added after them when first seen.
     for (const char* pass : {"draws", "gbuffer", "hiz", "occlusion", "gbuffer2", "lighting", "absorbance", "translucent", "blur", "present", "lines", "ui"}) {
         const telemetry::StatId id = reg.stat(("render.gpu." + std::string(pass) + "_us").c_str(), "us");
         if (std::string(pass) == "blur") metrics_.gpuBlur = id;

@@ -53,7 +53,7 @@ rather than restating it). Rules:
   headlessly, until the headless subset passes and the display-dependent ones are
   clearly listed for the owner to confirm interactively).
 - **Image-reproduction criteria are judged by cost and benefit, not as
-  rigid gates** (owner, 2026-11-27). This covers only the criteria that ask
+  rigid gates**. This covers only the criteria that ask
   for a scene to be reproduced near pixel for pixel: pixel-checked
   captures, and comparisons between captures of one view (meshers, quads).
   Every other criterion is a gate as stated. A failing image criterion is
@@ -218,11 +218,10 @@ display-required) · Measurements.
   frame thread.)
 - **Replanning on the frame thread** within a budget a frame: until
   the Dispenser and workers (hysteresis landed in v0.2.16).
-- **No Bricks kept and no edits in terrain** (v0.2.12; owner, 2026-12-03:
-  the stand-in Vicinity and the edited leaf moved out): until the
-  Vicinity (arc 6) and edits through it (v0.2.51), several chunks
-  (v0.2.52). **The simulation distance as a constant** of 256 blocks:
-  until the Vicinity.
+- **No Bricks kept and no edits in terrain** (v0.2.12: the stand-in Vicinity
+  and the edited leaf moved out): until the Vicinity (arc 6) and edits
+  through it (v0.2.51), several chunks (v0.2.52). **The simulation distance
+  as a constant** of 256 blocks: until the Vicinity.
 - **Generation called directly by the planner** on the frame thread,
   within a per-frame budget: until v0.2.21, when its requests become goal
   actors.
@@ -241,7 +240,7 @@ display-required) · Measurements.
   answer.
 
 ### Roadmap
-Releases are grouped into **arcs** (owner, 2026-11-29). Each arc after the
+Releases are grouped into **arcs**. Each arc after the
 first starts at a multiple of ten, opens with a **preparation** release
 and ends with an **operations** release and then a **cleanup** release;
 the numbers between arcs stay unused. Preparation and cleanup contents are
@@ -297,21 +296,21 @@ in the design docs.
 | v0.2.18 | F1's terrain tab, summaries in place of histograms, the 64³ test scene and seven stored captures rebuilt from `baseline/captures-N` |
 | v0.2.19 | cleanup: tests and performance scenarios off the v0.1 scene, to the test scene or fixtures of their own |
 
-**Moved out of arc 2** (owner, 2026-12-04): far from origin and render
+**Moved out of arc 2**: far from origin and render
 residency, to be placed when arcs 3 and 4 are prepared. GPU-driven draws,
 moved out the same day, came back in v0.2.16 and were built there. The
 connectivity flood fill is dropped (visibility instead).
 
 **Arc 3 — Goals and the Dispenser** (v0.2.20–v0.2.26), goals
 single-threaded, then turns in lockstep:
-- **Direction** (owner, 2026-12-20): concurrency is built for worldgen
+- **Direction**: concurrency is built for worldgen
   first, not everywhere at once. Arc 3 validates the baton and the actor
   model between today's planning and the Cartographer only (not the World
   or the rest as actors yet), single-threaded; arc 4 brings real worker
   threads and parallelises more, step by step. Mechanisms usable without
   simulation are taken as they help; what is purely for simulation goes
   to arc 6. The entries below are planned from
-  `attic/goals-for-worldgen.md` (owner, 2026-12-20: enough to plan
+  `attic/goals-for-worldgen.md` (enough to plan
   the arcs, expected to change in contact with the code).
 - **v0.2.20 Preparation for goals** (**CLOSED 2026-12-20**; detailed below): design and
   specification only, and a baseline: arcs 3 and 4 re-aimed at worldgen,
@@ -353,16 +352,16 @@ single-threaded, then turns in lockstep:
   the same digests on `--fixed-clock`, as far as runs repeat), and its
   overhead against the v0.2.20 baseline is measured and small.* From here
   equality between configurations is asked only of each node's data; the
-  rest is invariants and metrics (owner, 2026-12-21; `sim/concurrency-model`,
+  rest is invariants and metrics (`sim/concurrency-model`,
   "Determinism and verification"). `engine/dispenser`.
 - **v0.2.24 Reclamation (global QSBR)** (detailed below; closed
   2026-12-25): grace periods,
   quiescent points at the worker's turns' and the frame's ends, `retire`
-  and cleanup actors; goal actors freed after a grace period (owner,
-  2026-12-25: QSBR is for world data shared among threads; node slots
-  wait for persistent Bricks, render item ids keep their GPU-side delay).
-  *Claim: nothing is freed while borrowed (generation checks on every
-  borrow, stress tests).* `engine/dispenser`'s reclamation.
+  and cleanup actors; goal actors freed after a grace period (QSBR is for
+  world data shared among threads; node slots wait for persistent Bricks,
+  render item ids keep their GPU-side delay). *Claim: nothing is freed while
+  borrowed (generation checks on every borrow, stress tests).*
+  `engine/dispenser`'s reclamation.
 - **v0.2.25 Operations: goal and reclamation inspectors** (detailed
   below; closed 2026-12-25): goal actors by
   state, the runnable set, withdrawals and wasted work (results dropped,
@@ -380,28 +379,26 @@ step by step:
   whether the Surveyor's planning moves to a worker is decided here
   (`attic/goals-for-worldgen.md`, b), and with it who maintains the
   terrain's bookkeeping for goal actors (registration, the in-flight marks
-  and list): the tree, as from v0.2.21, or the Surveyor (owner,
-  2026-12-20: expected to be the Surveyor's job).
-  If the Surveyor leaves the frame thread, the draw pass's installed query
-  (`SurveyorDraw::drawPass` reading the renderer's installed versions)
-  becomes a message by item, like the seen samples (owner, 2026-12-21;
-  `attic/surveyor-overhaul.md`, the last decision).
-  - **Hi-Z pyramid timing and refinement** (owner, 2026-12-11; placed here
+  and list): the tree, as from v0.2.21, or the Surveyor (expected to be the
+  Surveyor's job). If the Surveyor leaves the frame thread, the draw pass's
+  installed query (`SurveyorDraw::drawPass` reading the renderer's installed
+  versions) becomes a message by item, like the seen samples
+  (`attic/surveyor-overhaul.md`, the last decision).
+  - **Hi-Z pyramid timing and refinement** (placed here
     2026-12-20): the pyramid is 1.51 ms of the 10.16 ms perf-1080p baseline
     on the HD 620, and almost nothing is occluded at ground views; decide
     before arc 4 builds on GPU culling: a coarser level 0 (`kHiZDivisor`),
     building it every other frame, or dropping occlusion where it doesn't
     pay.
-  - **The terrain as a client, before workers overlap it** (owner,
-    2026-12-20; placed here to shape the arc's prep):
-    `model/GoalSource.tla` checks GoalSource against any client ordering
-    (withdrawing a goal actor read as Pending that has since been claimed,
-    run or completed; registering against one just completed or withdrawn),
-    but not the client's own state. Whether to model the terrain as a
-    client (the marks, the in-flight list, generations, a replacement, the
-    install checks, with workers ending turns at any point) is decided
-    here; until then the install protocol rests on C++ checks and tests,
-    enough while nothing overlaps.
+  - **The terrain as a client, before workers overlap it** (placed here to
+    shape the arc's prep): `model/GoalSource.tla` checks GoalSource against
+    any client ordering (withdrawing a goal actor read as Pending that has
+    since been claimed, run or completed; registering against one just
+    completed or withdrawn), but not the client's own state. Whether to model
+    the terrain as a client (the marks, the in-flight list, generations, a
+    replacement, the install checks, with workers ending turns at any point)
+    is decided here; until then the install protocol rests on C++ checks and
+    tests, enough while nothing overlaps.
   - **GoalSource's queries outside the mutex** (v0.2.21): `hasDependents()`
     (the terrain's retirement) and `runnable()` (the build) read
     GoalSource's lists unlocked, harmless single-threaded but a data race
@@ -414,7 +411,7 @@ step by step:
   stalls the frame (the worst frames beat the v0.2.20 baseline's), and
   the terrain N workers make has the inline executor's data at every
   node.* `deps/tooling`.
-  The install budget a frame, moved from v0.2.22 d (owner, 2026-12-21):
+  The install budget a frame, moved from v0.2.22 d:
   a fixed time, at least one install a frame, sized from the bursts
   workers produce (`terrain.install_us`, `install_frame_us`,
   `installs_frame`). Questions from the lockstep audit (v0.2.26), for
@@ -428,10 +425,10 @@ step by step:
 - **v0.2.33 Priorities and ageing:** priorities by distance and render
   class, ageing, rate caps; whether requests split (how wide masks are,
   one 8-child request against eight 1-child ones, measured with workers;
-  moved from v0.2.22 e, owner 2026-12-21); the install budget's PI
-  controller on the frame thread's time (moved from v0.2.22 d, owner
-  2026-12-21). *Claim: fast flight keeps frame time steady, and terrain degrades
-  to coarser levels rather than gaps.*
+  moved from v0.2.22 e); the install budget's PI
+  controller on the frame thread's time (moved from v0.2.22 d). *Claim: fast
+  flight keeps frame time steady, and terrain degrades to coarser levels
+  rather than gaps.*
 - **v0.2.34 Operations: concurrency telemetry:** per-source and per-class
   wait times, lock hold times and contention, worker utilisation. *Claim:
   a stall can be attributed from telemetry alone.* `engine/telemetry`,
@@ -499,7 +496,7 @@ is the richer one.
 - **v0.2.65 Cleanup of arc 7:** contents decided when it starts.
 
 **Arc 8 — Coarse blocks beyond the handover** (v0.2.70–v0.2.75; option
-B, `render/terrain`, owner 2026-11-29): only if the first look
+B, `render/terrain`): only if the first look
 (rungs of blocks to about 1,000 units, then a surface) looks wrong beyond
 the handover; may be skipped, or deferred until after real worldgen
 (v0.3), when there is terrain worth judging it on:
@@ -536,7 +533,7 @@ mobs; multiple dimensions; multiplayer; height-field ray-marching
   rewritten, the HD 620 baseline recorded, v0.2.21 and v0.2.22 agreed by
   the owner, code only for the baseline). The choices and measurements are
   in `releases.md`.
-- **The aim** (owner, 2026-12-20): concurrency built for worldgen first,
+- **The aim**: concurrency built for worldgen first,
   a much easier case than simulation (which doesn't exist yet): a
   Cartographer request is pure, owns its result and never waits. The
   Surveyor's interaction with worldgen is where scheduling and cancelling
@@ -546,14 +543,14 @@ mobs; multiple dimensions; multiplayer; height-field ray-marching
 
 ### Scope
 - **Working document:** `attic/goals-for-worldgen.md` (a to e, g).
-- **a. Arcs 3 and 4 re-aimed** (owner, 2026-12-20). Arc 3: the baton
+- **a. Arcs 3 and 4 re-aimed**. Arc 3: the baton
   and the actor model between today's planning and the Cartographer only,
   single-threaded (lockstep); the World and the rest don't become actors
   yet. Arc 4: real worker threads, then more parallelised step by step.
   Each piece of `engine/goal-source`, `engine/dispenser` and
   `sim/concurrency-model` is sorted: used in arc 3, used in arc 4, taken
   later as it helps, or purely for simulation (to arc 6). System as the
-  root actor is not simulation-only (owner); halts, continuations,
+  root actor is not simulation-only; halts, continuations,
   passkeys and the rest are judged one by one, by whether worldgen can
   use them. Output: the arc 3 and arc 4 entries rewritten, each release
   with a claim about terrain.
@@ -581,12 +578,12 @@ mobs; multiple dimensions; multiplayer; height-field ray-marching
   digests in lockstep and with N workers; withdrawing everything leaves
   only what the tree keeps. What makes it checkable (the terrain
   baselines, digests).
-- **f. The baseline** (owner, 2026-12-20): today's cost of generation on
+- **f. The baseline**: today's cost of generation on
   the frame thread, measured before anything moves: frame time (mean, p99,
   max, frames over 16.7 and 33.3 ms) and request times by kind and node
   size at `walk.json`, `far-field.json` and a jump, Release, on the HD
   620. Arc 3's single-threaded infrastructure is expected to cost a
-  little, not to speed anything up (owner): its overhead against this
+  little, not to speed anything up: its overhead against this
   baseline is measured and bounded, and arc 4's true concurrency is what
   competes with it.
 - **g. The designs reviewed against arc 2's code:** `engine/goal-source`,
@@ -680,7 +677,7 @@ arc 3 or 4.
 - **f. The inline executor:** runnable goal actors run on the frame thread
   within today's budget, ranked when pulled as today's build chooses
   (eager, then nearest the viewpoint, the sweep last on its credit).
-- **g. Digests on demand** (owner, 2026-12-20: a check, not a commitment):
+- **g. Digests on demand** (a check, not a commitment):
   a digest of the trees' state (live nodes of both trees in box order, their detail,
   classification and the drawn set) and a mesh digest (per node box and
   octant, the held fine and coarse quads), from a flag and in
@@ -698,7 +695,7 @@ arc 3 or 4.
    in random orders, each goal actor after its dependencies). The build
    registers one chain at a time (a target chosen only when nothing is
    runnable, its links as dependencies), so today's order and pacing are
-   kept and the terrain's own order test is v0.2.22's (owner, 2026-12-20).
+   kept and the terrain's own order test is v0.2.22's.
 3. The stored captures are identical to `baseline/captures-1` (the chunk
    world is untouched); the terrain baselines' changes (a node now lands a
    frame later) are listed and judged by the owner.
@@ -708,11 +705,11 @@ arc 3 or 4.
 ## v0.2.22 — Replanning and cancelling
 - Status: **CLOSED 2026-12-21** (a to c built; d to v0.2.31, e's
   splitting measurement and d's controller to v0.2.33; acceptance 3
-  restated by the owner, no full determinism; invariant 9 closed; the
+  restated, no full determinism; invariant 9 closed; the
   motion judged fine by the owner on the HD 620). Paused after a for the
   Surveyor overhaul, built and settled the same day (`design/surveyor.md`,
   "Terrain: the trees, the turn and the draw"; its record
-  `attic/surveyor-overhaul.md`). Specified by the owner
+  `attic/surveyor-overhaul.md`). Specified
   2026-12-20 (lean, as v0.2.21; decisions on ranking, races and the
   install budget added 2026-12-20).
 - **The aim:** the plan registers what it wants and withdraws what it no
@@ -725,7 +722,7 @@ arc 3 or 4.
   viewpoint, in place of choosing at call time. One pass a build call finds
   the wanted targets (`step2D`'s and `step3D`'s today) and registers the
   missing links of each one's chain, attaching to goal actors already out
-  (`makerOf`). Ranking (owner, 2026-12-20): a fixed priority class (2D,
+  (`makerOf`). Ranking: a fixed priority class (2D,
   then eager, then signals and swaps, then the sweep), distance to the
   viewpoint as the pull's cost within a class, dependencies ranking as
   their dependents (no inversion); the 3D share keeps `budget3DMs`. The
@@ -745,7 +742,7 @@ arc 3 or 4.
     its end as Abandoned and its cleanup waits a grace period; where a due
     cleanup runs (the worker's next pull or the frame thread's quiescent
     point) is v0.2.24's to settle.
-  - **Correct whichever way a race goes** (owner, 2026-12-20): no decision
+  - **Correct whichever way a race goes**: no decision
     assumes a state read as Pending still holds. A replacement unlinks the
     old goal actor, withdraws it, registers the new one and registers fresh
     dependents against it; nothing rewires dependents between goal actors.
@@ -793,7 +790,7 @@ arc 3 or 4.
     four of the five (underground's is unchanged); their captures are
     identical but for 3 pixels at 1/255 on ocean-horizon. For the owner to
     judge.
-  - **Revised (2026-12-21; owner: what is about a child lives on the
+  - **Revised (2026-12-21; what is about a child lives on the
     child): marks on the children.** The parent's `childrenInFlight` and
     `splitGen_` are gone: each node carries the mark of the goal actor
     making it, whether a root, a re-mesh or a children request, and a
@@ -824,20 +821,19 @@ arc 3 or 4.
     dropped the same way. A state case withdraws one after its run and
     checks it is dropped, the child left unmade and unmarked. Nothing
     changes inline: digests and captures identical to b's.
-- **d. A budget on installs a frame:** **moved to v0.2.31** (owner,
-  2026-12-21: wait until the pipeline can fill before throttling). A burst
-  of results after a jump would move the stall from generation to
-  installation; inline, none forms (measured below), so the budget, a
-  fixed time with at least one install a frame, is sized and built with
-  the workers that produce bursts. The counters stay. The 4 ms build budget
-  stays fixed until workers make the frame thread's share controllable.
-  - **Moved to arc 4 (v0.2.33; owner, 2026-12-21):** the PI controller setting the
-    budget from the frame thread's time against a set point (owner,
-    2026-12-20: closed loop, no derivative term, frozen under
-    `--fixed-clock`). Installs are the Surveyor's own frame-thread work,
-    not pulled through the GoalSource, so the budget is their only meter;
-    a controller earns its tuning once workers make the frame thread's
-    share something to control.
+- **d. A budget on installs a frame:** **moved to v0.2.31** (wait until the
+  pipeline can fill before throttling). A burst of results after a jump would
+  move the stall from generation to installation; inline, none forms
+  (measured below), so the budget, a fixed time with at least one install a
+  frame, is sized and built with the workers that produce bursts. The
+  counters stay. The 4 ms build budget stays fixed until workers make the
+  frame thread's share controllable.
+  - **Moved to arc 4 (v0.2.33):** the PI controller setting the
+    budget from the frame thread's time against a set point (closed loop, no
+    derivative term, frozen under `--fixed-clock`). Installs are the
+    Surveyor's own frame-thread work, not pulled through the GoalSource, so
+    the budget is their only meter; a controller earns its tuning once
+    workers make the frame thread's share something to control.
   - **Measured first (2026-12-21, HD 620, walk and `jump.json`, fixed and
     real clock; `terrain.install_us`, `install_frame_us`,
     `installs_frame`):** an install (the tree's transition and the draw's
@@ -850,7 +846,7 @@ arc 3 or 4.
 - **e. Measured:** goal actors registered, run, withdrawn before running
   (and abandoned with them), and results dropped at install, at
   `jump.json` and the walk (the `terrain.goals.*` counters).
-  - **Moved to v0.2.33 (owner, 2026-12-21: measurement and tuning on one
+  - **Moved to v0.2.33 (measurement and tuning on one
     thread would be invalidated by real concurrency):** how wide masks are,
     and one 8-child request against eight 1-child ones, deciding whether
     requests split, measured with workers. The `--fixed-clock` charge stays
@@ -866,12 +862,12 @@ arc 3 or 4.
    random orders of runnable goal actors (`--goal-order random:SEED`, on
    `--fixed-clock`), the standing baselines and the walk reach a whole
    terrain with the system valid (`Surveyor::validate` at the end) and
-   nothing remade standing still. Their digests may differ (owner,
-   2026-12-21: the terrain follows what was seen, so a different order
-   puts different terrain on screen and the signals ask for different
-   nodes; arc 3's lockstep is about one thread, not full determinism,
-   which the system doesn't promise). The terrain baselines' changes are
-   listed and judged by the owner, as in v0.2.21.
+   nothing remade standing still. Their digests may differ (the terrain
+   follows what was seen, so a different order puts different terrain on
+   screen and the signals ask for different nodes; arc 3's lockstep is about
+   one thread, not full determinism, which the system doesn't promise). The
+   terrain baselines' changes are listed and judged by the owner, as in
+   v0.2.21.
    - **Checked (2026-12-21, HD 620):** `testStatesWithdrawAll` withdraws 35
      goal actors mid-build (9 more abandoned with them): the trees' state
      unchanged, nothing marked, settled again with nothing remade. Each
@@ -884,7 +880,7 @@ arc 3 or 4.
      takes the rung at its centre, `Surveyor::markCubes`) and, being
      certain, never split. `atRungSize` already held for a certain node
      at any coarse detail whatever its size, but not at Full, which also
-     asked for 64 units. Fixed by construction (owner, 2026-12-21: close
+     asked for 64 units. Fixed by construction (close
      it before v0.2.22): a certain node is at its rung's size at any wanted
      detail, so it is a draw node at its own size. Benign for air (nothing
      drawn); a proven solid leaf at Full would have been left undrawn,
@@ -903,7 +899,7 @@ arc 3 or 4.
   pulled through the Dispenser from the GoalSource, in strict alternation
   with the frame thread, so the source interface, the root actor, halts and
   the worker marker exist before arc 4 lets threads overlap.
-- **Decided while planning (owner, 2026-12-21):**
+- **Decided while planning:**
   - **Verification:** exact equality only for each node's generated data;
     the rest by invariants and metrics; lockstep a debugging
     configuration, repeatable in practice, not by promise, audited at each
@@ -919,12 +915,12 @@ arc 3 or 4.
     fill (v0.2.31).
 
 ### Scope
-- **a. Checking a world at idle, first** (owner, 2026-12-21: before the
+- **a. Checking a world at idle, first** (before the
   worker, since it needs nothing of it and makes the refactor check a
   comparison of worlds where digests don't repeat;
   `proposals/world-compatibility.md`): one tree in depth from what nodes
   keep, and two runs' trees compared. `Surveyor::validate` runs only when
-  asked (owner, 2026-12-21: no schedule; a handful of such costs would
+  asked (no schedule; a handful of such costs would
   make the Debug build unrunnable): `--validate-every N`, the tests, the
   end of `--goal-order` runs. Measured and optimised first: the probe
   index's check (`Terrain::exposed`) was 58 of its 59 ms in Debug on the
@@ -1080,7 +1076,7 @@ arc 3 or 4.
     until the first actors that keep turn-only state (arc 6). Static
     checks: `GoalTurn` and `ParentTurn` can't be made outside their
     schedulers, `ActorOwned` can't be reached without the key.
-  - **Header gates, built (2026-12-21; owner: option 1, the design's: one
+  - **Header gates, built (2026-12-21; option 1, the design's: one
     scheduler a host's threads, more worlds being sources under one
     System).** The Dispenser's one instance lives in `src/dispenser.cpp`
     with internal linkage (no `dispenser.h`), reached by role:
@@ -1136,7 +1132,7 @@ arc 3 or 4.
      is two semaphore operations around a 20 to 50 ms request; not timed
      alone.
 
-### Decided (owner, 2026-12-21)
+### Decided
 - **The counted share:** one turn a handoff, the inline executor's pace
   (the refactor check needs it); the handoff's overhead measured.
 - **Pause:** the terrain's making only (its source halted); the plan and
@@ -1203,7 +1199,7 @@ arc 3 or 4.
   borrow checked against it), under ThreadSanitizer too; every retired
   object freed in the end.
 
-- **Built (2026-12-25), a light pass** (owner: it comes into full relevance
+- **Built (2026-12-25), a light pass** (it comes into full relevance
   with real multithreading and the data it will free):
   - **a.** `src/qsbr.{h,cpp}`: G, one word a participant, quiescent,
     offline and online points, `retire` (a full fence, then t = G + 1),
@@ -1447,7 +1443,7 @@ arc 3 or 4.
   2- and 4-bit Brick widths earn their keep, from where real chunks'
   palettes sit; the owner expects 8 bits): density fields at full SIMD,
   keyed by one worldwide noise field with corner ownership by key region
-  (owner, 2026-12-11; built in v0.2.16 d as our own kernels, `src/noise`;
+  (built in v0.2.16 d as our own kernels, `src/noise`;
   `deps/noise`, `worldgen/seed-keys`); field-driven
   features (`worldgen/field-driven-features`), soft content gated by noise
   (rare cross-machine flips accepted, mitigated e.g. by per-world SIMD
@@ -1456,11 +1452,11 @@ arc 3 or 4.
   Cartographer API, and completing level of detail
   (`world/progressive-lod`'s stage ladder for materials and features) on
   the octree v0.2.11–v0.2.16 established.
-  - **Buried caves** (owner, 2026-12-05 and 2026-12-20): the toy terrain's
+  - **Buried caves**: the toy terrain's
     caves are sealed under the crust and make 57–76% of the coarse rungs'
     quads (`attic/versions-v0.2-arc2.md`); noted, not reduced: caves become
     a key content area, designed with real worldgen (`overhang`).
-  - **To visit: neighbour cells past a node's faces** (owner, 2026-12-17). A
+  - **To visit: neighbour cells past a node's faces**. A
     3D node's Brick ends at its box, so its slope normals clamp at its faces
     (they bend there and disagree with the neighbour's) and the blocks near
     its faces miss the fast coarse-normal path (18 to 28 ms a run of real
@@ -1468,7 +1464,7 @@ arc 3 or 4.
     already samples an apron (`kApronSamples`, 2) that stops at the Brick: one
     sample deeper (3) covers the normals' box reach. With it, the question of
     a Brick of any m × n × p (the coarse meshes' 32³ in a 64³ array; a halo
-    of 66³ or 70³), and one option to explore (owner): a **fringe** class
+    of 66³ or 70³), and one option to explore: a **fringe** class
     packing a Brick's 26 neighbouring regions (6 faces, 12 edges, 8 corners)
     into one 64³ Brick beside it, with lookups so callers don't know the
     arrangement. Up to 8 cells deep: 196,608 + 49,152 + 4,096 = 249,856 cells

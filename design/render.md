@@ -191,7 +191,7 @@ bandwidth where it buys material richness and image quality.
     radius with it, and each coarser rung stays at least as far out as the
     one inside it; changing a setting re-plans the trees, like a viewer
     moving. The placeholders above suit the default of 256 blocks.
-  - **Comparison A, dropped (owner, 2026-12-04):** rung radii of zero would
+  - **Comparison A, dropped:** rung radii of zero would
     give real blocks out to the handover (about 1.6 px per block at 1,000
     units, the farthest the handover makes sense for real blocks). Full
     detail that far is too costly to want, so A is not built; its figures
@@ -252,10 +252,10 @@ bandwidth where it buys material richness and image quality.
   choice. A smooth mesh needs perhaps a tenth of the triangles of
   pixel-sized cubes (which greedy meshing can't merge on slopes, leaving
   about one quad per 1–4 px).
-  - **Built in v0.2.15** (owner, 2026-12-05): column nodes are triangle
+  - **Built in v0.2.15**: column nodes are triangle
     meshes from the handover on by default (`terrain.blockSpacingMax`; the
-    3D stays blocks out to the 8-unit rung at 2,048). The owner judged the
-    triangles better looking than the blocks and cheaper, about 0.8 ms less
+    3D stays blocks out to the 8-unit rung at 2,048). The triangles were judged
+    better looking than the blocks and cheaper, about 0.8 ms less
     of the HD 620's G-buffer pass. The triangle format sits in the mesh pool
     beside packed quads, with its own pipeline into the G-buffer. The
     simplification is right-triangle bisection of the node's grid with an
@@ -266,11 +266,11 @@ bandwidth where it buys material richness and image quality.
     grows as the haze thickens. Materials don't split triangles: a vertex
     keeps its sample's material and the colour is interpolated. Shading is
     ordinary, a smooth normal through the lighting pass; face-weighted
-    shading is not built, since the owner found the smooth shading good
-    (owner, 2026-12-05), and stays the intent if the plain look stops
+    shading is not built, since the smooth shading was found good,
+    and stays the intent if the plain look stops
     serving. The CPU keeps no node's data since v0.2.16 (the roots'
     included); the far field's own metadata is about 0.2 MiB.
-  - **Slope normals for coarse blocks** (v0.2.15, owner, 2026-12-05):
+  - **Slope normals for coarse blocks** (v0.2.15):
     coarse blocks darkened as they coarsened, since their big side faces
     were lit by axis normals, and met the triangles' smooth shading
     starkly. In every mesh coarser than 1 unit, a quad carries a
@@ -285,7 +285,7 @@ bandwidth where it buys material richness and image quality.
     lights are coming and every lighting term should see one stable
     normal. Full-detail blocks keep their own.
   - **Seams** between far nodes, at the handover and against the coarse 3D
-    are not treated up front, but handled as they show (owner, 2026-12-05).
+    are not treated up front, but handled as they show.
   - **Considered:** a 16-bit height tile per node drawn on one shared grid
     mesh: fixed size and easy to blend between levels without a pop, but
     no fewer bytes on flat terrain and a second drawing path; the
@@ -373,7 +373,7 @@ short, for the renderer:
 
 ## render/haze — Distance haze: tint toward the sky and blur, from the depth buffer
 
-- Decision (owner, 2026-12-05; built in v0.2.15): **haze is a screen-space
+- Decision (built in v0.2.15): **haze is a screen-space
   effect in the present pass**, after translucency and before tonemapping,
   from the depth buffer. It exists so that the far field needs to be only an
   accurate impression of the world, not precise detail (nothing is drawn
@@ -391,7 +391,7 @@ short, for the renderer:
     up to half, never a per-pixel depth-of-field blur, and no passes run when
     its strength is 0.
   - **F and L**: F a bit beyond the view radius (1.25 times, 163,840) and L
-    100,000 (owner, 2026-12-12, by eye on the ocean horizon: h is half at
+    100,000 (by eye on the ocean horizon: h is half at
     51,600 and 0.91 at the radius; it began at 63,030, half at 39,200);
     both, and the strengths, are runtime settings (F3), and scenarios set
     them. The far terrain's density doesn't follow them: it follows the
@@ -403,7 +403,7 @@ short, for the renderer:
     GPU time of the blur and of all the passes are separate counters, so the
     haze's price stays visible.
 - Open: water under the blue sky looks near-black, since a constant ambient
-  and no sky reflection light it (deferred, owner, 2026-12-05); whether the
+  and no sky reflection light it (deferred); whether the
   haze pays for itself depends on how much simpler the far geometry gets.
 
 ## render/gbuffer-layout — Thin per-pixel G-buffer + per-material table
@@ -713,7 +713,7 @@ short, for the renderer:
      bounds the error), classifying a sample as definitely solid, definitely
      air, or uncertain — refine only the uncertain ones. Deep rock resolves
      from one or two octaves; the answer is conservative by construction.
-     (Revised, owner 2026-12-05: no intervals from the generator's
+     (Revised: no intervals from the generator's
      formulas; the declared surface range and exact full-detail surface
      extremes where known, `world/octave-pyramid`'s decision.)
   3. **Corrections where chunks differ from baseline:** edited (persisted)
@@ -801,10 +801,11 @@ short, for the renderer:
      repeating. The cell is found per fragment from its world position
      (`floor(position − normal/2)`), not from the quad, so merged and
      unmerged meshes choose the same tiles; they can still differ by a
-     texel's rounding at a seam, which is accepted (v0.2.5, owner). Edge matching is a separate tool with a narrower job: letting
-     coherent small-scale features that cross a block edge (usually oriented
-     ones such as grain or bedding) continue across it without a seam. A
-     block needs it only if it has such features.
+     texel's rounding at a seam, which is accepted (v0.2.5). Edge matching is a
+     separate tool with a narrower job: letting coherent small-scale features
+     that cross a block edge (usually oriented ones such as grain or bedding)
+     continue across it without a seam. A block needs it only if it has such
+     features.
   2. **Match only the edges the features cross.** A log's bark grain runs
      along its axis, so only the end-to-end edges (log on log, up a trunk)
      are matched; the side-by-side edges between two logs are real breaks.

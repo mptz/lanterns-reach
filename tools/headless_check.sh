@@ -101,7 +101,7 @@ fi
 # and with a preview ghost under glass (v0.1.7).
 for o in forward reverse shuffle_1 shuffle_2 shuffle_3; do prop "order_$o"; done
 for o in forward reverse; do prop "ghost_order_$o"; done
-# Up to 4 isolated pixels may exceed 1/255 (owner, 2026-11-29): since
+# Up to 4 isolated pixels may exceed 1/255: since
 # reverse-Z (v0.2.12) a nearly black pixel, where moment-based
 # translucency is ill-conditioned, can show summation order at 4/255.
 compare "ghost order forward vs reverse" "$RUNS/ghost_order_forward.png" "$RUNS/ghost_order_reverse.png" 1 4

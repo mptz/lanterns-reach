@@ -1,12 +1,12 @@
 # Checking a world at idle: one tree in depth, two trees for compatibility
 
-Status: **built** (v0.2.23 a, 2026-12-21; `versions.md` records what it found); before that: **for review, placed** (drafted 2026-12-21 at the owner's
-request, while planning v0.2.23; owner, the same day: after v0.2.23,
+Status: **built** (v0.2.23 a, 2026-12-21; `versions.md` records what it found); before that: **for review, placed** (drafted 2026-12-21 while planning
+v0.2.23; revised the same day: after v0.2.23,
 within arc 3; a tree walk when idle, not a record of every install; split
 into checks of one tree too costly to run as we go, and comparisons
 between two trees; nothing regenerated for them, so checks of the data
-itself wait for nodes that keep it). Placed as v0.2.23's first step (owner, 2026-12-21:
-it needs nothing of the worker, and makes the worker's refactor check a
+itself wait for nodes that keep it). Placed as v0.2.23's first step (it
+needs nothing of the worker, and makes the worker's refactor check a
 comparison of worlds).
 
 ## Why
@@ -80,11 +80,10 @@ measurement reported with its distribution. Failures exit non-zero.
 Some of these are cheap enough to become invariants in `validate`
 (water boxes; the limits); which, is a decision when this is built.
 
-**From the data, where nodes keep it: later, not regenerated** (owner,
-2026-12-21: no regeneration at idle for checks). Nodes keep no samples
-or Bricks today, so these wait for the nodes that will keep data: those
-simulated or about to be (arc 6's Vicinities). Then, over the nodes that
-have it:
+**From the data, where nodes keep it: later, not regenerated** (no
+regeneration at idle for checks). Nodes keep no samples or Bricks today,
+so these wait for the nodes that will keep data: those simulated or about
+to be (arc 6's Vicinities). Then, over the nodes that have it:
 - **Seams:** neighbours at one level agree exactly at shared boundary
   samples, and across a level step (2:1) within the margin; a disagreement
   is a visible crack.
@@ -161,7 +160,7 @@ node both made, and may differ only in which nodes they made.
 
 ## Placement
 
-v0.2.23's first step (owner, 2026-12-21), before the worker: two inline
+v0.2.23's first step, before the worker: two inline
 runs, then inline against lockstep once the worker exists, on the
 baselines and the walk; then every later step's configurations checked
 the same way. Part 1's data checks with the first nodes that keep data (arc 6),

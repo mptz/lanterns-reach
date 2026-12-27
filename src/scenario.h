@@ -120,7 +120,7 @@ struct Scenario {
     std::optional<std::array<int, 2>> terraceWindingR;
     // scene: applied in order as one edit set
     std::vector<SceneOp> scene;
-    // camera: no default view (owner, 2026-12-05). The chunk world needs
+    // camera: no default view. The chunk world needs
     // `camera.pos` (loadScenario fails without it; test-scene.json gives
     // its overview); on the toy terrain without it the start is
     // random, teleported as ? does (a random x and y within

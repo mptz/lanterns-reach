@@ -7,7 +7,7 @@
 // calls, in nanoseconds:
 //   - ours, a box inside one key region;
 //   - ours, a box with a region boundary through its middle on every axis
-//     (one path for both: the same work, owner, 2026-12-11);
+//     (one path for both: the same work);
 //   - stock FastNoise2, GenUniformGrid on the same lattice positions (near
 //     the origin: stock takes f32 world positions);
 //   - stock FastNoise2, GenPositionArray on the same positions, given as

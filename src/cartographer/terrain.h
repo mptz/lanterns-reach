@@ -8,7 +8,7 @@
 //
 // `surface` comes from the node's 2D grid at the sample's column; `caves` is
 // the node's 3D noise, sampled only below `surface` (v0.2.15 step g: caves
-// only carve), and column nodes have none (owner, 2026-11-29). A cell of a Brick at spacing
+// only carve), and column nodes have none. A cell of a Brick at spacing
 // s takes the sample at its minimum corner, so cells at every spacing share
 // positions.
 

@@ -69,7 +69,7 @@ structures) are `design/worldgen-features.md`; the seed key hierarchy is
   Prior art: Minecraft evaluates density at coarse cell corners and
   interpolates, choosing granularity per component of its density graph;
   one grid per level of octaves is a Laplacian pyramid.
-  **Superseded in v0.2.15 step f (owner, 2026-12-05): direct sampling.**
+  **Superseded in v0.2.15 step f: direct sampling.**
   The first version doesn't compose levels. Every node samples its own grid
   points, apron included, with every octave of wavelength at least 4 times
   its spacing (2, the Nyquist limit, aliases Simplex noise, which isn't
@@ -77,8 +77,8 @@ structures) are `design/worldgen-features.md`; the seed key hierarchy is
   point query (the planning probe) takes the same sum as a grid and is
   exact. Keys, and the one-grid-per-node cost model, stay. The interpolation
   and reconstruction notes below describe the pyramid design
-  (`world/octave-pyramid`). Neither is the committed long-term approach
-  (owner, 2026-12-09): the intent is a pragmatic setup chosen for
+  (`world/octave-pyramid`). Neither is the committed long-term approach:
+  the intent is a pragmatic setup chosen for
   performance, composing from a parent's data where that pays and
   sampling directly where it doesn't.
   - **Reconstruction:** trilinear at about two samples per cell for coarse
@@ -111,7 +111,7 @@ structures) are `design/worldgen-features.md`; the seed key hierarchy is
   world position lies in (`worldgen/seed-keys`), so nothing needs lattices
   to nest; sample grids, chunks and volumes stay powers of
   two, each level's grid set by its node (`world/octave-pyramid`). **No rotation, unrotated
-  Simplex and SuperSimplex** (owner, 2026-12-09): Perlin noise's axis bias
+  Simplex and SuperSimplex**: Perlin noise's axis bias
   is invisible at block scale, where blocks are axis-aligned anyway, and
   Simplex and SuperSimplex are isotropic enough at map scale that no
   rotation is needed to keep mountain ranges from lining up across the
@@ -122,9 +122,8 @@ structures) are `design/worldgen-features.md`; the seed key hierarchy is
   (its sinusoids showed artifacts at 120° and regular frequency bands).
   Lacunarity is exactly 2, with no offset and no rotation, so the lattices
   nest; a per-octave rotation remains the fix if a grain shows. Whether to
-  offset the lattices so they do not nest is the owner's question (owner,
-  2026-12-05: the region offset dropped, since one offset can't separate
-  nesting lattices; no offsets, owner, 2026-12-09).
+  offset the lattices so they do not nest is the owner's question (the region
+  offset dropped, since one offset can't separate nesting lattices; no offsets).
 - **The finest octave is where amplitude reaches a voxel:** with gain 0.5
   and spacing roughly halving, an octave's amplitude is about A₀·λ/λ₀, and
   octaves below about one voxel of amplitude flip almost no cells. Fine
@@ -229,7 +228,7 @@ structures) are `design/worldgen-features.md`; the seed key hierarchy is
       (`erosion` for smooth or rugged, `uplift` for mountain detail).
     So `surface = S(landmass, uplift, erosion) + detail`, and only the
     detail is a sum of octaves that composes level by level.
-    - **Scale** (owner, 2026-12-09: the earlier figures, peaks to 10,000 ft
+    - **Scale** (the earlier figures, peaks to 10,000 ft
       and landmasses 6–12 miles across, were guesses; these are the scale
       tuned by eye in v0.2.15, still to be tuned by feel): **landmasses
       about 15–30 miles across** (`landmass`'s coarsest octave 262,144 ft,
@@ -555,7 +554,7 @@ structures) are `design/worldgen-features.md`; the seed key hierarchy is
 
 ## worldgen/local-generation — Decide each cell from what is computed at the cell; avoid probing neighbouring samples or columns
 
-- Decision (owner, 2026-12-04): keep world generation as local as we
+- Decision: keep world generation as local as we
   reasonably can and keep local probing to a minimum. A cell's content is
   decided from the fields evaluated at that cell (its density, its depth
   below `surface`, its hashes), not by searching its column or its
@@ -587,7 +586,7 @@ structures) are `design/worldgen-features.md`; the seed key hierarchy is
 
 ## worldgen/terrain-shaping — A few fields with many octaves, shaped per octave in our own code; novelty within an overall-realistic landscape
 
-- Decision (owner, 2026-12-05): terrain variety comes from **a few noise
+- Decision: terrain variety comes from **a few noise
   fields with many octaves**, interacting, rather than from many fields
   each aimed at one geographic feature over a narrow range of scales. A
   shaping field has one clear role (a character such as `k` for the
@@ -608,7 +607,7 @@ structures) are `design/worldgen-features.md`; the seed key hierarchy is
     point; they would need a different kind of pass, an exception to
     `worldgen/local-generation` to be decided when we get there, not more
     fields.
-- Decision (owner, 2026-12-05): **octaves are evaluated and shaped in our
+- Decision: **octaves are evaluated and shaped in our
   own code**, one at a time, where a field's shaping needs it, rather than
   through FastNoise2's fBm node, which sums them internally. The terrain's
   quality is central to the game, and the multifractals that matter for
@@ -627,11 +626,11 @@ structures) are `design/worldgen-features.md`; the seed key hierarchy is
   - Determinism is only what `invariant/cartographer/same-machine-determinism`
     asks: the same results on the same machine, binary and SIMD level.
     Across machines and builds the server is authoritative and corrects
-    a client (owner: worth it for speed, as long as players hardly ever
+    a client (worth it for speed, as long as players hardly ever
     notice), so these loops take whatever floating-point flags are
     fastest; `-ffp-contract=off` measured no faster or slower anyway
     (clang 19, `-O3`, with and without `-march=native`).
-- Rule (owner, 2026-12-05; v0.2.15 step i, revising an earlier rule that
+- Rule (v0.2.15 step i, revising an earlier rule that
   every shaping state how far it can move and steepen a value):
   **no bounds are derived from the generator's formulas.** The formula
   bounds (`omittedAmplitude`, `probeReach`, `surfaceMargin`, `shapedBound`)
@@ -644,7 +643,7 @@ structures) are `design/worldgen-features.md`; the seed key hierarchy is
   clamps its lowest up. A tuning that pushes many places to the range is
   detected by measurement (the share of samples at the ceiling), not by a
   proof.
-- Decision (owner, 2026-12-05): **novelty within an overall-realistic
+- Decision: **novelty within an overall-realistic
   landscape**, not pure realism as a goal. For a game, legibility and
   wonder count for more than geological accuracy, and pure realism tends
   to be monotonous at game scales.
@@ -658,7 +657,7 @@ structures) are `design/worldgen-features.md`; the seed key hierarchy is
     (rock forms, how regions vary, what lies underground). Noise-made
     novelty that reads only as noise, alike at every scale, is the
     failure to avoid.
-- Decision (owner, 2026-12-05): **three kinds of terrain, each a
+- Decision: **three kinds of terrain, each a
   full-scale field, cross-faded by narrow-band fields.** fBm (`landmass`,
   weathered by erosion) for rolling, classic fractal terrain; ridged
   (`mountains`) for knife-edges and points, the highest ground and the
@@ -673,7 +672,7 @@ structures) are `design/worldgen-features.md`; the seed key hierarchy is
   narrow-band fields are the trigger field (sampled in full) and the style
   fields; where mountains stand is decided by triggers on a ridged sum
   rather than by a cross-fade.
-- Design (owner, 2026-12-05; built in v0.2.15 steps h and j for Terra's toy
+- Design (built in v0.2.15 steps h and j for Terra's toy
   generator, tuned by eye, so the tunings are placeholders but the shape
   of the engine is the design): **one per-octave engine for the three.**
   - **The engine:** one pass, coarsest octave first, with no intermediate
@@ -692,7 +691,7 @@ structures) are `design/worldgen-features.md`; the seed key hierarchy is
     amplitude about 2,800 ft) down to 4 (the near tier's gain is 0.65, so
     the rough patches show). Each octave is added after its erosion factor
     and terracing.
-  - **E** (owner, 2026-12-05: erosion as a full-scale field read per
+  - **E** (erosion as a full-scale field read per
     octave, kept apart from C so the two don't couple): a decaying sum
     Eᵢ = decay Eᵢ₋₁ + nᵢ over the octaves from 262,144 to 1,024 only, so
     the finer octaves read E as it stands there and vary by patches, not
@@ -718,21 +717,21 @@ structures) are `design/worldgen-features.md`; the seed key hierarchy is
     triggers only offset M: the height is the base plus the smooth soft
     excess of M over the base, land and sea alike. Mountain edges are a
     contour of a many-octave sum, ragged at every scale like a coastline.
-  - **C:** a decaying sum Cᵢ = decay Cᵢ₋₁ + nᵢ (owner, 2026-12-05: decay,
+  - **C:** a decaying sum Cᵢ = decay Cᵢ₋₁ + nᵢ (decay,
     as E's, in place of a gain), never part of the height; each
     octave's terracing mix from it, mᵢ = smoothstep((C − t) / w), so the
     patches nest: coarse octaves set regions, finer ones vary within
-    them. **F and R take separate mixes** (owner, 2026-12-05), so mesa
+    them. **F and R take separate mixes**, so mesa
     country and ledged mountains don't always coincide.
   - **Terracing:** each octave's own contribution is quantised before it
-    is added (owner, 2026-12-05: not the running sum, for less strict
+    is added (not the running sum, for less strict
     strata and more lenticular cliffs), from the 65,536 octave down, by a
     stair that only lowers (its tread at the step's foot; a centred one's
     lips stood as walls along every step contour). A cliff is as tall as
     its octave's amplitude allows (hundreds of feet from the far octaves, a
     foot or two from the finest), so the levels nest: horizontal strata,
     ledges and shelves, and mesas where the coarse mixes are high.
-  - **Winding** (owner, 2026-12-05): a cliff's size comes from its octave
+  - **Winding**: a cliff's size comes from its octave
     and its line from finer ones, so cliffs don't run long and straight:
     an octave's stair is taken of its contribution plus that of the next W
     finer octaves of its field, so the cliff follows that sum's contour
@@ -742,16 +741,16 @@ structures) are `design/worldgen-features.md`; the seed key hierarchy is
     finer octaves); the ridged octaves are untraced over the lower half of
     theirs and wind by 0 and 1 in the quarters above; borders are blended,
     so there is no seam. One style is mostly in view at a time.
-  - **Flats by truncation: dropped** (owner, 2026-12-05): designed (one
+  - **Flats by truncation: dropped**: designed (one
     lowering-only stair of the landmass sum at absolute levels after a
     truncation octave), not built; winding and the styles gave the
     variety it was for, steppe-like ground included.
-  - **Coasts from the mountains** (owner, 2026-12-05): no coast rule. Plain
+  - **Coasts from the mountains**: no coast rule. Plain
     coasts are where no trigger raises the base, and mountainous ones
     (headlands, islands, drowned valleys) where a range meets the sea. In
     place of two coasts mixed by a `ranges` field, belts, a shelf's
     smoothstep damping, trenches and cuts, all gone.
-  - **Known issue, deferred** (owner, 2026-12-09): **spires** from ridged
+  - **Known issue, deferred**: **spires** from ridged
     terracing. A lowering-only stair meets the surface at every step
     boundary, so a ridged summit whose value falls in a riser's band keeps
     its height while its flanks are cut by most of a step. Winding doesn't

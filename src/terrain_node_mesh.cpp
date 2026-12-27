@@ -28,7 +28,7 @@ NodeMeshes meshTerrainNode(const cartographer::NodeData& d, bool atRungSize, con
         if (d.box().log2Size == cartographer::kRootLog2) return out;
         const auto t0 = std::chrono::steady_clock::now();
         // Blocks, then far surfaces from SurveyorRules::blockSpacingMax
-        // (v0.2.15; owner, 2026-12-05: from the handover, 1,024).
+        // (v0.2.15: from the handover, 1,024).
         if (top->top.spacing() > in.rules.blockSpacingMax)
             out.slabs.push_back(meshColumnSurface(
                 d.box(), *top, in.translation, in.states,

@@ -1,14 +1,14 @@
 #pragma once
-// The Surveyor (world/surveyor; versions.md v0.2.12, "Two trees"; owner,
-// 2026-12-04): the World's planner, the only part that knows where the
-// viewpoint is. It marks out what the trees (terrain_tree.h) should hold,
-// as structure only: roots and children added as boxes, nodes merged away,
-// from the viewpoint and the tree's metadata alone, with no noise. The tree
-// builds what it marks out; the Cartographer knows nothing of viewpoints.
+// The Surveyor (world/surveyor; versions.md v0.2.12, "Two trees"): the World's
+// planner, the only part that knows where the viewpoint is. It marks out what
+// the trees (terrain_tree.h) should hold, as structure only: roots and children
+// added as boxes, nodes merged away, from the viewpoint and the tree's metadata
+// alone, with no noise. The tree builds what it marks out; the Cartographer
+// knows nothing of viewpoints.
 //
 // The rules (placeholders where marked):
 //   - Distance, for column nodes: from the viewpoint to the node's square
-//     at z = 0 (owner, 2026-11-29 and 2026-12-04), so the quadtree depends
+//     at z = 0, so the quadtree depends
 //     on the viewpoint alone, never on generated heights. Ground far above
 //     z = 0 gets coarser 2D than its true distance asks (accepted).
 //   - Column roots: those nearer than the view radius (2¹⁷): at most 3×3,
@@ -21,13 +21,12 @@
 //     band, 4 within the handover; beyond it, the level rule d / K. The cap, with 3D on:
 //     the spacing allowed at the handover (about 8: 512-unit nodes), the
 //     edge of the 3D region once coarse 3D reaches it. Until then, the 2D
-//     between the 1-unit band and the handover is coarser than its rungs
-//     (owner, 2026-12-04).
+//     between the 1-unit band and the handover is coarser than its rungs.
 //   - Neighbouring column nodes differ by at most one level (2:1 balance).
-//   - Distance, for column nodes' detail (v0.2.14; owner, 2026-12-04): to
+//   - Distance, for column nodes' detail (v0.2.14): to
 //     the node's square at the ground's height at its centre (a probe,
 //     TerrainSource::heightAt). The view radius (inView2D) stays at z = 0.
-//   - The octree, geometric, by node centres (owner, 2026-12-04): cube
+//   - The octree, geometric, by node centres: cube
 //     roots of 2^cubeRootLog2 whose centres are within reach3D; a cube node
 //     splits while its centre is within its children's fine reach in the band
 //     of its own cell size (SurveyorRules::rungBand, splitLead; octree, unified
@@ -39,13 +38,13 @@
 //     3D's pixels (octree step 6a), so nothing here divides the ground
 //     between them.
 //   - A made node that is certain (air, water, solid) gets no children.
-//   - Intent, not teardown (owner, 2026-12-04): each cube node's intended
+//   - Intent, not teardown: each cube node's intended
 //     detail (TerrainNode::detail) is its size's rung (Full, Coarse2 ... Coarse16)
 //     while it meets the sphere (kept to its radius × (1 + hysteresis)), else None; a node no longer wanted is
 //     merged at once only if no chunk under it is made, else marked None
 //     (retiring) for the tree to release once nothing under it is drawn.
 //     Coming back into range restores the rung with nothing remade.
-//   - Eager (owner, 2026-12-04: what must be loaded as soon as possible is
+//   - Eager (what must be loaded as soon as possible is
 //     the Surveyor's to say): the 3×3×3 chunks around the viewpoint's,
 //     recomputed each plan; the tree makes them first and never releases
 //     them.
@@ -183,7 +182,7 @@ public:
     double heightAt(double x, double y) const { return source_.heightAt(x, y); }
     // The terrain's source (generation, keys; stage 4a).
     const TerrainSource& source() const { return source_; }
-    // The background sweep (octree step 6d; owner, 2026-12-12; the
+    // The background sweep (octree step 6d; the
     // Surveyor's since stage 3c): each call
     // casts SurveyorRules::sweepRays rays from `camera`, walked by
     // Terrain::firstVisibleAlong out to the handover; the first unmade cell on
@@ -282,7 +281,7 @@ private:
     // viewpoint's neighbourhood by the tile coordinates modulo N (a
     // clipmap), each slot tagged with its tile. A pure function's results,
     // so plans don't change; as the viewpoint moves, new tiles overwrite
-    // old ones (owner, 2026-12-05: no hashing; easy to batch later).
+    // old ones (no hashing; easy to batch later).
     double groundAt(std::int64_t x, std::int64_t y, int log2) const;
     double centreDistance(const cartographer::NodeBox& cube) const;
     double allowedSpacing(double distance) const;

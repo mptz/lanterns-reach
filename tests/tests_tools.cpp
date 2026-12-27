@@ -298,7 +298,7 @@ void testContainerPatch() {
 }
 
 // Shift+click (input/per-hand-use): only the wrench has a secondary action;
-// every other item treats Shift+click as a click (owner, 2026-11-05: X+Shift
+// every other item treats Shift+click as a click (X+Shift
 // placing did nothing).
 void testSecondaryFallsBack() {
     ChunkWorld w(registry());

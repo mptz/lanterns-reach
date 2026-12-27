@@ -82,7 +82,7 @@ only the keys for what it may generate.
   tiers and their spacings (near 2¹³, far 2²⁰), and the blending remarks
   here are history.
 
-  **As built at v0.2.15 step f (owner, 2026-12-05; since superseded, see
+  **As built at v0.2.15 step f (since superseded, see
   step h below):** near (key spacing
   2¹⁰), mid (2¹³) and far (2¹⁷), plus a **continental tier** above the
   far one: octaves from 524,288 to 131,072, one field from a single
@@ -90,7 +90,7 @@ only the keys for what it may generate.
   grid would put ridges along it). f32 holds there without regional keys,
   and the continents' layout is fine to leak.
 
-  **Superseded in v0.2.15 step h (owner, 2026-12-05): two tiers, no
+  **Superseded in v0.2.15 step h: two tiers, no
   global key.** The continental tier failed f32 away from the origin: its
   one region's coordinates reached about 2,400 top wavelengths at 10⁹,
   where a float steps 128 and 32 units, so its octaves were constant over
@@ -107,13 +107,13 @@ only the keys for what it may generate.
   | Tier | Octaves, every field | Release radius | Key spacing |
   |---|---|---|---|
   | near | 512 down to 4 | 32 × 512 = 2¹⁴ ft | 2¹³ |
-  | far | 262,144 (the top, owner: continents about 25 miles across) down to 1,024 | the view radius | 2²⁰ |
+  | far | 262,144 (the top: continents about 25 miles across) down to 1,024 | the view radius | 2²⁰ |
 
   Near is 2¹³ because a 2¹³ cube node samples the 512 octave (the caves'
   coarsest; 2¹³ is the Cartographer's ceiling, the octree's roots are 2¹⁰), and a box may be no larger than the key spacing of the
   coarsest tier it holds. Far is 2²⁰ for blending (4 top wavelengths a
   region), wider than its release radius: a far key lets a client compute
-  the far band, from 1,024 up, over a 200-mile square (owner: accepted;
+  the far band, from 1,024 up, over a 200-mile square (accepted;
   the far octaves tell little, and the global key goes). Splitting by
   dimension instead (all 2D in far, the 3D in near) was rejected: it would
   release the full-detail surface across a far key; 2D and 3D stay
@@ -148,15 +148,14 @@ only the keys for what it may generate.
   are a kilometre or so, far below a far key spacing). Bias-free dimensions (cave
   worlds, an underdark, `worldgen/dimension-profiles`) are dominated by 3D
   noise at large scale, so their far-tier terrain shape is 3D too.
-- **One worldwide field per octave** (owner, 2026-12-11, built in v0.2.16
+- **One worldwide field per octave** (built in v0.2.16
   step d; replacing blended key regions on stock FastNoise2). Each octave of
   each field is one lattice over the whole world, sampled by the
   Cartographer's own kernels (`deps/noise`), with its corners hashed by the
   seed of the key region each lies in. There is no blending, no border band,
-  no per-region rotation (owner, 2026-12-09) and no boundary warp (dropped;
-  owner, 2026-12-11), so a field is continuous everywhere with the
-  statistics of one noise, and a region's seed decides nothing outside the
-  corners it owns.
+  no per-region rotation and no boundary warp (dropped), so a field is
+  continuous everywhere with the statistics of one noise, and a region's seed
+  decides nothing outside the corners it owns.
   - **Ownership:** key regions are axis-aligned, today's grids (3D fields by
     cell, 2D fields by column), and a lattice corner belongs to the region
     its world position lies in. It is decided exactly, by integer tests on
@@ -205,7 +204,7 @@ only the keys for what it may generate.
   it withholds**, unless the hash is keyed (then what observation reveals
   stays within about a kernel's reach of what was seen). A keyed hash
   (AES-128 measured in the experiment) was dropped as unneeded: fog of war
-  and the key hierarchy are enough (owner, 2026-12-12).
+  and the key hierarchy are enough.
 - **Terrain shape is never public:** its octaves are keyed like everything
   else, and a client gets only the keys for what it may generate.
 - **Cracking an octave seed reveals nothing about any other octave, field or
@@ -270,10 +269,10 @@ only the keys for what it may generate.
   far-tier across the view radius of 2¹⁷ ft. It can predict at most about a region
   past what it may generate. Secrets stay on server-only branches
   regardless.
-- **The fork fallback is the scheme itself** (`deps/noise`, owner,
-  2026-12-11): the kernels are our own, each lattice corner hashed with its
-  owner region's seed, giving one true field. Stock FastNoise2 can't do
-  this, and stays vendored as the reference for tests and `--time-noise`.
+- **The fork fallback is the scheme itself** (`deps/noise`): the kernels are
+  our own, each lattice corner hashed with its owner region's seed, giving
+  one true field. Stock FastNoise2 can't do this, and stays vendored as the
+  reference for tests and `--time-noise`.
 - Open: the number of tiers beyond v0.2.15's two, and their spacings; how
   cellular noise is keyed (it needs its own kernel with corner ownership); the derivation
   function; whether client generation is used at all (`net/replication`).

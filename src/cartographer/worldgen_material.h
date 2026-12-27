@@ -1,12 +1,11 @@
 #pragma once
-// Worldgen materials and worldgen palettes (worldgen/cartographer, owner
-// 2026-11-29; versions.md v0.2.11 step a). The Cartographer's Bricks hold a
-// generator's own small, stable set of worldgen materials, never the World's
-// interned state ids, so the Cartographer never sees the state table. Each
-// generator's worldgen palette maps its materials to block definitions; a
-// translation step outside the Cartographer (worldgen_translation.h, in
-// beacon_core) turns a Brick's entries into state ids before it enters a
-// chunk.
+// Worldgen materials and worldgen palettes (worldgen/cartographer;
+// versions.md v0.2.11 step a). The Cartographer's Bricks hold a generator's
+// own small, stable set of worldgen materials, never the World's interned
+// state ids, so the Cartographer never sees the state table. Each generator's
+// worldgen palette maps its materials to block definitions; a translation
+// step outside the Cartographer (worldgen_translation.h, in beacon_core)
+// turns a Brick's entries into state ids before it enters a chunk.
 
 #include <compare>
 #include <cstdint>
