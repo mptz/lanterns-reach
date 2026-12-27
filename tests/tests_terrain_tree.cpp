@@ -4916,9 +4916,9 @@ void caseTerrainMemory(Rig& rig, const WorldPos& vp) {
 
 void runLockstepTests() { testLockstepBuild(); }
 
-// The settled "states test" scene with the 3D filled (v0.2.26 b; owner,
-// 2026-12-25: several things tested per built terrain, what matters being
-// that some test fails on a regression): the cases that only observe it
+// The settled "states test" scene with the 3D filled (v0.2.26 b: several
+// things tested per built terrain, what matters being that some test fails
+// on a regression): the cases that only observe it
 // first, then those that ask for more of it (seen octants, air above, the
 // memory table's seen sub-cubes), then the one that moves the viewpoint
 // (intent). Each case's checks hold of any settled scene of these rules.

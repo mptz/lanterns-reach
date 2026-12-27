@@ -680,9 +680,9 @@ pointers with pre-reserved capacity.
   (pause, shutdown), System (process shutdown). Mail and nudges still mark
   halted nodes pending.
 - **Lockstep mode:** one worker takes turns with the frame thread or a test
-  driver through a baton, a counted share per handoff: the pool with one
-  worker, for repeatable refactor checks and reading bugs, not a reference
-  and nothing promised (audit, v0.2.26); tests run in one mode each. Default worker count: cores − 2,
+  driver through a baton, a counted share per handoff, for repeatable
+  refactor checks and reading bugs; not a reference, nothing promised
+  (audit, v0.2.26); tests run in one mode each. Default worker count: cores − 2,
   at least one.
 - **Invariants** (`invariant/dispenser/…`): `invisible-pool`, `no-submit`,
   `stores-no-work`, `waits-only-at-acquisition`, `no-lost-wakeup`,
@@ -1200,7 +1200,7 @@ ends with Operations and Cleanup.
   and N workers give identical digests); .32 concurrent meshing to the GPU;
   .33 priorities and ageing (fast flight degrades to coarser, not gaps); .34
   telemetry; .35 cleanup.
-- **Arc 5, a worldgen increment** (v0.2.40–; owner, 2026-12-25): once
+- **Arc 5, a worldgen increment** (v0.2.40–): once
   there is concurrency and before simulation and Vicinities; texture updates
   and stone and other variations on the surface; detailed when it starts.
 - **Arc 6, chunks in a Vicinity** (v0.2.50–.56): .51 a single Vicinity and

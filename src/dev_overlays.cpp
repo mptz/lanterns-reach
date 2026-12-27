@@ -432,8 +432,8 @@ void terrainTab(const std::function<SurveyorDraw::Memory()>& terrainMemory) {
     metricTable("terrain", {"terrain."}, {"terrain.goals."});
 }
 
-// F1's goals tab (v0.2.25 d; owner, 2026-12-25: their own tab, goal work
-// not being the terrain's): the goal actors by state and their totals, the
+// F1's goals tab (v0.2.25 d: their own tab, goal work not being the
+// terrain's): the goal actors by state and their totals, the
 // terrain's requests and the work wasted on them, the Dispenser's pulls,
 // reclamation.
 void goalsTab() {

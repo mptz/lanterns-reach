@@ -3,6 +3,12 @@
 A Minecraft / Dwarf Fortress style 3D voxel sandbox. This repo captures design
 decisions, tenets, and open questions as the discussion develops.
 
+**What the design is:** our intentions at the time each part was written.
+Parts not yet built are direction, not commitments: reviewed against the
+code when the release that builds them is prepared, and open to change as
+building teaches us things. A change is discussed, never made silently
+(`versions.md`, "How to read this file" and rule 8).
+
 ## How this is organized
 
 Primary organization is **topical**, not a numbered decision log. Each decision

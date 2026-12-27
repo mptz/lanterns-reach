@@ -629,28 +629,21 @@ client owns. One per World.
   sends them exit items and joins them (cold).
 
 ## Lockstep mode
-Reduced concurrency for repeatable refactor checks and for reading bugs
-(audited at v0.2.26; `sim/concurrency-model`, "Determinism and
-verification", says what it is for, what it isn't, and when it is
-audited again): one worker taking turns with the frame thread (or a test
-driver), passing a baton (two binary semaphores, or a condition variable
-with a turn flag):
+Reduced concurrency for repeatable refactor checks and for reading bugs, not
+a reference (`sim/concurrency-model`, "Lockstep mode", says what it is for,
+what it isn't, and what stays open): one worker taking turns with the
+frame thread (or a test driver), passing a baton (two binary semaphores, or
+a condition variable with a turn flag):
 - **a baton, not just a mutex:** a mutex alone gives exclusion but lets
   the OS pick the order;
-- **the pool with one worker, not a second scheduler:** the pull, the
-  turn, halts and reclamation are the same code; the frame thread hands
-  over a counted share (the build's budget, counted under `--fixed-clock`)
-  and waits for it. Only who waits differs;
+- the worker runs a counted share per handoff, never a timed one (today
+  one turn, within the build's budget);
 - the frame thread still runs no turn, so every check stays unconditional,
   and the threads are real, so ThreadSanitizer sees the handoff's
-  happens-before edges (but no overlap: races are found on free-running
-  workers);
-- no determinism promised, and nothing built for it (dropped at v0.2.26:
-  turn counts by a seeded draw, intentions tagged with ticks, viewpoints
-  published at the handoff);
-- selected only by tests or a flag of verification runs; play always has
-  at least one free-running worker. Tests run in one mode each, chosen by
-  what they test (`sim/concurrency-model`).
+  happens-before edges (but no overlap);
+- no determinism promised, and nothing built for it;
+- selected only by tests or verification runs; play always has at least
+  one free-running worker. How it sits on the pool is v0.2.30's to decide.
 
 ## Worker count
 - A setting, defaulting to the number of cores minus two: one for the frame

@@ -766,49 +766,34 @@ lost one is a nuisance, not a duplication route.
   - **Digests** of the trees' state and the meshes stay a check on
     demand (never in play) for refactors, where nothing should move.
 - **Lockstep mode: reduced concurrency, repeatable in practice, not a
-  reference** (audited at v0.2.26; owner, 2026-12-25). One worker taking
-  turns with the frame thread through a baton (in headless tests, with a
-  test driver), specified in `engine/dispenser` ("Lockstep mode"), the
-  frame thread's side in `engine/frame-thread`.
+  reference.** One worker taking turns with the frame thread through a
+  baton (in headless tests, with a test driver), specified in
+  `engine/dispenser` ("Lockstep mode"), the frame thread's side in
+  `engine/frame-thread`.
   - **What it is for:** "nothing moved" checks of refactors (with
     `--fixed-clock` and `--no-mouse`, on the same GPU), and reading a bug
-    in a defined order. With the fixed clock a run is a function of the
-    frame number: requests cost a counted share of the build's budget,
-    world time is the frame count, scenario cameras are placed by frame,
-    and readbacks land a fixed number of frames late (the renderer reads a
-    frame slot's seen samples after its fence, resolved by `atomicMax`,
-    so independent of fragment order). With free-running workers a result
-    lands in whichever frame it completes, so only lockstep (or inline)
-    keeps that property.
+    in a defined order. Single-threaded, with the fixed clock, a run is a
+    function of the frame number: requests cost a counted share of the
+    build's budget, world time is the frame count, scenario cameras are
+    placed by frame, and readbacks land a fixed number of frames late
+    (read after the frame slot's fence, resolved by `atomicMax`, so
+    independent of fragment order). Free-running workers lose that: a
+    result lands in whichever frame it completes.
   - **Not promised, and nothing built to promise it:** a run that doesn't
     repeat is tolerated, not a bug. Making free-running workers repeat
-    would take scheduler machinery that stops resembling play (owner:
-    the infrastructure would make the mode no longer predict
-    production). Dropped from the design (v0.2.26): turn counts chosen by
-    a seeded draw, intentions tagged with ticks, viewpoints published at
-    the handoff. If a CPU-side bug ever needs exact reproduction, the
-    fallback is record and replay at the input boundaries (a recorded
-    clock, readbacks and input) of a single-threaded run, not built.
-  - **What it costs to keep, and the rules:** it is the thread pool with
-    one worker, the frame thread handing over a counted share and waiting
-    for it, not a second scheduler (only who waits differs); every budget
-    that admits work by time is counted under `--fixed-clock` (requests
-    now, installs from v0.2.31); decisions read time only through world
-    time or counted costs, wall-clock reads are telemetry (a check of the
-    terrain's sources, from v0.2.31).
-  - **Selective testing, one mode a test** (owner, 2026-12-25: never
-    every test in two modes): the bulk of logic tests inline (no worker);
-    a targeted set on free-running workers, under ThreadSanitizer (the
-    pool, wakes, GoalSource and the Dispenser under real threads, QSBR's
-    stress, one terrain build against inline by each node's data); in
-    lockstep only a check that it builds the inline terrain, and the
-    app's verification runs. Play always runs free-running workers. Every
-    concurrent mechanism has a free-running test: lockstep never stands
-    in for that coverage, since it hides races, lost wakes, late results
-    and contention.
-  - **Kept while** its code stays small (sharing the pool's), runs still
-    repeat under `--fixed-clock`, and no bug turns up that lockstep-only
-    testing masked; audited again at v0.2.35.
+    would take scheduler machinery that stops resembling play, so the mode
+    would no longer predict production. If a CPU-side bug ever needs
+    exact reproduction, record and replay at the input boundaries (a
+    recorded clock, readbacks and input) of a single-threaded run is the
+    likelier tool; not built.
+  - **Tests run in one mode each,** chosen by what they test, never every
+    test in two: most inline (no worker); free-running workers, under
+    ThreadSanitizer, for what only overlap can show (races, lost wakes,
+    late results, contention), so lockstep never stands in for that.
+  - **Open until v0.2.30 prepares arc 4:** how lockstep is built on the
+    pool, how budgets set by time are counted under `--fixed-clock`,
+    which tests run on free-running workers, and whether lockstep is
+    still worth keeping (audited again at v0.2.35).
   - Not to be confused with lockstep networking (`net/lockstep`, out of
     scope): this is two threads in one process.
 - **ThreadSanitizer** stress scenarios (streaming, edits while streaming,

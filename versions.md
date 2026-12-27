@@ -24,12 +24,17 @@ rather than restating it). Rules:
   `## ` / `### ` heading in some `design/*.md` file — grep for the slug. Read the
   referenced entry when you need the rationale, but the version entry already
   states what to do.
-- **Decisions already made are not up for relitigation** (language, API, axis
-  convention, libraries) unless the owner reopens them. If a choice is
-  genuinely unspecified and you must make one to proceed, pick the simplest
-  reversible option, implement it, and record what you chose in
-  `releases.md` at the repo root (the per-release choices, results and
-  measurements; `BUILD.md` is how to build). Don't block on it.
+- **The design captures our intentions at the time it was written,** and
+  we are open to adapting it as building teaches us things. An
+  adaptation is discussed, never made silently: when the code or a
+  measurement says the design should change, raise it, and change the
+  design once agreed. Detail written before anything was built is
+  direction, reviewed when the release that builds it is prepared (rule
+  8), not a commitment. If a choice is genuinely unspecified and you must
+  make one to proceed, pick the simplest reversible option, implement it,
+  and record what you chose in `releases.md` at the repo root (the
+  per-release choices, results and measurements; `BUILD.md` is how to
+  build). Don't block on it.
 - **Platform:** development happens on machines with a GPU and a display
   (`engine/reference-hardware`); there is no separate headless authoring
   host. The build still needs no display to compile, link or run `ctest`,
@@ -143,10 +148,10 @@ in `coords/typed-positions`, and the testing conventions above).
    measured on (`engine/reference-hardware`).
 8. **Detail just in time:** only the next one or two releases are fully
    specified; the rest are one line (claim and slugs) and are detailed when
-   the release before them starts building. Releases past the next few
-   follow designs still being refined (`engine/goal-source` and
-   reclamation are drafts), and are re-checked against the design when
-   detailed.
+   the release before them starts building. The same holds for the design
+   docs: each arc's preparation reviews the entries the arc builds against
+   the code, and decides only what the arc builds; detail for later arcs
+   stays direction, and may change or go when its time comes.
 
 **Template for a detailed release:** Claim (and the falsifying test) ·
 Builds on (prior release, design slugs) · Scope (build choices only) ·
@@ -176,13 +181,11 @@ display-required) · Measurements.
     nudges), kept out of production: compiled only into test builds or
     reachable only through a test-only access type.
   - **Tests may run under tighter constraints than production,** each in
-    one mode chosen by what it tests (owner, 2026-12-25: never every test
-    in two modes): the bulk inline (no worker); a targeted set on
-    free-running workers under TSan, so that every concurrent mechanism
-    has one (lockstep hides races, lost wakes and late results); lockstep
-    (one worker taking turns with the frame thread, `engine/dispenser`)
-    for a check that it builds the inline terrain and for the app's
-    "nothing moved" runs (`sim/concurrency-model`).
+    one mode chosen by what it tests, never every test in two: the bulk
+    inline (no worker); free-running workers under TSan for what only
+    overlap can show (lockstep hides races, lost wakes and late results);
+    lockstep (one worker taking turns with the frame thread,
+    `engine/dispenser`) for refactor checks (`sim/concurrency-model`).
   - **Once workers exist, play always has at least one free-running
     worker;** lockstep is selected only by tests or a flag of verification
     runs.
@@ -252,7 +255,7 @@ decided when the release before them starts building (rule 8):
   capture references.
 
 The roadmap was renumbered into arcs on 2026-11-29, and v0.2.12 split later; the old numbers used by the release notes and git history are mapped in `attic/versions-v0.2-arc1.md`.
-On 2026-12-25 a worldgen increment became arc 5 (owner): the arcs after
+On 2026-12-25 a worldgen increment became arc 5: the arcs after
 arc 4 moved up one and their releases by ten (the Vicinity v0.2.40–.46 to
 arc 6, v0.2.50–.56; soft simulation to arc 7, v0.2.60–.65; coarse blocks
 beyond the handover to arc 8, v0.2.70–.75; the final release v0.2.70 to
@@ -368,7 +371,7 @@ single-threaded, then turns in lockstep:
   `engine/telemetry`, `engine/goal-source`, `engine/dispenser`.
 - **v0.2.26 Cleanup of arc 3** (detailed below): ctest's time cut by
   testing several things on one built terrain; the first audit of lockstep
-  mode (owner, 2026-12-21: whether its complexity still pays;
+  mode (whether its complexity still pays;
   `sim/concurrency-model`); arc 3's open items dispositioned.
 
 **Arc 4 — Concurrency** (v0.2.30–v0.2.35), real workers, parallelising
@@ -414,14 +417,10 @@ step by step:
   The install budget a frame, moved from v0.2.22 d (owner, 2026-12-21):
   a fixed time, at least one install a frame, sized from the bursts
   workers produce (`terrain.install_us`, `install_frame_us`,
-  `installs_frame`); counted under `--fixed-clock`, as requests are.
-  From the lockstep audit (v0.2.26): lockstep becomes the pool with one
-  worker and a counted share per handoff, not a second scheduler, behind
-  a flag the verification runs pass (with `--fixed-clock` and
-  `--no-mouse`); a check that decisions in the terrain's sources read
-  time only through world time or counted costs; GoalSource's and the
-  Dispenser's threaded tests move to free-running workers (they run
-  inline and in lockstep today), with the eventcount's and wakes'.
+  `installs_frame`). Questions from the lockstep audit (v0.2.26), for
+  v0.2.30 to settle: how lockstep sits on the pool; how the install
+  budget is counted under `--fixed-clock`; whether decisions' reads of
+  time want a check; which tests move to free-running workers.
 - **v0.2.32 Concurrent meshing to the GPU:** goal actors writing meshes
   straight into staging, the descriptor vector under real concurrency, lock
   hold-time statistics, sync validation. *Claim: the frame thread never
@@ -438,11 +437,9 @@ step by step:
   a stall can be attributed from telemetry alone.* `engine/telemetry`,
   `engine/dispenser`.
 - **v0.2.35 Cleanup of arc 4:** contents decided when it starts; lockstep
-  mode audited again (v0.2.26's conditions: its own code still small,
-  runs still repeat under `--fixed-clock`, no bug found that
-  lockstep-only testing masked).
+  mode audited again.
 
-**Arc 5 — A worldgen increment** (v0.2.40–; owner, 2026-12-25): once
+**Arc 5 — A worldgen increment** (v0.2.40–): once
 there is concurrency (arc 4) and before simulation and Vicinities (arcs 6
 and 7). It will include texture updates and stone and other variations on
 the surface; its releases are planned when it starts (its preparation,
@@ -1161,7 +1158,7 @@ arc 3 or 4.
   yet (a worker's turn reads its own request and the inputs copied into
   it), so grace periods protect nothing in play; what this release proves
   is the mechanism, its ordering and its tests.
-- **Decided while planning (owner, 2026-12-25):**
+- **Decided while planning (2026-12-25):**
   - **What it is for:** world data shared among threads, many of them
     writers. Its first users are goal actors' cleanups.
   - **Not tree node slots, yet:** a freed node's slot rejoins the free
@@ -1255,7 +1252,7 @@ arc 3 or 4.
 - **The aim:** what the goal sources, the Dispenser and reclamation are
   doing, readable live in F1 and logged as telemetry, without touching
   what they do.
-- **Decided while planning (owner, 2026-12-25):**
+- **Decided while planning (2026-12-25):**
   - **Their own F1 tab,** "goals", not more of the terrain tab: the
     terrain tab is large already, and goal work isn't the terrain's
     (though the terrain's requests are, for now, its only goal actors).
@@ -1295,7 +1292,7 @@ arc 3 or 4.
   freed at once and after a grace period); the oldest pending cleanup's
   age and its clearing.
 
-- **f. `--no-mouse`** (owner, 2026-12-25, added while verifying): the
+- **f. `--no-mouse`** (added while verifying): the
   real mouse ignored (motion, buttons, wheel, and the focus changes that
   release and recapture it); a scenario's scripted mouse events still
   arrive. Every tool's scripted run passes it (the terrain, frame and
@@ -1336,7 +1333,7 @@ arc 3 or 4.
 
 ## v0.2.26 — Cleanup of arc 3
 - Status: **SPECIFIED 2026-12-25.**
-- **Decided while planning (owner, 2026-12-25):**
+- **Decided while planning (2026-12-25):**
   - **A worldgen increment as arc 5** (done at the start: the roadmap
     renumbered, arcs after arc 4 up one).
   - **ctest's time slows iteration.** Measured one entry at a time:
@@ -1347,7 +1344,7 @@ arc 3 or 4.
     seed and viewpoint, settled).
   - **Several things tested per built terrain,** not terrain reused across
     tests: what matters is that some test fails on a regression, not that
-    every case is isolated (owner). Cases keep their own functions and
+    every case is isolated. Cases keep their own functions and
     comments, taking the scene; a walk's stages check the preconditions
     they rely on.
 
@@ -1403,28 +1400,28 @@ arc 3 or 4.
     sub-cube probes isn't reached by its scene, before or after (no
     sub-cube there has a probe item).
 
-- **e. The lockstep audit (2026-12-25, with the owner):**
+- **e. The lockstep audit (2026-12-25):**
   - **The question** was not whether to keep a baton but whether to keep
-    the old intention of a fully deterministic mode. **No:** with
+    the design's intention of a fully deterministic mode. **No:** with
     GPU-driven feedback and budgets set by time, a guarantee would be very
-    hard to make, and the machinery to enforce it (a deterministic
-    scheduler for free-running workers) would make the mode stop
-    predicting play (owner). Dropped: turn counts by a seeded draw,
-    intentions tagged with ticks, viewpoints published at the handoff.
+    hard to make, and the machinery to enforce it with free-running
+    workers would make the mode stop predicting play. Dropped from the
+    design (written before anything was built, never discussed): turn
+    counts by a seeded draw, intentions tagged with base ticks,
+    viewpoints published at the handoff.
   - **What holds today, single-threaded:** under `--fixed-clock` a run is
     a function of the frame number (requests counted, world time the
     frame count, cameras placed by frame, readbacks a fixed number of
-    frames late after the fence, resolved by `atomicMax`), so runs repeat
-    in practice; `--no-mouse` closed the last input that broke it.
-  - **Kept:** lockstep as reduced concurrency (the pool with one worker,
-    from v0.2.31), for "nothing moved" refactor checks and reading bugs;
-    repeatable in practice, not promised. Tests in one mode each,
-    selectively. Record and replay at the input boundaries noted as the
-    fallback for a CPU-side bug that needs exact reproduction, not built.
+    frames late, resolved by `atomicMax`), so runs repeat in practice;
+    `--no-mouse` closed the last input that broke it.
+  - **Kept for now:** lockstep as reduced concurrency, for "nothing moved"
+    refactor checks and reading bugs, repeatable in practice, not
+    promised; tests in one mode each, never all in two. How it is built
+    on the pool, and the rest, are questions for v0.2.30.
   - **Written into** `sim/concurrency-model` ("Lockstep mode"),
     `engine/dispenser`, `engine/frame-thread`, `data/content-digest`,
     `design/sim.md`, `design/deps.md`, the overview, the testing rules
-    above, v0.2.31 and v0.2.35.
+    above, and v0.2.31's questions.
 
 ### Acceptance criteria
 1. Build and `ctest` pass, Release and Debug, no warnings.

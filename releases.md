@@ -415,7 +415,7 @@ What still holds from them:
   freed; the Dispenser's batches and empty pulls.
 - **F1's goals tab** shows them in sections; `scenarios/views/goals_tab.json`
   opens it in the headless check.
-- **`--no-mouse`** (owner, added while verifying): the real mouse ignored in
+- **`--no-mouse`** (added while verifying): the real mouse ignored in
   scripted runs, which every tool now passes. A verification run had moved
   with jitter while nobody touched the input devices, and every digest
   differed; undisturbed runs of both builds matched.
