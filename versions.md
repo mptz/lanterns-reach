@@ -316,8 +316,7 @@ later releases keep is in the design docs.
 
 **Arc 4 — Concurrency** (v0.2.30–v0.2.36), real workers, parallelising
 step by step:
-- **v0.2.30 Preparation for concurrency:** contents decided when it starts;
-  it begins with a review of arc 4's designs against the code
+- **v0.2.30 Preparation for concurrency** (detailed below): it begins with a review of arc 4's designs against the code
   (`engine/dispenser`'s worker pool: the eventcount, wake-one and chain
   wake, work items and holds, I/O items, worker count, batching; and
   `engine/frame-thread`'s pacing and waiting), separating what v0.2.31
@@ -348,22 +347,19 @@ step by step:
     before arc 4 builds on GPU culling: a coarser level 0 (`kHiZDivisor`),
     building it every other frame, or dropping occlusion where it doesn't
     pay.
-  - **The terrain as a client, before workers overlap it** (placed here to
-    shape the arc's prep): `model/GoalSource.tla` checks GoalSource against
-    any client ordering (withdrawing a goal actor read as Pending that has
-    since been claimed, run or completed; registering against one just
-    completed or withdrawn), but not the client's own state. Whether to model
-    the terrain as a client (the marks, the in-flight list, generations, a
-    replacement, the install checks, with workers ending turns at any point)
-    is decided here; until then the install protocol rests on C++ checks and
-    tests, enough while nothing overlaps.
+  - **The terrain as a client, not modelled** (decided at v0.2.30): the
+    Surveyor is one actor running one turn at a time, before and after
+    v0.2.32, and workers touch only GoalSource, under its mutex, which
+    `model/GoalSource.tla` covers; the client's state that workers would
+    have shared (the ranking's viewpoint, the frees, the build loop) is
+    fixed directly in v0.2.31.
   - **GoalSource's queries outside the mutex** (v0.2.21): `hasDependents()`
     (the terrain's retirement) and `runnable()` (the build) read
     GoalSource's lists unlocked, harmless single-threaded but a data race
     once workers end turns concurrently, and unlike the model, which keeps
     all bookkeeping under the mutex (`GOALSOURCE-BRIEF.md`, H). They become
     queries under the mutex with v0.2.31's.
-- **v0.2.31 Worker threads:** N workers, the eventcount, wake-one and
+- **v0.2.31 Worker threads** (detailed below): N workers, the eventcount, wake-one and
   chain wake (their TLA+ model first), GoalSource's mutex and batched
   `withdraw`, TSan. *Claim: generation no longer
   stalls the frame (the worst frames beat the v0.2.20 baseline's), and
@@ -516,6 +512,109 @@ mobs; multiple dimensions; multiplayer; height-field ray-marching
 (`render/terrain`'s option); override grids for edited chunks.
 
 ---
+
+## v0.2.30 — Preparation for concurrency
+- Status: **BUILT 2026-12-27** (design and measurement; the one code-side
+  output is a TLA+ model). Its decisions are in arc 4's roadmap entries
+  above and in the design docs.
+- **The design review:** what arc 4 builds and what stays direction, in
+  `engine/dispenser` and `engine/frame-thread`. In today's code,
+  free-running workers would expose four things, all v0.2.31's: the build
+  driving pulls, the ranking's unpublished viewpoint, cleanups freeing into
+  the build's slab from workers, and shared reads to confirm
+  (`StateTable`, the Cartographer's mutable state).
+- **Decided:** the Surveyor leaves the frame thread in its own release
+  (v0.2.32, after generation), with the draw rule on reported installed
+  state (safe: the renderer never evicts an installed mesh); the worker
+  count (hardware threads T: T − 2 below 6, T − 3 from 6); frees by the
+  owner; the frame thread's attempt each frame in place of the ticker;
+  lockstep as the one-worker pool; no registration cap; the terrain as a
+  client not modelled.
+- **Measured on the HD 620** (Release, `tools/frame_baseline.sh`, two runs;
+  ms):
+
+  | Case | Frames | Mean | Max | > 33.3 | > 100 | Terrain update mean / max | Cube requests n, mean, max |
+  |---|---|---|---|---|---|---|---|
+  | walk | 640 | 20.3, 20.4 | 204.2, 192.3 | 104, 106 | 8, 6 | 11.4 / 202.1 | 200, 30.2, 179.3 |
+  | standing | 1,080 | 17.1, 17.1 | 210.6, 193.0 | 27, 29 | 5, 3 | 2.6 / 208.9 | 38, 54.9, 198.9 |
+  | jump | 1,080 | 18.4, 18.2 | 184.5, 234.0 | 41, 42 | 7, 5 | 4.5 / 183.3 | 64, 50.4, 172.8 |
+
+  The worst frames are still generation in the frame (lockstep's worker
+  holds the baton through a request). The walk is not comparable with
+  v0.2.20's (it now moves by frame and covers more ground: 200 requests,
+  not 13). Plans in the app: on the walk 30 plans, 3.5 to 4.2 ms on
+  average, 8 to 9 ms at worst; the jump's one cold plan 26 to 35 ms.
+  Installs, the sweep, samples and the frontier scan each stay under half
+  a millisecond at worst.
+- **The GPU** (`perf-1080p`, two runs): 10.73 and 10.83 ms a frame against
+  v0.2.19's 10.16; the Hi-Z pyramid 1.51 ms as before; the G-buffer 1.86
+  and 1.90 ms against 1.45. Occlusion, from the last frames of the terrain
+  runs: about 2% of 3D quads on the walk, 19% at the jump's last frame,
+  45% of the far surface's triangles at the standing far field; the
+  pyramid there 0.2 to 0.6 ms at those windows' sizes.
+- **The eventcount model** (`model/Eventcount.tla`, `EVENTCOUNT-RESULTS.md`),
+  v0.2.31's first step: no lost wakeup, no worker asleep while work waits
+  that nobody else will take, ready work drained, every worker exiting
+  after `destroy()`; each of four variants fails its property.
+
+## v0.2.31 — Worker threads
+- Status: **SPECIFIED 2026-12-27.**
+- **The aim:** free-running workers take generation off the frame thread.
+  *Claim: generation no longer stalls the frame (the worst frames beat
+  v0.2.30's), and the terrain N workers make has the inline executor's
+  data at every node.*
+- **Decided while planning** (v0.2.30): the items in its roadmap entry
+  and v0.2.30's review; lockstep stays the reduced-concurrency mode for
+  refactor checks, now the one-worker pool.
+
+### Scope
+- **a. The pool** (`engine/dispenser`): N workers by the count rule, the
+  one acquisition point, waking as modelled (epoch, `atomic::wait`,
+  `notify_one`, chain wake), exit items at `destroy()`. Lockstep: the pool
+  with one worker plus a call on the frame thread that runs a counted
+  share now and waits; the share is what the build's per-frame budget
+  admitted (under `--fixed-clock`, counted requests).
+- **b. Reclamation with free-running workers:** a worker offline while it
+  waits and online as it wakes; the frame thread offline across its waits
+  (the pacing wait, a minimised window) and making an attempt each frame;
+  a cleanup handing its goal actors back to the build, which frees them
+  into its slab at its update; GoalSource's counts kept thread-safe.
+- **c. GoalSource under its mutex:** its lists and queries (`runnable`,
+  `hasDependents`), batched `withdraw`, the check against a cleanup of a
+  running goal actor lifted.
+- **d. The build no longer drives pulls:** the frame thread registers what
+  the plan wants and installs what has completed, within an install budget
+  a frame (a fixed time, at least one install, counted under
+  `--fixed-clock`); workers pull on their own, ranked against a published
+  viewpoint; the 3D share and the sweep's credit become a simple rule
+  workers can read; a request's cost is counted at its install.
+- **e. Shared reads made safe:** meshing's reads of the `StateTable`
+  against the frame thread's interning; the Cartographer's mutable state;
+  the frame thread's height estimates beside workers' generation (the key
+  cache has its mutex).
+- **f. Tests:** the threaded GoalSource and Dispenser tests on
+  free-running workers, a stress test of the pool, and one terrain built
+  by N workers compared with the inline executor's node by node; all of
+  them under ThreadSanitizer; in lockstep only the check that it builds
+  the inline terrain. Settled while building: which further tests move
+  to free-running workers, and whether decisions' reads of time want a
+  check.
+- **g. Measured:** the frame baseline against v0.2.30's; the hand-back's
+  cost; the pull's scan of the runnable set; completed results awaiting
+  install; hardware threads against full cores for the worker count, with
+  the host's responsiveness judged.
+
+### Acceptance criteria
+1. Build and `ctest` pass, Release and Debug, no warnings; ThreadSanitizer
+   quiet over the threaded tests.
+2. On the HD 620, the worst frames of walk, standing and jump beat
+   v0.2.30's (the claim's first half).
+3. Walk and jump made by N workers have the inline executor's data at
+   every node (`--write-world`, `tools/compare_worlds.py`), in the ranked
+   order and a random one.
+4. Lockstep on `--fixed-clock` is identical to v0.2.30 (baselines and
+   their captures, walk, jump): the refactor check across the change.
+5. The measurements of g recorded.
 
 ## Roadmap beyond v0.2 (direction, 2026-10-30)
 - **Note (2026-11-10):** the v0.4 and v0.5 bullets predate

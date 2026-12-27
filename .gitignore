@@ -3,3 +3,5 @@
 # Python bytecode (tools/ and tests/ scripts)
 __pycache__/
 *.pyc
+# TLC writes a trace per counterexample: run output, not model
+model/*_TTrace_*
