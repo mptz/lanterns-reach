@@ -513,9 +513,11 @@ mobs; multiple dimensions; multiplayer; height-field ray-marching
 ---
 
 ## v0.2.30 — Preparation for concurrency
-- Status: **BUILT 2026-12-27** (design and measurement; the one code-side
-  output is a TLA+ model). Its decisions are in arc 4's roadmap entries
-  above and in the design docs.
+- Status: **CLOSED 2026-12-27** (tagged `v0.2.30` on c83213c, its last
+  commit, after v0.2.31 closed; that commit's project version still reads
+  0.2.26, a design release changing no code). Design and measurement; the
+  one code-side output is a TLA+ model. Its decisions are in arc 4's
+  roadmap entries above and in the design docs.
 - **The design review:** what arc 4 builds and what stays direction, in
   `engine/dispenser` and `engine/frame-thread`. In today's code,
   free-running workers would expose four things, all v0.2.31's: the build
