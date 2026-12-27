@@ -61,10 +61,11 @@ BEACON_TEST_TIMES=1 build-release/beacon_tests --only-terrain-states
 ```
 
 **ThreadSanitizer** (v0.2.23 g), a build of its own for what runs on two
-threads (GoalSource, the Dispenser and its lockstep worker, halts, a terrain
-built through the worker, QSBR's ordering and stress tests), not the app
+threads (GoalSource, the Dispenser's lockstep worker and free-running
+pool, halts, terrains built through both, QSBR's ordering and stress tests,
+the append-only array), not the app
 (the Vulkan driver and layers report races of their own). Any report fails
-the test; it takes about a minute:
+the test; it takes about two minutes:
 
 ```
 cmake -S . -B build-tsan -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DBEACON_TSAN=ON
@@ -150,18 +151,21 @@ compiler and the Mesa version.
 
 For a change that should move nothing in the terrain,
 `tools/terrain_baseline.sh OUT_DIR [beacon]` (default `build-release/beacon`)
-runs the five scenarios in `scenarios/terrain/baseline/` on `--fixed-clock`
-and `--no-mouse` (the real mouse ignored: a touch, or a touchpad's jitter,
+runs the five scenarios in `scenarios/terrain/baseline/` on `--fixed-clock`,
+`--lockstep` (one worker taking turns with the frame thread; free-running
+workers, the default since v0.2.31, make no repeatable terrain) and
+`--no-mouse` (the real mouse ignored: a touch, or a touchpad's jitter,
 would otherwise turn the camera), capturing each and dumping its telemetry;
 two runs of one build repeat exactly, so `tools/compare_captures.sh REF_DIR NEW_DIR` shows what a change
 moved. It needs a display and the GPU.
 
 For generation's cost on the frame thread, `tools/frame_baseline.sh OUT_DIR
-[beacon]` runs `walk`, the standing far field and `jump` on the wall clock
+[beacon [beacon args...]]` runs `walk`, the standing far field and `jump` on the wall clock
 and prints frame time (with frames over 16.7, 33.3, 66.7 and 100 ms), the
 terrain update's time a frame and the Cartographer's request times (v0.2.20
-f). Run it on the HD 620 for the record; on lavapipe only the terrain's and
-the requests' times mean anything.
+f), passing any further arguments to every run (`--lockstep`, `--workers
+N`, to compare modes side by side). Run it on the HD 620 for the record; on
+lavapipe only the terrain's and the requests' times mean anything.
 
 `compare_captures.sh` reports each capture as `identical`, `invisible`
 (each differing pixel's colour is found within a pixel in the other image,

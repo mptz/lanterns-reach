@@ -565,7 +565,12 @@ mobs; multiple dimensions; multiplayer; height-field ray-marching
   property.
 
 ## v0.2.31 — Worker threads
-- Status: **SPECIFIED 2026-12-27.**
+- Status: **CLOSED 2026-12-27** (tagged `v0.2.31`). Built as specified,
+  with the adaptations agreed while building (in `releases.md`): the 3D's
+  share left to the pull's classes, the sweep one chain out at a time,
+  the install budget a placeholder no run reached. Both halves of the
+  claim hold (worst frames 24 to 49 ms against 179 to 210; every node's
+  data equal between modes and orders).
 - **The aim:** free-running workers take generation off the frame thread.
   *Claim: generation no longer stalls the frame (the worst frames beat
   v0.2.30's), and the terrain N workers make has the inline executor's

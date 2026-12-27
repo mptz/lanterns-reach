@@ -18,6 +18,8 @@ to go back), teleported to a random spot and standing on it (logged as
 are `--scenario`, `--capture`, `--capture-now`, `--gpu-report`,
 `--count-fragments`, `--check-absorbance`, `--check-quads`, `--check-seen`,
 `--fixed-clock` (the terrain on a frame clock, for repeatable captures),
+`--lockstep` (one worker taking turns with the frame thread, for refactor
+checks; free-running workers otherwise) and `--workers N` (their count),
 `--no-mouse` (the real mouse ignored, so a scripted run moves only as
 scripted; the tools pass it), `--digest-terrain`, `--count-uncovered`,
 `--goal-order ranked|random:SEED`, `--validate-every N`, `--check-world`,

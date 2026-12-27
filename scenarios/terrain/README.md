@@ -49,7 +49,7 @@ worldwide noise field; viewpoints found with `.`), far from the origin
   frames (`ocean-horizon`, `standing-far-field`, `standing-ground-3d`,
   `standing-mountains`, `underground`). `tools/terrain_baseline.sh OUT_DIR`
   captures each one's last frame and telemetry, on `--fixed-clock` (the
-  terrain's time the frame count, each request a fixed cost), so that on
+  terrain's time the frame count, each request a fixed cost) in lockstep, so that on
   one machine and build a change that should move nothing can be checked
   with `tools/compare_captures.sh REF_DIR NEW_DIR`. They need a display and
   the GPU; they are not ctest cases.

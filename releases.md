@@ -100,7 +100,7 @@ measurement) are in `attic/releases-v0.2-arc3.md`, the specifications in
   between any configurations (`--write-world`, `tools/compare_worlds.py`);
   the rest by invariants (`--validate-every`, `--check-world`) and
   metrics. Whole-run digests are a check on demand for refactors: with
-  `--fixed-clock` and `--no-mouse`, single-threaded, runs repeat in
+  `--fixed-clock`, `--no-mouse` and (from v0.2.31) `--lockstep`, runs repeat in
   practice, not by promise. On the HD 620 the references are walk `trees
   948187aac6ecd598 meshes 6458037479f4b143` and jump `trees
   c06ddba2d88285b9 meshes 2bfcc6612be50cc7`, with the five baselines of
@@ -121,3 +121,83 @@ measurement) are in `attic/releases-v0.2-arc3.md`, the specifications in
 - **The design** captures our intentions at the time it was written,
   adapted as building teaches us, by discussion (`versions.md`, "How to
   read this file").
+
+---
+
+## v0.2.31 — Worker threads (closed 2026-12-27)
+Free-running workers by default (`dispenser::defaultWorkers`: two on the
+HD 620's host, 2 cores and 4 threads; `--workers N`); lockstep with
+`--lockstep`, which the baseline tools pass when the build knows it.
+- **Choices, agreed while building** (where the spec left room or was
+  adapted):
+  - **The build no longer drives pulls** with free workers: once a call it
+    registers what is wanted; the step installs what has landed within an
+    install budget a frame (1 ms, at least one install; on the fixed clock
+    0.125 ms an install, eight a frame). A request's cost is counted, and
+    the sweep's charged to its credit, as it lands.
+  - **The 3D's share is left to the pull's classes** (the 2D ranks first);
+    nothing of it applies with free workers.
+  - **The sweep: one chain out at a time,** gated at registration, so
+    workers read nothing of it (the spec had "a simple rule workers can
+    read").
+  - **The install budget stays a placeholder:** no run reached it (1.1 to
+    1.2 installs a frame, at most one result waiting), so there were no
+    bursts to size it from; v0.2.34's controller revisits it.
+  - **At startup** the frame thread waits for the 2D in full, as the
+    inline call made it; the 3D fills in over frames.
+  - **A source deregistering waits** for its batches in flight; a cleanup
+    may retire a running goal actor (freed after its grace period, which
+    can't pass before its turn ends), never free one at once.
+  - **The frame thread is offline** across drawing (the timeline and
+    swapchain waits) and a minimised window.
+  - The "requests ran while paused" log line now counts results that land
+    after a pause is asked for.
+- **Shared reads:** a request's goal actor is filled in before it is
+  registered (TSan found a worker reading a request still being written);
+  the state table's rows are an `AppendOnlyArray` (`src/append_only.h`:
+  grown by copy, published with release, older arrays kept), so interning
+  on the frame thread never moves a row a worker's meshing reads; the
+  Cartographer's checks and the key cache were already under their
+  mutexes. Validation's goal counts are taken with the lists under
+  GoalSource's mutex.
+- **Fixed on the way** (present in v0.2.30 too): invariant 15 broke on the
+  wall clock in walk (frame 606, a 2^8 node): what was seen of a child
+  released under a drawn parent folded into a parent octant that draws
+  nothing (a sliver of ground its coarser cells miss). The fold now keeps
+  only octants the parent draws, as a new mesh and a reinstall already
+  did; `testSeenFoldOverEmpty` reproduces it on walk's seed. The world
+  record gives no mesh digest for a node installed with no meshes, so a
+  box drawn in one run and not in another is no conflict.
+- **Verification:** ctest 41/41 in Release and Debug (three times in a row
+  under `ctest -j4`); ThreadSanitizer quiet over the threaded tests (about
+  110 s; it catches the array freeing what it grew out of). New tests on
+  free workers: the pool under a client registering, withdrawing
+  (Pending, Running, Completed) and retiring as it pulls; System's halts,
+  the pause asked while every worker is held in a turn; the append-only
+  array under readers; the terrain built by 3 workers against the inline
+  executor's (388 nodes equal, ranked and random orders). Lockstep on the
+  fixed clock is identical to v0.2.30 on the HD 620 (the five baselines
+  and their captures, walk, jump). Walk and jump written by free workers,
+  ranked and random, are compatible with lockstep's node by node
+  (`compare_worlds.py`: walk 586 and 577 nodes, jump 481 and 467, no
+  conflicts); walk free, random (3 seeds) and jump validated every frame
+  clean.
+- **Measured on the HD 620** (`tools/frame_baseline.sh`, v0.2.30 built
+  and run beside it, two runs each; ms):
+
+  | Case | v0.2.30 mean / max | v0.2.31 mean / max | > 33.3 ms, v0.2.30 → v0.2.31 |
+  |---|---|---|---|
+  | walk | 20.3 / 182, 192 | 16.7 / 25, 24 | 109, 106 → 0, 0 |
+  | standing | 17.1, 17.0 / 210, 210 | 16.7 / 24, 24 | 28, 27 → 0, 0 |
+  | jump | 18.3 / 179, 189 | 16.7 / 34, 49 | 41, 41 → 1, 1 |
+
+  The jump's worst frames are its cold plan (terrain update 17 to 30 ms),
+  v0.2.32's. A request takes longer on a worker (walk's cubes 29 ms in
+  v0.2.30, 45 to 47 now): the workers share the frame thread's two cores.
+  The hand-back's frees: 20 to 50 µs a call on average, at most 316 µs.
+  The pull's runnable set: at most 33. Results awaiting install: at most
+  one. Installs: 130 to 260 µs on average, at most 1.9 ms (one install).
+- **The worker count** (`--workers 1/2/3`): walk's whole plan staged by
+  frame 142, 103, 92 (jump 118, 97, 87); walk's cube requests 32, 45,
+  57 ms each, so throughput about 1.4× one worker's with two and 1.65×
+  with three. Two (T − 2) kept: smooth at 60 fps on the HD 620.

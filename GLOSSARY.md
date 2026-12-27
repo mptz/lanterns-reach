@@ -177,7 +177,8 @@ none. `engine/frame-thread`
 **lockstep mode** — A configuration in which one worker takes turns with
 the frame thread through a baton, never overlapping it: reduced
 concurrency, for refactor checks that should move nothing and for reading
-a bug in a defined order. Repeatable in practice under `--fixed-clock`,
+a bug in a defined order (`--lockstep`; free-running workers are the
+default from v0.2.31). Repeatable in practice under `--fixed-clock`,
 not promised. `engine/dispenser`, `sim/concurrency-model`
 
 **merge** — Uniting two Vicinities that would touch into one, at a halt
