@@ -380,7 +380,10 @@ step by step:
   one-worker pool, handed a counted share each frame. Still open for its
   spec: whether decisions' reads of time want a check; which tests move to
   free-running workers.
-- **v0.2.32 The Surveyor off the frame thread:** first prototyped on the
+- **v0.2.32 The Surveyor off the frame thread** (detailed below; adapted
+  when specified: exploratory, step by step, and the turn on a dedicated
+  urgent worker rather than the pool, with the pool's workers at a lower
+  OS priority): first prototyped on the
   frame thread, talking only through batches: once a frame the frame
   thread posts the viewpoint, the seen samples and install reports (item,
   version), calls the Surveyor's turn, and applies its output (uploads,
@@ -629,6 +632,90 @@ mobs; multiple dimensions; multiplayer; height-field ray-marching
 4. Lockstep on `--fixed-clock` is identical to v0.2.30 (baselines and
    their captures, walk, jump): the refactor check across the change.
 5. The measurements of g recorded.
+
+## v0.2.32 — The Surveyor off the frame thread
+- Status: **SPECIFIED 2026-12-27.** Exploratory: v0.2.31 holds 60 fps,
+  so each step stands on its own and is judged before the next; stopping
+  after any of them is a result.
+- **The aim:** the Surveyor's turn leaves the frame thread without
+  stalling behind generation. *Claim: a plan, cold or warm, is never a
+  frame's cost (no frame of walk, standing or jump over 33.3 ms; v0.2.31's
+  jump had one, its cold plan), and plans lag the camera by a measured,
+  small number of frames.* `world/surveyor`, `engine/dispenser`,
+  `engine/frame-thread`.
+- **Decided while planning** (adapting the roadmap's "urgent actor in the
+  pool", discussed 2026-12-27):
+  - **A dedicated urgent worker, not the pool.** A turn can't be
+    preempted, and on the HD 620's host a pool request averages 45 to
+    90 ms and reaches 300 to 400, so an urgent Surveyor turn would still
+    wait for a worker to finish one. The urgent worker is a Dispenser
+    worker that pulls only urgent sources: one acquisition point,
+    reclamation, halts and shutdown as for the pool. It sleeps on the
+    eventcount between turns, so it stands outside the count rule (busy
+    only while a plan runs; a warm plan 1 to 4 ms, a cold one 26 to 35).
+    Other light actors may join it later; what it admits must be short,
+    and its occupancy and waits are measured from the start.
+  - **The pool's workers at a lower OS priority:** a modest `nice` (about
+    +5, `setpriority` per thread on Linux; elsewhere nothing yet), the
+    frame thread and the urgent worker at normal. Inside the process it
+    changes little (threads don't outnumber hardware threads, and
+    priority doesn't touch two hyperthreads sharing a core); its effect is
+    generation yielding to the rest of the host (compositor, driver,
+    desktop). Never `SCHED_IDLE`: a worker holding a lock could then
+    starve under a loaded desktop (priority inversion). Critical sections
+    shared with the frame thread stay short, and the frame thread's lock
+    waits are measured.
+
+### Scope
+- **a. Batches, on the frame thread** (a refactor: lockstep identical):
+  once a frame the frame thread posts the viewpoint, the seen samples, the
+  install reports (item, version) and the time; calls the Surveyor's
+  turn; and applies its output (uploads, retirements, the draw delta, its
+  stats) whole, in that frame. Settled while building: where
+  `SurveyorDraw` divides between the frame thread's side (the renderer's
+  hand-off, the flags it applies) and the turn.
+- **b. The urgent worker** (`engine/dispenser`): a worker pulling only
+  urgent sources, woken through the eventcount; in lockstep the turn is
+  handed over each frame and waited for, as now. The Surveyor as an
+  actor: a turn when mail arrives and none is scheduled or running,
+  taking everything pending (installs first, then the signals, the
+  replan, registration).
+- **c. Off the frame thread:** the frame thread picks up a finished
+  turn's output at a fixed point in the frame and never waits for one;
+  the draw rule moves with the turn, reading reported installed state
+  (lagged but conservative: installed state only grows, and only the
+  Surveyor retires items).
+- **d. The snapshot:** what the frame thread asks of the terrain (the
+  player's ground, the jump's aim, tools, the dev views) read from a
+  published snapshot, the one it replaces freed through QSBR; the
+  Surveyor's own height estimates stay synchronous inside its turn.
+- **e. The pool's priority** lowered (above), measured on its own.
+- **f. Tests:** the Surveyor's turn on the urgent worker under
+  ThreadSanitizer; mail waking a turn (none lost, never two at once); a
+  terrain built through it against the inline executor's node by node;
+  lockstep identical.
+- **g. Measured:** the wait from mail to a turn's start; the turn's time,
+  warm and cold; the plan's lag (frames from a viewpoint posted to its
+  output applied); the frame baseline against v0.2.31's, side by side;
+  the frame thread's lock waits; a run beside a CPU-heavy job on the
+  host, with and without e (worst frames, and the desktop's
+  responsiveness judged).
+
+### Acceptance criteria
+1. Build and `ctest` pass, Release and Debug, no warnings;
+   ThreadSanitizer quiet over the threaded tests.
+2. After a, lockstep on `--fixed-clock` is identical to v0.2.31 (the
+   baselines and their captures, walk, jump).
+3. On the HD 620, no frame of walk, standing or jump over 33.3 ms (the
+   claim).
+4. Walk and jump have the same data at every node across modes
+   (`--write-world`, `tools/compare_worlds.py`), ranked and random.
+5. The measurements of g recorded, and each step's go or stop judged.
+
+### Out of scope
+Meshing straight to the GPU (v0.2.33); priorities and ageing (v0.2.34);
+splitting long requests or partial completion; other actors on the
+urgent worker.
 
 ## Roadmap beyond v0.2 (direction, 2026-10-30)
 - **Note (2026-11-10):** the v0.4 and v0.5 bullets predate
