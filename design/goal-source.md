@@ -388,11 +388,13 @@ actor per Cartographer request (a root, a sibling set with its mask fixed
 at registration, a re-mesh), its meshing inside its turn (a separate mesh
 goal actor would keep the Brick between turns for no gain yet); a chain's
 links are its dependencies, so a link is retired only once nothing Pending
-depends on it (withdrawing it abandons them). Owned by the terrain, not yet
-a World actor, with System owning GoalSource from v0.2.23; the terrain
-indexes them by in-flight marks on their targets and a list, installs
-completed ones at the start of each frame's update, and until v0.2.24 frees
-at once.]*
+depends on it (withdrawing it abandons them). Owned by the terrain's build
+(`TerrainBuilder`, in the Surveyor), not yet a World actor; its GoalSource
+is a Dispenser source under System from v0.2.23. Each node it makes carries
+the in-flight mark of the goal actor making it (v0.2.22); completed ones
+are installed at the start of each frame's update; cleanups retire through
+QSBR and free after a grace period from v0.2.24. Counts by state and totals
+are kept as states change (v0.2.25, F1's goals tab).]*
 
 The World owns every terrain-side goal actor, seed-key regions and
 stronghold plans included, so terrain has one client; the only

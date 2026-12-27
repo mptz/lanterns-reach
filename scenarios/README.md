@@ -15,10 +15,17 @@ Without `--scenario`, `scenarios/start.json` runs: the terrain from a new
 seed each run (a ULID, logged as `terrain seed "…"`; put it in `world.seed`
 to go back), teleported to a random spot and standing on it (logged as
 `started at x y z`). The remaining flags
-are `--scenario`, `--capture`, `--gpu-report`, `--check-absorbance`,
-`--check-quads`, `--check-seen`, `--fixed-clock` (the terrain on a frame clock, for repeatable captures), `--no-mouse` (the real mouse ignored, so a scripted run moves only as scripted; the tools pass it), `--log FILE`, `--dump-telemetry FILE`, `--inject-fault NAME` (tests), `--blocks`
-and `--check-blocks` (`src/main.cpp` describes each); every older flag is rejected with the name
-of the field below that replaced it.
+are `--scenario`, `--capture`, `--capture-now`, `--gpu-report`,
+`--count-fragments`, `--check-absorbance`, `--check-quads`, `--check-seen`,
+`--fixed-clock` (the terrain on a frame clock, for repeatable captures),
+`--no-mouse` (the real mouse ignored, so a scripted run moves only as
+scripted; the tools pass it), `--digest-terrain`, `--count-uncovered`,
+`--goal-order ranked|random:SEED`, `--validate-every N`, `--check-world`,
+`--write-world FILE` (the world checks: `tools/compare_worlds.py` compares
+two written worlds), `--dump-terrain`, `--seed`, `--at`, `--log FILE`,
+`--dump-telemetry FILE`, `--inject-fault NAME` (tests), `--blocks` and
+`--check-blocks` (`src/main.cpp` describes each); every older flag is
+rejected with the name of the field below that replaced it.
 
 Unit-test fixtures (scenes for one mechanism each) are inline in the
 tests or in `tests/fixtures/`, not here (v0.2.19).

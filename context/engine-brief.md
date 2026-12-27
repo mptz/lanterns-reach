@@ -150,7 +150,7 @@ assistants.
   agreement; stored captures are compared with a `baseline/captures-N`
   tag's by `tools/compare_captures.sh`. Tracy for profiling.
 
-## Status (2026-12-20)
+## Status (2026-12-26)
 
 - **Done (v0.1–v0.2.19; arcs 1 and 2 closed, arc 2 on 2026-12-20):** the
   v0.1 harness (hands, hotbars, tools, preview, containers stub); the chunk
@@ -162,11 +162,17 @@ assistants.
   test scene, stored captures against `baseline/captures-N` tags, and F1's
   render and terrain tabs (v0.2.18); tests and perf scenarios off the v0.1
   scene (v0.2.19).
-- **Next, arc 3 (v0.2.20+):** goals and the Dispenser (`versions.md`).
-- **Built in arc 3:** GoalSource with terrain requests as goal actors,
-  run inline on the frame thread (v0.2.21).
-- **Not yet built:** replanning, then the Dispenser (v0.2.22–24, single
-  worker first), worker threads (v0.2.31+), a worldgen increment (arc 5,
+- **Arc 3 (v0.2.20–v0.2.26), goals and the Dispenser:** terrain requests
+  as goal actors (v0.2.21) with replanning and withdrawal (v0.2.22); the
+  Surveyor overhaul (it decides what is drawn; the draw is its output
+  side); the Dispenser with one worker in lockstep, System's halts, the
+  worker marker and role headers, world checks and a TLA+ halts model
+  (v0.2.23); QSBR for goal actors' cleanups (v0.2.24); F1's goals tab
+  (v0.2.25); the cleanup (v0.2.26: faster terrain tests, the lockstep
+  audit, typed ids through the draw).
+- **Next, arc 4 (v0.2.30+):** real worker threads, then more parallel
+  step by step (`versions.md`).
+- **Not yet built:** worker threads (v0.2.31+), a worldgen increment (arc 5,
   v0.2.40+: textures, stone and other surface variation), the Vicinity and
-  edits on real chunk actors (v0.2.51+), simulation rates (v0.2.61+). Then real worldgen
-  (v0.3) and hard simulation with the ledger (v0.4).
+  edits on real chunk actors (v0.2.51+), simulation rates (v0.2.61+). Then
+  real worldgen (v0.3) and hard simulation with the ledger (v0.4).

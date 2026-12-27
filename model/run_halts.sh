@@ -4,7 +4,6 @@
 # Usage:
 #   TLA2TOOLS=/path/to/tla2tools.jar model/run_halts.sh [config-name ...]
 # e.g.
-#   TLA2TOOLS=$HOME/.kiro/crew/scratch/runtime-ab95d884/tla/tla2tools.jar model/run_halts.sh
 #
 # With no arguments it runs every Halts*.cfg, then each probe of
 # Halts_Probes.cfg.in (Halts_Probe<Name>, expected violated); pass config

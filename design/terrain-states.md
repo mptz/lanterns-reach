@@ -457,45 +457,48 @@ case.
 Each is a test of the behaviour wanted (`beacon_tests --only-terrain-states`;
 cases 12 to 14 run with the tree's tests, `--only-terrain-tree`). One that
 doesn't hold yet is an expected failure until the step that fixes it, and fails
-the run if it starts to hold. All hold today.
+the run if it starts to hold. All hold today. Since v0.2.26 most cases are
+`case…` functions run in turn on a shared scene (`testStatesSettledScene`,
+`testStatesFilledScene`), each checking what it relies on; the rest are
+tests of their own.
 
 | Case | Test |
 |---|---|
-| 1. With the 3D made over the ground within the handover, the ground drawn everywhere | `testStatesTwoDAndThreeD` |
-| 2. A column node over a footprint partly 3D: drawn, at its true height | `testStatesBoth` |
-| 3. The 3D never changes which 2D is drawn | `testStatesTwoDAndThreeD` |
-| 4. A 3D draw node and a 2D mesh drawing one volume: the 3D wins every pixel it draws | `testStatesBoth`, and captures |
-| 5. Below the 2D's lowest top, no 2D | `testStatesBelow2D` |
-| 6. An upgrade in the 3D leaves no gap: held the frame after the split; once swapped, the eager and seen children drawn, each unseen child with quads probed; the swap per octant | `testStatesUpgradeDowngrade`, `testStatesUpgradeCandidates`, `testStatesSwapPerOctant` |
-| 7. A downgrade in the 3D leaves no gap | `testStatesUpgradeDowngrade` |
-| 8. Merged back to its draw size, still classified | `testStatesMergeBack` |
-| 9 and 19. 3D near the viewpoint released by moving away: the ground it drew drawn at once, and back again | `testStatesTileBack` |
-| 10. Retiring across the 2D and 3D: no gap | `testStatesRetiring` |
-| 11. The two point queries: in a downgrade, the plan's answer the coarse node, the drawn one a retiring chunk; outside every root, neither | `testStatesPointQuery` |
+| 1. With the 3D made over the ground within the handover, the ground drawn everywhere | `caseStatesTwoDAndThreeD` |
+| 2. A column node over a footprint partly 3D: drawn, at its true height | `caseStatesBoth` |
+| 3. The 3D never changes which 2D is drawn | `caseStatesTwoDAndThreeD` |
+| 4. A 3D draw node and a 2D mesh drawing one volume: the 3D wins every pixel it draws | `caseStatesBoth`, and captures |
+| 5. Below the 2D's lowest top, no 2D | `caseStatesBelow2D` |
+| 6. An upgrade in the 3D leaves no gap: held the frame after the split; once swapped, the eager and seen children drawn, each unseen child with quads probed; the swap per octant | `caseStatesUpgradeDowngrade`, `caseStatesUpgradeCandidates`, `caseStatesSwapPerOctant` |
+| 7. A downgrade in the 3D leaves no gap | `caseStatesUpgradeDowngrade` |
+| 8. Merged back to its draw size, still classified | `caseStatesMergeBack` |
+| 9 and 19. 3D near the viewpoint released by moving away: the ground it drew drawn at once, and back again | `caseStatesTileBack` |
+| 10. Retiring across the 2D and 3D: no gap | `caseStatesRetiring` |
+| 11. The two point queries: in a downgrade, the plan's answer the coarse node, the drawn one a retiring chunk; outside every root, neither | `caseStatesPointQuery` |
 | 12. A solid chunk made like any node; a node made for no sighting at probes until seen, one made for a sighting coarse, an always fine one fine | `testSolidChunks`, `testUnseenProbes` |
 | 13. Open sea's water box | `testWaterBoxes` |
 | 14. A column leaf beyond the view radius | `testView` |
-| 15. No node both eager and not wanted; detail None only under None | `testStatesIntent` |
-| 16. Nothing solid above Certain Air | `testStatesAirAbove` |
+| 15. No node both eager and not wanted; detail None only under None | `caseStatesIntent` |
+| 16. Nothing solid above Certain Air | `caseStatesAirAbove` |
 | 17. Ground the 3D doesn't reach | `testStatesBeyondReach` |
 | 18. A 3D object high above the ground: it and the ground under it drawn | `testStatesAboveGround` |
-| 20. A child an upgrade left unmade, seen after the swap, pulled in by its probe | `testStatesLeftToFeedback` |
-| 21. Refinement one rung at a time | `testStatesOneRung` |
+| 20. A child an upgrade left unmade, seen after the swap, pulled in by its probe | `caseStatesLeftToFeedback` |
+| 21. Refinement one rung at a time | `caseStatesOneRung` |
 | 22. Retired with the children's guesses | |
-| 23. A seen sample marks the sub-cube it landed on, and the tree hears the node's seen octants | `testStatesSeenOctants` |
-| 24. Coarse first, the node drawn throughout | `testStatesCoarseFirst` |
-| 25. Retreating: a replacement reinstalled from held meshes as they were, nothing made again, what was seen kept | `testStatesRetreat` |
+| 23. A seen sample marks the sub-cube it landed on, and the tree hears the node's seen octants | `caseStatesSeenOctants` |
+| 24. Coarse first, the node drawn throughout | `caseStatesCoarseFirst` |
+| 25. Retreating: a replacement reinstalled from held meshes as they were, nothing made again, what was seen kept | `caseStatesRetreat` |
 | 26. Seam caps exactly where a crack would open, the same on every axis | `testSeamCaps` |
-| 27. Coarsening by timeout; an always fine node's never coarsen | `testStatesCoarsen` |
-| 28. The timeout's backoff | `testStatesBackoff` |
-| 29. The fine reach: coarse past it whether seen or not, with hysteresis | `testStatesFineReach` |
+| 27. Coarsening by timeout; an always fine node's never coarsen | `caseStatesCoarsen` |
+| 28. The timeout's backoff | `caseStatesBackoff` |
+| 29. The fine reach: coarse past it whether seen or not, with hysteresis | `caseStatesFineReach` |
 | 30. The downsample against native Bricks at twice the spacing: few cells differ, without bias, tops keep their material | `testDownsampleMatchesNative` |
 | 31. Seam lighting: coarse normals agree with the fine ones, caps carry slope normals | `testSeamNormals` |
-| 32. A seen sample on the 2D in the reach requests the 3D containing its point | `testStatesSample2D` |
-| 33. A seen sample on 3D walks its ray and requests the first unmade cell | `testStatesSample3D` |
-| 34. Seen survives a retreat: moving back makes the children seen before, with no probe over them | `testStatesSeenAfterRetreat` |
-| 35. Eviction: a held node, its probes and its items all go with it | `testStatesEvictHeld` |
-| 36. The octant nodes: made beside the tree, adopted on a split, given back on a merge | `testStatesOctantNodes` |
+| 32. A seen sample on the 2D in the reach requests the 3D containing its point | `caseStatesSample2D` |
+| 33. A seen sample on 3D walks its ray and requests the first unmade cell | `caseStatesSample3D` |
+| 34. Seen survives a retreat: moving back makes the children seen before, with no probe over them | `caseStatesSeenAfterRetreat` |
+| 35. Eviction: a held node, its probes and its items all go with it | `caseStatesEvictHeld` |
+| 36. The octant nodes: made beside the tree, adopted on a split, given back on a merge | `caseStatesOctantNodes` |
 
 The invariants are checked after every update of every test that runs the view
 (the tree's and the view's own checks, and the rig's model of the renderer:

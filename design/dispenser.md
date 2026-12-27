@@ -88,7 +88,7 @@ that `deps/parallelism` chose over TBB and Taskflow.
   - **access by header:** the instance lives in one `.cpp` with internal
     linkage; `dispenser_lifecycle.h` (start, destroy) is included only by
     process startup and shutdown, `dispenser_source.h` (`DispenserSource`
-    and registration) only by pull source implementations (the Surveyor).
+    and registration) only by pull source implementations (today the terrain build's GoalSource).
     Turn code's build targets can't see either header *[built in v0.2.23
     f, with `dispenser_frame.h` too (a turn handed to the lockstep worker,
     System's turn: the build's driver and the frame loop) and
@@ -290,6 +290,13 @@ cascade, every dependent that hasn't started. GoalSource sequences; the
 client owns. One per World.
 
 ## Reclamation (draft)
+*[Built in v0.2.24 as a light pass (`src/qsbr.{h,cpp}`): G, a word a
+participant, quiescent, offline and online points, `retire` with t = G + 1,
+attempts and a drain; the worker and the frame thread participate (the
+network thread doesn't exist yet); goal actors' cleanups are its first
+users. The ticker and the frame thread offline across its pacing wait wait
+for free-running workers (v0.2.31). Its oldest pending cleanup's age is in
+F1's goals tab (v0.2.25).]*
 - **Pointers follow the ownership and borrowing rules** (the pointer rules
   of `sim/concurrency-model`): one owner, immutable once published (live chunk storage excepted, single-writer with validated reads), frees only
   through a grace period, borrows for one turn (keys across time), owners holding across their own

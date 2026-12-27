@@ -44,13 +44,27 @@ ctest --test-dir build-debug -j8
 
 The build must stay warning-free (`-Werror`). `ctest` needs no display
 except `seen_check` (Release builds only): it runs under Xvfb on lavapipe
-and is skipped (exit 77) where either is missing. A build directory configured with another compiler can't be reused: make a
-fresh one (or set `CC=clang CXX=clang++`).
+and is skipped (exit 77) where either is missing. A build directory
+configured with another compiler can't be reused: make a fresh one (or set
+`CC=clang CXX=clang++`).
+
+`ctest` has 41 entries. The terrain tests take most of its time and are two
+entries each (`terrain_states_1`, `_2`, `terrain_tree_1`, `_2`, from
+`beacon_tests --only-terrain-states=N` and `--only-terrain-tree=N`), so
+`-j` runs them side by side; on the reference laptop (2 cores, 4 threads)
+`ctest -j4` takes about 2 minutes in Release and 4 in Debug. Many terrain
+cases share one built scene, in a set order (v0.2.26): the case functions
+say what they rely on. To see each test function's time:
+
+```
+BEACON_TEST_TIMES=1 build-release/beacon_tests --only-terrain-states
+```
 
 **ThreadSanitizer** (v0.2.23 g), a build of its own for what runs on two
 threads (GoalSource, the Dispenser and its lockstep worker, halts, a terrain
-built through the worker), not the app (the Vulkan driver and layers report
-races of their own). Any report fails the test; it takes about a minute:
+built through the worker, QSBR's ordering and stress tests), not the app
+(the Vulkan driver and layers report races of their own). Any report fails
+the test; it takes about a minute:
 
 ```
 cmake -S . -B build-tsan -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DBEACON_TSAN=ON
@@ -101,15 +115,15 @@ at a time). It runs:
   overlays, and the Beer-Lambert absorbance check, as unstored runs in
   `out-dir/runs/`;
 - every developer view opened by name (`scenarios/views/all_views.json`)
-  and F1's terrain tab (`scenarios/views/terrain_tab.json`);
+  and F1's terrain and goals tabs (`scenarios/views/terrain_tab.json`,
+  `goals_tab.json`);
 - the mesh pool soak, the fault reports, and in Debug the
   missing-validation-layer check.
 
-That is 50 checks in Release and 51 in Debug. Every run must exit 0, with
+That is 51 checks in Release and 52 in Debug. Every run must exit 0, with
 no validation errors. With a mesher (`greedy`, `unmerged`, `per-cell`),
-every scenario uses it. The run time with the current suite hasn't been
-measured; the earlier "about 10 minutes" belonged to the suite before
-v0.2.18.
+every scenario uses it. A run takes about 7 minutes in Release and 8 in
+Debug on the reference laptop (v0.2.26).
 
 **When to run it**: at the end of an arc, or when the
 owner and the agent agree to. For every step, ctest and captures of the
@@ -154,6 +168,25 @@ the requests' times mean anything.
 or the rest form no cluster of 4 or more) or `VISIBLE`, with its largest
 clusters, and exits 1 on any visible difference. For one pair: `python3 tools/imgdiff.py A.png B.png [--max N
 [--allow K]] [--mask X0,Y0,X1,Y1] [--tolerant R [--cluster N]]`.
+
+## World checks
+
+For what a run made, beside the digests: `--validate-every N` validates the
+terrain every N frames (exits non-zero if an invariant broke);
+`--check-world` checks one tree in depth at the run's end (bounds across
+levels, content against the surface, meshes in their nodes); `--write-world
+FILE` writes each node's data digest, and `tools/compare_worlds.py A B`
+compares two such files (exit 0 compatible, 1 a conflict, 2 not
+comparable), for runs whose order of making differs (`--goal-order
+random:SEED`).
+
+## Models
+
+`model/` holds TLA+ models of the engine's protocols (QSBR, GoalSource,
+System's halts), each with a run script and a results file. They need Java
+and `tla2tools.jar` (`TLA2TOOLS=/path/to/tla2tools.jar model/run_halts.sh`);
+`model/README.md` has the versions used, the configurations and how to read
+the results. Run a model again when its protocol changes.
 
 ## Measurements
 

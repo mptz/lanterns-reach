@@ -148,6 +148,11 @@ efficiently (a schedule of next events, scent); private to its turns,
 never persisted, digested or replicated, and never authoritative.
 `sim/block-metadata`
 
+**in-flight mark** — The mark a terrain node carries while a goal actor
+is making it, naming that goal actor (`TerrainNode::inFlight`): kept on
+the node, not on its parent, so each child of a request is judged alone.
+`world/surveyor`
+
 **intention** — What a soul wants its body to do (move, use, interact),
 rather than a raw input; the body acts on it under its own physics.
 `sim/player-embodiment`
@@ -169,19 +174,15 @@ authority's, which wins: the direction for client latency, leaning on
 physics rather than prediction; the model is still open. Single-player has
 none. `engine/frame-thread`
 
-**lockstep mode** — A configuration in which one worker alternates strictly
-with the frame thread, for reproducible runs. `engine/dispenser`
+**lockstep mode** — A configuration in which one worker takes turns with
+the frame thread through a baton, never overlapping it: reduced
+concurrency, for refactor checks that should move nothing and for reading
+a bug in a defined order. Repeatable in practice under `--fixed-clock`,
+not promised. `engine/dispenser`, `sim/concurrency-model`
 
 **merge** — Uniting two Vicinities that would touch into one, at a halt
 of both: one absorbs the other (`absorb`), and only the absorbed members'
 actors move. The inverse of a cleave. `sim/vicinity`
-
-**mosaic** — The set of terrain nodes drawn, fine near the viewer and coarse
-far away. Today the quadtree's 2D covers the view and is replaced by its four
-children once all are installed; the octree's 3D is drawn over it (a stencil
-decides) and swaps per octant, so the two overlap while a swap is under way
-and the set is not exactly-once. Desired residency is a mosaic plus its
-nodes' ancestors. `world/world-trees`, `world/surveyor`
 
 **mover** — An object in motion, owned and simulated by its Vicinity until it
 comes to rest in a chunk and becomes settled, part of the chunk's own state.
@@ -335,6 +336,13 @@ process, used in palettes and resolved ahead of time, never saved.
 **state table** — The process-wide table of block states and what systems
 need to know about each, indexed by state id. `world/block-states`
 
+**stratum** — Where a cube node's box lies against the 2D's surface
+(`Terrain::stratumOf`), from the finest classified column node over it,
+its sampled bounds widened by three sample spacings: **underground**
+(wholly below, can't intersect it), **surface** (may intersect it) or
+**sky** (wholly above). The terrain's invariants are stated by stratum.
+`design/terrain-states.md`
+
 **sub-cube** — One octant of a drawn cube node as drawn: a fine mesh at the
 node's cell size and a coarse one at twice it, shown coarse first and fine once
 seen, or a probe box while neither is installed. `design/world-trees.md`,
@@ -415,6 +423,12 @@ resident. `world/surveyor`
 longer wanted, after which nothing that depends on it will start; it must
 come before the goal actor is freed. `engine/goal-source`
 
+**worker marker** — A thread-local mark set only while a turn runs on a
+worker (`worker::Turn`; tests' `worker::TestTurn`), checked by code that
+may run only in a turn, such as the Cartographer's `generate`. The frame
+thread's synchronous height estimate is its one named exception
+(`worker::HeightEstimate`). `engine/dispenser`
+
 **World** — The actor for one loaded world, holding its records and planning
 through its Surveyor. `engine/world`
 
@@ -479,8 +493,9 @@ Cartographer turns its Bricks' entries into interned state ids.
 - blob (unqualified): now chunk blob; blob store: now chunk-blob store.
 - partition, split (of a Vicinity): now cleave; `partition(spec, token)`:
   now `cleave(spec, token)`.
-- the cut (terrain nodes drawn): now the mosaic; consistent (save) cut: now
-  consistent snapshot.
+- the cut, the mosaic (terrain nodes drawn): now the drawn nodes, or the
+  trees' state for what a digest covers (`treesDigest`); consistent (save)
+  cut: now consistent snapshot.
 - seam, for an interface or an architectural division (the render-graph
   seam, the `WorldQuery` seam, `net/client-server-seam`): now interface, API,
   boundary or layer (`net/client-server-boundary`). A seam is only a visible joint

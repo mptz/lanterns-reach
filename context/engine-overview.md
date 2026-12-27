@@ -1099,9 +1099,10 @@ process (`mix64`/SplitMix64 in `src/hash.h`).
   the seven stored captures, the comparison runs (order invariance, variant
   runs, merged against per-cell quads, the moved mesh), buffer views and
   overlays (run, not stored), the absorbance check, `views/all_views.json`
-  and `views/terrain_tab.json`, the soak, fault checks and, in Debug, the
-  missing-validation-layer check: 50 checks in Release, 51 in Debug. Streamlined
-  in v0.2.18 (it was 57–78 captures); its run time is not measured since.
+  `views/terrain_tab.json` and `views/goals_tab.json`, the soak, fault
+  checks and, in Debug, the missing-validation-layer check: 51 checks in Release, 52 in Debug.
+  Streamlined in v0.2.18 (it was 57–78 captures); about 7 to 8 minutes a
+  run on the reference laptop (v0.2.26).
   **Run it at the end of an arc, or when owner and agent agree**; otherwise
   ctest plus captures of the affected scenarios compared with
   `tools/imgdiff.py` is enough. Reference captures aren't stored:
@@ -1137,7 +1138,7 @@ process (`mix64`/SplitMix64 in `src/hash.h`).
   terrain nodes, G gap candidates, 2 hides 2D, 3 hides 3D…); scenarios open
   them by name.
 
-## 15. Roadmap and status (as of 2026-12-20)
+## 15. Roadmap and status (as of 2026-12-26)
 
 ### Arcs
 Arcs start at multiples of ten; each opens with a Preparation release and
@@ -1189,15 +1190,29 @@ ends with Operations and Cleanup.
     (the test scene for realistic tests, narrow fixtures for one mechanism),
     the new `perf-1080p` baseline. A `beacon_util` library, root data in
     its own cache and the material selection were dropped.
-- **Arc 3, goals and the Dispenser** (v0.2.20–.26): .21 GoalSource on an
-  inline executor (claim: run order doesn't change digests); .22 replanning
-  (register/withdraw each plan, distance-ring priorities); .23 the
-  Dispenser with one worker in lockstep (baton, passkeys, `ActorOwned`,
-  function actors, System → World halts); .24 global QSBR; .25 inspectors;
-  .26 cleanup.
+- **Arc 3, goals and the Dispenser** (v0.2.20–.26, single-threaded, then
+  turns in lockstep; tags to v0.2.25):
+  - .20 preparation (the arcs re-aimed, the frame baseline); .21 goal
+    actors for the terrain on an inline executor; the Surveyor overhaul
+    (`attic/surveyor-overhaul.md`: the Surveyor decides what is drawn, the
+    draw is its output side, typed tree ids, coverage and strata); .22
+    replanning and cancelling (withdrawals, in-flight marks on the nodes a
+    request makes, results dropped at install, `--goal-order`); .23 the
+    Dispenser with one worker in lockstep (world checks first: `--check-world`,
+    `--write-world`, `tools/compare_worlds.py`; the halts model in TLA+;
+    passkeys and the worker marker; pause and shutdown; role headers; TSan);
+    .24 QSBR, a light pass, goal actors' cleanups its first users; .25 F1's
+    goals tab (counts by state, wasted work, reclamation's age) and
+    `--no-mouse`.
+  - .26 cleanup: ctest's time cut (cases sharing built scenes, the terrain
+    entries split for `-j`); the lockstep audit (no determinism promise;
+    lockstep kept as reduced concurrency for refactor checks); the
+    worldgen increment as arc 5 (later arcs renumbered); the design's
+    status (intentions at the time, adapted by discussion); typed ids
+    through the draw; arc 3's open items dispositioned.
 - **Arc 4, concurrency** (v0.2.30–.35): .31 N workers, eventcount, TSan,
-  header gates (TLA+ models of eventcount and halts first; claim: lockstep
-  and N workers give identical digests); .32 concurrent meshing to the GPU;
+  header gates (TLA+ models of eventcount and halts first; claim: the
+  terrain N workers make has the inline executor's data at every node); .32 concurrent meshing to the GPU;
   .33 priorities and ageing (fast flight degrades to coarser, not gaps); .34
   telemetry; .35 cleanup.
 - **Arc 5, a worldgen increment** (v0.2.40–): once
@@ -1332,8 +1347,6 @@ Check the code and `releases.md` before relying on these:
   overhaul's record is in `attic/octree-overhaul.md` (branch tag
   `archive/octree`). `design/world-trees.md` and `design/terrain-states.md`
   are current.
-- **Dispenser:** its doc still names the Surveyor as a pull source, whereas
-  the World and GoalSource are.
 - **Entity locations:** `data/entity-ledger` and the Vicinity invariants
   enumerate an entity's possible locations differently.
 - **QSBR participants:** the model covers workers and the frame thread, not
