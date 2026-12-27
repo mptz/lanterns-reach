@@ -328,6 +328,20 @@ step by step:
   generation (an urgent class, headroom kept from generation, or a lane of
   their own). The Surveyor leaves the frame thread in v0.2.32, after
   generation has.
+  - **The design review, done (2026-12-27):** what arc 4 builds and what
+    stays direction is noted in `engine/dispenser` and
+    `engine/frame-thread`. The renderer never evicts an installed mesh (a
+    full pool makes the install wait), so installed state only grows and
+    v0.2.32's lagged reports are safe; control turns waiting behind
+    generation is v0.2.32's to decide, measured. Decided with it: the
+    worker count (hardware threads T: T − 2 below 6, T − 3 from 6;
+    threads or cores measured once workers exist); a cleanup hands its
+    goal actors back to the owner, which frees them into its slab (the
+    hand-back's cost to be watched); the frame thread's attempt each
+    frame in place of the ticker; lockstep as the one-worker pool with a
+    counted share; no registration cap (withdrawal is cheap and pull-time
+    ranking wants everything wanted registered; the pull's scan and the
+    completed results awaiting install are what to watch).
   - **Hi-Z pyramid timing and refinement** (placed here
     2026-12-20): the pyramid is 1.51 ms of the 10.16 ms perf-1080p baseline
     on the HD 620, and almost nothing is occluded at ground views; decide
@@ -351,17 +365,26 @@ step by step:
     queries under the mutex with v0.2.31's.
 - **v0.2.31 Worker threads:** N workers, the eventcount, wake-one and
   chain wake (their TLA+ model first), GoalSource's mutex and batched
-  `withdraw`, `done()` as a condition, TSan. *Claim: generation no longer
+  `withdraw`, TSan. *Claim: generation no longer
   stalls the frame (the worst frames beat the v0.2.20 baseline's), and
   the terrain N workers make has the inline executor's data at every
   node.* `deps/tooling`.
   The install budget a frame, moved from v0.2.22 d:
   a fixed time, at least one install a frame, sized from the bursts
   workers produce (`terrain.install_us`, `install_frame_us`,
-  `installs_frame`). Questions from the lockstep audit (v0.2.26), for
-  v0.2.30 to settle: how lockstep sits on the pool; how the install
-  budget is counted under `--fixed-clock`; whether decisions' reads of
-  time want a check; which tests move to free-running workers.
+  `installs_frame`), counted under `--fixed-clock`. From v0.2.30's review,
+  what free-running workers expose in today's code: the build stops
+  driving pulls (the frame thread registers and installs; workers pull on
+  their own; the 3D share and the sweep's credit become a simple rule
+  workers can read, priorities proper being v0.2.34's; a request's cost is
+  counted at install); the viewpoint the ranking reads at pull
+  (`TerrainBuilder::focus_`) published, not shared; cleanups hand goal
+  actors back to the build to free, and GoalSource's counts kept
+  thread-safe; meshing's reads of the `StateTable` and the Cartographer's
+  mutable state (sampled regeneration's) checked safe. Lockstep is the
+  one-worker pool, handed a counted share each frame. Still open for its
+  spec: whether decisions' reads of time want a check; which tests move to
+  free-running workers.
 - **v0.2.32 The Surveyor off the frame thread:** first prototyped on the
   frame thread, talking only through batches: once a frame the frame
   thread posts the viewpoint, the seen samples and install reports (item,

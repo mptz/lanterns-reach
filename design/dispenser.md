@@ -112,6 +112,22 @@ that `deps/parallelism` chose over TBB and Taskflow.
   worker's quiescent point for reclamation (`Reclamation`,
   `sim/concurrency-model`), and a sleeping worker is offline.
 
+*[Arc 4's scope (reviewed at v0.2.30): v0.2.31 builds N free-running
+workers with the one acquisition point, pull sources advertising urgency
+and their best priority, the eventcount with wake-one and chain wake
+(modelled first; `std::atomic::wait`/`notify_one`, without the
+hand-rolled sleeper count, whose job they already do), GoalSource's
+mutex, and lockstep as the one-worker pool. Arc 4 doesn't build, and
+nothing it builds needs: function actors and their pools and recycling
+(until the first function actor), conditions and chaining (outside
+waiters poll published state), function actors' abandonment, partial
+completion, yield points, `returnRemainder` and adaptive batch sizing (a
+batch is one goal actor; requests have no yield points), I/O items and
+the cooperative resizing that comes with them (until persistence),
+cross-world fairness. The priority scale and ageing are v0.2.34's. These
+stay direction, reviewed when the release that builds them is
+prepared.]*
+
 ## Acquiring work
 - **Pull, not push:** pull keeps live reprioritization, since a source
   ranks against current viewpoints when work is taken, so a chunk the
@@ -201,7 +217,11 @@ that `deps/parallelism` chose over TBB and Taskflow.
   turn goes straight back to `nextBatch()`.
 - **The one timed wait:** while cleanups are pending, the last worker to
   sleep waits with a timeout, to activate the ticker source
-  (`Reclamation`); otherwise every wait is untimed.
+  (`Reclamation`); otherwise every wait is untimed. *[Reviewed at v0.2.30:
+  where a frame thread runs, it makes a reclamation attempt each frame
+  instead (a few atomic loads), so grace periods move whenever the app
+  runs and no wait is timed; the ticker stays the answer for a server with
+  no frame thread.]*
 
 ## Work items
 - **Workers never block on Dispenser work:** a worker needing something
@@ -294,9 +314,11 @@ client owns. One per World.
 participant, quiescent, offline and online points, `retire` with t = G + 1,
 attempts and a drain; the worker and the frame thread participate (the
 network thread doesn't exist yet); goal actors' cleanups are its first
-users. The ticker and the frame thread offline across its pacing wait wait
-for free-running workers (v0.2.31). Its oldest pending cleanup's age is in
-F1's goals tab (v0.2.25).]*
+users. With free-running workers (v0.2.31): the frame thread goes offline
+across its waits and makes an attempt each frame in place of the ticker
+(`Waking`), and a cleanup hands what it frees back to its owner, who frees
+it in its own turn (`engine/goal-source`). Its oldest pending cleanup's
+age is in F1's goals tab (v0.2.25).]*
 - **Pointers follow the ownership and borrowing rules** (the pointer rules
   of `sim/concurrency-model`): one owner, immutable once published (live chunk storage excepted, single-writer with validated reads), frees only
   through a grace period, borrows for one turn (keys across time), owners holding across their own
@@ -636,6 +658,12 @@ F1's goals tab (v0.2.25).]*
   sends them exit items and joins them (cold).
 
 ## Lockstep mode
+*[Reviewed at v0.2.30: lockstep is the pool with one worker plus one call
+on the frame thread, "run this counted share now and wait"; the share is
+what the build's per-frame budget admitted before workers ran free (under
+`--fixed-clock`, counted requests), so refactor checks stay identical
+across v0.2.31.]*
+
 Reduced concurrency for repeatable refactor checks and for reading bugs, not
 a reference (`sim/concurrency-model`, "Lockstep mode", says what it is for,
 what it isn't, and what stays open): one worker taking turns with the
@@ -650,11 +678,17 @@ a condition variable with a turn flag):
   happens-before edges (but no overlap);
 - no determinism promised, and nothing built for it;
 - selected only by tests or verification runs; play always has at least
-  one free-running worker. How it sits on the pool is v0.2.30's to decide.
+  one free-running worker.
 
 ## Worker count
-- A setting, defaulting to the number of cores minus two: one for the frame
-  thread and one left for the OS and everything outside the game.
+- A setting, in addition to the frame thread. By default, from the host's
+  hardware threads T: **T − 2 below 6 threads** (one for the frame thread,
+  one left for the OS and everything outside the game), **T − 3 from 6**
+  (two left, to be a better neighbour). The 4-thread reference laptop gets
+  2 workers, an 8-thread host 5. Whether to count hardware threads or full
+  cores is measured once workers exist: the arithmetic run both ways, and
+  the host's responsiveness judged (generation is SIMD-heavy, so a core's
+  second thread may add little).
 - **At least one free-running worker in play, whatever the formula gives**
   (a 2-core machine still gets one).
 - I/O items add threads for their duration (above); the count changes only

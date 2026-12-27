@@ -47,6 +47,14 @@ role, loop, invariants and open questions.
   Vulkan call (workers never call Vulkan).
 
 ## The loop, once per frame
+*[Reviewed at v0.2.30 for arc 4: of the loop below, arc 4 needs the mesh
+pick-up and install with its upload budget (meshes from workers arrive
+through the descriptor vector from v0.2.33), going offline across the
+pacing wait, the quiescent point, and, from v0.2.32, posting the
+Surveyor's batch and applying its output whole. Trajectories, the body,
+the look offset, `visibleUntil` hints and the flood fill aren't built and
+aren't needed yet; they stay direction.]*
+
 1. **Poll input** and turn it into intentions, each tagged with the base
    tick it applies to; write both into the player's input slot (below).
 2. **Apply look, evaluate trajectories:** apply the mouse delta straight to

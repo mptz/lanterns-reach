@@ -283,6 +283,13 @@ periods. It rests on three parts.
   - **A goal actor's destructor is private, friended to the cleanup actor**
     (`invariant/concurrency/free-after-grace-period`), so the only way to
     free one passes both asserts.
+  - **The free itself happens where the owner runs** (decided at v0.2.30):
+    once the grace period has passed, the cleanup hands the goal actors
+    back to their client, which frees them into its slab in its own next
+    turn (the terrain's build, at its update). The slab's free list and
+    generations stay single-threaded, and its generation-checked handles
+    keep catching stale references; the cost of the hand-back is to be
+    watched once workers run free.
   - **After the turn, dependency pointers are dead:** they may stay as
     members, but nothing can dereference them without the passkey.
   - **Fatal backstop:** a `DepPtr` records its target slot's generation
