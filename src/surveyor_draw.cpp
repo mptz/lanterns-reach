@@ -712,6 +712,55 @@ double SurveyorDraw::lowest2DTop() {
     return top;
 }
 
+SurveyorDraw::Output SurveyorDraw::turn(Mail mail) {
+    ZoneScopedN("terrain.view.turn");
+    // In the frame's old order: new rules (the tuning tab, set after the
+    // last frame's draw pass), then the last frame's signals, queued for the
+    // update to handle first; the update; the draw pass on what is
+    // installed; validation.
+    for (const auto& [item, version] : mail.installs) {
+        if (item >= installed_.size()) installed_.resize(item + 1, 0);
+        installed_[item] = version;
+    }
+    if (mail.rules) setRules(*mail.rules);
+    if (mail.seen) seen(std::move(*mail.seen));
+    if (mail.sweep) sweepFrom(mail.sweep->first, mail.sweep->second);
+    Output out;
+    const auto u0 = std::chrono::steady_clock::now();
+    out.uploads = update(mail.viewpoint, mail.budgetMs, mail.budget3DMs, mail.now);
+    Report& r = out.report;
+    r.updateMs = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - u0).count();
+    r.stats = stats_;
+    r.samplesHandled = samplesHandled_;
+    r.swept = swept_;
+    r.samples = sampleStats_;
+    r.sweep = surveyor_.sweepStats();
+    r.madeWaits = takeMadeWaits();
+    r.awaitingInstall = surveyor_.awaitingInstall();
+    r.settledAfterUpdate = settled();
+    if (mail.draw) {
+        setShown(mail.shown2D, mail.shown3D);
+        const Installed installed = [this](std::uint32_t item) { return item < installed_.size() ? installed_[item] : 0; };
+        out.delta = drawPass(installed, mail.drawnNodes ? &out.drawnNodes : nullptr);
+        if (mail.validate) {
+            const auto v0 = std::chrono::steady_clock::now();
+            r.broken = surveyor_.validate();
+            r.validateMs = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - v0).count();
+        }
+    }
+    r.settled = settled();
+    r.requestCount = surveyor_.requestCount();
+    r.madeBy = surveyor_.madeBy();
+    r.subCubes = subCubeStats();
+    if (countUncovered_) r.coverage = coverage_;
+    const GoalSource& gs = surveyor_.goals();
+    for (GoalState st : {GoalState::Pending, GoalState::Running, GoalState::Completed, GoalState::Abandoned})
+        r.goalsByState[static_cast<std::size_t>(st)] = gs.count(st);
+    r.goalsRunnable = gs.runnable();
+    r.goalTotals = gs.totals();
+    return out;
+}
+
 void SurveyorDraw::handleInbox() {
     samplesHandled_ = swept_ = false;
     for (auto& m : std::exchange(inbox_, {})) {

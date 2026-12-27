@@ -186,6 +186,21 @@ public:
     }
     // The mesh version installed for a render item (0: none yet).
     std::uint64_t installedVersion(std::uint32_t item) const { return item < items_.size() ? items_[item].version : 0; }
+    // The installs since the last call, (item, version) in order, once
+    // reporting is on (v0.2.32 a: the terrain's mail reports them, in place
+    // of its draw pass asking installedVersion).
+    // Copied out, so the record keeps its capacity: the install path (no
+    // allocation, invariant/concurrency/mesh-path-no-allocation) grows it
+    // only past the most installs a frame so far.
+    void reportInstalls(bool on) {
+        reportInstalls_ = on;
+        installs_.reserve(256);
+    }
+    std::vector<std::pair<std::uint32_t, std::uint64_t>> takeInstalls() {
+        std::vector<std::pair<std::uint32_t, std::uint64_t>> out(installs_.begin(), installs_.end());
+        installs_.clear();
+        return out;
+    }
     // Whether a render item is drawn (v0.2.12: terrain nodes' ancestors stay
     // resident, undrawn). Items are drawn by default; this may be set before
     // the item's mesh is installed.
@@ -480,6 +495,8 @@ private:
     std::vector<std::uint8_t> chunkFlag_;       // by render item: setChunkFlag's flags
     std::vector<std::uint8_t> kind_;         // by render item: setTerrainKind's
     std::vector<std::uint32_t> moveRequests_;
+    bool reportInstalls_ = false;
+    std::vector<std::pair<std::uint32_t, std::uint64_t>> installs_;  // since the last takeInstalls
     struct MoveCopy {
         std::uint32_t srcBuffer, dstBuffer;
         std::uint64_t srcOffset, dstOffset, size;

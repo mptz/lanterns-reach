@@ -3358,6 +3358,77 @@ void caseStatesUpgradeDowngrade(Rig& rig, const WorldPos& vp) {
                 points.size(), upgradeGap, downgradeGap);
 }
 
+// v0.2.32 a: the Surveyor's turn as a batch is the frame's old sequence of
+// pieces. Two views of one seed, frame by frame: one driven by the pieces
+// (the update, the draw pass asking what is installed, the sweep's signal
+// queued after it), the other by turn() with the same as mail (the installs
+// reported since the last, the last frame's signal); the renderer modelled
+// for each (a frame's uploads installed at its end). Every frame's uploads
+// and draw delta are the same, and so are the trees at the end, through a
+// settle, a move and a settle again.
+void testTurnAsPieces() {
+    struct Side {
+        static SurveyorRules rules() {
+            SurveyorRules r;
+            r.rungRadius = 96.0;  // a small sphere: the test's cost
+            return r;
+        }
+        Surveyor s{"turn test", rules()};
+        SurveyorDraw& view = s.enableDrawing(registry(), 1);
+        std::map<std::uint32_t, std::uint64_t> installed;
+        std::vector<std::pair<std::uint32_t, std::uint64_t>> reported;  // since the last mail
+        void install(const std::vector<SurveyorDraw::Upload>& ups) {
+            for (const SurveyorDraw::Upload& u : ups) {
+                std::uint64_t& v = installed[u.item];
+                if (u.version > v) v = u.version, reported.emplace_back(u.item, u.version);
+            }
+        }
+    };
+    Side pieces, batch;
+    pieces.s.setFixedRequestMs(1.0);  // the budget counts requests, so both build the same each frame
+    batch.s.setFixedRequestMs(1.0);
+    const WorldPos start = groundViewpoint("turn test");
+    const WorldPos moved{start.x + 300.0, start.y + 120.0, start.z + 20.0};
+    std::optional<std::pair<WorldPos, double>> sweep;  // the batch's next mail's signal
+    int frames = 0, differ = 0;
+    auto same = [](const std::vector<SurveyorDraw::Upload>& a, const std::vector<SurveyorDraw::Upload>& b) {
+        if (a.size() != b.size()) return false;
+        for (std::size_t i = 0; i < a.size(); ++i)
+            if (a[i].item != b[i].item || a[i].version != b[i].version || a[i].mesh.quads != b[i].mesh.quads) return false;
+        return true;
+    };
+    for (const WorldPos& vp : {start, moved}) {
+        for (int i = 0; i < 600; ++i, ++frames) {
+            const double now = frames / 60.0;
+            // The pieces, in the frame's old order.
+            const std::vector<SurveyorDraw::Upload> ups = pieces.view.update(vp, 4.0, std::numeric_limits<double>::infinity(), now);
+            const SurveyorDraw::DrawDelta delta = pieces.view.drawPass([&](std::uint32_t item) {
+                const auto it = pieces.installed.find(item);
+                return it == pieces.installed.end() ? std::uint64_t{0} : it->second;
+            });
+            pieces.view.sweepFrom(vp, now);
+            pieces.install(ups);
+            // The batch.
+            SurveyorDraw::Mail mail;
+            mail.viewpoint = vp;
+            mail.budgetMs = 4.0;
+            mail.now = now;
+            mail.installs = std::exchange(batch.reported, {});
+            mail.sweep = std::exchange(sweep, std::pair{vp, now});
+            SurveyorDraw::Output out = batch.view.turn(std::move(mail));
+            batch.install(out.uploads);
+            if (!same(ups, out.uploads) || delta.drawn != out.delta.drawn || delta.chunkFlags != out.delta.chunkFlags ||
+                delta.kinds != out.delta.kinds)
+                ++differ;
+            if (i > 60 && pieces.view.settled() && out.report.settled) break;
+        }
+    }
+    const bool trees = pieces.view.treesDigest() == batch.view.treesDigest();
+    CHECK(differ == 0 && trees && pieces.view.settled());
+    std::printf("  the turn as a batch: %d frames through a settle, a move and a settle, %d differing from the pieces; the trees %s\n",
+                frames, differ, trees ? "equal" : "DIFFERENT");
+}
+
 // Invariant 15 through a merge (v0.2.31: scenarios/terrain/walk.json broke
 // it on the wall clock, from frame 606): the walk's seed, its camera at
 // frame 120 over a 2^8 node, split, whose octant 2 draws nothing at its own
@@ -5151,6 +5222,7 @@ void runTerrainStatesTests(int part) {
         TIMED(testStatesBeyondReach);
         TIMED(testLockstepBuild);
         TIMED(testSeenFoldOverEmpty);
+        TIMED(testTurnAsPieces);
         TIMED(testFreeRunningBuild);
         TIMED(testSeamCaps);
     }

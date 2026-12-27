@@ -395,6 +395,63 @@ public:
     };
     void setCountingUncovered(bool on) { countUncovered_ = on; }
     const Coverage& coverage() const { return coverage_; }
+
+    // The Surveyor's turn as a batch (versions.md v0.2.32 a): the frame
+    // thread and the turn talk only through a Mail and its Output, so the
+    // turn can later move off the frame thread. Once a frame the frame thread
+    // posts the viewpoint, the time, the renderer's installs since the last
+    // mail, the last frame's signals and its settings; the turn handles them
+    // in the order the frame used to (new rules, the signals, the update,
+    // then the draw pass on what is installed) and returns everything the
+    // frame applies or records, whole. The pieces (update, drawPass, seen,
+    // sweepFrom) stay for tests that drive one mechanism alone.
+    struct Mail {
+        WorldPos viewpoint{};
+        double budgetMs = std::numeric_limits<double>::infinity();
+        double budget3DMs = std::numeric_limits<double>::infinity();
+        std::optional<double> now;
+        // What the renderer installed since the last mail (Renderer::takeInstalls).
+        std::vector<std::pair<std::uint32_t, std::uint64_t>> installs;
+        std::optional<SurveyorRules> rules;  // new rules (the tuning tab), applied first
+        // The last frame's signals: a read-back's samples, then the sweep's camera.
+        std::optional<SeenBatch> seen;
+        std::optional<std::pair<WorldPos, double>> sweep;
+        bool shown2D = true, shown3D = true;  // setShown, before the draw pass
+        bool draw = true;                     // the draw pass after the update (none at startup)
+        bool drawnNodes = false;              // the nodes drawn, wanted back (the nodes view)
+        bool validate = false;                // Surveyor::validate after the draw pass
+    };
+    // What the frame records of a turn: what the update left (its stats, the
+    // signals handled, the made waits, the results awaiting install, whether
+    // settled), then what the draw pass left (whether settled, the wanted
+    // set, made-by, sub-cubes, coverage, the goal source's counts, what
+    // validation found).
+    struct Report {
+        Stats stats;
+        double updateMs = 0;  // the update's time (of the turn's)
+        bool samplesHandled = false, swept = false;
+        SampleStats samples;
+        Surveyor::SweepStats sweep;
+        std::vector<std::uint64_t> madeWaits;
+        std::size_t awaitingInstall = 0;
+        bool settledAfterUpdate = false, settled = false;
+        std::size_t requestCount = 0;
+        std::array<int, kWhyCount> madeBy{};
+        SubCubeStats subCubes;
+        std::optional<Coverage> coverage;  // counting uncovered only
+        std::array<std::size_t, 5> goalsByState{};  // GoalSource::count by GoalState
+        std::size_t goalsRunnable = 0;
+        GoalSource::Totals goalTotals;
+        std::optional<std::vector<std::string>> broken;  // with `validate`
+        double validateMs = 0;
+    };
+    struct Output {
+        std::vector<Upload> uploads;  // to stage, in order, before the delta is applied
+        DrawDelta delta;
+        std::vector<TerrainNodeId> drawnNodes;  // with `drawnNodes`
+        Report report;
+    };
+    Output turn(Mail mail);
     // A probe's item for an unmade child (none: nullopt).
     std::optional<std::uint32_t> probeOf(TerrainNodeId child) const {
         const std::optional<CubeId> cube = asCube(child);
@@ -560,6 +617,9 @@ private:
         double now;
     };
     std::vector<std::variant<SeenBatch, SweepFrom>> inbox_;
+    // What the renderer has installed, by item, as the mails reported it
+    // (turn's draw pass reads it in place of asking the renderer).
+    std::vector<std::uint64_t> installed_;
     bool samplesHandled_ = false, swept_ = false;
     void handleInbox();
     Stats stats_;

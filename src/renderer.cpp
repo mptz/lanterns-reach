@@ -123,6 +123,7 @@ void Renderer::installMeshes() {
         item = RenderItem{.range = range ? *range : PoolRange{}, .counts = d.counts, .origin = d.origin,
                           .cellLog2 = d.cellLog2, .bounds = d.bounds, .version = d.version, .uploadValue = submitted_ + 1};
         markItem(d.item);
+        if (reportInstalls_) installs_.emplace_back(d.item, d.version);
         for (const std::uint32_t b : d.chain) stagingBuffers_[b]->flush(StagingPool::kBlockBytes);
         staging_->inFlight(d.chain);
         if (range) {
