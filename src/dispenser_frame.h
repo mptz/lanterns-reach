@@ -22,8 +22,13 @@ struct Ran {
 std::optional<Ran> runOne(const Budget& budget);
 // System's turn (dispenser_system.h): its intentions and continuations.
 void service();
-// The frame thread's quiescent point, at the end of every frame (v0.2.24).
+// The frame thread's quiescent point, at the end of every frame (v0.2.24);
+// with free-running workers, an attempt there too (v0.2.31). Offline across
+// every wait that may block (the pacing wait in drawing a frame, a minimised
+// window), online again before anything shared is read.
 void frameQuiescent();
+void frameOffline();
+void frameOnline();
 // Reclamation's counts (telemetry): retired, freed, pending, the most
 // pending at once; G; the oldest pending cleanup's age in grace periods (G's
 // steps since it was retired) and in microseconds, 0 with none (v0.2.25 c).

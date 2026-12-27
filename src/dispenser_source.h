@@ -52,7 +52,7 @@ private:
     virtual std::optional<Batch> pullBatch(const Budget& budget) = 0;
     virtual void returnRemainder(Batch remainder) = 0;
     virtual void runBatch(Batch& batch) = 0;
-    Dispenser* dispenser_ = nullptr;
+    std::atomic<Dispenser*> dispenser_{nullptr};  // read by advertise, on any thread
     DispenserNode node_ = 0;
     std::atomic<bool> hasWork_{false}, urgent_{false};
     std::atomic<DispenserPriority> best_{std::numeric_limits<DispenserPriority>::min()};

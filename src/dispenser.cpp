@@ -27,92 +27,87 @@
 // batch when pulled; the Dispenser chooses among them and runs the batch's
 // turn. It stores no work.
 //
-// As built in v0.2.23 b and c: one worker in lockstep (startLockstepWorker:
-// runOne, called where the inline executor ran, hands the worker a baton for
-// one turn and takes it back, so the two threads never overlap; without the
-// worker, runOne runs on the caller's thread), one source (the terrain's GoalSource), a batch of one goal actor
-// (no batching), no ageing (nothing to choose between). Each node keeps the
-// halt flag and the subtree in-flight count halts need (e; model/Halts.tla):
-// the Dispenser reads the flag at every pull, never the source.
-
-#include <atomic>
+// Three modes (v0.2.31):
+// - inline: no worker; runOne runs a turn on the caller's thread (tests);
+// - lockstep (v0.2.23 c): one worker and a baton; runOne hands the worker
+//   one turn and takes it back, so the threads never overlap; the frame's
+//   counted share is the build's per-frame budget (reduced concurrency, for
+//   refactor checks; engine/dispenser, "Lockstep mode");
+// - free-running (v0.2.31 a): N workers pulling on their own, woken through
+//   an eventcount (model/Eventcount.tla): a worker reads the epoch, scans,
+//   and if nothing ran waits while the epoch is unchanged; a source's
+//   advertisement stores, bumps the epoch, then notifies one; a worker that
+//   claims work while more is ready wakes one more (chain wake); destroy()
+//   sets the exit flag, bumps and notifies all. System's turn runs on a
+//   worker (service() asks for it; the frame thread runs no turn).
 //
-// One instance a process, here, with internal linkage (design/dispenser.md,
-// "access by header": one scheduler a host's threads),
-// reached by role: dispenser_lifecycle.h (start, destroy: startup,
-// shutdown, tests), dispenser_source.h (DispenserSource, registration:
-// sources), dispenser_frame.h (a turn handed to the worker, System's turn:
-// the frame thread's side), dispenser_system.h (System's intentions and
-// state: the app's input). tools/check_dispenser_headers.py checks who
-// includes which.
+// One mutex guards the source table, the halts and the in-flight counts; a
+// batch's turn runs outside it (and outside its source's). Each node keeps
+// the halt flag and the subtree in-flight count halts need (model/Halts.tla).
+//
+// One instance a process, with internal linkage (design/dispenser.md,
+// "access by header"), reached by role: dispenser_lifecycle.h (start,
+// destroy), dispenser_source.h (DispenserSource, registration),
+// dispenser_frame.h (a turn handed over, System's turn, the frame thread's
+// reclamation points), dispenser_system.h (System's intentions and state).
+// tools/check_dispenser_headers.py checks who includes which.
+
+using dispenser::Mode;
 
 class Dispenser {
 public:
-    Dispenser();
+    Dispenser(Mode mode, int workers);
     ~Dispenser();
     Dispenser(const Dispenser&) = delete;
     Dispenser& operator=(const Dispenser&) = delete;
     static constexpr DispenserNode kSystem = dispenser::kSystem;
 
-    // A source registered under its parent's node; deregistered before it
-    // is destroyed (fatal otherwise, at the Dispenser's end).
     DispenserNode registerSource(DispenserSource& source, DispenserNode parent);
     void deregisterSource(DispenserSource& source);
 
-    // The worker's side: the best advertised source not effectively halted
-    // (it or an ancestor), pulled and its batch run; none if nothing ran.
     using Ran = dispenser::Ran;
+    // Inline and lockstep: one turn, here or handed to the worker. Fatal with
+    // free-running workers (they pull on their own).
     std::optional<Ran> runOne(const Budget& budget);
 
-    // Lockstep (v0.2.23 c; engine/dispenser, "Lockstep mode"): one worker
-    // thread and a baton, two binary semaphores. Each runOne from then on
-    // hands the worker one turn (the counted share: one, the inline pace)
-    // and waits for it; the worker pulls and runs it and hands the baton
-    // back. The threads never overlap; each handoff orders what one left
-    // for the other. The worker exits when the Dispenser goes.
-    void startLockstepWorker();
-    bool lockstep() const { return worker_.joinable(); }
+    Mode mode() const { return mode_; }
+    int workers() const { return static_cast<int>(workers_.size()); }
 
-    // System (v0.2.23 e; design/dispenser.md, "The root actor, halts and
-    // shutdown"; model/Halts.tla): from outside, the only way in is an
-    // intention, handled in System's next turn; the only way to learn the
-    // result is System's published state, polled.
     using SystemState = dispenser::SystemState;
     using Intention = dispenser::Intention;
     void intend(Intention i);
     SystemState state() const { return state_.load(std::memory_order_acquire); }
-    // System's turn (once a frame, from the main thread; in lockstep on the
-    // worker, handed over with the baton): a runnable continuation run, the
-    // intentions handled in the order sent (a resume or a shutdown behind a
-    // pause still completing waits for its continuation), then one made
-    // runnable by them. Pause halts System's sources (the Dispenser's flag:
-    // never pulled while it is set) with a continuation that publishes
-    // Paused; resume clears it; shutdown halts them with a continuation that
-    // retires them for good and publishes ShutDown. A continuation becomes
-    // runnable at the halt if nothing is in flight, else at the completion
-    // that empties the count; it runs once.
+    // System's turn: inline here, lockstep on the worker (the baton), free:
+    // asked of a worker (state polled).
     void service();
 
-    // Counts (tests, telemetry): batches run, pulls that found nothing.
-    std::uint64_t batchesRun() const { return batches_; }
-    std::uint64_t emptyPulls() const { return emptyPulls_; }
+    std::uint64_t batchesRun() const { return batches_.load(std::memory_order_relaxed); }
+    std::uint64_t emptyPulls() const { return emptyPulls_.load(std::memory_order_relaxed); }
+
+    // The eventcount: after a source's advertisement, or anything else a
+    // sleeping worker should look at (model: Bump, then Notify).
+    void signal() {
+        epoch_.fetch_add(1, std::memory_order_seq_cst);
+        epoch_.notify_one();
+    }
 
 private:
     struct Node {
         DispenserNode parent = kSystem;
         DispenserSource* source = nullptr;  // none: System, or deregistered
-        bool halted = false;                // the Dispenser's, not the source's (e)
-        int inflight = 0;                   // batches running in the subtree (e)
+        bool halted = false;                // the Dispenser's, not the source's
+        int inflight = 0;                   // batches running in the subtree
         bool live = true;
         bool shutDown = false;              // retired by a shutdown: never pulled again
     };
-    bool effectivelyHalted(DispenserNode n) const;
-    std::optional<Ran> runHere(const Budget& budget);  // the pull and the turn, on this thread
+    bool effectivelyHalted(DispenserNode n) const;  // under mutex_
+    bool anyWork() const;                           // under mutex_: a source not halted advertises work
+    // The pull and the turn, on this thread; with `chain`, wakes one more
+    // worker if work is still ready once this batch is claimed.
+    std::optional<Ran> runHere(const Budget& budget, bool chain = false);
     void serviceHere();
-    void workerLoop();
-    // The halt System holds (one level): what its continuation completes, and
-    // where it is. The token is the continuation's: only once it has run may
-    // a resume consume it.
+    void lockstepLoop();
+    void freeLoop();
     struct Halt {
         Intention forWhat = Intention::Pause;
         enum class Stage : std::uint8_t { Waiting, Runnable, Ran } stage = Stage::Waiting;
@@ -121,20 +116,27 @@ private:
     void haltSources(ParentTurn&, Intention forWhat);
     void resumeSources(ParentTurn&);
     void runContinuation(ParentTurn&);
+    const Mode mode_;
+    mutable std::mutex mutex_;  // nodes_, halt_, System's turn
     std::mutex intentionsMutex_;
     std::deque<Intention> intentions_;
     std::atomic<SystemState> state_{SystemState::Running};
     std::vector<Node> nodes_;
-    std::uint64_t batches_ = 0, emptyPulls_ = 0;
-    // The baton: the frame thread's request, the worker's result.
-    std::thread worker_;
+    std::atomic<std::uint64_t> batches_{0}, emptyPulls_{0};
+    std::vector<std::thread> workers_;
+    // Lockstep's baton: the frame thread's request, the worker's result.
     std::binary_semaphore toWorker_{0}, toFrame_{0};
     const Budget* request_ = nullptr;  // none: System's turn (service)
     std::optional<Ran> result_;
     bool exit_ = false;
-    // Reclamation (v0.2.24): the frame thread (the one that started the
-    // Dispenser) and the worker participate.
+    // Free-running: the eventcount's epoch, the exit flag, System's turn asked for.
+    std::atomic<std::uint64_t> epoch_{0};
+    std::atomic<bool> exiting_{false};
+    std::atomic<bool> systemWanted_{false};
+
 public:
+    // Reclamation (v0.2.24): the frame thread (the one that started the
+    // Dispenser) and the workers participate.
     Qsbr qsbr_;
     Qsbr::Participant* frame_ = nullptr;
 };
@@ -151,21 +153,36 @@ Dispenser& instance() {
 void DispenserSource::advertise(bool hasWork, DispenserPriority best, bool urgent) {
     best_.store(best, std::memory_order_relaxed);
     urgent_.store(urgent, std::memory_order_relaxed);
-    hasWork_.store(hasWork, std::memory_order_release);
+    hasWork_.store(hasWork, std::memory_order_seq_cst);
+    // Stored, then the epoch bumped and one sleeper woken (the model's
+    // order: BumpFirst loses a wakeup).
+    if (Dispenser* d = dispenser_.load(std::memory_order_acquire); d && hasWork && d->mode() == Mode::Free) d->signal();
 }
 
-Dispenser::Dispenser() {
+Dispenser::Dispenser(Mode mode, int workers) : mode_(mode) {
     nodes_.push_back(Node{});  // System
     frame_ = &qsbr_.join();    // the frame thread, online
+    switch (mode) {
+        case Mode::Inline: break;
+        case Mode::Lockstep: workers_.emplace_back([this] { lockstepLoop(); }); break;
+        case Mode::Free:
+            FATAL_UNLESS(workers >= 1, "free-running workers: at least one");
+            for (int i = 0; i < workers; ++i) workers_.emplace_back([this] { freeLoop(); });
+            break;
+    }
 }
 
 Dispenser::~Dispenser() {
-    if (worker_.joinable()) {
+    if (mode_ == Mode::Lockstep) {
         // Its exit item: the baton handed over once more, to leave.
         exit_ = true;
         toWorker_.release();
-        worker_.join();
+    } else if (mode_ == Mode::Free) {
+        exiting_.store(true, std::memory_order_seq_cst);
+        epoch_.fetch_add(1, std::memory_order_seq_cst);
+        epoch_.notify_all();
     }
+    for (std::thread& w : workers_) w.join();
     // Nobody left online: what is still retired runs now.
     qsbr_.leave(*frame_);
     qsbr_.drain();
@@ -173,22 +190,24 @@ Dispenser::~Dispenser() {
 }
 
 DispenserNode Dispenser::registerSource(DispenserSource& source, DispenserNode parent) {
-    FATAL_UNLESS(source.dispenser_ == nullptr, "a source registered twice");
+    const std::lock_guard<std::mutex> lock(mutex_);
+    FATAL_UNLESS(source.dispenser_.load() == nullptr, "a source registered twice");
     FATAL_UNLESS(parent < nodes_.size() && nodes_[parent].live, "a source registered under no live node");
     const auto id = static_cast<DispenserNode>(nodes_.size());
     nodes_.push_back(Node{.parent = parent, .source = &source});
-    source.dispenser_ = this;
     source.node_ = id;
+    source.dispenser_.store(this, std::memory_order_release);
     return id;
 }
 
 void Dispenser::deregisterSource(DispenserSource& source) {
-    FATAL_UNLESS(source.dispenser_ == this, "deregistering a source not registered here");
+    const std::lock_guard<std::mutex> lock(mutex_);
+    FATAL_UNLESS(source.dispenser_.load() == this, "deregistering a source not registered here");
     Node& n = nodes_[source.node_];
     FATAL_UNLESS(n.inflight == 0, "deregistering a source with batches in flight");
     n.source = nullptr;
     n.live = false;
-    source.dispenser_ = nullptr;
+    source.dispenser_.store(nullptr, std::memory_order_release);
 }
 
 bool Dispenser::effectivelyHalted(DispenserNode n) const {
@@ -199,12 +218,15 @@ bool Dispenser::effectivelyHalted(DispenserNode n) const {
     }
 }
 
-void Dispenser::startLockstepWorker() {
-    FATAL_UNLESS(!worker_.joinable(), "the lockstep worker started twice");
-    worker_ = std::thread([this] { workerLoop(); });
+bool Dispenser::anyWork() const {
+    for (DispenserNode i = 1; i < nodes_.size(); ++i) {
+        const Node& n = nodes_[i];
+        if (n.live && n.source && n.source->hasWork_.load(std::memory_order_seq_cst) && !effectivelyHalted(i)) return true;
+    }
+    return false;
 }
 
-void Dispenser::workerLoop() {
+void Dispenser::lockstepLoop() {
     Qsbr::Participant& me = qsbr_.join();
     for (;;) {
         qsbr_.offline(me);    // waiting for the baton may block: offline, holding nothing
@@ -222,59 +244,114 @@ void Dispenser::workerLoop() {
     }
 }
 
-std::optional<Dispenser::Ran> Dispenser::runOne(const Budget& budget) {
-    if (!worker_.joinable()) {
-        qsbr_.attempt();  // no worker: the attempt here
-        return runHere(budget);
+void Dispenser::freeLoop() {
+    Qsbr::Participant& me = qsbr_.join();
+    const Budget any{};
+    for (;;) {
+        // The epoch read before the scan (the model's ScanBeforeRead loses a
+        // wakeup), compared in the wait.
+        const std::uint64_t seen = epoch_.load(std::memory_order_seq_cst);
+        if (exiting_.load(std::memory_order_seq_cst)) break;
+        qsbr_.attempt();  // asking for work: an attempt, cleanups run here
+        bool ran = false;
+        if (systemWanted_.exchange(false, std::memory_order_acq_rel)) {
+            serviceHere();
+            ran = true;
+        } else {
+            ran = runHere(any, /*chain=*/true).has_value();
+        }
+        qsbr_.quiescent(me);  // the turn's end (or the scan's): holding nothing
+        if (ran) continue;    // straight back for more: no wake-ups under load
+        qsbr_.offline(me);    // the wait may block
+        epoch_.wait(seen, std::memory_order_seq_cst);
+        qsbr_.online(me);     // G copied before any shared read
     }
-    request_ = &budget;
-    toWorker_.release();
-    toFrame_.acquire();
-    request_ = nullptr;
-    return std::exchange(result_, std::nullopt);
+    qsbr_.leave(me);
 }
 
-std::optional<Dispenser::Ran> Dispenser::runHere(const Budget& budget) {
-    // The highest advertised source, urgent first (a hint: the pull is
-    // authoritative), among those not halted; then the next if its pull
-    // finds nothing the budget allows.
-    std::vector<DispenserNode> order;
-    for (DispenserNode i = 1; i < nodes_.size(); ++i) {
-        const Node& n = nodes_[i];
-        if (n.live && n.source && n.source->hasWork_.load(std::memory_order_acquire) && !effectivelyHalted(i)) order.push_back(i);
+std::optional<Dispenser::Ran> Dispenser::runOne(const Budget& budget) {
+    switch (mode_) {
+        case Mode::Inline:
+            qsbr_.attempt();  // no worker: the attempt here
+            return runHere(budget);
+        case Mode::Lockstep:
+            request_ = &budget;
+            toWorker_.release();
+            toFrame_.acquire();
+            request_ = nullptr;
+            return std::exchange(result_, std::nullopt);
+        case Mode::Free: break;
     }
-    std::stable_sort(order.begin(), order.end(), [&](DispenserNode a, DispenserNode b) {
-        const DispenserSource &x = *nodes_[a].source, &y = *nodes_[b].source;
-        const bool ux = x.urgent_.load(std::memory_order_relaxed), uy = y.urgent_.load(std::memory_order_relaxed);
-        if (ux != uy) return ux;
-        return x.best_.load(std::memory_order_relaxed) > y.best_.load(std::memory_order_relaxed);
-    });
-    for (DispenserNode i : order) {
-        DispenserSource& s = *nodes_[i].source;
-        std::optional<Batch> b = s.pullBatch(budget);
-        if (!b) {
-            ++emptyPulls_;
-            continue;
+    fatal("dispenser::runOne with free-running workers: they pull on their own");
+}
+
+std::optional<Dispenser::Ran> Dispenser::runHere(const Budget& budget, bool chain) {
+    DispenserSource* chosen = nullptr;
+    DispenserNode node = 0;
+    std::optional<Batch> b;
+    {
+        const std::lock_guard<std::mutex> lock(mutex_);
+        // The highest advertised source, urgent first (a hint: the pull is
+        // authoritative), among those not halted; then the next if its pull
+        // finds nothing the budget allows.
+        std::vector<DispenserNode> order;
+        for (DispenserNode i = 1; i < nodes_.size(); ++i) {
+            const Node& n = nodes_[i];
+            if (n.live && n.source && n.source->hasWork_.load(std::memory_order_seq_cst) && !effectivelyHalted(i)) order.push_back(i);
         }
-        for (DispenserNode a = i;; a = nodes_[a].parent) {
-            ++nodes_[a].inflight;
-            if (a == kSystem) break;
+        std::stable_sort(order.begin(), order.end(), [&](DispenserNode a, DispenserNode c) {
+            const DispenserSource &x = *nodes_[a].source, &y = *nodes_[c].source;
+            const bool ux = x.urgent_.load(std::memory_order_relaxed), uy = y.urgent_.load(std::memory_order_relaxed);
+            if (ux != uy) return ux;
+            return x.best_.load(std::memory_order_relaxed) > y.best_.load(std::memory_order_relaxed);
+        });
+        for (DispenserNode i : order) {
+            b = nodes_[i].source->pullBatch(budget);
+            if (!b) {
+                emptyPulls_.fetch_add(1, std::memory_order_relaxed);
+                continue;
+            }
+            chosen = nodes_[i].source;
+            node = i;
+            for (DispenserNode a = i;; a = nodes_[a].parent) {
+                ++nodes_[a].inflight;
+                if (a == kSystem) break;
+            }
+            break;
         }
-        {
-            const worker::Turn turn;  // the worker marker (v0.2.23 d)
-            s.runBatch(*b);
+        if (!chosen) return std::nullopt;
+        // Chain wake: claimed one and more is ready, so wake one more (the
+        // model's NoChainWake leaves a worker idle while work waits).
+        if (chain && anyWork()) {
+            epoch_.fetch_add(1, std::memory_order_seq_cst);
+            epoch_.notify_one();
         }
-        for (DispenserNode a = i;; a = nodes_[a].parent) {
+    }
+    {
+        const worker::Turn turn;  // the worker marker (v0.2.23 d)
+        chosen->runBatch(*b);
+    }
+    bool continuation = false;
+    {
+        const std::lock_guard<std::mutex> lock(mutex_);
+        for (DispenserNode a = node;; a = nodes_[a].parent) {
             --nodes_[a].inflight;
             if (a == kSystem) break;
         }
         // The completion that makes a halted System quiet makes its
         // continuation runnable (model/Halts.tla: Finish).
-        if (halt_ && halt_->stage == Halt::Stage::Waiting && nodes_[kSystem].inflight == 0) halt_->stage = Halt::Stage::Runnable;
-        ++batches_;
-        return Ran{&s, b->goal};
+        if (halt_ && halt_->stage == Halt::Stage::Waiting && nodes_[kSystem].inflight == 0) {
+            halt_->stage = Halt::Stage::Runnable;
+            continuation = true;
+        }
     }
-    return std::nullopt;
+    batches_.fetch_add(1, std::memory_order_relaxed);
+    if (continuation && mode_ == Mode::Free) {
+        // It runs as a turn of System, on a worker.
+        systemWanted_.store(true, std::memory_order_seq_cst);
+        signal();
+    }
+    return Ran{chosen, b->goal};
 }
 
 void Dispenser::intend(Intention i) {
@@ -283,13 +360,21 @@ void Dispenser::intend(Intention i) {
 }
 
 void Dispenser::service() {
-    if (!worker_.joinable()) {
-        qsbr_.attempt();
-        return serviceHere();
+    switch (mode_) {
+        case Mode::Inline:
+            qsbr_.attempt();
+            serviceHere();
+            return;
+        case Mode::Lockstep:
+            request_ = nullptr;  // System's turn, not a pull
+            toWorker_.release();
+            toFrame_.acquire();
+            return;
+        case Mode::Free:
+            systemWanted_.store(true, std::memory_order_seq_cst);
+            signal();
+            return;
     }
-    request_ = nullptr;  // System's turn, not a pull
-    toWorker_.release();
-    toFrame_.acquire();
 }
 
 void Dispenser::haltSources(ParentTurn&, Intention forWhat) {
@@ -322,10 +407,11 @@ void Dispenser::runContinuation(ParentTurn&) {
 
 void Dispenser::serviceHere() {
     ParentTurn turn;  // System's turn
+    const std::lock_guard<std::mutex> lock(mutex_);
     if (halt_ && halt_->stage == Halt::Stage::Runnable) runContinuation(turn);
     std::deque<Intention> pending;
     {
-        const std::lock_guard<std::mutex> lock(intentionsMutex_);
+        const std::lock_guard<std::mutex> ilock(intentionsMutex_);
         pending.swap(intentions_);
     }
     std::deque<Intention> waiting;
@@ -352,7 +438,7 @@ void Dispenser::serviceHere() {
         }
     }
     if (!waiting.empty()) {
-        const std::lock_guard<std::mutex> lock(intentionsMutex_);
+        const std::lock_guard<std::mutex> ilock(intentionsMutex_);
         intentions_.insert(intentions_.begin(), waiting.begin(), waiting.end());
     }
     // One the intentions made runnable (a later turn of System, in effect).
@@ -362,17 +448,26 @@ void Dispenser::serviceHere() {
 // --- by role ------------------------------------------------------------------
 namespace dispenser {
 
-void start(bool lockstep) {
-    FATAL_UNLESS(!gDispenser.has_value(), "dispenser::start called twice");
-    gDispenser.emplace();
-    if (lockstep) gDispenser->startLockstepWorker();
+int defaultWorkers(unsigned hardwareThreads) {
+    // In addition to the frame thread: T − 2 below 6 hardware threads, T − 3
+    // from 6, at least one (design/dispenser.md, "Worker count").
+    const int t = static_cast<int>(hardwareThreads);
+    return std::max(1, t < 6 ? t - 2 : t - 3);
 }
+
+void start(Mode mode, int workers) {
+    FATAL_UNLESS(!gDispenser.has_value(), "dispenser::start called twice");
+    gDispenser.emplace(mode, workers);
+}
+void start(bool lockstep) { start(lockstep ? Mode::Lockstep : Mode::Inline, 1); }
 void destroy() {
     FATAL_UNLESS(gDispenser.has_value(), "dispenser::destroy without start");
-    gDispenser.reset();  // joins the worker; fatal if a source is still registered
+    gDispenser.reset();  // joins the workers; fatal if a source is still registered
 }
 bool running() { return gDispenser.has_value(); }
-bool lockstep() { return instance().lockstep(); }
+bool lockstep() { return instance().mode() == Mode::Lockstep; }
+bool freeRunning() { return gDispenser.has_value() && gDispenser->mode() == Mode::Free; }
+int workers() { return instance().workers(); }
 
 DispenserNode registerSource(DispenserSource& source, DispenserNode parent) { return instance().registerSource(source, parent); }
 void deregisterSource(DispenserSource& source) { instance().deregisterSource(source); }
@@ -386,11 +481,19 @@ void intend(Intention i) { instance().intend(i); }
 SystemState state() { return instance().state(); }
 
 void retire(std::function<void()> cleanup) { instance().qsbr_.retire(std::move(cleanup)); }
-void frameQuiescent() { instance().qsbr_.quiescent(*instance().frame_); }
+void frameQuiescent() {
+    Dispenser& d = instance();
+    d.qsbr_.quiescent(*d.frame_);
+    // With free-running workers, an attempt each frame keeps grace periods
+    // moving while the workers sleep (in place of the ticker; v0.2.30).
+    if (d.mode() == Mode::Free) (void)d.qsbr_.attempt();
+}
+void frameOffline() { instance().qsbr_.offline(*instance().frame_); }
+void frameOnline() { instance().qsbr_.online(*instance().frame_); }
 void reclaim() {
     Dispenser& d = instance();
     d.qsbr_.quiescent(*d.frame_);
-    (void)d.qsbr_.attempt();  // the worker waits offline for the baton: only the frame thread's word counts
+    (void)d.qsbr_.attempt();
 }
 Reclaimed reclaimed() {
     const Qsbr& q = instance().qsbr_;
