@@ -16,6 +16,11 @@
 #include <utility>
 #include <vector>
 
+#ifdef __linux__
+#include <sys/resource.h>
+#include <unistd.h>
+#endif
+
 #include "dispenser_reclaim.h"
 #include "fatal.h"
 #include "qsbr.h"
@@ -57,7 +62,7 @@ using dispenser::Mode;
 
 class Dispenser {
 public:
-    Dispenser(Mode mode, int workers);
+    Dispenser(Mode mode, int workers, int workerNice);
     ~Dispenser();
     Dispenser(const Dispenser&) = delete;
     Dispenser& operator=(const Dispenser&) = delete;
@@ -168,6 +173,21 @@ private:
     std::atomic<bool> batonHeld_{false};    // lockstep: the baton's one user (a check)
 
 public:
+    // The pool's priority (v0.2.32 e): each free-running worker lowers its
+    // own thread's (Linux: setpriority on its thread id; raising it back
+    // would need privilege, lowering never does).
+    const int workerNice_;
+    std::atomic<int> niceFailures_{0};
+    void lowerPriority() {
+        if (workerNice_ == 0) return;
+#ifdef __linux__
+        if (setpriority(PRIO_PROCESS, static_cast<id_t>(::gettid()), workerNice_) != 0) niceFailures_.fetch_add(1);
+#endif
+    }
+
+private:
+
+public:
     // Reclamation (v0.2.24): the frame thread (the one that started the
     // Dispenser) and the workers participate.
     Qsbr qsbr_;
@@ -199,7 +219,7 @@ void DispenserSource::advertise(bool hasWork, DispenserPriority best, bool urgen
     }
 }
 
-Dispenser::Dispenser(Mode mode, int workers) : mode_(mode) {
+Dispenser::Dispenser(Mode mode, int workers, int workerNice) : mode_(mode), workerNice_(workerNice) {
     nodes_.push_back(Node{});  // System
     frame_ = &qsbr_.join();    // the frame thread, online
     tParticipant = frame_;
@@ -330,6 +350,7 @@ void Dispenser::urgentLoop() {
 }
 
 void Dispenser::freeLoop() {
+    lowerPriority();
     Qsbr::Participant& me = qsbr_.join();
     tParticipant = &me;
     const Budget any{};
@@ -552,9 +573,9 @@ int defaultWorkers(unsigned hardwareThreads) {
     return std::max(1, t < 6 ? t - 2 : t - 3);
 }
 
-void start(Mode mode, int workers) {
+void start(Mode mode, int workers, int workerNice) {
     FATAL_UNLESS(!gDispenser.has_value(), "dispenser::start called twice");
-    gDispenser.emplace(mode, workers);
+    gDispenser.emplace(mode, workers, workerNice);
 }
 void start(bool lockstep) { start(lockstep ? Mode::Lockstep : Mode::Inline, 1); }
 void destroy() {
@@ -597,6 +618,14 @@ void online() {
 }
 bool urgentWorker() { return instance().hasUrgentWorker(); }
 void handUrgent() { instance().handUrgent(); }
+int workerNice() {
+#ifdef __linux__
+    return instance().workerNice_;
+#else
+    return 0;
+#endif
+}
+int workerNiceFailures() { return instance().niceFailures_.load(); }
 void reclaim() {
     Dispenser& d = instance();
     d.qsbr_.quiescent(*d.frame_);

@@ -26,6 +26,9 @@ struct RunOptions {
     // --workers N: how many free-running workers (0: dispenser::defaultWorkers).
     bool lockstep = false;
     int workers = 0;
+    // --worker-nice N: the free-running pool's workers this much below normal
+    // priority (v0.2.32 e; 0 leaves them at normal).
+    int workerNice = 5;
     bool checkSeen = false;       // --check-seen: the signals go quiet (versions.md v0.2.13 acceptance 7)
     bool checkQuads = false;      // --check-quads: the shaders' quad unpacking against the C++ (no frames)
     std::string fault;            // --inject-fault NAME: drive a built-in check's mistake (tests only)

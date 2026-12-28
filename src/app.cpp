@@ -370,8 +370,10 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
         // free-running workers otherwise; started here, destroyed as this
         // goes: dispenser_lifecycle.h.)
         const int workers = opt.lockstep ? 1 : opt.workers > 0 ? opt.workers : dispenser::defaultWorkers(std::thread::hardware_concurrency());
-        const dispenser::Run dispenserRun(opt.lockstep ? dispenser::Mode::Lockstep : dispenser::Mode::Free, workers);
-        LOG_INFO(Engine, "dispenser: %s, %d worker%s", opt.lockstep ? "lockstep" : "free-running", workers, workers == 1 ? "" : "s");
+        const dispenser::Run dispenserRun(opt.lockstep ? dispenser::Mode::Lockstep : dispenser::Mode::Free, workers,
+                                          opt.lockstep ? 0 : opt.workerNice);
+        LOG_INFO(Engine, "dispenser: %s, %d worker%s%s", opt.lockstep ? "lockstep" : "free-running", workers, workers == 1 ? "" : "s",
+                 !opt.lockstep && dispenser::workerNice() > 0 ? (" at nice " + std::to_string(dispenser::workerNice())).c_str() : "");
         std::optional<Surveyor> terrainSurveyor;
         SurveyorDraw* terrainView = nullptr;  // the Surveyor's draw (attic/surveyor-overhaul.md stage 5a)
         // The totals as of the last frame, for the goals tab's counters (v0.2.25 d).
@@ -1052,6 +1054,8 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
             if (dispenser::freeRunning() && dispenser::state() != dispenser::SystemState::ShutDown)
                 std::this_thread::sleep_for(std::chrono::milliseconds(1));
         }
+        if (dispenser::workerNiceFailures() > 0)
+            LOG_WARN(Engine, "dispenser: %d workers could not lower their priority", dispenser::workerNiceFailures());
         if (dispenser::state() == dispenser::SystemState::ShutDown) {
             const dispenser::Reclaimed r = dispenser::reclaimed();
             LOG_INFO(Engine, "dispenser: shut down; reclamation retired %llu, freed %llu after a grace period, at most %zu pending",

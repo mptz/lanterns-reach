@@ -11,7 +11,15 @@ namespace dispenser {
 // frame thread through a baton (refactor checks; v0.2.23 c). Free: N
 // free-running workers (play; v0.2.31).
 enum class Mode { Inline, Lockstep, Free };
-void start(Mode mode, int workers = 1);
+// `workerNice`: free-running pool workers lowered by this much (Linux
+// `nice`, per thread; v0.2.32 e), so generation yields to the rest of the
+// host; the frame thread, the urgent worker and lockstep's worker stay at
+// normal priority. 0: unchanged.
+void start(Mode mode, int workers = 1, int workerNice = 0);
+// The pool workers' nice as applied (0: none asked, or the platform has
+// none), and how many failed to apply it.
+int workerNice();
+int workerNiceFailures();
 void start(bool lockstep);  // Lockstep or Inline
 void destroy();
 bool running();
@@ -32,7 +40,7 @@ void reclaim();
 class Run {
 public:
     explicit Run(bool lockstep = false) { start(lockstep); }
-    Run(Mode mode, int workers) { start(mode, workers); }
+    Run(Mode mode, int workers, int workerNice = 0) { start(mode, workers, workerNice); }
     ~Run() { destroy(); }
     Run(const Run&) = delete;
     Run& operator=(const Run&) = delete;

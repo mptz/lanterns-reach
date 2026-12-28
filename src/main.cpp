@@ -34,6 +34,8 @@
 //                        otherwise free-running workers make it as they can
 //   --workers N          free-running workers (default: the hardware threads
 //                        less 2 below 6 of them, less 3 from 6, at least 1)
+//   --worker-nice N      their OS priority this much below normal (Linux nice,
+//                        0 to 19; default 5, 0 leaves them at normal)
 //   --digest-terrain     the terrain's digests (its trees' state, its meshes) logged at the run's end (a check)
 //   --count-uncovered    count the terrain's holes at each frame (SurveyorDraw::Coverage: wanted
 //                        leaves within the 3D's reach that the viewer can see into, with nothing
@@ -88,6 +90,7 @@
 // BEACON_NOISE_SIMD=sse2|sse41|avx2|avx512 runs the noise at that SIMD
 // level (default: the best this CPU has; v0.2.16 step d's measurement).
 
+#include <algorithm>
 #include <cstdio>
 #include <cstdlib>
 #include <exception>
@@ -141,6 +144,7 @@ CommandLine parseCommandLine(int argc, char** argv) {
         else if (a == "--no-mouse") c.run.noMouse = true;
         else if (a == "--lockstep") c.run.lockstep = true;
         else if (a == "--workers") c.run.workers = std::max(1, std::atoi(value().c_str()));
+        else if (a == "--worker-nice") c.run.workerNice = std::clamp(std::atoi(value().c_str()), 0, 19);
         else if (a == "--digest-terrain") c.run.digestTerrain = true;
         else if (a == "--count-uncovered") c.run.countUncovered = true;
         else if (a == "--capture-now") c.run.captureNow = true;
