@@ -451,7 +451,10 @@ step by step:
   idiosyncratic or misleading nomenclature; an audit of the command-line
   options for ones that can go; the dead code and simplifications those
   leave; the headless check's views capture rebaselined (F3's movement
-  tab, v0.2.34).
+  tab, v0.2.34); an audit for choices that hold more capable hardware
+  below its limits (fixed per-frame or per-thread budgets, caps and
+  counts that don't scale with workers, cores or the GPU, as the sweep's
+  credit didn't, v0.2.35).
 
 **Arc 5 — A worldgen increment** (v0.2.40–): once
 there is concurrency (arc 4) and before simulation and Vicinities (arcs 6
