@@ -48,8 +48,9 @@ role, loop, invariants and open questions.
 
 ## The loop, once per frame
 *[Reviewed at v0.2.30 for arc 4: of the loop below, arc 4 needs the mesh
-pick-up and install with its upload budget (meshes from workers arrive
-through the descriptor vector from v0.2.33), going offline across the
+pick-up and install with its upload budget (meshes arrive in the
+Surveyor's output and are staged on the frame thread; the descriptor
+vector from workers, v0.2.33, was dropped), going offline across the
 pacing wait, the quiescent point, and, from v0.2.32, posting the
 Surveyor's batch and applying its output whole. Trajectories, the body,
 the look offset, `visibleUntil` hints and the flood fill aren't built and

@@ -1269,7 +1269,9 @@ pooled meshes, GPU culling, indirect draws) and `engine/reference-hardware`.
   nests).
 - **Output is append-only, written straight into staging** *[not reached:
   a mesh is built as a `WorldMesh` and copied into staging (`stageMesh`);
-  written straight in from v0.2.33]*. Each merged quad
+  writing it straight in (v0.2.33) was dropped: the sub-cubes' coarse/fine
+  toggle keeps meshes on the CPU anyway, and the copy is small
+  (versions.md)]*. Each merged quad
   is written once, in order, never read back (per-vertex AO is computed from
   voxel data at emission), so write-combined memory is fine: no cached
   host-visible memory type is required, and there is no intermediate copy.
