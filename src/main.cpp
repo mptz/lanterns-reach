@@ -29,7 +29,7 @@
 //   --no-mouse           the real mouse ignored (motion, buttons, wheel, focus):
 //                        a scripted run moves only as its script says
 //   --fullscreen         fullscreen on the primary monitor (window.fullscreen;
-//   --windowed           its size, if any, still the scenario's); or not
+//                        its size, if any, still the scenario's)
 //   --fullscreen-mode WxH  fullscreen at the video mode nearest WxH
 //   --window-size WxH    the window's size (window.size overridden)
 //   --lockstep           the terrain made by one worker taking turns with the
@@ -80,10 +80,9 @@
 //                        non-zero if any definition is rejected)
 //   --dump-terrain DIR   write the toy terrain as images to DIR and exit (no
 //                        window, no GPU; terrain_dump.h), with
-//   --seed TEXT          its seed (ASCII; default "lantern") and
-//   --at X,Y             the viewpoint's column (default 0,0)
-// Every other setting is a scenario field; the old flags are rejected with
-// the field that replaced them. Exit status is non-zero if the validation
+//   --dump-seed TEXT     its seed (ASCII; default "lantern") and
+//   --dump-at X,Y        the viewpoint's column (default 0,0)
+// Every other setting is a scenario field. Exit status is non-zero if the validation
 // layers reported any error, or (Debug builds) if the validation layer is
 // unavailable or a block definition is rejected.
 //
@@ -148,7 +147,6 @@ CommandLine parseCommandLine(int argc, char** argv) {
         else if (a == "--no-mouse") c.run.noMouse = true;
         else if (a == "--lockstep") c.run.lockstep = true;
         else if (a == "--fullscreen") c.run.fullscreen = true;
-        else if (a == "--windowed") c.run.fullscreen = false;
         else if (a == "--fullscreen-mode" || a == "--window-size") {
             const std::string v = value();
             int w = 0, h = 0;
@@ -178,11 +176,11 @@ CommandLine parseCommandLine(int argc, char** argv) {
         else if (a == "--dump-telemetry") c.run.dumpTelemetry = value();
         else if (a == "--check-blocks") c.checkBlocks = true;
         else if (a == "--dump-terrain") c.dump.dir = value();
-        else if (a == "--seed") c.dump.seed = value();
-        else if (a == "--at") {
+        else if (a == "--dump-seed") c.dump.seed = value();
+        else if (a == "--dump-at") {
             const std::string v = value();
             long long x = 0, y = 0;
-            if (std::sscanf(v.c_str(), "%lld,%lld", &x, &y) != 2) usage("--at wants X,Y");
+            if (std::sscanf(v.c_str(), "%lld,%lld", &x, &y) != 2) usage("--dump-at wants X,Y");
             c.dump.x = x;
             c.dump.y = y;
         }
@@ -197,10 +195,6 @@ namespace {
 
 int runMain(const CommandLine& cl) {
     LOG_INFO(Engine, "Beacon %s", BEACON_VERSION);
-    // The variables were SANDBOX_* before the engine was named Beacon
-    // (v0.2.8): one still set would otherwise be ignored without a word.
-    for (const auto& [old, now] : {std::pair{"SANDBOX_GPU", "BEACON_GPU"}, std::pair{"SANDBOX_GLFW_PLATFORM", "BEACON_GLFW_PLATFORM"}})
-        if (std::getenv(old)) LOG_WARN(Engine, "%s is ignored: it is now %s", old, now);
 
     // Block definitions: CPU only, so this also runs without a display.
     const BlockRegistry registry = BlockRegistry::load(cl.blocksDir);

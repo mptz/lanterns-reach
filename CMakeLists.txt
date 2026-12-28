@@ -213,17 +213,6 @@ target_link_libraries(mesh_pool PUBLIC thirdparty_impl)
 # client in, with TRACY_ENABLE on every target that links the logger (so on
 # all of ours, consistently); OFF leaves only its headers, whose macros are
 # then empty.
-# The option was SANDBOX_PROFILING before the engine was named Beacon
-# (v0.2.8). Every older build directory has it cached: off, the default,
-# it is dropped quietly; on, the build would otherwise lose Tracy and say
-# nothing, so configuration stops and says how to carry it over.
-if(DEFINED SANDBOX_PROFILING)
-  if(SANDBOX_PROFILING)
-    message(FATAL_ERROR "SANDBOX_PROFILING is now BEACON_PROFILING. Reconfigure this build directory with "
-                        "-USANDBOX_PROFILING -DBEACON_PROFILING=ON")
-  endif()
-  unset(SANDBOX_PROFILING CACHE)
-endif()
 option(BEACON_PROFILING "Compile in the Tracy profiler's client" OFF)
 # ThreadSanitizer (v0.2.23 g): a build of its own (build-tsan, `cmake -B
 # build-tsan -DCMAKE_BUILD_TYPE=RelWithDebInfo -DBEACON_TSAN=ON`) for the

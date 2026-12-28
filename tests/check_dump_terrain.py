@@ -25,7 +25,7 @@ def png_size(path):
 
 def main(beacon, out):
     shutil.rmtree(out, ignore_errors=True)
-    r = subprocess.run([beacon, "--dump-terrain", out, "--seed", "dump test", "--at", "5000,-3000"],
+    r = subprocess.run([beacon, "--dump-terrain", out, "--dump-seed", "dump test", "--dump-at", "5000,-3000"],
                        capture_output=True, text=True, timeout=540)
     sys.stdout.write(r.stdout + r.stderr)
     if r.returncode != 0:

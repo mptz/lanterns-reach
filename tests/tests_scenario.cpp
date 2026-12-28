@@ -53,13 +53,7 @@ void testScenarioParse() {
     CHECK(s->events.back().frame == 9 && !s->events.back().event.press);
     // Length: 20 past the last press (wheel at 8 → 28), but 60 past the resize at 40 → 100.
     CHECK(s->runFrames(true) == 100L && !s->runFrames(false));
-    // v0.1's dense grid is gone: world.grid is rejected, naming its replacement.
-    const auto grid = parseScenario(R"({"world": {"grid": 16}})", ".", err);
-    CHECK(!grid && err.find("world.grid") != std::string::npos && err.find("world.generator") != std::string::npos);
     CHECK(!parseScenario(R"({"world": {"generator": "flat"}})", ".", err) && err.find("world.generator") != std::string::npos);
-    // v0.1.8's merged-quad harness is gone: render.mergedQuad is rejected, naming its replacement.
-    const auto merged = parseScenario(R"({"render": {"mergedQuad": true}})", ".", err);
-    CHECK(!merged && err.find("render.mergedQuad") != std::string::npos && err.find("render.mesher") != std::string::npos);
     CHECK(!parseScenario(R"({"render": {"mesher": "voxel"}})", ".", err) && err.find("render.mesher") != std::string::npos);
     const auto def = parseScenario("{}", ".", err);
     CHECK(def && def->mesher == Mesher::Greedy);
@@ -162,7 +156,6 @@ void testScenarioParse() {
                          Bad{R"({"view": {"buffer": "shiny"}})", "view.buffer"},
                          Bad{R"({"view": {"screens": ["stats", "f12"]}})", "view.screens[1]"},
                          Bad{R"({"view": {"features": ["stats"]}})", "view.features[0]"},
-                         Bad{R"({"view": {"overlays": ["stats"]}})", "view.overlays"},
                          Bad{R"({"view": {"screens": ["stats"], "tabs": {"stats": "gpu"}}})", "view.tabs.stats"},
                          Bad{R"({"view": {"screens": ["stats"], "tabs": {"f12": "frame"}}})", "view.tabs.f12"},
                          Bad{R"({"view": {"screens": ["launcher"], "tabs": {"launcher": "frame"}}})", "view.tabs.launcher"},
@@ -174,10 +167,6 @@ void testScenarioParse() {
         CHECK(!parseScenario(b.text, ".", err));
         CHECK(err.find(b.where) != std::string::npos);
     }
-    // view.overlays is rejected with what replaced each of its names.
-    CHECK(!parseScenario(R"({"view": {"overlays": ["lighting", "targeting"]}})", ".", err));
-    CHECK(err.find("removed in v0.2.7") != std::string::npos && err.find("lighting: view.screens [\"tuning\"]") != std::string::npos &&
-          err.find("targeting: view.features [\"targeting\"]") != std::string::npos);
     CHECK(keyFromName("right_alt") == GLFW_KEY_RIGHT_ALT);
     CHECK(keyFromName("a") == GLFW_KEY_A && keyFromName("9") == GLFW_KEY_9 && keyFromName("F12") == GLFW_KEY_F12);
     CHECK(!keyFromName("F13") && !keyFromName("esc") && !keyFromName(""));

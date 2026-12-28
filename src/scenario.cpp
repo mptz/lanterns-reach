@@ -19,17 +19,6 @@ using json = nlohmann::json;
 constexpr int kMaxIncludeDepth = 8;
 
 constexpr const char* kBufferViews[] = {"lit", "albedo", "normal", "depth", "roughmetal", "material", "variant"};
-// v0.2.7 replaced view.overlays: each old name and what opens it now.
-constexpr std::pair<const char*, const char*> kOverlayReplacements[] = {
-    {"stats", "view.screens [\"stats\"]"},
-    {"wireframe", "view.features [\"wireframe\"]"},
-    {"orientation", "view.features [\"orientation\"]"},
-    {"lighting", "view.screens [\"tuning\"] for the panel, view.features [\"lightGizmos\", \"heatmap\"] for what it drew"},
-    {"targeting", "view.features [\"targeting\"] for the lines, view.screens [\"inspector\"] for the readout"},
-    {"input", "view.features [\"input\"]"},
-    {"bounds", "view.features [\"bounds\"]"},
-    {"editSet", "view.features [\"editSet\"]"},
-};
 
 
 // A parse error carrying the field path, e.g. "events[3].key".
@@ -410,8 +399,6 @@ void parseInto(const json& j, Scenario& s, const std::string& directory, int dep
         }
     }
     if (j.contains("world")) {
-        if (j["world"].is_object() && j["world"].contains("grid"))
-            fail("world.grid", "removed in v0.2.1 (the world is a 64³ chunk); use world.generator");
         onlyFields(j["world"], "world", {"generator", "seed", "randomSeed"});
         if (j["world"].contains("generator")) {
             s.generator = string(j["world"]["generator"], "world.generator");
@@ -461,17 +448,6 @@ void parseInto(const json& j, Scenario& s, const std::string& directory, int dep
     }
     if (j.contains("view")) {
         const json& v = j["view"];
-        if (v.is_object() && v.contains("overlays")) {
-            std::string replacement;
-            if (v["overlays"].is_array())
-                for (const json& o : v["overlays"])
-                    for (const auto& [old, now] : kOverlayReplacements)
-                        if (o.is_string() && o.get<std::string>() == old)
-                            replacement += std::string(replacement.empty() ? "" : "; ") + old + ": " + now;
-            fail("view.overlays", "removed in v0.2.7: the developer views are view.screens (" + screenNames() +
-                                      ") and view.features (" + featureNames() + ")" +
-                                      (replacement.empty() ? "" : "; for these: " + replacement));
-        }
         onlyFields(v, "view", {"buffer", "screens", "features", "tabs", "preview"});
         if (v.contains("buffer")) {
             const std::string name = string(v["buffer"], "view.buffer");
@@ -509,8 +485,6 @@ void parseInto(const json& j, Scenario& s, const std::string& directory, int dep
     }
     if (j.contains("render")) {
         const json& r = j["render"];
-        if (r.is_object() && r.contains("mergedQuad"))
-            fail("render.mergedQuad", "removed in v0.2.3 (the mesher merges quads itself); use render.mesher");
         onlyFields(r, "render", {"anisotropy", "variants", "cull", "glassFrames", "momentBias", "faceOrder", "oitView",
                                  "mesher", "moveEvery", "soak", "poolMemory", "haze", "slopeNormals", "sun"});
         if (r.contains("slopeNormals")) {
