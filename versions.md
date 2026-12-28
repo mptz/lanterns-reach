@@ -634,8 +634,10 @@ mobs; multiple dimensions; multiplayer; height-field ray-marching
 5. The measurements of g recorded.
 
 ## v0.2.32 — The Surveyor off the frame thread
-- Status: **BUILT 2026-12-27** (a, b, c, e, f, g; d deferred, below;
-  notes and measurements in `releases.md`). Exploratory: v0.2.31 holds 60 fps,
+- Status: **CLOSED 2026-12-27** (tagged `v0.2.32`; a, b, c, e, f, g
+  built, d deferred, below; notes and measurements in `releases.md`). The
+  claim holds: no frame of walk, standing or jump over 33.3 ms on the HD
+  620, plans lagging the camera by a frame on average. Exploratory: v0.2.31 holds 60 fps,
   so each step stands on its own and is judged before the next; stopping
   after any of them is a result.
 - **The aim:** the Surveyor's turn leaves the frame thread without

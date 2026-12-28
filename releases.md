@@ -204,8 +204,8 @@ HD 620's host, 2 cores and 4 threads; `--workers N`); lockstep with
 
 ---
 
-## v0.2.32 — The Surveyor off the frame thread
-Status: built 2026-12-27, awaiting judgement. Free-running, the
+## v0.2.32 — The Surveyor off the frame thread (closed 2026-12-27)
+Status: closed 2026-12-27, tagged `v0.2.32`. Free-running, the
 Surveyor's turn runs on the Dispenser's urgent worker and the frame never
 waits for it; lockstep hands it over each frame and waits.
 - **Choices, agreed while building:**
