@@ -124,7 +124,8 @@ waiters poll published state), function actors' abandonment, partial
 completion, yield points, `returnRemainder` and adaptive batch sizing (a
 batch is one goal actor; requests have no yield points), I/O items and
 the cooperative resizing that comes with them (until persistence),
-cross-world fairness. The priority scale and ageing are v0.2.34's. These
+cross-world fairness. The priority scale and ageing wait for a second pool source (v0.2.34's
+plan for them was dropped: the terrain alone has nothing to arbitrate). These
 stay direction, reviewed when the release that builds them is
 prepared.]*
 

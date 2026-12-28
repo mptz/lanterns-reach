@@ -24,6 +24,8 @@ glm::dvec3 Camera::right() const {
 
 glm::dvec3 Camera::up() const { return glm::cross(right(), forward()); }
 
+double Camera::baseSpeed(bool fast) { return kSpeed * (fast ? kFastFactor : 1.0); }
+
 void Camera::update(const CameraInput& in, double dt) {
     yaw = std::remainder(yaw + in.yawDelta, 2.0 * std::numbers::pi);
     pitch = std::clamp(pitch + in.pitchDelta, -kPitchLimit, kPitchLimit);
@@ -33,7 +35,7 @@ void Camera::update(const CameraInput& in, double dt) {
     glm::dvec3 move = forward() * in.forward + right() * in.right + up() * in.up;
     const double len = glm::length(move);
     if (len > 1e-9) {
-        const double speed = kSpeed * (in.fast ? kFastFactor : 1.0);
+        const double speed = baseSpeed(in.fast) * std::clamp(speedScale, 1.0, kMaxSpeedScale);
         position += move * (speed * dt / std::max(len, 1.0));  // f64 integration
     }
 }

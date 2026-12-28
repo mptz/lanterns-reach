@@ -27,7 +27,7 @@ constexpr FeatureInfo kFeatures[kFeatureCount] = {
 };
 
 constexpr const char* kStatsTabs[] = {"frame", "render", "meshes & pool", "world", "terrain", "goals", "input"};
-constexpr const char* kTuningTabs[] = {"lighting", "haze", "translucency", "terrain"};
+constexpr const char* kTuningTabs[] = {"lighting", "haze", "translucency", "terrain", "movement"};
 
 }  // namespace
 

@@ -417,13 +417,25 @@ step by step:
   swapchain acquire as their longest phase with the CPU phases as usual,
   and only 2 or 3 GPU frames a run exceed 16.7 ms (presentation, not our
   work). The releases after it keep their numbers.
-- **v0.2.34 Priorities and ageing:** priorities by distance and render
-  class, ageing, rate caps; whether requests split (how wide masks are,
-  one 8-child request against eight 1-child ones, measured with workers;
-  moved from v0.2.22 e); the install budget's PI
-  controller on the frame thread's time (moved from v0.2.22 d). *Claim: fast
-  flight keeps frame time steady, and terrain degrades to coarser levels
-  rather than gaps.*
+- **v0.2.34 Fly speed** (detailed below; decided 2026-12-27, in place of
+  the priorities and ageing it was planned for, dropped below): an F3
+  slider flying up to ten times faster, for assessing the terrain at speed
+  and for getting about.
+- **Priorities and ageing, once v0.2.34: dropped** (decided 2026-12-27).
+  It had priorities by distance and render class, ageing, rate caps,
+  whether requests split (mask width, measured with workers), and the
+  install budget's PI controller on the frame thread's time, for the claim
+  that fast flight keeps frame time steady and the terrain degrades to
+  coarser levels rather than gaps. Planned before workers and before the
+  Surveyor left the frame thread, it is largely overtaken: frame time no
+  longer depends on generation (v0.2.31, v0.2.32); the 2D and the held
+  parents already cover what the 3D hasn't made; the pull already ranks
+  by class and distance; installs run in the Surveyor's turn, so the
+  controller has no frame-thread time to steer; ageing and rate caps have
+  nothing to arbitrate with the terrain the one pool source. Request
+  splitting came closest, but arc 5's worldgen will reshape the
+  Cartographer's work, so not the time to tune it. When fast movement
+  shows a problem, plans are made for the architecture then in place.
 - **v0.2.35 Operations: concurrency telemetry:** per-source and per-class
   wait times, lock hold times and contention, worker utilisation. *Claim:
   a stall can be attributed from telemetry alone.* `engine/telemetry`,
@@ -735,7 +747,7 @@ mobs; multiple dimensions; multiplayer; height-field ray-marching
 5. The measurements of g recorded, and each step's go or stop judged.
 
 ### Out of scope
-Meshing straight to the GPU (v0.2.33, since dropped); priorities and ageing (v0.2.34);
+Meshing straight to the GPU (v0.2.33, since dropped); priorities and ageing (v0.2.34, since dropped);
 splitting long requests or partial completion; other actors on the
 urgent worker.
 
@@ -775,6 +787,23 @@ urgent worker.
 3. Lockstep's references unchanged (windowed, as before).
 4. The measurements of c recorded, with what they say about the
    compositor.
+
+## v0.2.34 — Fly speed
+- Status: **BUILT 2026-12-27.**
+- **The aim:** fly up to ten times faster, to see how the terrain keeps up
+  and to get about. *Claim: none beyond the slider working.*
+
+### Scope
+- **a.** F3's new movement tab: "fly speed", 1× to 10× (logarithmic), on
+  free flight fast or not (`Camera::speedScale`), with the speeds it gives
+  in units a second (4 and 16 at 1×).
+
+### Acceptance criteria
+1. Build and `ctest` pass, Release and Debug; the speed's scaling and its
+   clamp tested.
+2. The tab shows and works on the HD 620's host.
+3. Lockstep's references unchanged (scripted runs move the camera
+   themselves).
 
 ## Roadmap beyond v0.2 (direction, 2026-10-30)
 - **Note (2026-11-10):** the v0.4 and v0.5 bullets predate

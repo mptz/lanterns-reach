@@ -1103,7 +1103,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                 if (views.shown(Screen::Tuning)) {
                     bool terrainChanged = false;
                     tuningScreen(views, frameOpts.light, sun, worldNow(), lights.size(), frameOpts.oit, frameOpts.haze, order, reorder,
-                                 terrainView ? &terrainRules : nullptr, terrainChanged);
+                                 terrainView ? &terrainRules : nullptr, terrainChanged, camera);
                     if (terrainChanged && terrainView) terrainNext.rules = terrainRules;  // the next turn's, first
                 }
                 if (views.shown(Screen::Inspector)) inspectorScreen(views, target, registry);

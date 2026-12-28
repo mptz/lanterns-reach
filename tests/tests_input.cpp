@@ -89,6 +89,25 @@ void testCameraRelativeAscend() {
     CHECK(glm::length(cam.up() - glm::dvec3(0, 0, 1)) < 1e-12);
 }
 
+// v0.2.34: the fly speed scales free flight, fast or not, up to ten times
+// (clamped there); F11 toggles fullscreen (v0.2.33).
+void testFlySpeed() {
+    auto moved = [](double scale, bool fast) {
+        Camera cam;
+        cam.speedScale = scale;
+        cam.update({.forward = 1.0, .fast = fast}, 0.5);
+        return cam.position.x;
+    };
+    const double base = moved(1.0, false), fastBase = moved(1.0, true);
+    CHECK(std::abs(base - Camera::baseSpeed(false) * 0.5) < 1e-9 && fastBase > base);
+    CHECK(std::abs(moved(10.0, false) - 10.0 * base) < 1e-9 && std::abs(moved(10.0, true) - 10.0 * fastBase) < 1e-9);
+    CHECK(std::abs(moved(25.0, false) - 10.0 * base) < 1e-9 && std::abs(moved(0.5, false) - base) < 1e-9);
+    IntentionLayer layer(Hand::Right);
+    layer.push({Device::Key, GLFW_KEY_F11, true, false});
+    const IntentionFrame f = layer.process({});
+    CHECK(f.fired.size() == 1 && f.fired[0].kind == IntentionKind::ToggleFullscreen);
+}
+
 void testTravelKeys() {
     // J jumps to the aim (SurveyorDraw::groundAlong, tests_terrain_tree);
     // ? is Shift + / only.
@@ -286,6 +305,7 @@ void runInputTests() {
     testSwapKey();
     testCameraRelativeAscend();
     testTravelKeys();
+    testFlySpeed();
     testIntentions();
     testDevViewKeys();
     testDevViewTable();

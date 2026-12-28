@@ -21,6 +21,11 @@ public:
     WorldPos position{};
     double yaw = 0.0;    // about world +z; 0 looks along +x (east)
     double pitch = 0.0;  // about camera right; + looks up
+    // Free flight's speed, a multiple of the default (v0.2.34: F3's
+    // movement tab, 1 to kMaxSpeedScale, for assessing terrain at speed).
+    double speedScale = 1.0;
+    static constexpr double kMaxSpeedScale = 10.0;
+    static double baseSpeed(bool fast);  // units a second at a speed scale of 1
 
     void update(const CameraInput& in, double dt);
     void lookAt(const WorldPos& target);

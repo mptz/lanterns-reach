@@ -545,7 +545,7 @@ void statsScreen(DevViews& views, const VkContext& ctx, const Camera& camera, co
 
 // F3: tuning panels in tabs (release the mouse with Esc to use them).
 void tuningScreen(DevViews& views, LightingSettings& ls, Sun& sun, double now, std::size_t lightCount, OitSettings& oit, HazeSettings& haze,
-                  FaceOrder& order, bool& reorder, SurveyorRules* terrain, bool& terrainChanged) {
+                  FaceOrder& order, bool& reorder, SurveyorRules* terrain, bool& terrainChanged, Camera& camera) {
     views.drawn(Screen::Tuning);
     ImGui::SetNextWindowPos(ImVec2(ImGui::GetIO().DisplaySize.x - 10.0f, 10.0f), ImGuiCond_FirstUseEver, ImVec2(1.0f, 0.0f));
     ImGui::SetNextWindowBgAlpha(0.75f);
@@ -659,6 +659,15 @@ void tuningScreen(DevViews& views, LightingSettings& ls, Sun& sun, double now, s
             }
             ImGui::Text("bands: 1, 2, 4, 8, 16 units to %.0f, %.0f, %.0f, %.0f, %.0f", terrain->rungBand(0), terrain->rungBand(1),
                         terrain->rungBand(2), terrain->rungBand(3), terrain->rungBand(4));
+            ImGui::EndTabItem();
+        }
+        if (tabItem(views, Screen::Tuning, "movement")) {
+            // Free flight's speed (v0.2.34): up to ten times the default, to
+            // see how the terrain keeps up, and to get about.
+            const double lo = 1.0, hi = Camera::kMaxSpeedScale;
+            ImGui::SliderScalar("fly speed", ImGuiDataType_Double, &camera.speedScale, &lo, &hi, "%.1fx", ImGuiSliderFlags_Logarithmic);
+            ImGui::Text("%.0f units/s, %.0f with Caps Lock or Right Ctrl", Camera::baseSpeed(false) * camera.speedScale,
+                        Camera::baseSpeed(true) * camera.speedScale);
             ImGui::EndTabItem();
         }
         ImGui::EndTabBar();

@@ -310,3 +310,17 @@ Status: closed 2026-12-27, tagged `v0.2.33`.
   - Fullscreen at 1280 × 720 the GPU takes a little longer than windowed
     at that size (12 against 9 to 11.6 ms; more frames over 16.7 ms):
     not explained yet.
+
+---
+
+## v0.2.34 — Fly speed
+Status: built 2026-12-27, awaiting judgement. In place of the priorities
+and ageing planned before workers (dropped: `versions.md`).
+- **Built:** F3's movement tab, "fly speed" 1× to 10× (logarithmic) on
+  free flight, fast or not (`Camera::speedScale`), the resulting speeds
+  shown (4 and 16 units a second at 1×, up to 40 and 160).
+- **Verification:** ctest 41/41 Release and Debug, with the scaling, its
+  clamp and F11's binding tested (`testFlySpeed`); the tab captured on the
+  HD 620. The F3 screen's tab bar gains a tab, so the views capture of the
+  headless check (`scenarios/views/all_views.json`) will differ from
+  `baseline/captures-N` at the arc's end: a rebaseline, reviewed then.
