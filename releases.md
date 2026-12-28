@@ -313,8 +313,8 @@ Status: closed 2026-12-27, tagged `v0.2.33`.
 
 ---
 
-## v0.2.34 — Fly speed
-Status: built 2026-12-27, awaiting judgement. In place of the priorities
+## v0.2.34 — Fly speed (closed 2026-12-27)
+Status: closed 2026-12-27, tagged `v0.2.34`. In place of the priorities
 and ageing planned before workers (dropped: `versions.md`).
 - **Built:** F3's movement tab, "fly speed" 1× to 10× (logarithmic) on
   free flight, fast or not (`Camera::speedScale`), the resulting speeds
@@ -323,4 +323,16 @@ and ageing planned before workers (dropped: `versions.md`).
   clamp and F11's binding tested (`testFlySpeed`); the tab captured on the
   HD 620. The F3 screen's tab bar gains a tab, so the views capture of the
   headless check (`scenarios/views/all_views.json`) will differ from
-  `baseline/captures-N` at the arc's end: a rebaseline, reviewed then.
+  `baseline/captures-N` at the arc's end: a rebaseline, reviewed then.- **Fixed, found flying fast:** a coarse node's mesh left drawn
+  indefinitely over lower real terrain. A node made as an inner node
+  carries no meshes and can become a draw leaf as the rungs move; under a
+  held node (an upgrade) it was neither a seen child the swap would mesh
+  nor an unmade one it could leave out, so the held node waited for it
+  with nothing to mesh it. The draw side asked "made" (`classified`) where
+  it meant "made for drawing": one predicate now
+  (`TerrainNode::madeForDraw`: uniform, or meshed) for the swap's seen
+  children and what it leaves out, the probes, and the build's 3D
+  candidates. No longer reproducible; no test added (fast movement's
+  tests are to be designed together when it is next looked at). Lockstep
+  identical on the HD 620 (baselines, captures, walk, jump); ctest 41/41
+  Release and Debug; walk and jump free-running validated every frame.

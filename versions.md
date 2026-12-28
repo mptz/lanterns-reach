@@ -443,7 +443,11 @@ step by step:
   list of live goal actors (target, kind, state, age), left out of
   v0.2.25.
 - **v0.2.36 Cleanup of arc 4:** contents decided when it starts; lockstep
-  mode audited again.
+  mode audited again. Listed so far (2026-12-27): an audit for
+  idiosyncratic or misleading nomenclature; an audit of the command-line
+  options for ones that can go; the dead code and simplifications those
+  leave; the headless check's views capture rebaselined (F3's movement
+  tab, v0.2.34).
 
 **Arc 5 — A worldgen increment** (v0.2.40–): once
 there is concurrency (arc 4) and before simulation and Vicinities (arcs 6
@@ -789,7 +793,8 @@ urgent worker.
    compositor.
 
 ## v0.2.34 — Fly speed
-- Status: **BUILT 2026-12-27.**
+- Status: **CLOSED 2026-12-27** (tagged `v0.2.34`). With it, a fix found
+  flying fast (`releases.md`): one predicate for "made for drawing".
 - **The aim:** fly up to ten times faster, to see how the terrain keeps up
   and to get about. *Claim: none beyond the slider working.*
 
