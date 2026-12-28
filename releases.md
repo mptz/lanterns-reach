@@ -271,8 +271,8 @@ waits for it; lockstep hands it over each frame and waits.
 
 ---
 
-## v0.2.33 — Fullscreen
-Status: built 2026-12-27, awaiting judgement.
+## v0.2.33 — Fullscreen (closed 2026-12-27)
+Status: closed 2026-12-27, tagged `v0.2.33`.
 - **Built:** `window.fullscreen` (`true`: the primary monitor at its
   current mode; `[w, h]`: the nearest video mode, a mode change);
   `--fullscreen`, `--windowed`, `--fullscreen-mode WxH`, `--window-size

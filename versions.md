@@ -740,7 +740,10 @@ splitting long requests or partial completion; other actors on the
 urgent worker.
 
 ## v0.2.33 — Fullscreen
-- Status: **BUILT 2026-12-27** (notes and measurements in `releases.md`).
+- Status: **CLOSED 2026-12-27** (tagged `v0.2.33`; notes and measurements
+  in `releases.md`). Fullscreen at 1280 × 720 has about a third fewer slow
+  intervals than windowed, the rest presentation's pacing; native
+  1920 × 1080 is GPU-bound on the HD 620 in these scenes.
   Added while building: `--fullscreen-mode WxH` and `--window-size WxH`,
   for measuring both ways at one size.
 - **The aim:** a fullscreen mode, a good option in itself; and with it,
