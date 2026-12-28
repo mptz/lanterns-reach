@@ -6,7 +6,8 @@
 # terrain (before v0.2.32 its update: planning, generation and meshing; from
 # v0.2.32 handing the Surveyor's turn off, terrain.frame_us) and the
 # Cartographer's request times, then (from v0.2.32) the Surveyor's turns:
-# their time, their mail's wait to start and their lag in frames:
+# their time, their mail's wait to start and their lag in frames, and (from
+# v0.2.35) the workers' duty cycles:
 #   walk         scenarios/terrain/walk.json (a fixed camera path through every rung)
 #   standing     scenarios/terrain/baseline/standing-far-field.json
 #                (standing still at the start: the 3D filling in; the 2D is
@@ -62,9 +63,13 @@ for name in ("walk", "standing", "jump"):
 for name in ("walk", "standing", "jump"):
     with open(f"{out}/{name}.json", encoding="utf-8") as f:
         m = {x["name"]: x for x in json.load(f)["metrics"]}
-    if "terrain.turn_lag_frames" not in m:
-        continue
-    t, w, l = m["terrain.turn_us"], m["terrain.turn_start_wait_us"], m["terrain.turn_lag_frames"]
-    print(f"{name:9} turns {t['count']}: {ms(t['mean'])} ms mean, {ms(t['max'])} max; start wait {ms(w['mean'])}, "
-          f"{ms(w['max'])}; lag {l['mean']:.2f} frames mean, {l['max']} max")
+    if "terrain.turn_lag_frames" in m:
+        t, w, l = m["terrain.turn_us"], m["terrain.turn_start_wait_us"], m["terrain.turn_lag_frames"]
+        print(f"{name:9} turns {t['count']}: {ms(t['mean'])} ms mean, {ms(t['max'])} max; start wait {ms(w['mean'])}, "
+              f"{ms(w['max'])}; lag {l['mean']:.2f} frames mean, {l['max']} max")
+    if "dispenser.pool.busy_pct" in m:  # v0.2.35: the workers' duty cycles, over the run window
+        workers = sorted(k for k in m if k.startswith("dispenser.worker") and k.endswith(".busy_pct"))
+        each = ", ".join(f"{m[k]['mean']:.0f}%" for k in workers)
+        print(f"{name:9} workers busy: pool {m['dispenser.pool.busy_pct']['mean']:.0f}% ({each}); "
+              f"urgent {m['dispenser.urgent.busy_pct']['mean']:.0f}%")
 EOF

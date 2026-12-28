@@ -457,6 +457,37 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                                           opt.lockstep ? 0 : opt.workerNice);
         LOG_INFO(Engine, "dispenser: %s, %d worker%s%s", opt.lockstep ? "lockstep" : "free-running", workers, workers == 1 ? "" : "s",
                  !opt.lockstep && dispenser::workerNice() > 0 ? (" at nice " + std::to_string(dispenser::workerNice())).c_str() : "");
+        // The workers' duty cycles (v0.2.35): the share of each frame's time
+        // each spent in turns, per pool worker, the pool's mean, and the
+        // urgent worker's (the F1 goals tab's Dispenser table).
+        struct {
+            std::vector<telemetry::StatId> worker;
+            telemetry::StatId pool, urgent;
+            dispenser::Busy last;
+        } busy;
+        {
+            telemetry::Registry& r = telemetry::registry();
+            busy.last = dispenser::busy();
+            for (std::size_t i = 0; i < busy.last.poolSeconds.size(); ++i)
+                busy.worker.push_back(r.stat(("dispenser.worker" + std::to_string(i) + ".busy_pct").c_str(), "%"));
+            busy.pool = r.stat("dispenser.pool.busy_pct", "%");
+            busy.urgent = r.stat("dispenser.urgent.busy_pct", "%");
+        }
+        auto recordBusy = [&](telemetry::Registry& r) {
+            const dispenser::Busy now = dispenser::busy();
+            const double span = now.at - busy.last.at;
+            if (span <= 0.0) return;
+            auto pct = [&](double from, double to) { return static_cast<std::uint64_t>(std::clamp(100.0 * (to - from) / span, 0.0, 100.0) + 0.5); };
+            double sum = 0;
+            for (std::size_t i = 0; i < now.poolSeconds.size() && i < busy.worker.size(); ++i) {
+                r.record(busy.worker[i], pct(busy.last.poolSeconds[i], now.poolSeconds[i]));
+                sum += now.poolSeconds[i] - busy.last.poolSeconds[i];
+            }
+            if (!now.poolSeconds.empty())
+                r.record(busy.pool, pct(0.0, sum / static_cast<double>(now.poolSeconds.size())));
+            if (dispenser::urgentWorker()) r.record(busy.urgent, pct(busy.last.urgentSeconds, now.urgentSeconds));
+            busy.last = now;
+        };
         std::optional<Surveyor> terrainSurveyor;
         SurveyorDraw* terrainView = nullptr;  // the Surveyor's draw (attic/surveyor-overhaul.md stage 5a)
         // The totals as of the last frame, for the goals tab's counters (v0.2.25 d).
@@ -1156,6 +1187,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                 const double mergeStart = glfwGetTime();
                 {
                     ZoneScopedN("telemetry merge");
+                    recordBusy(reg);
                     reg.mergeFrame();
                 }
                 reg.record(metrics.mergeUs, telemetry::microseconds(glfwGetTime() - mergeStart));  // in the next merge

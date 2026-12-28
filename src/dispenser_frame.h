@@ -7,6 +7,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <optional>
+#include <vector>
 
 #include "dispenser_source.h"
 
@@ -51,6 +52,16 @@ struct Reclaimed {
     std::uint64_t grace = 0, oldestGraces = 0, oldestUs = 0;
 };
 Reclaimed reclaimed();
+// Each worker's time in turns so far, in seconds (v0.2.35: duty cycles,
+// from the difference of two samples over the time between them, `at`):
+// the pool's by index (lockstep's one worker; none inline), then the
+// urgent worker's. A turn still running counts the part done.
+struct Busy {
+    std::vector<double> poolSeconds;
+    double urgentSeconds = 0;
+    double at = 0;  // when taken (steady clock, seconds)
+};
+Busy busy();
 // Counts (tests, telemetry): batches run, pulls that found nothing.
 std::uint64_t batchesRun();
 std::uint64_t emptyPulls();

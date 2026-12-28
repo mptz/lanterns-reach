@@ -436,12 +436,16 @@ step by step:
   splitting came closest, but arc 5's worldgen will reshape the
   Cartographer's work, so not the time to tune it. When fast movement
   shows a problem, plans are made for the architecture then in place.
-- **v0.2.35 Operations: concurrency telemetry:** per-source and per-class
-  wait times, lock hold times and contention, worker utilisation. *Claim:
-  a stall can be attributed from telemetry alone.* `engine/telemetry`,
-  `engine/dispenser`. To evaluate, not necessarily build: the goals tab's
-  list of live goal actors (target, kind, state, age), left out of
-  v0.2.25.
+- **v0.2.35 Worker utilisation** (detailed below; decided 2026-12-27,
+  narrowed from the concurrency telemetry planned before workers): each
+  worker's duty cycle. Dropped from the plan: wait times per source and
+  per class (one pool source; per class waits for arc 5's throughput
+  tuning, if it wants them), lock hold times and contention (no symptom;
+  the frame thread no longer takes the shared locks), the goals tab's
+  live list. Its claim, a stall attributed from telemetry alone, was
+  largely delivered for the frame by the measurements before v0.2.33 (the
+  frame's phases, the slow intervals' longest phase, the GPU's frames over
+  16.7 ms).
 - **v0.2.36 Cleanup of arc 4:** contents decided when it starts; lockstep
   mode audited again. Listed so far (2026-12-27): an audit for
   idiosyncratic or misleading nomenclature; an audit of the command-line
@@ -809,6 +813,27 @@ urgent worker.
 2. The tab shows and works on the HD 620's host.
 3. Lockstep's references unchanged (scripted runs move the camera
    themselves).
+
+## v0.2.35 — Worker utilisation
+- Status: **BUILT 2026-12-27.**
+- **The aim:** a clear indication of each worker's duty cycle.
+  *Claim: the share of time each worker spends in turns is in telemetry,
+  the F1 goals tab and the frame baseline.*
+
+### Scope
+- **a.** The Dispenser times each worker's turns (`dispenser::busy`: the
+  pool's by index, then the urgent worker's; a running turn counts the
+  part done, so a sample mid-turn isn't lumpy).
+- **b.** Each frame, the share of its time each spent in turns:
+  `dispenser.worker<i>.busy_pct`, `dispenser.pool.busy_pct` (the pool's
+  mean), `dispenser.urgent.busy_pct`; in the F1 goals tab's Dispenser
+  table; printed by `tools/frame_baseline.sh`.
+
+### Acceptance criteria
+1. Build and `ctest` pass, Release and Debug; ThreadSanitizer quiet; the
+   busy time checked against what turns are known to have taken.
+2. Lockstep's references unchanged.
+3. Measured on the HD 620 (walk, standing, jump).
 
 ## Roadmap beyond v0.2 (direction, 2026-10-30)
 - **Note (2026-11-10):** the v0.4 and v0.5 bullets predate

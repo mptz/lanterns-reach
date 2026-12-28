@@ -336,3 +336,25 @@ and ageing planned before workers (dropped: `versions.md`).
   tests are to be designed together when it is next looked at). Lockstep
   identical on the HD 620 (baselines, captures, walk, jump); ctest 41/41
   Release and Debug; walk and jump free-running validated every frame.
+
+---
+
+## v0.2.35 — Worker utilisation
+Status: built 2026-12-27, awaiting judgement. Narrowed from the
+concurrency telemetry planned before workers (the rest dropped:
+`versions.md`).
+- **Built:** each worker's time in turns (`dispenser::busy`), and each
+  frame the share of its time each worker spent in them
+  (`dispenser.worker<i>.busy_pct`, `dispenser.pool.busy_pct`,
+  `dispenser.urgent.busy_pct`), shown in F1's goals tab and printed by
+  `frame_baseline.sh`.
+- **Verification:** the mail actor's test checks the urgent worker's busy
+  time is at least what its turns slept and at most the time that passed,
+  and the pool's is counted (it fails with the timing removed); ctest
+  41/41 Release and Debug; TSan quiet; lockstep identical (walk, jump).
+- **Measured on the HD 620** (the run window, two pool workers at nice 5):
+  walk: the pool 48% busy (each worker 48%), the urgent worker 17%;
+  standing: 12% (11%, 12%), 8%; jump: 17% (17%, 17%), 8%. The walk's
+  workers are half idle: filling it isn't bound by their throughput
+  alone (the earlier estimate, from the requests' summed time over the
+  whole run, put them nearer saturation).

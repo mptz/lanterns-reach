@@ -706,8 +706,10 @@ struct TestTurned {
 
 void testMailActor() {
     std::atomic<int> inTurn{0}, overlaps{0};
+    std::atomic<std::int64_t> sleptUs{0};  // what the turns slept: the urgent worker's busy time is at least this
     auto turn = [&](TestMail m) {
         if (inTurn.fetch_add(1) != 0) overlaps.fetch_add(1);
+        sleptUs.fetch_add(m.last % 7 * 40);
         std::this_thread::sleep_for(std::chrono::microseconds(m.last % 7 * 40));
         inTurn.fetch_sub(1);
         return TestTurned{m.posts, m.last};
@@ -734,6 +736,10 @@ void testMailActor() {
         }
         constexpr long kPosts = 3000;
         int sum = 0, outOfOrder = 0, duringHold = 0, outputs = 0;
+        // (v0.2.35) The workers' busy time over the run: the urgent worker's at
+        // least what its turns slept and at most the time that passed; the
+        // pool's two-millisecond turns counted.
+        const dispenser::Busy busyFrom = dispenser::busy();
         long last = -1;
         {
             Actor actor(turn);
@@ -759,6 +765,12 @@ void testMailActor() {
             }
             collect(actor.wait());
         }
+        const dispenser::Busy busyTo = dispenser::busy();
+        const double urgentBusy = busyTo.urgentSeconds - busyFrom.urgentSeconds, span = busyTo.at - busyFrom.at;
+        double poolBusy = 0;
+        for (std::size_t w = 0; w < busyTo.poolSeconds.size(); ++w) poolBusy += busyTo.poolSeconds[w] - busyFrom.poolSeconds[w];
+        CHECK(busyTo.poolSeconds.size() == 3 && urgentBusy >= static_cast<double>(sleptUs.load()) * 1e-6 && urgentBusy <= span &&
+              poolBusy > 0.0 && poolBusy <= 3.0 * span);
         {
             GoalCleanup cleanup(src, [&](GoalActor& g) {
                 const SlabHandle h = handles.at(&g);

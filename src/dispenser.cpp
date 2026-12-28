@@ -133,7 +133,7 @@ private:
     std::optional<Ran> runHere(const Budget& budget, bool chain = false, dispenser::Lane lane = dispenser::Lane::Pool);
     void serviceHere();
     void lockstepLoop();
-    void freeLoop();
+    void freeLoop(int index);
     void urgentLoop();  // the urgent worker (v0.2.32 b)
     struct Halt {
         Intention forWhat = Intention::Pause;
@@ -156,6 +156,21 @@ private:
     std::vector<Node> nodes_;
     std::atomic<std::uint64_t> batches_{0}, emptyPulls_{0};
     std::vector<std::thread> workers_;
+
+public:
+    // Each worker's time in turns (v0.2.35: its duty cycle): completed turns'
+    // nanoseconds, and the running turn's start (0: none), so a sample in the
+    // middle of a long turn counts the part done. One a pool worker (by its
+    // index), then the urgent worker's; stable addresses.
+    struct WorkerClock {
+        std::atomic<std::int64_t> busyNs{0}, startNs{0};
+    };
+    std::deque<WorkerClock> clocks_;
+    static std::int64_t nowNs() {
+        return std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
+    }
+
+private:
     // Lockstep's baton: the frame thread's request, the worker's result.
     std::binary_semaphore toWorker_{0}, toFrame_{0};
     const Budget* request_ = nullptr;  // none: System's turn (service)
@@ -197,6 +212,7 @@ public:
 namespace {
 std::optional<Dispenser> gDispenser;  // the one instance
 thread_local Qsbr::Participant* tParticipant = nullptr;  // the calling thread's (dispenser::offline, online)
+thread_local Dispenser::WorkerClock* tClock = nullptr;     // a worker's own (none on the frame thread)
 
 Dispenser& instance() {
     FATAL_UNLESS(gDispenser.has_value(), "the Dispenser used before dispenser::start or after dispenser::destroy");
@@ -225,13 +241,20 @@ Dispenser::Dispenser(Mode mode, int workers, int workerNice) : mode_(mode), work
     tParticipant = frame_;
     switch (mode) {
         case Mode::Inline: break;
-        case Mode::Lockstep: workers_.emplace_back([this] { lockstepLoop(); }); break;
+        case Mode::Lockstep:
+            clocks_.emplace_back();
+            workers_.emplace_back([this] { lockstepLoop(); });
+            break;
         case Mode::Free:
             FATAL_UNLESS(workers >= 1, "free-running workers: at least one");
-            for (int i = 0; i < workers; ++i) workers_.emplace_back([this] { freeLoop(); });
+            for (int i = 0; i < workers; ++i) clocks_.emplace_back();
+            for (int i = 0; i < workers; ++i) workers_.emplace_back([this, i] { freeLoop(i); });
             break;
     }
-    if (mode != Mode::Inline) urgent_ = std::thread([this] { urgentLoop(); });
+    if (mode != Mode::Inline) {
+        clocks_.emplace_back();  // the urgent worker's, last
+        urgent_ = std::thread([this] { urgentLoop(); });
+    }
 }
 
 Dispenser::~Dispenser() {
@@ -307,6 +330,7 @@ bool Dispenser::anyWork() const {
 void Dispenser::lockstepLoop() {
     Qsbr::Participant& me = qsbr_.join();
     tParticipant = &me;
+    tClock = &clocks_.front();
     for (;;) {
         qsbr_.offline(me);    // waiting for the baton may block: offline, holding nothing
         toWorker_.acquire();  // the baton: the frame thread waits from here
@@ -328,6 +352,7 @@ void Dispenser::urgentLoop() {
     // eventcount (v0.2.32 b); no chain wake (it is the one sleeper).
     Qsbr::Participant& me = qsbr_.join();
     tParticipant = &me;
+    tClock = &clocks_.back();
     const Budget any{};
     for (;;) {
         const std::uint64_t seen = urgentEpoch_.load(std::memory_order_seq_cst);
@@ -349,10 +374,11 @@ void Dispenser::urgentLoop() {
     qsbr_.leave(me);
 }
 
-void Dispenser::freeLoop() {
+void Dispenser::freeLoop(int index) {
     lowerPriority();
     Qsbr::Participant& me = qsbr_.join();
     tParticipant = &me;
+    tClock = &clocks_[static_cast<std::size_t>(index)];
     const Budget any{};
     for (;;) {
         // The epoch read before the scan (the model's ScanBeforeRead loses a
@@ -438,6 +464,8 @@ std::optional<Dispenser::Ran> Dispenser::runHere(const Budget& budget, bool chai
             epoch_.notify_one();
         }
     }
+    const std::int64_t started = tClock ? nowNs() : 0;
+    if (tClock) tClock->startNs.store(started, std::memory_order_relaxed);
     if (lane == dispenser::Lane::Pool) {
         const worker::Turn turn;  // the worker marker (v0.2.23 d)
         chosen->runBatch(*b);
@@ -445,6 +473,10 @@ std::optional<Dispenser::Ran> Dispenser::runHere(const Budget& budget, bool chai
         // The urgent lane's turns aren't generation: no marker, so the
         // Cartographer's check still refuses them its generate (v0.2.32 b).
         chosen->runBatch(*b);
+    }
+    if (tClock) {
+        tClock->busyNs.fetch_add(nowNs() - started, std::memory_order_relaxed);
+        tClock->startNs.store(0, std::memory_order_relaxed);
     }
     bool continuation = false;
     {
@@ -626,6 +658,20 @@ int workerNice() {
 #endif
 }
 int workerNiceFailures() { return instance().niceFailures_.load(); }
+Busy busy() {
+    Dispenser& d = instance();
+    Busy b;
+    const std::int64_t now = Dispenser::nowNs();
+    auto seconds = [&](const Dispenser::WorkerClock& c) {
+        const std::int64_t start = c.startNs.load(std::memory_order_relaxed);
+        return static_cast<double>(c.busyNs.load(std::memory_order_relaxed) + (start > 0 ? now - start : 0)) * 1e-9;
+    };
+    const std::size_t pool = d.clocks_.size() - (d.hasUrgentWorker() ? 1 : 0);
+    for (std::size_t i = 0; i < pool; ++i) b.poolSeconds.push_back(seconds(d.clocks_[i]));
+    if (d.hasUrgentWorker()) b.urgentSeconds = seconds(d.clocks_.back());
+    b.at = static_cast<double>(now) * 1e-9;
+    return b;
+}
 void reclaim() {
     Dispenser& d = instance();
     d.qsbr_.quiescent(*d.frame_);
