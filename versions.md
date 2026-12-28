@@ -400,10 +400,20 @@ step by step:
   turn; the frame thread's queries (the player's ground, the jump's aim,
   tools) read a published snapshot. *Claim: a plan, cold or warm, is never
   a frame's cost.* `world/surveyor`, `engine/dispenser`.
-- **v0.2.33 Concurrent meshing to the GPU:** goal actors writing meshes
-  straight into staging, the descriptor vector under real concurrency, lock
-  hold-time statistics, sync validation. *Claim: the frame thread never
-  waits behind work.*
+- **v0.2.33 Concurrent meshing to the GPU: dropped** (decided 2026-12-27,
+  after v0.2.32). It had goal actors writing meshes straight into staging
+  (the descriptor vector under real concurrency, lock hold-time
+  statistics, sync validation), for the claim that the frame thread never
+  waits behind work. The design predates the sub-cubes' coarse/fine
+  toggle, which keeps each node's meshes on the CPU (for switches, held
+  meshes and reinstalls), so writing to the GPU first saves no copy that
+  matters; and the cost it would move off the frame thread is small. On
+  the HD 620 (walk, standing, jump, three runs after v0.2.32) staging the
+  terrain's uploads takes 3 to 42 µs a frame on average, 2.7 ms at most;
+  of the 20 to 39 intervals a run over 20 ms, nearly all have the
+  swapchain acquire as their longest phase with the CPU phases as usual,
+  and only 2 or 3 GPU frames a run exceed 16.7 ms (presentation, not our
+  work). Its number stays unused; the releases after it keep theirs.
 - **v0.2.34 Priorities and ageing:** priorities by distance and render
   class, ageing, rate caps; whether requests split (how wide masks are,
   one 8-child request against eight 1-child ones, measured with workers;
@@ -722,7 +732,7 @@ mobs; multiple dimensions; multiplayer; height-field ray-marching
 5. The measurements of g recorded, and each step's go or stop judged.
 
 ### Out of scope
-Meshing straight to the GPU (v0.2.33); priorities and ageing (v0.2.34);
+Meshing straight to the GPU (v0.2.33, since dropped); priorities and ageing (v0.2.34);
 splitting long requests or partial completion; other actors on the
 urgent worker.
 
