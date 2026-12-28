@@ -32,6 +32,14 @@ struct Budget {
 // A node of the actor hierarchy (System's, a source's).
 using DispenserNode = std::uint32_t;
 
+namespace dispenser {
+// Which workers pull a source (v0.2.32 b): the pool, or the urgent worker,
+// a worker of its own for short turns that mustn't wait behind the pool's
+// long ones (the Surveyor's). Every other rule (halts, reclamation,
+// deregistration) is the same for both.
+enum class Lane : std::uint8_t { Pool, Urgent };
+}  // namespace dispenser
+
 class DispenserSource {
 public:
     DispenserSource() = default;
@@ -56,14 +64,16 @@ private:
     DispenserNode node_ = 0;
     std::atomic<bool> hasWork_{false}, urgent_{false};
     std::atomic<DispenserPriority> best_{std::numeric_limits<DispenserPriority>::min()};
+    dispenser::Lane lane_ = dispenser::Lane::Pool;  // set at registration
 };
 
 namespace dispenser {
 inline constexpr DispenserNode kSystem = 0;  // System, the root
 // A source registered under its parent's node; deregistered before it is
-// destroyed: never pulled again from then, and with free-running workers
-// it waits for its batches in flight to finish (v0.2.31); inline and in
-// lockstep none can be.
-DispenserNode registerSource(DispenserSource& source, DispenserNode parent);
+// destroyed: never pulled again from then, and it waits for its batches in
+// flight to finish (v0.2.31; with workers that overlap the caller: the
+// pool's free-running ones, or the urgent worker); `lane`, which workers
+// pull it (v0.2.32 b).
+DispenserNode registerSource(DispenserSource& source, DispenserNode parent, Lane lane = Lane::Pool);
 void deregisterSource(DispenserSource& source);
 }  // namespace dispenser

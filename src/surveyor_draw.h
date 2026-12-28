@@ -420,6 +420,12 @@ public:
         bool draw = true;                     // the draw pass after the update (none at startup)
         bool drawnNodes = false;              // the nodes drawn, wanted back (the nodes view)
         bool validate = false;                // Surveyor::validate after the draw pass
+        // A later mail merged into this one, as mail waiting for a turn is
+        // (v0.2.32 b): the later's viewpoint, time, budgets and settings;
+        // the installs of both, in order; its rules and signals where it has
+        // them (a read-back and a sweep are a stream: the latest stands for
+        // those it replaces); validation if either asked.
+        void merge(Mail&& later);
     };
     // What the frame records of a turn: what the update left (its stats, the
     // signals handled, the made waits, the results awaiting install, whether
@@ -429,6 +435,7 @@ public:
     struct Report {
         Stats stats;
         double updateMs = 0;  // the update's time (of the turn's)
+        double turnMs = 0;    // the whole turn's, where it ran (the frame's wait less it: the hand-over)
         bool samplesHandled = false, swept = false;
         SampleStats samples;
         Surveyor::SweepStats sweep;

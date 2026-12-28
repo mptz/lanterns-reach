@@ -712,8 +712,25 @@ double SurveyorDraw::lowest2DTop() {
     return top;
 }
 
+void SurveyorDraw::Mail::merge(Mail&& later) {
+    viewpoint = later.viewpoint;
+    budgetMs = later.budgetMs;
+    budget3DMs = later.budget3DMs;
+    now = later.now;
+    installs.insert(installs.end(), later.installs.begin(), later.installs.end());
+    if (later.rules) rules = std::move(later.rules);
+    if (later.seen) seen = std::move(later.seen);
+    if (later.sweep) sweep = later.sweep;
+    shown2D = later.shown2D;
+    shown3D = later.shown3D;
+    draw = later.draw;
+    drawnNodes = later.drawnNodes;
+    validate = validate || later.validate;
+}
+
 SurveyorDraw::Output SurveyorDraw::turn(Mail mail) {
     ZoneScopedN("terrain.view.turn");
+    const auto t0 = std::chrono::steady_clock::now();
     // In the frame's old order: new rules (the tuning tab, set after the
     // last frame's draw pass), then the last frame's signals, queued for the
     // update to handle first; the update; the draw pass on what is
@@ -758,6 +775,7 @@ SurveyorDraw::Output SurveyorDraw::turn(Mail mail) {
         r.goalsByState[static_cast<std::size_t>(st)] = gs.count(st);
     r.goalsRunnable = gs.runnable();
     r.goalTotals = gs.totals();
+    r.turnMs = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
     return out;
 }
 

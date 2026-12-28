@@ -37,6 +37,8 @@
 #include "sub_cubes.h"
 #include "dispenser_lifecycle.h"
 #include "dispenser_frame.h"
+#include "dispenser_system.h"
+#include "surveyor_actor.h"
 #include "surveyor_draw.h"
 #include "test_support.h"
 
@@ -5083,17 +5085,30 @@ void caseTerrainMemory(Rig& rig, const WorldPos& vp) {
 // viewpoint, they made the same nodes too. Workers' results land as they
 // finish, so nothing about the order is checked.
 void testFreeRunningBuild() {
+    // (v0.2.32 b) The random order's run is driven through the Surveyor's
+    // actor: its turns on the urgent worker beside the pool's.
     auto record = [](bool free, std::optional<std::uint64_t> seed) {
         Surveyor s("free test");
         SurveyorDraw& view = s.enableDrawing(registry(), 1);
         s.setRecordingWorld(true);
         if (seed) s.setRandomGoalOrder(*seed);
         if (free) s.useDispenser();
+        std::optional<SurveyorActor> actor;
+        if (free && seed) actor.emplace(view);
         const WorldPos vp = groundViewpoint("free test");
         bool settled = false;
         for (int i = 0; i < 40000 && !settled; ++i) {
-            (void)view.update(vp);
-            settled = view.settled();
+            if (actor) {
+                SurveyorDraw::Mail mail;
+                mail.viewpoint = vp;
+                mail.draw = false;
+                actor->post(std::move(mail));
+                const std::optional<SurveyorDraw::Output> out = actor->wait();
+                settled = out && out->report.settled;
+            } else {
+                (void)view.update(vp);
+                settled = view.settled();
+            }
             if (free && !settled) std::this_thread::sleep_for(std::chrono::microseconds(500));
         }
         // Each made node's line by its box (the record's first six fields).
@@ -5120,12 +5135,97 @@ void testFreeRunningBuild() {
         for (const auto& [box, line] : inlineNodes) onlyOne += nodes.count(box) ? 0 : 1;
         CHECK(inlineSettled && settled && both > 0 && differ == 0 && onlyOne == 0);
         std::printf("  free-running (%s): 3 workers, %d nodes made by both, %d with other data, %d made by one only\n",
-                    seed ? "a random order" : "ranked", both, differ, onlyOne);
+                    seed ? "a random order, through the Surveyor's actor" : "ranked", both, differ, onlyOne);
     }
+}
+
+// v0.2.32 b: the Surveyor's turns through its actor on the urgent worker,
+// in lockstep (the build's pulls handed to the pool's worker by the
+// baton), are the inline turns: frame by frame the same uploads and draw
+// delta, the trees the same at the end. A pause for some frames: the
+// actor's wait gives nothing and keeps the mail, merged with the next, as
+// the inline side merges its mail by hand; then a resume.
+void testSurveyorActor() {
+    struct Frame {
+        std::vector<std::tuple<std::uint32_t, std::uint64_t, std::size_t>> uploads;
+        SurveyorDraw::DrawDelta delta;
+        bool ran = false;
+    };
+    constexpr int kFrames = 240, kPauseFrom = 100, kPauseTo = 110;
+    auto drive = [&](bool actorSide, std::vector<Frame>& frames) {
+        SurveyorRules rules;
+        rules.rungRadius = 96.0;  // a small sphere: the test's cost
+        Surveyor s("actor test", rules);
+        s.setFixedRequestMs(1.0);
+        SurveyorDraw& view = s.enableDrawing(registry(), 1);
+        if (actorSide) s.useDispenser();
+        std::optional<SurveyorActor> actor;
+        if (actorSide) actor.emplace(view);
+        const WorldPos vp = groundViewpoint("actor test");
+        std::map<std::uint32_t, std::uint64_t> installed;
+        std::vector<std::pair<std::uint32_t, std::uint64_t>> reported;
+        std::optional<SurveyorDraw::Mail> held;  // the inline side's mail kept while paused
+        for (int i = 0; i < kFrames; ++i) {
+            const bool paused = i >= kPauseFrom && i < kPauseTo;
+            if (actorSide && i == kPauseFrom) dispenser::intend(dispenser::Intention::Pause), dispenser::service();
+            if (actorSide && i == kPauseTo) dispenser::intend(dispenser::Intention::Resume), dispenser::service();
+            SurveyorDraw::Mail mail;
+            mail.viewpoint = {vp.x + i * 1.5, vp.y, vp.z};
+            mail.budgetMs = 4.0;
+            mail.now = i / 60.0;
+            mail.installs = std::exchange(reported, {});
+            if (i > 0) mail.sweep = std::pair{mail.viewpoint, mail.now.value_or(0.0)};
+            if (i == kPauseFrom) {  // new rules in a paused frame's mail: kept by the merge
+                SurveyorRules wider = rules;
+                wider.rungRadius = 128.0;
+                mail.rules = wider;
+            }
+            std::optional<SurveyorDraw::Output> out;
+            if (actorSide) {
+                actor->post(std::move(mail));
+                out = actor->wait();
+            } else {
+                if (held) held->merge(std::move(mail));
+                else held = std::move(mail);
+                if (!paused) out = view.turn(std::exchange(held, std::nullopt).value());
+            }
+            Frame f;
+            f.ran = out.has_value();
+            if (out) {
+                for (const SurveyorDraw::Upload& u : out->uploads) {
+                    f.uploads.emplace_back(u.item, u.version, u.mesh.quads.size());
+                    std::uint64_t& v = installed[u.item];
+                    if (u.version > v) v = u.version, reported.emplace_back(u.item, u.version);
+                }
+                f.delta = std::move(out->delta);
+            }
+            frames.push_back(std::move(f));
+        }
+        return s.trees().treesDigest();
+    };
+    std::vector<Frame> inlineFrames, actorFrames;
+    const std::uint64_t inlineTrees = drive(false, inlineFrames);
+    std::uint64_t actorTrees = 0;
+    {
+        const dispenser::Run run(/*lockstep=*/true);
+        actorTrees = drive(true, actorFrames);
+    }
+    int differ = 0, pausedRan = 0;
+    for (int i = 0; i < kFrames; ++i) {
+        const Frame &a = inlineFrames[static_cast<std::size_t>(i)], &b = actorFrames[static_cast<std::size_t>(i)];
+        if (i >= kPauseFrom && i < kPauseTo) pausedRan += b.ran ? 1 : 0;
+        if (a.ran != b.ran || a.uploads != b.uploads || a.delta.drawn != b.delta.drawn || a.delta.chunkFlags != b.delta.chunkFlags ||
+            a.delta.kinds != b.delta.kinds)
+            ++differ;
+    }
+    CHECK(differ == 0 && pausedRan == 0 && inlineTrees == actorTrees);
+    std::printf("  the Surveyor's actor (lockstep): %d frames, %d differing from inline turns, %d turns while paused; the trees %s\n",
+                kFrames, differ, pausedRan, inlineTrees == actorTrees ? "equal" : "DIFFERENT");
 }
 
 void runLockstepTests() {
     testLockstepBuild();
+    testSurveyorActor();
     testFreeRunningBuild();
 }
 
@@ -5223,6 +5323,7 @@ void runTerrainStatesTests(int part) {
         TIMED(testLockstepBuild);
         TIMED(testSeenFoldOverEmpty);
         TIMED(testTurnAsPieces);
+        TIMED(testSurveyorActor);
         TIMED(testFreeRunningBuild);
         TIMED(testSeamCaps);
     }

@@ -957,9 +957,9 @@ BuildStats TerrainBuilder::buildFree(double budgetMs) {
 }
 
 void TerrainBuilder::awaitWorkers() {
-    dispenser::frameOffline();  // the wait holds nothing shared
+    dispenser::offline();  // the calling thread's (the frame thread, or the urgent worker in the Surveyor's turn): the wait holds nothing shared
     std::this_thread::sleep_for(std::chrono::microseconds(200));
-    dispenser::frameOnline();
+    dispenser::online();
 }
 
 std::size_t TerrainBuilder::awaitingInstall() const {

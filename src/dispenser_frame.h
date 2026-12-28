@@ -29,6 +29,18 @@ void service();
 void frameQuiescent();
 void frameOffline();
 void frameOnline();
+// The calling thread's offline and online (v0.2.32 b: the frame thread's,
+// or a worker's inside its turn, as the build's wait for its workers runs
+// in the Surveyor's turn on the urgent worker).
+void offline();
+void online();
+// Whether turns on the urgent lane run on the urgent worker (lockstep and
+// free-running), or are run by their caller (inline).
+bool urgentWorker();
+// Lockstep: the urgent worker's next turn handed over (it pulls only when
+// handed one, so its turns fall where the caller puts them); otherwise
+// nothing (it pulls whenever woken).
+void handUrgent();
 // Reclamation's counts (telemetry): retired, freed, pending, the most
 // pending at once; G; the oldest pending cleanup's age in grace periods (G's
 // steps since it was retired) and in microseconds, 0 with none (v0.2.25 c).
