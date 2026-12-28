@@ -390,7 +390,7 @@ Renderer::Renderer(VkContext& ctx, const BlockRegistry& registry)
         if (std::string(pass) == "blur") metrics_.gpuBlur = id;
         else gpuPassMetrics_.emplace_back(pass, id);
     }
-    metrics_.gpuTotal = reg.stat("render.gpu.all_passes_us", "us");
+    metrics_.gpuTotal = reg.stat("render.gpu.all_passes_us", "us", {16'667});  // over a 60 Hz frame: a missed vsync
     metrics_.staging = {reg.gauge("mesh.staging.free_blocks", "blocks"), reg.gauge("mesh.staging.filling_blocks", "blocks"),
                         reg.gauge("mesh.staging.handed_blocks", "blocks"), reg.gauge("mesh.staging.in_flight_blocks", "blocks")};
     // Host writes before the first submit need no barrier (submission makes

@@ -458,10 +458,18 @@ void Renderer::drawFrame(const Camera& camera, const FrameOptions& options, cons
     devUi_->endFrame();  // even if this frame is skipped below
 
     Frame& f = frames_[frameIndex_];
+    phases_ = {};
+    double mark = glfwGetTime();
+    auto phase = [&](double& into) {
+        const double t = glfwGetTime();
+        into = t - mark;
+        mark = t;
+    };
     {
         ZoneScopedN("frames-in-flight wait");
         waitTimeline(f.value);  // this slot's previous frame has completed
     }
+    phase(phases_.wait);
     readTimestamps(f);
     readDrawStats(f);
     readFragments(f);
@@ -531,6 +539,7 @@ void Renderer::drawFrame(const Camera& camera, const FrameOptions& options, cons
         resized_ = false;
     };
 
+    phase(phases_.readback);
     std::uint32_t imageIndex = 0;
     const VkResult acq = vkAcquireNextImageKHR(*ctx_.device, *ctx_.swapchain.handle, UINT64_MAX,
                                                *f.imageAvailable, VK_NULL_HANDLE, &imageIndex);
@@ -541,6 +550,7 @@ void Renderer::drawFrame(const Camera& camera, const FrameOptions& options, cons
     if (acq != VK_SUCCESS && acq != VK_SUBOPTIMAL_KHR)
         throw std::runtime_error("vkAcquireNextImageKHR: " + vk::to_string(static_cast<vk::Result>(acq)));
 
+    phase(phases_.acquire);
     const double installStart = glfwGetTime();
     {
         ZoneScopedN("install");
@@ -558,6 +568,7 @@ void Renderer::drawFrame(const Camera& camera, const FrameOptions& options, cons
         buildRecords(spot, camera, options.cull, options.wireframe);
     }
     telemetry::registry().record(metrics_.installUs, telemetry::microseconds(glfwGetTime() - installStart));
+    phase(phases_.install);
     f.pool.reset();
     vk::CommandBuffer cmd = *f.cmd;
     {
@@ -580,6 +591,7 @@ void Renderer::drawFrame(const Camera& camera, const FrameOptions& options, cons
         cmd.end();
     }
 
+    phase(phases_.record);
     const vk::SemaphoreSubmitInfo wait{
         .semaphore = *f.imageAvailable, .stageMask = vk::PipelineStageFlagBits2::eColorAttachmentOutput};
     // Signals the swapchain image's binary semaphore for present, and the
@@ -610,6 +622,7 @@ void Renderer::drawFrame(const Camera& camera, const FrameOptions& options, cons
         moves_.clear();
     }
 
+    phase(phases_.submit);
     const VkSemaphore renderDone = *renderFinished_[imageIndex];
     const VkSwapchainKHR swap = *ctx_.swapchain.handle;
     const VkPresentInfoKHR pi{.sType = VK_STRUCTURE_TYPE_PRESENT_INFO_KHR,
@@ -620,6 +633,7 @@ void Renderer::drawFrame(const Camera& camera, const FrameOptions& options, cons
         ZoneScopedN("present");
         pres = vkQueuePresentKHR(*ctx_.queue, &pi);
     }
+    phase(phases_.present);
     frameIndex_ = (frameIndex_ + 1) % kFramesInFlight;
 
     if (pres == VK_ERROR_OUT_OF_DATE_KHR || pres == VK_SUBOPTIMAL_KHR || resized_) {

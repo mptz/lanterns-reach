@@ -69,6 +69,13 @@ std::string ulid() {
 
 constexpr double kMouseSensitivity = 0.0025;  // radians per pixel; chosen by eye (rebindable sensitivity later)
 
+// The frame's phases on the frame thread (frame.phase.*, frame.slow.*): the
+// loop's own, then drawFrame's (Renderer::DrawPhases).
+constexpr std::array<const char*, 15> kFramePhases{"top",  "input",    "simulation", "meshing", "terrain", "ui",     "draw",   "end",
+                                                   "draw_wait", "draw_readback", "draw_acquire", "draw_install", "draw_record",
+                                                   "draw_submit", "draw_present"};
+constexpr double kSlowFrameUs = 20'000.0;  // a missed vsync at 60 Hz
+
 // The engine loop's metrics (the renderer and the soak register their own).
 struct EngineMetrics {
     telemetry::StatId frameUs, rebuildUs, mergeUs, sampleUs, sweepUs, terrainUpdateUs;
@@ -78,6 +85,12 @@ struct EngineMetrics {
     // v0.2.32 g: the frame thread's time handing the terrain off (post and
     // take; in lockstep the turn too), and a turn's mail's wait to start.
     telemetry::StatId terrainFrameUs, terrainStartWaitUs;
+    telemetry::StatId terrainStageUs;  // the frame thread staging the terrain's uploads (Renderer::submitMesh)
+    // The frame's phases (attributing slow frames): each frame's, and those of
+    // the frame before each slow one (an interval over kSlowFrameUs), by
+    // FramePhase; and the slow frames counted by the phase that took longest.
+    std::array<telemetry::StatId, 15> phaseUs, slowPhaseUs;
+    std::array<telemetry::CounterId, 15> slowLongest;
     telemetry::StatId planUs, requestToMadeUs, frontierScanUs;  // the terrain's plans, requests and frontier scans
     telemetry::StatId installUs, installFrameUs, installsFrame;  // each result's install, and a frame's (v0.2.22 d)
     // v0.2.31 g: results completed awaiting install (a frame's end); the
@@ -126,6 +139,7 @@ struct EngineMetrics {
                 .terrainLagFrames = r.stat("terrain.turn_lag_frames", "frames"),
                 .terrainFrameUs = r.stat("terrain.frame_us", "us"),
                 .terrainStartWaitUs = r.stat("terrain.turn_start_wait_us", "us"),
+                .terrainStageUs = r.stat("terrain.stage_us", "us"),
                 .planUs = r.stat("terrain.plan_us", "us"),
                 .requestToMadeUs = r.stat("terrain.request_to_made_us", "us"),
                 .frontierScanUs = r.stat("terrain.frontier_scan_us", "us"),
@@ -330,7 +344,25 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
         if (sc.soak) soak.emplace(*sc.soak);
         std::optional<WorldMesh> lastWorld;  // the world's last mesh (the soak's template)
         telemetry::Registry& reg = telemetry::registry();
-        const EngineMetrics metrics = EngineMetrics::registerAll();
+        const EngineMetrics metrics = [] {
+            EngineMetrics m = EngineMetrics::registerAll();
+            telemetry::Registry& r = telemetry::registry();
+            for (std::size_t i = 0; i < kFramePhases.size(); ++i) {
+                m.phaseUs[i] = r.stat((std::string("frame.phase.") + kFramePhases[i] + "_us").c_str(), "us");
+                m.slowPhaseUs[i] = r.stat((std::string("frame.slow.") + kFramePhases[i] + "_us").c_str(), "us");
+                m.slowLongest[i] = r.counter((std::string("frame.slow.longest.") + kFramePhases[i]).c_str(), "frames");
+            }
+            return m;
+        }();
+        // The frame's phases as they pass (seconds, by kFramePhases), and the
+        // last whole frame's.
+        std::array<double, 15> phaseNow{}, phaseLast{};
+        double phaseMark = glfwGetTime();
+        auto endPhase = [&](std::size_t i) {
+            const double t = glfwGetTime();
+            phaseNow[i] = t - phaseMark;
+            phaseMark = t;
+        };
         std::uint64_t allocsSeen = alloc_count::count(), growthsSeen = alloc_count::growths();
         [[maybe_unused]] const telemetry::StatId uploadBytes{*reg.find("mesh.upload.bytes")};  // the renderer's (a Tracy plot)
         state.renderer = &renderer;
@@ -576,6 +608,13 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
         double last = glfwGetTime();
         try {
             for (long frame = 0; !glfwWindowShouldClose(window); ++frame) {
+                // The last frame's phases recorded (its end phase ends here).
+                endPhase(7);
+                if (frame > 0) {
+                    phaseLast = phaseNow;
+                    for (std::size_t i = 0; i < phaseLast.size(); ++i) reg.record(metrics.phaseUs[i], telemetry::microseconds(phaseLast[i]));
+                }
+                phaseNow = {};
                 logging::logger().setFrame(frame);
                 worldFrame = frame;
                 logging::logger().pump();  // between frames: the file sink, and sites whose drops are over
@@ -617,6 +656,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
 
                 // Tracy's CPU zones over the loop's phases (profiling.h; empty
                 // without BEACON_PROFILING). The renderer has its own.
+                endPhase(0);
                 TracyCZoneN(zoneInput, "input", 1);
                 glfwPollEvents();
                 for (const ScenarioEvent& e : sc.events)
@@ -636,6 +676,16 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                 const double dt = now - last;
                 reg.record(metrics.frameUs, telemetry::microseconds(dt));
                 last = now;
+                // A slow interval: the frame before it, by phase (its draw
+                // phases within draw), and which phase took longest.
+                if (frame > 1 && dt * 1e6 > kSlowFrameUs) {
+                    std::size_t longest = 0;
+                    for (std::size_t i = 0; i < phaseLast.size(); ++i) {
+                        reg.record(metrics.slowPhaseUs[i], telemetry::microseconds(phaseLast[i]));
+                        if (i != 6 && phaseLast[i] > phaseLast[longest]) longest = i;  // draw itself stands for its parts
+                    }
+                    reg.add(metrics.slowLongest[longest]);
+                }
 
                 // Raw input → intentions (ImGui's claims are from the last frame).
                 const IntentionFrame in = intentions.process({DevUi::wantsMouse(), DevUi::wantsKeyboard()});
@@ -718,6 +768,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                 }
 
                 TracyCZoneEnd(zoneInput);
+                endPhase(1);
                 TracyCZoneN(zoneSimulation, "simulation", 1);
                 // The orientation choice lives only while X is held (a quasimode):
                 // releasing X returns placement to plain inference.
@@ -748,6 +799,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                 }
 
                 TracyCZoneEnd(zoneSimulation);
+                endPhase(2);
                 TracyCZoneN(zoneMeshing, "meshing", 1);
                 // Derived views follow the world: rebuild the mesh and lights after
                 // edits (or a translucent face reorder from the F3 translucency tab). The
@@ -776,6 +828,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                 }
 
                 TracyCZoneEnd(zoneMeshing);
+                endPhase(3);
                 // The producer's side: staging never waits; a short pool leaves the
                 // mesh here for next frame (v0.2.6).
                 if (pendingMesh) {
@@ -807,9 +860,11 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                         kTerrainBudgetMs, std::numeric_limits<double>::infinity(), /*draw=*/true, /*waitFor=*/dispenser::lockstep());
                     {
                         ZoneScopedN("staging terrain");
+                        const double s0 = glfwGetTime();
                         while (!terrainQueue.empty() &&
                                renderer.submitMesh(terrainQueue.front().mesh, terrainQueue.front().version, terrainQueue.front().item))
                             terrainQueue.pop_front();
+                        reg.record(metrics.terrainStageUs, telemetry::microseconds(glfwGetTime() - s0));
                     }
                     if (!terrainOuts.empty() && !terrainStaged && terrainQueue.empty() && terrainReport.settledAfterUpdate) {
                         LOG_INFO(World, "terrain: whole plan staged by frame %ld (%zu 3D chunks meshed, %zu quads, %.0f ms meshing, %.0f of it sub-cubes)",
@@ -907,6 +962,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                 }
                 if (sc.moveEvery > 0 && frame % sc.moveEvery == 0) renderer.requestMove(0);  // render.moveEvery (tests)
 
+                endPhase(4);  // the terrain (with the chunk world's staging)
                 TracyCZoneN(zoneUi, "plans and dev UI", 1);
                 const std::optional<RayHit> target = world.raycast(camera.position, camera.forward(), kReach);
                 std::vector<DebugLine> lines;
@@ -999,6 +1055,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                 TracyCZoneEnd(zoneUi);
                 if (opt.checkAbsorbance) check.frame(renderer, camera, registry);
                 frameOpts.light.toLight = sun.toLight(worldNow());
+                endPhase(5);  // the UI, and what comes before drawing
                 // Drawing waits (the timeline, the swapchain's pacing) and reads
                 // nothing reclamation frees: offline across it (v0.2.31 b).
                 dispenser::frameOffline();
@@ -1012,6 +1069,12 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                     renderer.drawFrame(camera, frameOpts, lights, lines, ghosts);
                 }
                 dispenser::frameOnline();
+                endPhase(6);
+                {
+                    const Renderer::DrawPhases& d = renderer.lastDrawPhases();
+                    phaseNow[8] = d.wait, phaseNow[9] = d.readback, phaseNow[10] = d.acquire, phaseNow[11] = d.install;
+                    phaseNow[12] = d.record, phaseNow[13] = d.submit, phaseNow[14] = d.present;
+                }
                 // Tests only (--inject-fault): each makes the mistake a built-in
                 // check guards against, and the check must end the run.
                 if (opt.fault == "timeline-wait" && frame == 0) renderer.waitForUnsignalledValue();

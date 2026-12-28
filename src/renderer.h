@@ -151,6 +151,13 @@ public:
     Renderer(const Renderer&) = delete;
     Renderer& operator=(const Renderer&) = delete;
 
+    // The last drawFrame's phases, in seconds (v0.2.33 prep: attributing
+    // slow frames): the frames-in-flight wait, the readbacks, the swapchain
+    // acquire, installs and the record list, recording, submit and present.
+    struct DrawPhases {
+        double wait = 0, readback = 0, acquire = 0, install = 0, record = 0, submit = 0, present = 0;
+    };
+    const DrawPhases& lastDrawPhases() const { return phases_; }
     // Renders and presents one frame, ending the dev-UI frame begun with
     // devUi().beginFrame(). Recreates swapchain-sized resources when the
     // swapchain is out of date or `resized` was signalled.
@@ -473,6 +480,7 @@ private:
     // sample landed on it.
     std::vector<std::uint64_t> lastSeen_;
     void noteSamples(const std::vector<seen::Sample>& samples, std::uint64_t frame);
+    DrawPhases phases_;
     void markItem(std::uint32_t id) {
         if (id >= itemDirty_.size()) itemDirty_.resize(id + 1, 0);
         if (!itemDirty_[id]) dirtyItems_.push_back(id);
