@@ -400,8 +400,11 @@ step by step:
   turn; the frame thread's queries (the player's ground, the jump's aim,
   tools) read a published snapshot. *Claim: a plan, cold or warm, is never
   a frame's cost.* `world/surveyor`, `engine/dispenser`.
-- **v0.2.33 Concurrent meshing to the GPU: dropped** (decided 2026-12-27,
-  after v0.2.32). It had goal actors writing meshes straight into staging
+- **v0.2.33 Fullscreen** (detailed below; decided 2026-12-27, in place of
+  the concurrent meshing it was planned for, dropped below): a fullscreen
+  mode, and whether the slow frames left are the compositor's.
+- **Concurrent meshing to the GPU, once v0.2.33: dropped** (decided
+  2026-12-27, after v0.2.32). It had goal actors writing meshes straight into staging
   (the descriptor vector under real concurrency, lock hold-time
   statistics, sync validation), for the claim that the frame thread never
   waits behind work. The design predates the sub-cubes' coarse/fine
@@ -413,7 +416,7 @@ step by step:
   of the 20 to 39 intervals a run over 20 ms, nearly all have the
   swapchain acquire as their longest phase with the CPU phases as usual,
   and only 2 or 3 GPU frames a run exceed 16.7 ms (presentation, not our
-  work). Its number stays unused; the releases after it keep theirs.
+  work). The releases after it keep their numbers.
 - **v0.2.34 Priorities and ageing:** priorities by distance and render
   class, ageing, rate caps; whether requests split (how wide masks are,
   one 8-child request against eight 1-child ones, measured with workers;
@@ -735,6 +738,38 @@ mobs; multiple dimensions; multiplayer; height-field ray-marching
 Meshing straight to the GPU (v0.2.33, since dropped); priorities and ageing (v0.2.34);
 splitting long requests or partial completion; other actors on the
 urgent worker.
+
+## v0.2.33 — Fullscreen
+- Status: **SPECIFIED 2026-12-27.**
+- **The aim:** a fullscreen mode, a good option in itself; and with it,
+  whether the slow frames left after v0.2.32 (20 to 39 a run over 20 ms,
+  the swapchain acquire their longest phase) are the compositor's. On the
+  HD 620's host xfwm4 composites, and unredirects a window that covers the
+  screen (`unredirect_overlays`); GLFW asks for the bypass
+  (`_NET_WM_BYPASS_COMPOSITOR`) on a window fullscreen on a monitor.
+  *Claim: fullscreen, frames go to the display without the compositor; what
+  that does to the slow frames is measured, not promised.*
+
+### Scope
+- **a. Fullscreen:** `window.fullscreen` in a scenario, `true` for the
+  primary monitor at its current mode (no mode change), or `[width,
+  height]` for the nearest video mode (a mode change, for a host short of
+  native resolution); `--fullscreen` and `--windowed` override it; the
+  mode logged at the start.
+- **b. F11** toggles fullscreen and back to the window as it was.
+- **c. Measured on the HD 620:** the frame baseline windowed and
+  fullscreen (the slow intervals, their longest phases, the GPU's frames
+  over 16.7 ms), at native resolution and at a lower mode, beside a
+  windowed run at the same size, so the compositor's part is told from
+  the resolution's.
+
+### Acceptance criteria
+1. Build and `ctest` pass, Release and Debug, no warnings.
+2. Fullscreen and back works on the HD 620's host (F11, and both flags);
+   captures are taken at the fullscreen size.
+3. Lockstep's references unchanged (windowed, as before).
+4. The measurements of c recorded, with what they say about the
+   compositor.
 
 ## Roadmap beyond v0.2 (direction, 2026-10-30)
 - **Note (2026-11-10):** the v0.4 and v0.5 bullets predate
