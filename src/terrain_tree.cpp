@@ -164,13 +164,13 @@ bool Terrain::inIndex(TreeIndex k, const TerrainNode& n) const {
     if (k == TreeIndex::Wanted) return n.live && n.want_.has_value();
     if (!n.live || n.detail() == Detail::None) return false;
     switch (k) {
-        case TreeIndex::Make3D: return n.box.kind == NodeKind::Cube && n.atDrawSize() && !n.uniform() && !(n.classified() && n.meshed());
+        case TreeIndex::Make3D: return n.box.kind == NodeKind::Cube && n.atDrawSize() && !n.madeForDraw();
         case TreeIndex::Replace3D:
             return n.box.kind == NodeKind::Cube && !n.isLeaf() && n.atRungSize() && n.classified() && !n.meshed() && !n.uniform();
         case TreeIndex::Make2D: return n.box.kind == NodeKind::Column && !n.isRoot() && !n.classified();
         case TreeIndex::Wanted: return false;  // above
         case TreeIndex::OwesProbe:
-            return n.box.kind == NodeKind::Cube && n.atDrawSize() && !n.classified() && !n.eager() &&
+            return n.box.kind == NodeKind::Cube && n.atDrawSize() && !n.madeForDraw() && !n.eager() &&
                    stratumOf(n.box) == Stratum::Underground && exposed(n.box);
     }
     return false;
@@ -995,7 +995,7 @@ std::optional<WalkEnd> Terrain::firstVisibleAlong(const WorldPos& from, const gl
 
 bool Terrain::seenChild(TerrainNodeId id) const {
     const TerrainNode& n = nodes_[id];
-    if (n.isRoot() || n.classified() || !n.atDrawSize() || n.detail() == Detail::None) return false;
+    if (n.isRoot() || n.madeForDraw() || !n.atDrawSize() || n.detail() == Detail::None) return false;
     if (!nodes_[n.parent].meshed()) return false;  // not under a held node: no swap waits
     return isOctant(id) && n.seen;
 }

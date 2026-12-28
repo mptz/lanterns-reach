@@ -517,7 +517,7 @@ void SurveyorDraw::syncFrontierProbes() {
     std::vector<CubeId> drop;
     for (const auto& [child, p] : frontierProbes_) {
         const TerrainNode& n = terrain_.node(child);
-        if (!n.live || (n.isLeaf() && !n.classified() && !probeOwed(child))) drop.push_back(child);
+        if (!n.live || (n.isLeaf() && !n.madeForDraw() && !probeOwed(child))) drop.push_back(child);
     }
     for (CubeId child : drop) retireProbe(child);
     // Made for every leaf that owes one, over its whole box, and uploaded
@@ -549,7 +549,7 @@ void SurveyorDraw::addProbes(TerrainNodeId node) {
         FATAL_UNLESS(child == octants[k], "invariant 18: a held node's child not its octant node");
         const TerrainNode& c = terrain_.node(child);
         SubCube& sc = held_.at(child);
-        if (c.classified() || c.detail() == Detail::None || sc.quads == 0 || probeOf(child)) continue;
+        if (c.madeForDraw() || c.detail() == Detail::None || sc.quads == 0 || probeOf(child)) continue;
         WorldMesh mesh = probeMesh(parent, sc);
         if (mesh.empty()) continue;
         const std::uint32_t item = takeItem();
@@ -605,7 +605,7 @@ void SurveyorDraw::sweepProbes(const Installed& installed) {
         };
         if (!gone && !c.isLeaf()) {
             gone = owedCovered(std::vector<TerrainNodeId>(c.children().begin(), c.children().end()));
-        } else if (!gone && c.classified()) {
+        } else if (!gone && c.madeForDraw()) {
             const auto it = items_.find(child);
             gone = it != items_.end() && !it->second.empty() ? c.drawn() : owedCovered(terrain_.leavesAround(child));
         }
@@ -1124,7 +1124,7 @@ std::vector<std::pair<std::uint32_t, bool>> SurveyorDraw::computeDrawFlags(const
             // Under a held node, an unmade draw node the swap doesn't wait
             // for (neither eager nor a seen child, Terrain::swapWants) is left
             // out: it doesn't keep the held node drawn.
-            const bool left = heldAbove && !n.classified() && n.detail() != Detail::None && n.atDrawSize() && !terrain_.swapWants(id);
+            const bool left = heldAbove && !n.madeForDraw() && n.detail() != Detail::None && n.atDrawSize() && !terrain_.swapWants(id);
             return {on || nothing || left, on || nothing};
         }
         bool retiringBelow = true;

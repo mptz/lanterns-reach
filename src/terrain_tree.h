@@ -365,6 +365,13 @@ public:
     bool uniform() const { return classified() && content() != cartographer::Content::Mixed; }
     // Uniform at full detail too: nothing below it to make.
     bool certain() const { return uniform() && proven(); }
+    // Made for drawing: what the draw needs of it is there, its meshes or
+    // nothing to draw (uniform). What the build's 3D candidates, the swap,
+    // the probes and the draw ask of a draw node. Made alone (classified)
+    // isn't enough: a node made as an inner node carries no meshes, and may
+    // become a draw leaf later as the plan's rungs move (v0.2.34: a held
+    // node then waited for it forever, nothing meshing it).
+    bool madeForDraw() const { return uniform() || meshed(); }
     // At its rung's size: a cube node whose size is the one its detail draws
     // as one mesh, a chunk at Full or a coarse node at its coarse detail
     // (the Surveyor sets a coarse detail only on a node of that size); or a
