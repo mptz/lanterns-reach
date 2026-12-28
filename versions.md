@@ -815,7 +815,9 @@ urgent worker.
    themselves).
 
 ## v0.2.35 — Worker utilisation
-- Status: **BUILT 2026-12-27.**
+- Status: **CLOSED 2026-12-27** (tagged `v0.2.35`; notes in `releases.md`).
+  With it, what the duty cycles showed: the sweep fills spare workers in
+  place of its credit, and lockstep's references moved (accepted).
 - **The aim:** a clear indication of each worker's duty cycle.
   *Claim: the share of time each worker spends in turns is in telemetry,
   the F1 goals tab and the frame baseline.*

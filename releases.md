@@ -101,9 +101,12 @@ measurement) are in `attic/releases-v0.2-arc3.md`, the specifications in
   the rest by invariants (`--validate-every`, `--check-world`) and
   metrics. Whole-run digests are a check on demand for refactors: with
   `--fixed-clock`, `--no-mouse` and (from v0.2.31) `--lockstep`, runs repeat in
-  practice, not by promise. On the HD 620 the references are walk `trees
+  practice, not by promise. On the HD 620 the references were walk `trees
   948187aac6ecd598 meshes 6458037479f4b143` and jump `trees
-  c06ddba2d88285b9 meshes 2bfcc6612be50cc7`, with the five baselines of
+  c06ddba2d88285b9 meshes 2bfcc6612be50cc7` until v0.2.35 (since then
+  walk `trees 73832304eeb7e83e meshes c4d2e6409a6185b4`, jump `trees
+  b0accc0c68d96941 meshes 02630cf5ce10575f`: the sweep builds as it
+  goes), with the five baselines of
   `tools/terrain_baseline.sh`.
 - **Lockstep** is reduced concurrency for refactor checks and reading
   bugs, not a reference; tests run in one mode each.
@@ -339,8 +342,8 @@ and ageing planned before workers (dropped: `versions.md`).
 
 ---
 
-## v0.2.35 — Worker utilisation
-Status: built 2026-12-27, awaiting judgement. Narrowed from the
+## v0.2.35 — Worker utilisation (closed 2026-12-27)
+Status: closed 2026-12-27, tagged `v0.2.35`. Narrowed from the
 concurrency telemetry planned before workers (the rest dropped:
 `versions.md`).
 - **Built:** each worker's time in turns (`dispenser::busy`), and each
