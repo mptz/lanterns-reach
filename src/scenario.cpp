@@ -444,8 +444,18 @@ void parseInto(const json& j, Scenario& s, const std::string& directory, int dep
     }
     if (j.contains("window")) {
         const json& w = j["window"];
-        onlyFields(w, "window", {"size", "resize"});
+        onlyFields(w, "window", {"size", "fullscreen", "resize"});
         if (w.contains("size")) std::tie(s.width, s.height) = size2(w["size"], "window.size");
+        if (w.contains("fullscreen")) {
+            const json& f = w["fullscreen"];
+            if (f.is_boolean()) {
+                s.fullscreen = f.get<bool>();
+                s.fullscreenWidth = s.fullscreenHeight = 0;
+            } else {
+                std::tie(s.fullscreenWidth, s.fullscreenHeight) = size2(f, "window.fullscreen");
+                s.fullscreen = true;
+            }
+        }
         if (w.contains("resize")) {
             onlyFields(w["resize"], "window.resize", {"frame", "size"});
             if (!w["resize"].contains("frame") || !w["resize"].contains("size"))

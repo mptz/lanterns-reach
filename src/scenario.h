@@ -131,6 +131,10 @@ struct Scenario {
     bool cameraPosSet = false;  // camera.pos given (here or in an include)
     // window
     int width = 1280, height = 720;
+    // window.fullscreen (v0.2.33): on the primary monitor, at its current
+    // mode (no size), or at the video mode nearest this size (a mode change).
+    bool fullscreen = false;
+    int fullscreenWidth = 0, fullscreenHeight = 0;
     std::optional<long> resizeFrame;
     int resizeWidth = 0, resizeHeight = 0;
     // view: the F2 buffer view (1 lit … 7 texture variant), the developer

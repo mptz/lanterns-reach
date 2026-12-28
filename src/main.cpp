@@ -28,6 +28,10 @@
 //                        the terrain made, and captures, repeat exactly
 //   --no-mouse           the real mouse ignored (motion, buttons, wheel, focus):
 //                        a scripted run moves only as its script says
+//   --fullscreen         fullscreen on the primary monitor (window.fullscreen;
+//   --windowed           its size, if any, still the scenario's); or not
+//   --fullscreen-mode WxH  fullscreen at the video mode nearest WxH
+//   --window-size WxH    the window's size (window.size overridden)
 //   --lockstep           the terrain made by one worker taking turns with the
 //                        frame thread, a counted share a frame (refactor
 //                        checks, with --fixed-clock: the run repeats exactly);
@@ -143,6 +147,16 @@ CommandLine parseCommandLine(int argc, char** argv) {
         else if (a == "--fixed-clock") c.run.fixedClock = true;
         else if (a == "--no-mouse") c.run.noMouse = true;
         else if (a == "--lockstep") c.run.lockstep = true;
+        else if (a == "--fullscreen") c.run.fullscreen = true;
+        else if (a == "--windowed") c.run.fullscreen = false;
+        else if (a == "--fullscreen-mode" || a == "--window-size") {
+            const std::string v = value();
+            int w = 0, h = 0;
+            if (std::sscanf(v.c_str(), "%dx%d", &w, &h) != 2 || w < 64 || h < 64 || w > 16384 || h > 16384)
+                usage("expected WIDTHxHEIGHT for " + std::string(a));
+            if (a == "--window-size") c.run.windowSize = std::pair{w, h};
+            else c.run.fullscreen = true, c.run.fullscreenMode = std::pair{w, h};
+        }
         else if (a == "--workers") c.run.workers = std::max(1, std::atoi(value().c_str()));
         else if (a == "--worker-nice") c.run.workerNice = std::clamp(std::atoi(value().c_str()), 0, 19);
         else if (a == "--digest-terrain") c.run.digestTerrain = true;

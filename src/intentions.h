@@ -40,6 +40,7 @@ enum class IntentionKind : std::uint8_t {
     ToggleLamp,       // L: a light at the camera on or off, to see in caves
     Here,             // .: log the seed, the camera and its look, as a scenario's fields (to paste)
     PauseTerrain,     // P: the terrain's making paused or resumed (System's halt, v0.2.23 e)
+    ToggleFullscreen, // F11: fullscreen on the primary monitor, or back to the window (v0.2.33)
 };
 
 struct Intention {

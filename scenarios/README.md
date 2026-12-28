@@ -21,6 +21,7 @@ are `--scenario`, `--capture`, `--capture-now`, `--gpu-report`,
 `--lockstep` (one worker taking turns with the frame thread, for refactor
 checks; free-running workers otherwise), `--workers N` (their count) and
 `--worker-nice N` (their OS priority below normal, default 5),
+`--fullscreen` and `--windowed` (`window.fullscreen` overridden),
 `--no-mouse` (the real mouse ignored, so a scripted run moves only as
 scripted; the tools pass it), `--digest-terrain`, `--count-uncovered`,
 `--goal-order ranked|random:SEED`, `--validate-every N`, `--check-world`,
@@ -130,6 +131,7 @@ All optional. Coordinates are world cells or positions (z up).
 | `scene` | a list of operations, applied in order as one edit set: `{"fill": type, "from": [x,y,z], "to": [x,y,z]}` (inclusive box) or `{"place": type, "at": [x,y,z], "rotation": r}` (`r` the rotation index 0–23, canonicalized; default 0). Type `"air"` clears. A missing block type is skipped with one warning | empty |
 | `camera.pos`, `camera.look` | eye position and look-at point. No default view: the chunk world requires `pos` (a file without it fails to load; `test-scene.json` gives its overview); on the toy terrain without `pos` the start is random, as `?` teleports (x and y within ±10⁹, standing on the surface at eye height). Without `look`, east and level. On terrain the start position is logged as `started at x y z` | — |
 | `window.size` | `[width, height]` at start | [1280, 720] |
+| `window.fullscreen` | `true`: fullscreen on the primary monitor at its current mode; `[width, height]`: at the video mode nearest that size (a mode change); `--fullscreen` and `--windowed` override it, F11 toggles it | false |
 | `window.resize` | `{"frame": n, "size": [w, h]}`: resize at frame n | — |
 | `view.buffer` | the F2 view: `lit`, `albedo`, `normal`, `depth`, `roughmetal`, `material`, `variant` | `lit` |
 | `view.screens` | developer screens open at start (`src/dev_views.h`): `stats` (F1), `tuning` (F3), `inspector` (F4), `launcher` (F5) | none |

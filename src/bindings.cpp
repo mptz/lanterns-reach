@@ -27,8 +27,10 @@ constexpr Binding kBindings[] = {
     // of the world, to explore.
     {D::Key, GLFW_KEY_J, S::Any, K::JumpToAim},
     // P: the terrain's making paused, or resumed (System halts its sources,
-    // v0.2.23 e); the plan and the draw go on.
+    // v0.2.23 e; from v0.2.32 the Surveyor's turns too: the terrain freezes).
     {D::Key, GLFW_KEY_P, S::Any, K::PauseTerrain},
+    // F11: fullscreen, or back to the window (v0.2.33).
+    {D::Key, GLFW_KEY_F11, S::Any, K::ToggleFullscreen},
     {D::Key, GLFW_KEY_SLASH, S::With, K::Teleport},
     // =: land, eye height above the surface, to judge terrain from the ground.
     {D::Key, GLFW_KEY_EQUAL, S::Any, K::Land},

@@ -268,3 +268,45 @@ waits for it; lockstep hands it over each frame and waits.
   under load the terrain fills about four times slower at nice 5 (jump's
   whole plan staged by frame 713 to 738 against 173 to 183), the cost of
   yielding to the rest of the host.
+
+---
+
+## v0.2.33 — Fullscreen
+Status: built 2026-12-27, awaiting judgement.
+- **Built:** `window.fullscreen` (`true`: the primary monitor at its
+  current mode; `[w, h]`: the nearest video mode, a mode change);
+  `--fullscreen`, `--windowed`, `--fullscreen-mode WxH`, `--window-size
+  WxH`; F11 toggles fullscreen and back to the window as it was (the key
+  `input/debug-keys` had left free for it). GLFW makes the window the
+  monitor's, which asks xfwm4 to bypass compositing
+  (`_NET_WM_BYPASS_COMPOSITOR`; `unredirect_overlays` is on). The mode is
+  logged at the start and at each toggle. Before it, measuring v0.2.33's
+  old plan: the frame's phases each frame and before each slow interval
+  (`frame.phase.*`, `frame.slow.*`), the terrain's staging
+  (`terrain.stage_us`), the GPU's frames over 16.7 ms.
+- **Verification:** fullscreen and back by F11 (scripted keys) and by the
+  flags on the HD 620's host; a capture taken fullscreen is 1920 × 1080,
+  one taken after toggling back is the window's size; lockstep's
+  references unchanged (windowed); ctest 41/41 Release and Debug, with the
+  scenario field's parsing.
+- **Measured on the HD 620** (`frame_baseline.sh`, two runs each; slow:
+  intervals over 20 ms, summed over walk, standing and jump):
+
+  | Configuration | Slow intervals | Frames over 33.3 ms | GPU mean (walk, standing, jump), ms | GPU frames over 16.7 ms |
+  |---|---|---|---|---|
+  | windowed, the scenarios' sizes (640 × 360 walk, 1280 × 720 the others) | 107, 100 | 0, 0 | 5.7, 10.1, 9.2 | 4, 4 |
+  | windowed 1280 × 720 | 116, 123 | 0, 0 | 11.6, 10.0, 9.0 | 2, 7 |
+  | fullscreen, 1280 × 720 mode | 85, 80 | 0, 0 | 12.2, 12.4, 12.1 | 24, 10 |
+  | fullscreen, native 1920 × 1080 | 1600, 1566 | 12, 8 | 21.5, 19.0, 18.8 | 2772, 2693 |
+
+  - **The compositor's part:** at the same size, fullscreen has about a
+    third fewer slow intervals than windowed (85 and 80 against 116 and
+    123); the rest stay, with the swapchain acquire still their longest
+    phase, so most are presentation's pacing, not compositing.
+  - **Native resolution is beyond this host** in these scenes: the GPU
+    takes 19 to 21.5 ms a frame (frames 20 to 23 ms on average, the
+    frames-in-flight wait their longest phase), as expected from
+    perf-1080p's 10.7 ms for the lighter test scene.
+  - Fullscreen at 1280 × 720 the GPU takes a little longer than windowed
+    at that size (12 against 9 to 11.6 ms; more frames over 16.7 ms):
+    not explained yet.

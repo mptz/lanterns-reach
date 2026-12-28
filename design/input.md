@@ -275,7 +275,8 @@ differently. The decisions below remove the overload structurally instead.
   | Esc | Release mouse / menu | press | — |
   | F1–F10 | Developer screens (dashboards, panels, the buffer view; fixed roles and favourites) | toggle | `input/debug-keys` |
   | Right Alt + letter | Developer features (overlays, readouts), by mnemonic; held alone, the legend | toggle | `input/debug-keys` |
-  | F11, F12 | Left free (fullscreen, screenshot tools) | — | `input/debug-keys` |
+  | F11 | Fullscreen on the primary monitor, or back to the window (built v0.2.33) | press | — |
+  | F12 | Left free (screenshot tools) | — | `input/debug-keys` |
 
 - Rationale / notes:
   - **Ctrl is sprint**, not a tool modifier, so the orientation modifier moved to X.

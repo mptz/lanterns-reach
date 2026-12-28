@@ -63,6 +63,12 @@ void testScenarioParse() {
     CHECK(!parseScenario(R"({"render": {"mesher": "voxel"}})", ".", err) && err.find("render.mesher") != std::string::npos);
     const auto def = parseScenario("{}", ".", err);
     CHECK(def && def->mesher == Mesher::Greedy);
+    // window.fullscreen (v0.2.33): true (the monitor's mode), or a size (a mode change); windowed by default.
+    const auto fs = parseScenario(R"({"window": {"fullscreen": true}})", ".", err);
+    const auto fsSized = parseScenario(R"({"window": {"fullscreen": [1280, 720]}})", ".", err);
+    CHECK(def && !def->fullscreen && fs && fs->fullscreen && fs->fullscreenWidth == 0 && fsSized && fsSized->fullscreen &&
+          fsSized->fullscreenWidth == 1280 && fsSized->fullscreenHeight == 720);
+    CHECK(!parseScenario(R"({"window": {"fullscreen": "yes"}})", ".", err) && err.find("window.fullscreen") != std::string::npos);
     // terrain.rungRadius, handover, reach3D (octree stage 4b): positive numbers; terrain.rungs is rejected.
     const auto rungs = parseScenario(R"({"terrain": {"rungRadius": 200, "handover": 900, "reach3D": 1800}})", ".", err);
     CHECK(rungs && rungs->rungRadius == 200.0 && rungs->handover == 900.0 && rungs->reach3D == 1800.0 && !def->rungRadius);

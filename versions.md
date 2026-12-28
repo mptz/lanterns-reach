@@ -740,7 +740,9 @@ splitting long requests or partial completion; other actors on the
 urgent worker.
 
 ## v0.2.33 — Fullscreen
-- Status: **SPECIFIED 2026-12-27.**
+- Status: **BUILT 2026-12-27** (notes and measurements in `releases.md`).
+  Added while building: `--fullscreen-mode WxH` and `--window-size WxH`,
+  for measuring both ways at one size.
 - **The aim:** a fullscreen mode, a good option in itself; and with it,
   whether the slow frames left after v0.2.32 (20 to 39 a run over 20 ms,
   the swapchain acquire their longest phase) are the compositor's. On the

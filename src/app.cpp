@@ -268,11 +268,57 @@ DebugView stepView(DebugView v, int step) {
 
 }  // namespace
 
+// Fullscreen on the primary monitor (v0.2.33): at its current mode, or
+// (`width` × `height`) the video mode nearest; the window itself made
+// GLFW's monitor window, which asks the compositor to let it bypass
+// (_NET_WM_BYPASS_COMPOSITOR on X11).
+struct FullscreenMode {
+    GLFWmonitor* monitor = nullptr;
+    int width = 0, height = 0, refresh = 0;
+};
+FullscreenMode fullscreenMode(int width, int height) {
+    FullscreenMode m;
+    m.monitor = glfwGetPrimaryMonitor();
+    if (!m.monitor) return m;
+    const GLFWvidmode* cur = glfwGetVideoMode(m.monitor);
+    if (!cur) return {};
+    m.width = width > 0 ? width : cur->width;
+    m.height = height > 0 ? height : cur->height;
+    m.refresh = cur->refreshRate;
+    return m;
+}
+
+void logWindow(GLFWwindow* window) {
+    int w = 0, h = 0;
+    glfwGetFramebufferSize(window, &w, &h);
+    if (GLFWmonitor* mon = glfwGetWindowMonitor(window)) {
+        const GLFWvidmode* mode = glfwGetVideoMode(mon);
+        LOG_INFO(Engine, "window: fullscreen on %s, %dx%d at %d Hz", glfwGetMonitorName(mon), w, h, mode ? mode->refreshRate : 0);
+    } else {
+        LOG_INFO(Engine, "window: %dx%d, windowed", w, h);
+    }
+}
+
 int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockRegistry& registry) {
     glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
     glfwWindowHint(GLFW_RESIZABLE, GLFW_TRUE);
-    GLFWwindow* window = glfwCreateWindow(sc.width, sc.height, "Beacon " BEACON_VERSION, nullptr, nullptr);
+    const bool startFullscreen = opt.fullscreen.value_or(sc.fullscreen);
+    const int windowW = opt.windowSize ? opt.windowSize->first : sc.width, windowH = opt.windowSize ? opt.windowSize->second : sc.height;
+    const int fullW = opt.fullscreenMode ? opt.fullscreenMode->first : sc.fullscreenWidth;
+    const int fullH = opt.fullscreenMode ? opt.fullscreenMode->second : sc.fullscreenHeight;
+    FullscreenMode full;
+    if (startFullscreen) {
+        full = fullscreenMode(fullW, fullH);
+        if (!full.monitor) LOG_WARN(Engine, "window: no monitor for fullscreen; windowed");
+        else glfwWindowHint(GLFW_REFRESH_RATE, full.refresh);
+    }
+    GLFWwindow* window = full.monitor ? glfwCreateWindow(full.width, full.height, "Beacon " BEACON_VERSION, full.monitor, nullptr)
+                                      : glfwCreateWindow(windowW, windowH, "Beacon " BEACON_VERSION, nullptr, nullptr);
     if (!window) throw std::runtime_error("glfwCreateWindow failed");
+    logWindow(window);
+    // The window to come back to from fullscreen (F11): the scenario's size,
+    // or where it was when it went fullscreen.
+    int windowedX = 100, windowedY = 100, windowedW = windowW, windowedH = windowH;
 
     App state;
     IntentionLayer intentions(Hand::Right);
@@ -722,6 +768,18 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                         case IntentionKind::Bare: bar.setBare(); break;
                         case IntentionKind::SwapHotbars: game.hands.swapHotbars(); break;
                         case IntentionKind::PickBlock: pick = true; break;
+                        case IntentionKind::ToggleFullscreen:  // the swapchain follows the new size (the resize callback)
+                            if (glfwGetWindowMonitor(window)) {
+                                glfwSetWindowMonitor(window, nullptr, windowedX, windowedY, windowedW, windowedH, 0);
+                                LOG_INFO(Engine, "window: back to %dx%d, windowed", windowedW, windowedH);
+                            } else if (const FullscreenMode m = fullscreenMode(fullW, fullH); m.monitor) {
+                                glfwGetWindowPos(window, &windowedX, &windowedY);
+                                glfwGetWindowSize(window, &windowedW, &windowedH);
+                                glfwSetWindowMonitor(window, m.monitor, 0, 0, m.width, m.height, m.refresh);
+                                LOG_INFO(Engine, "window: fullscreen on %s, %dx%d at %d Hz", glfwGetMonitorName(m.monitor), m.width, m.height,
+                                         m.refresh);
+                            }
+                            break;
                         case IntentionKind::PauseTerrain:  // an intention to System, handled in its next turn
                             if (dispenser::state() == dispenser::SystemState::Running) dispenser::intend(dispenser::Intention::Pause);
                             else if (dispenser::state() == dispenser::SystemState::Paused) dispenser::intend(dispenser::Intention::Resume);
