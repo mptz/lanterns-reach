@@ -200,7 +200,10 @@ public:
     }
     const Terrain& terrain() const { return terrain_; }
     // Where to stand at (x, y): the surface (TerrainSource::heightAt, all of
-    // `landmass`'s octaves), or the sea's top over water.
+    // `landmass`'s octaves), or the sea's top over water. It and groundAlong
+    // read nothing of the trees or the draw, only the Cartographer's
+    // estimate (thread-safe, as workers' generation is), so the frame thread
+    // asks them while the Surveyor's turn runs elsewhere (v0.2.32 c).
     double standingHeight(double x, double y) {
         return std::max(surveyor_.heightAt(x, y), cartographer::terra::kSeaLevel);
     }
@@ -420,6 +423,7 @@ public:
         bool draw = true;                     // the draw pass after the update (none at startup)
         bool drawnNodes = false;              // the nodes drawn, wanted back (the nodes view)
         bool validate = false;                // Surveyor::validate after the draw pass
+        long frame = 0;                       // the frame that posted it (the latest merged): the turn's lag
         // A later mail merged into this one, as mail waiting for a turn is
         // (v0.2.32 b): the later's viewpoint, time, budgets and settings;
         // the installs of both, in order; its rules and signals where it has
@@ -436,6 +440,7 @@ public:
         Stats stats;
         double updateMs = 0;  // the update's time (of the turn's)
         double turnMs = 0;    // the whole turn's, where it ran (the frame's wait less it: the hand-over)
+        long mailFrame = 0;   // the frame that posted its mail (Mail::frame)
         bool samplesHandled = false, swept = false;
         SampleStats samples;
         Surveyor::SweepStats sweep;

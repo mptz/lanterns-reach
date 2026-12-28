@@ -726,6 +726,7 @@ void SurveyorDraw::Mail::merge(Mail&& later) {
     draw = later.draw;
     drawnNodes = later.drawnNodes;
     validate = validate || later.validate;
+    frame = later.frame;
 }
 
 SurveyorDraw::Output SurveyorDraw::turn(Mail mail) {
@@ -743,6 +744,7 @@ SurveyorDraw::Output SurveyorDraw::turn(Mail mail) {
     if (mail.seen) seen(std::move(*mail.seen));
     if (mail.sweep) sweepFrom(mail.sweep->first, mail.sweep->second);
     Output out;
+    out.report.mailFrame = mail.frame;
     const auto u0 = std::chrono::steady_clock::now();
     out.uploads = update(mail.viewpoint, mail.budgetMs, mail.budget3DMs, mail.now);
     Report& r = out.report;

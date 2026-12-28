@@ -19,14 +19,25 @@ SurveyorActor::~SurveyorActor() {
     if (registered_) dispenser::deregisterSource(*this);
 }
 
+void SurveyorActor::askIfDue() {
+    if (registered_ && pending_ && !running_ && holds_ == 0) advertise(true, 0, /*urgent=*/true);
+}
+
 void SurveyorActor::post(SurveyorDraw::Mail mail) {
     const std::lock_guard<std::mutex> lock(mutex_);
     if (pending_) pending_->merge(std::move(mail));
     else pending_ = std::move(mail);
-    if (!running_ && registered_) advertise(true, 0, /*urgent=*/true);
+    askIfDue();
 }
 
-std::optional<SurveyorDraw::Output> SurveyorActor::wait() {
+std::vector<SurveyorDraw::Output> SurveyorActor::take() {
+    const std::lock_guard<std::mutex> lock(mutex_);
+    std::vector<SurveyorDraw::Output> out(std::make_move_iterator(outputs_.begin()), std::make_move_iterator(outputs_.end()));
+    outputs_.clear();
+    return out;
+}
+
+std::vector<SurveyorDraw::Output> SurveyorActor::wait() {
     if (!registered_ || !dispenser::urgentWorker()) {
         // Inline: the turn here.
         std::optional<SurveyorDraw::Mail> mail;
@@ -34,35 +45,45 @@ std::optional<SurveyorDraw::Output> SurveyorActor::wait() {
             const std::lock_guard<std::mutex> lock(mutex_);
             mail = std::exchange(pending_, std::nullopt);
         }
-        if (!mail) return std::nullopt;
-        return view_.turn(std::move(*mail));
+        std::vector<SurveyorDraw::Output> out = take();
+        if (mail) out.push_back(view_.turn(std::move(*mail)));
+        return out;
     }
     dispenser::offline();  // the wait holds nothing shared
     if (dispenser::lockstep()) {
-        // The turn handed over and waited for: its output, or none if
-        // nothing was pulled (halted; the mail stays pending).
+        // The turn handed over and waited for (nothing pulled: halted, the
+        // mail stays pending).
         dispenser::handUrgent();
-        dispenser::online();
-        const std::lock_guard<std::mutex> lock(mutex_);
-        return std::exchange(output_, std::nullopt);
-    }
-    std::optional<SurveyorDraw::Output> out;
-    {
+    } else {
         std::unique_lock<std::mutex> lock(mutex_);
-        while (!output_) {
+        while (running_ || pending_) {
             // Halted with the mail still pending: no turn will take it now.
-            if (!running_ && pending_ && dispenser::state() != dispenser::SystemState::Running) break;
+            if (!running_ && dispenser::state() != dispenser::SystemState::Running) break;
             done_.wait_for(lock, std::chrono::milliseconds(1));
         }
-        out = std::exchange(output_, std::nullopt);
     }
     dispenser::online();
-    return out;
+    return take();
+}
+
+SurveyorActor::Hold::Hold(SurveyorActor& actor) : a_(actor) {
+    std::unique_lock<std::mutex> lock(a_.mutex_);
+    ++a_.holds_;
+    if (!a_.running_) return;
+    dispenser::offline();
+    a_.done_.wait(lock, [&] { return !a_.running_; });
+    dispenser::online();
+}
+
+SurveyorActor::Hold::~Hold() {
+    const std::lock_guard<std::mutex> lock(a_.mutex_);
+    --a_.holds_;
+    a_.askIfDue();
 }
 
 std::optional<Batch> SurveyorActor::pullBatch(const Budget&) {
     const std::lock_guard<std::mutex> lock(mutex_);
-    if (running_ || !pending_) return std::nullopt;
+    if (running_ || !pending_ || holds_ > 0) return std::nullopt;
     running_ = true;
     taken_ = std::exchange(pending_, std::nullopt);
     advertise(false, 0, /*urgent=*/true);
@@ -76,10 +97,9 @@ void SurveyorActor::runBatch(Batch&) {
     taken_.reset();
     {
         const std::lock_guard<std::mutex> lock(mutex_);
-        FATAL_UNLESS(!output_, "the Surveyor's actor: a turn's output not taken before the next turn ended (v0.2.32 b waits for each)");
-        output_ = std::move(out);
+        outputs_.push_back(std::move(out));
         running_ = false;
-        if (pending_) advertise(true, 0, /*urgent=*/true);
+        askIfDue();  // mail that arrived meanwhile: the next turn at once
     }
     done_.notify_all();
 }

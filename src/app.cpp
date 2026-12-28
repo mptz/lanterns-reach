@@ -74,6 +74,7 @@ struct EngineMetrics {
     telemetry::StatId frameUs, rebuildUs, mergeUs, sampleUs, sweepUs, terrainUpdateUs;
     telemetry::StatId terrainTurnUs;  // the terrain's whole turn (v0.2.32 a: the update, the draw pass, validation)
     telemetry::StatId terrainHandOverUs;  // v0.2.32 b: the frame's wait for a turn, less the turn
+    telemetry::StatId terrainLagFrames;   // v0.2.32 c: frames from a turn's mail posted to its output taken
     telemetry::StatId planUs, requestToMadeUs, frontierScanUs;  // the terrain's plans, requests and frontier scans
     telemetry::StatId installUs, installFrameUs, installsFrame;  // each result's install, and a frame's (v0.2.22 d)
     // v0.2.31 g: results completed awaiting install (a frame's end); the
@@ -119,6 +120,7 @@ struct EngineMetrics {
                 .terrainUpdateUs = r.stat("terrain.update_us", "us"),
                 .terrainTurnUs = r.stat("terrain.turn_us", "us"),
                 .terrainHandOverUs = r.stat("terrain.hand_over_us", "us"),
+                .terrainLagFrames = r.stat("terrain.turn_lag_frames", "frames"),
                 .planUs = r.stat("terrain.plan_us", "us"),
                 .requestToMadeUs = r.stat("terrain.request_to_made_us", "us"),
                 .frontierScanUs = r.stat("terrain.frontier_scan_us", "us"),
@@ -400,11 +402,15 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
         SurveyorDraw::Mail terrainNext;
         bool terrainSettled = false;  // as of the last turn
         SurveyorDraw::Report terrainReport;  // the last turn's
-        // (v0.2.32 b) Posted to the Surveyor's actor, its turn on the urgent
-        // worker, and waited for; none while System has it halted (paused),
-        // the mail kept, merged with the next.
+        // (v0.2.32 b, c) Posted to the Surveyor's actor, its turn on the
+        // urgent worker. Free-running the frame never waits: it takes what
+        // has finished, then posts (the turn runs beside the rest of the
+        // frame). In lockstep it posts and waits (the turn handed over), and
+        // at startup it waits either way. While System has the actor halted
+        // (paused) nothing comes back and the mail waits, merged with the
+        // next.
         std::optional<SurveyorActor> terrainActor;
-        auto terrainTurn = [&](double budgetMs, double budget3DMs, bool draw) -> std::optional<SurveyorDraw::Output> {
+        auto postTerrain = [&](double budgetMs, double budget3DMs, bool draw) {
             SurveyorDraw::Mail mail = std::exchange(terrainNext, {});
             mail.viewpoint = camera.position;
             mail.budgetMs = budgetMs;
@@ -412,14 +418,15 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
             mail.now = worldNow();
             mail.installs = renderer.takeInstalls();
             mail.draw = draw;
-            const double t0 = glfwGetTime();
+            mail.frame = worldFrame;
             terrainActor->post(std::move(mail));
-            std::optional<SurveyorDraw::Output> got = terrainActor->wait();
-            if (!got) return std::nullopt;
-            SurveyorDraw::Output& out = *got;
-            const double waited = glfwGetTime() - t0;
+        };
+        // A turn's output recorded, its uploads queued; `waitedS`, the frame's
+        // wait for it (none: taken as it stood).
+        auto recordTerrain = [&](SurveyorDraw::Output& out, std::optional<double> waitedS) {
             reg.record(metrics.terrainTurnUs, telemetry::microseconds(out.report.turnMs / 1000.0));
-            reg.record(metrics.terrainHandOverUs, telemetry::microseconds(std::max(0.0, waited - out.report.turnMs / 1000.0)));
+            if (waitedS) reg.record(metrics.terrainHandOverUs, telemetry::microseconds(std::max(0.0, *waitedS - out.report.turnMs / 1000.0)));
+            reg.record(metrics.terrainLagFrames, static_cast<std::uint64_t>(std::max(0L, worldFrame - out.report.mailFrame)));
             terrainReport = out.report;
             const SurveyorDraw::Report& r = terrainReport;
             for (SurveyorDraw::Upload& u : out.uploads) terrainQueue.push_back(std::move(u));
@@ -457,7 +464,24 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
             if (r.samplesHandled) reg.record(metrics.sampleUs, telemetry::microseconds(r.samples.milliseconds / 1000.0));
             if (r.swept && r.sweep.rays > 0) reg.record(metrics.sweepUs, telemetry::microseconds(r.sweep.milliseconds / 1000.0));
             for (std::uint64_t us : r.madeWaits) reg.record(metrics.requestToMadeUs, us);
-            return got;
+        };
+        // The frame's turns: in lockstep the one on this frame's mail, waited
+        // for; free-running, those finished since the last frame, then this
+        // frame's mail posted.
+        auto terrainTurns = [&](double budgetMs, double budget3DMs, bool draw, bool waitFor) {
+            std::vector<SurveyorDraw::Output> outs;
+            if (waitFor) {
+                const double t0 = glfwGetTime();
+                postTerrain(budgetMs, budget3DMs, draw);
+                outs = terrainActor->wait();
+                const double waited = glfwGetTime() - t0;
+                for (SurveyorDraw::Output& o : outs) recordTerrain(o, waited);
+            } else {
+                outs = terrainActor->take();
+                for (SurveyorDraw::Output& o : outs) recordTerrain(o, std::nullopt);
+                postTerrain(budgetMs, budget3DMs, draw);
+            }
+            return outs;
         };
         if (sc.generator == "toy") {
             if (sc.rungRadius) terrainRules.rungRadius = *sc.rungRadius;
@@ -531,7 +555,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
             LOG_INFO(Engine, "started at %.1f %.1f %.1f", camera.position.x, camera.position.y, camera.position.z);
             renderer.reportInstalls(true);  // for the terrain's mail
             terrainActor.emplace(*terrainView);
-            (void)terrainTurn(std::numeric_limits<double>::infinity(), kTerrainBudgetMs, /*draw=*/false);
+            (void)terrainTurns(std::numeric_limits<double>::infinity(), kTerrainBudgetMs, /*draw=*/false, /*waitFor=*/true);
         }
 
         double last = glfwGetTime();
@@ -764,35 +788,34 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                     terrainNext.shown3D = !views.on(Feature::No3D);
                     terrainNext.drawnNodes = views.on(Feature::TerrainNodes);
                     terrainNext.validate = opt.validateEvery > 0 && frame % opt.validateEvery == 0;
-                    std::optional<SurveyorDraw::Output> terrainOut =
-                        terrainTurn(kTerrainBudgetMs, std::numeric_limits<double>::infinity(), /*draw=*/true);
+                    std::vector<SurveyorDraw::Output> terrainOuts = terrainTurns(
+                        kTerrainBudgetMs, std::numeric_limits<double>::infinity(), /*draw=*/true, /*waitFor=*/dispenser::lockstep());
                     {
                         ZoneScopedN("staging terrain");
                         while (!terrainQueue.empty() &&
                                renderer.submitMesh(terrainQueue.front().mesh, terrainQueue.front().version, terrainQueue.front().item))
                             terrainQueue.pop_front();
                     }
-                    if (terrainOut && !terrainStaged && terrainQueue.empty() && terrainReport.settledAfterUpdate) {
+                    if (!terrainOuts.empty() && !terrainStaged && terrainQueue.empty() && terrainReport.settledAfterUpdate) {
                         LOG_INFO(World, "terrain: whole plan staged by frame %ld (%zu 3D chunks meshed, %zu quads, %.0f ms meshing, %.0f of it sub-cubes)",
                                  frame, terrainTotals.chunks, terrainTotals.chunkQuads, terrainTotals.chunkMeshMs, terrainTotals.subCubeMs);
                         terrainStaged = true;
                     }
-                    // The draw pass's batch (stage 5c): applied as given.
-                    if (terrainOut) {
-                        const SurveyorDraw::DrawDelta& delta = terrainOut->delta;
+                    // The draw passes' batches (stage 5c): applied as given, in order.
+                    for (SurveyorDraw::Output& terrainOut : terrainOuts) {
+                        const SurveyorDraw::DrawDelta& delta = terrainOut.delta;
                         for (const auto& [item, drawn] : delta.drawn) renderer.setDrawn(item, drawn);
                         for (const auto& [item, flags] : delta.chunkFlags) renderer.setChunkFlag(item, flags);
                         for (const auto& [item, kind] : delta.kinds) renderer.setTerrainKind(item, kind);
-                        if (views.on(Feature::TerrainNodes)) terrainDrawn = std::move(terrainOut->drawnNodes);
-                    }
-                    if (terrainOut && terrainReport.broken) {
-                        const std::vector<std::string>& broken = *terrainReport.broken;
-                        reg.record(metrics.validateUs, telemetry::microseconds(terrainReport.validateMs / 1000.0));
-                        if (!broken.empty()) {
-                            if (validateBroken == 0)
-                                for (std::size_t i = 0; i < broken.size() && i < 3; ++i)
-                                    LOG_ERROR(World, "terrain: invariant broken at frame %ld: %s", frame, broken[i].c_str());
-                            validateBroken += static_cast<long>(broken.size());
+                        if (views.on(Feature::TerrainNodes)) terrainDrawn = std::move(terrainOut.drawnNodes);
+                        if (const auto& broken = terrainOut.report.broken) {
+                            reg.record(metrics.validateUs, telemetry::microseconds(terrainOut.report.validateMs / 1000.0));
+                            if (!broken->empty()) {
+                                if (validateBroken == 0)
+                                    for (std::size_t i = 0; i < broken->size() && i < 3; ++i)
+                                        LOG_ERROR(World, "terrain: invariant broken at frame %ld: %s", frame, (*broken)[i].c_str());
+                                validateBroken += static_cast<long>(broken->size());
+                            }
                         }
                     }
                     // The seen samples (seen_samples.h): the latest readback's.
@@ -803,7 +826,10 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                     if (std::optional<Renderer::SampleBatch> gp = renderer.takeSamples())
                         terrainNext.seen = SurveyorDraw::SeenBatch{gp->camera, gp->invViewProj, gp->width, gp->height, std::move(gp->samples), worldNow()};
                     terrainNext.sweep = std::pair{camera.position, worldNow()};
-                    if (opt.checkSeen) seenCheck.frame(*terrainView, worldNow());
+                    if (opt.checkSeen) {
+                        const SurveyorActor::Hold hold(*terrainActor);  // reads the draw between turns
+                        seenCheck.frame(*terrainView, worldNow());
+                    }
                     reg.set(metrics.wanted, static_cast<double>(terrainReport.requestCount));
                     if (terrainReport.coverage) {
                         const SurveyorDraw::Coverage& cov = *terrainReport.coverage;
@@ -925,7 +951,10 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                     views.drawn(Feature::Bounds);
                 }
                 if (views.on(Feature::TerrainNodes)) {
-                    if (terrainView) terrainNodesOverlay(*terrainView, terrainDrawn, lines);
+                    if (terrainView) {
+                        const SurveyorActor::Hold hold(*terrainActor);  // reads the trees between turns
+                        terrainNodesOverlay(*terrainView, terrainDrawn, lines);
+                    }
                     views.drawn(Feature::TerrainNodes);  // drawn (empty) without terrain too
                 }
                 if (views.on(Feature::Input)) inputOverlay(views, in, firedLog, now);
@@ -936,7 +965,10 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                 if (views.shown(Screen::Stats)) {
                     std::function<SurveyorDraw::Memory()> terrainMemory;
                     if (terrainView)
-                        terrainMemory = [&] { return terrainView->memory([&](std::uint32_t item) { return renderer.itemBytes(item); }); };
+                        terrainMemory = [&] {
+                            const SurveyorActor::Hold hold(*terrainActor);  // walks the draw and the trees between turns
+                            return terrainView->memory([&](std::uint32_t item) { return renderer.itemBytes(item); });
+                        };
                     statsScreen(views, ctx, camera, frameOpts, in, terrainMemory);
                 }
                 if (views.shown(Screen::Tuning)) {

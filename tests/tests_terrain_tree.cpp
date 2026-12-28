@@ -5099,19 +5099,32 @@ void testFreeRunningBuild() {
         bool settled = false;
         for (int i = 0; i < 40000 && !settled; ++i) {
             if (actor) {
+                // As the frame thread does free-running (v0.2.32 c): what has
+                // finished taken, the next mail posted, never waiting; the
+                // frame's height queries beside the turns; now and then a
+                // hold, reading the trees and the draw between turns.
+                for (const SurveyorDraw::Output& out : actor->take()) settled = out.report.settled;
                 SurveyorDraw::Mail mail;
                 mail.viewpoint = vp;
                 mail.draw = false;
+                mail.frame = i;
                 actor->post(std::move(mail));
-                const std::optional<SurveyorDraw::Output> out = actor->wait();
-                settled = out && out->report.settled;
+                (void)view.standingHeight(vp.x + i % 97, vp.y);
+                if (i % 50 == 0) {
+                    const SurveyorActor::Hold hold(*actor);
+                    (void)view.treesDigest();
+                    (void)view.memory([](std::uint32_t) { return std::uint64_t{0}; });
+                }
             } else {
                 (void)view.update(vp);
                 settled = view.settled();
             }
             if (free && !settled) std::this_thread::sleep_for(std::chrono::microseconds(500));
         }
-        // Each made node's line by its box (the record's first six fields).
+        // Each made node's line by its box (the record's first six fields),
+        // read between turns.
+        std::optional<SurveyorActor::Hold> hold;
+        if (actor) hold.emplace(*actor);
         std::map<std::string, std::string> nodes;
         std::istringstream in(s.worldRecord({}));
         for (std::string line; std::getline(in, line);) {
@@ -5183,7 +5196,9 @@ void testSurveyorActor() {
             std::optional<SurveyorDraw::Output> out;
             if (actorSide) {
                 actor->post(std::move(mail));
-                out = actor->wait();
+                std::vector<SurveyorDraw::Output> outs = actor->wait();
+                CHECK(outs.size() <= 1);  // lockstep: the one turn handed over, or none (paused)
+                if (!outs.empty()) out = std::move(outs.front());
             } else {
                 if (held) held->merge(std::move(mail));
                 else held = std::move(mail);
