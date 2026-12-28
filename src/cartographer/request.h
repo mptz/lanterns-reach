@@ -43,7 +43,6 @@ const char* invalidBox(const NodeBox& b);
 // spacing is its size / 64. A root's 2D grid has a spacing of 1,024 (128²
 // over a root).
 inline constexpr int kGridSamples = 64;
-inline constexpr int kGridLog2 = 6;
 inline constexpr std::int64_t kRoot2DSpacing = 1024;
 
 // What a request produces: the node itself, or its children, made together

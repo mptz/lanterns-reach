@@ -168,10 +168,6 @@ public:
     // (--count-fragments): render.fragments.*, fragments shaded per 1,000
     // screen pixels. A no-op without the device feature.
     void countFragments();
-    // The seen samples (seen_samples.h; octree plan step 2): the timeline value
-    // of the latest frame in which a sample landed on the item (0: never),
-    // a frame or two late.
-    std::uint64_t itemLastSeen(std::uint32_t item) const { return item < lastSeen_.size() ? lastSeen_[item] : 0; }
     // Tests only (--inject-fault timeline-wait): waits for a value no
     // submission signals, which the wait's timeout turns into a fatal report.
     void waitForUnsignalledValue() { waitTimeline(submitted_ + 1); }
@@ -191,11 +187,8 @@ public:
         if (item >= items_.size() || items_[item].version == 0 || !pool_->live(items_[item].range)) return 0;
         return pool_->info(items_[item].range).size;
     }
-    // The mesh version installed for a render item (0: none yet).
-    std::uint64_t installedVersion(std::uint32_t item) const { return item < items_.size() ? items_[item].version : 0; }
     // The installs since the last call, (item, version) in order, once
-    // reporting is on (v0.2.32 a: the terrain's mail reports them, in place
-    // of its draw pass asking installedVersion).
+    // reporting is on (v0.2.32 a: the terrain's mail reports them).
     // Copied out, so the record keeps its capacity: the install path (no
     // allocation, invariant/concurrency/mesh-path-no-allocation) grows it
     // only past the most installs a frame so far.

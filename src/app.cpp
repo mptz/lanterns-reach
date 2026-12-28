@@ -306,7 +306,7 @@ void logWindow(GLFWwindow* window) {
 int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockRegistry& registry) {
     glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
     glfwWindowHint(GLFW_RESIZABLE, GLFW_TRUE);
-    const bool startFullscreen = opt.fullscreen.value_or(sc.fullscreen);
+    const bool startFullscreen = opt.fullscreen || sc.fullscreen;
     const int windowW = opt.windowSize ? opt.windowSize->first : sc.width, windowH = opt.windowSize ? opt.windowSize->second : sc.height;
     const int fullW = opt.fullscreenMode ? opt.fullscreenMode->first : sc.fullscreenWidth;
     const int fullH = opt.fullscreenMode ? opt.fullscreenMode->second : sc.fullscreenHeight;

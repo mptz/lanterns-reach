@@ -10,20 +10,20 @@ constexpr ScreenInfo kScreens[kScreenCount] = {
 };
 
 constexpr FeatureInfo kFeatures[kFeatureCount] = {
-    {"wireframe", "wireframe", 'W', true, "quad and triangle outlines"},
-    {"orientation", "orientation axes", 'O', true, "the targeted block's local axes and its orientation"},
-    {"lightGizmos", "light gizmos", 'L', true, "each point light's position and radius"},
-    {"heatmap", "light-count heatmap", 'H', true, "a tint by how many lights reach each pixel"},
-    {"targeting", "targeting", 'T', true, "the ray, the hit face and the regions the placement rule reads"},
-    {"input", "input readout", 'I', false, "the mapping contexts and the intentions fired recently"},
-    {"editSet", "edit set & tools", 'E', false, "the main hand's planned edits and the tools' settings"},
-    {"bounds", "bounds", 'B', true, "each meshed chunk's box"},
-    {"terrainNodes", "terrain nodes", 'N', true, "each drawn terrain node's boundary: a column node's square at its top, a cube node's box"},
-    {"seenSamples", "seen samples", 'S', true, "the latest readback's samples as dots: the probes' (slot 0) yellow, the 2D standing as a probe's (slot 1) green, every other drawn pixel's (slot 2) cyan"},
+    {"wireframe", "wireframe", 'W', "quad and triangle outlines"},
+    {"orientation", "orientation axes", 'O', "the targeted block's local axes and its orientation"},
+    {"lightGizmos", "light gizmos", 'L', "each point light's position and radius"},
+    {"heatmap", "light-count heatmap", 'H', "a tint by how many lights reach each pixel"},
+    {"targeting", "targeting", 'T', "the ray, the hit face and the regions the placement rule reads"},
+    {"input", "input readout", 'I', "the mapping contexts and the intentions fired recently"},
+    {"editSet", "edit set & tools", 'E', "the main hand's planned edits and the tools' settings"},
+    {"bounds", "bounds", 'B', "each meshed chunk's box"},
+    {"terrainNodes", "terrain nodes", 'N', "each drawn terrain node's boundary: a column node's square at its top, a cube node's box"},
+    {"seenSamples", "seen samples", 'S', "the latest readback's samples as dots: the probes' (slot 0) yellow, the 2D standing as a probe's (slot 1) green, every other drawn pixel's (slot 2) cyan"},
     // Each tree alone (v0.2.16: replacing v0.2.15's "no
     // far 2D" and "no 2D", whose near/far distinction is gone).
-    {"no2D", "no 2D", '2', true, "the 2D isn't drawn"},
-    {"no3D", "no 3D", '3', true, "the 3D isn't drawn"},
+    {"no2D", "no 2D", '2', "the 2D isn't drawn"},
+    {"no3D", "no 3D", '3', "the 3D isn't drawn"},
 };
 
 constexpr const char* kStatsTabs[] = {"frame", "render", "meshes & pool", "world", "terrain", "goals", "input"};

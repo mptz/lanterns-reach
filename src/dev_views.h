@@ -32,7 +32,6 @@ struct FeatureInfo {
     const char* name;
     const char* title;
     char mnemonic;      // with Right Alt; the physical key of this letter on a US layout
-    bool worldSpace;    // drawn in the world (captures may show it), not as a text panel
     const char* about;
 };
 

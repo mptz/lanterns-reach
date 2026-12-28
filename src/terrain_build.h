@@ -330,7 +330,6 @@ private:
     Slab<TerrainRequest> requestGoals_;
     std::vector<SlabHandle> outstanding_;
     std::vector<SlabHandle> finished_;
-    BuildStats landed_;  // installs between builds, counted into the next
     WorldPos focus_{};
     WorldPos rankFocus_{};  // focus_ as the ranking sees it: written only under GoalSource's mutex
     bool lastRunSweep_ = false;  // the last goal actor run was the sweep's

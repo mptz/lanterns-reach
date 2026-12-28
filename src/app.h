@@ -24,10 +24,10 @@ struct RunOptions {
     // --lockstep: the Dispenser's one worker taking turns with the frame
     // thread (refactor checks; v0.2.31: free-running workers otherwise);
     // --workers N: how many free-running workers (0: dispenser::defaultWorkers).
-    // --fullscreen: window.fullscreen overridden (v0.2.33);
+    // --fullscreen: fullscreen whatever window.fullscreen says (v0.2.33);
     // --fullscreen-mode WxH: fullscreen at the video mode nearest; --window-size
     // WxH: window.size overridden (measurements at one size both ways).
-    std::optional<bool> fullscreen;
+    bool fullscreen = false;
     std::optional<std::pair<int, int>> fullscreenMode, windowSize;
     bool lockstep = false;
     int workers = 0;
