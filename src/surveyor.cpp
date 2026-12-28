@@ -467,14 +467,9 @@ StepStats Surveyor::advance(const WorldPos& viewpoint, double budgetMs, double b
         plannedTime_ = now;
         if (draw_) draw_->planned();
     }
-    // The sweep's requests are built against a credit that accrues at its
-    // share of each frame (Terrain::accrueSweepCredit).
-    {
-        const double dt = now && lastStepAt_ ? std::clamp(*now - *lastStepAt_, 0.0, 0.1) : 1.0 / 60.0;
-        lastStepAt_ = now;
-        b_.accrueSweepCredit(dt * 1000.0 * rules_.sweepBuildShare);
-    }
-    if (st.planned || !b_.idle() || (t_.requestCount() > 0 && b_.sweepCredit() >= 0.0)) {
+    // Built when it planned, when the plan's work isn't done, or for the
+    // wanted set (the sweep's included: v0.2.35, it fills spare workers).
+    if (st.planned || !b_.idle() || t_.requestCount() > 0) {
         b_.setFocus(viewpoint);
         st.build = b_.build(budgetMs, budget3DMs);
     } else {

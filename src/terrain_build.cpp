@@ -185,14 +185,16 @@ bool TerrainBuilder::sweepOnlyWant(TerrainNodeId id, const std::set<Key>& swappi
 bool TerrainBuilder::idle() const {
     // Exact, not cached (stage 3f, in place of idle_): nothing in flight,
     // wants resolved, and nothing the build would register: no 2D candidate,
-    // no 3D one (the sweep's alone only while its credit isn't owing).
-    if (!inFlight_.empty() || goals_.runnable() > 0 || t_.requestsStale() || !t_.orphanWants().empty()) return false;
+    // no 3D one. The sweep's work doesn't count (v0.2.35): it is background,
+    // fed by rays every frame, so it never ends; the plan's being done is.
+    if (t_.requestsStale() || !t_.orphanWants().empty()) return false;
+    for (SlabHandle h : inFlight_)
+        if (!requestGoals_.get(h).sweep) return false;
     if (!candidates2D().empty()) return false;
     const Candidates3D c = candidates3D();
-    if (c.wanted.empty()) return true;
     for (TerrainNodeId id : c.wanted)
         if (!sweepOnlyWant(id, c.swapping)) return false;
-    return sweepCredit_ < 0.0;
+    return true;
 }
 
 void TerrainBuilder::resolveRequests() {
@@ -265,6 +267,7 @@ SlabHandle TerrainBuilder::registerRequest(TerrainRequest::Kind kind, TerrainNod
     g.kind = kind;
     g.target = t_.ref(target);
     g.sweep = sweepStep_;
+    g.sweepChain = sweepStep_ ? sweepChain_ : 0;
     g.rankBox = rankBox;
     if (draw_) g.meshInputs.emplace(draw_->meshInputs());
     // Everything its turn reads set before it is registered: from then a
@@ -365,7 +368,6 @@ bool TerrainBuilder::runOne(BuildStats& stats, bool cube) {
     }
     TerrainRequest& g = static_cast<TerrainRequest&>(*a);
     countRequest(stats, g.q.box, g.ms);
-    if (g.sweep) sweepCredit_ -= g.ms;  // the sweep's, charged to its credit
     lastRunSweep_ = g.sweep;
     lastRunCube_ = g.q.box.kind == NodeKind::Cube;
     return true;
@@ -413,7 +415,6 @@ void TerrainBuilder::installWithin(BuildStats& stats, double budgetMs) {
         }
         if (countHere && g.ran) {
             countRequest(stats, g.q.box, g.ms);
-            if (g.sweep) sweepCredit_ -= g.ms;  // the sweep's, charged to its credit
         }
         unmark(g);
         inFlight_.erase(inFlight_.begin() + static_cast<std::ptrdiff_t>(i));
@@ -659,10 +660,9 @@ bool TerrainBuilder::plan3D(BuildStats& stats, Candidates3D found) {
     for (TerrainNodeId id : wanted) anyOther = anyOther || !sweepOnly(id);
     // Every wanted node but the sweep's registered (v0.2.22 a), eager and
     // then nearest first, so the first chain into a set carries the
-    // siblings the others lead to. The sweep's, one chain a build pass, and
-    // only while nothing else is wanted and its credit isn't owing: the
-    // build's budget counts requests, not the meshing they lead to, so left
-    // to the budget the sweep would mesh a frame's worth at once.
+    // siblings the others lead to. The sweep's only while nothing else is
+    // wanted, as many chains as leave the pool a worker for the plan's work
+    // (v0.2.35: sweepLimit; inline and in lockstep one chain), nearest first.
     std::vector<std::pair<TerrainNodeId, double>> order;
     for (TerrainNodeId id : wanted) {
         if (anyOther && sweepOnly(id)) continue;
@@ -676,11 +676,9 @@ bool TerrainBuilder::plan3D(BuildStats& stats, Candidates3D found) {
         return key(t_.node(a.first).box) < key(t_.node(b.first).box);
     });
     if (!anyOther) {
-        if (sweepCredit_ < 0.0) return false;  // owing: nothing but the sweep's is wanted, and it waits
-        // Free-running workers (v0.2.31 d): one chain of the sweep's out at
-        // a time, charged as it lands (in place of one request a call).
-        if (freeRunning() && sweepOut()) return false;
-        order.resize(1);
+        const int room = sweepLimit() - sweepChainsOut();
+        if (room <= 0) return false;
+        order.resize(std::min(order.size(), static_cast<std::size_t>(room)));
     }
     bool any = false;
     sweepStep_ = !anyOther;
@@ -688,6 +686,7 @@ bool TerrainBuilder::plan3D(BuildStats& stats, Candidates3D found) {
         (void)d;
         const TerrainNode& n = t_.node(id);
         const GoalPriority rank = n.eager() ? Rank::kEager : sweepStep_ ? Rank::kSweep : Rank::kSignal;
+        if (sweepStep_) ++sweepChain_;  // each of the sweep's chains its own
         if (n.classified()) {
             if (n.inFlight.valid()) continue;  // being meshed
             // Held meshes (octree step 5): reinstalled by the view, no request.
@@ -921,7 +920,7 @@ BuildStats TerrainBuilder::buildInline(double budgetMs, double budget3DMs) {
         const double before = stats.milliseconds;
         if (runOne(stats, ms3D < budget3DMs)) {
             if (lastRunCube_) ms3D += stats.milliseconds - before;
-            if (lastRunSweep_) break;  // the sweep's one request this call, charged to its credit
+            if (lastRunSweep_) break;  // the sweep's one request a call (inline and lockstep: the frame waits on requests)
             continue;
         }
         // Nothing allowed ran. A pass that found nothing new ends the call
@@ -968,10 +967,20 @@ std::size_t TerrainBuilder::awaitingInstall() const {
     return n;
 }
 
-bool TerrainBuilder::sweepOut() const {
-    for (SlabHandle h : inFlight_)
-        if (requestGoals_.get(h).sweep) return true;
-    return false;
+int TerrainBuilder::sweepLimit() const {
+    // Free-running: a worker kept for the plan's work, since a sweep request
+    // running can't be cut short (at least one chain). Otherwise one.
+    return freeRunning() ? std::max(1, dispenser::workers() - 1) : 1;
+}
+
+int TerrainBuilder::sweepChainsOut() const {
+    std::set<int> chains;
+    for (SlabHandle h : inFlight_) {
+        const TerrainRequest& g = requestGoals_.get(h);
+        const GoalState st = g.state();
+        if (g.sweep && (st == GoalState::Pending || st == GoalState::Running)) chains.insert(g.sweepChain);
+    }
+    return static_cast<int>(chains.size());
 }
 
 bool TerrainBuilder::columnsOut() const {

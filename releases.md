@@ -358,3 +358,26 @@ concurrency telemetry planned before workers (the rest dropped:
   workers are half idle: filling it isn't bound by their throughput
   alone (the earlier estimate, from the requests' summed time over the
   whole run, put them nearer saturation).
+- **The sweep fills spare workers** (what the duty cycles showed): logged
+  every 15 frames, the walk's workers were idle while nothing was
+  registered and the terrain settled, with 15 to 36 of the sweep's wants
+  waiting on its credit (10% of the frame's time, each request charged
+  its own, so a request about every 30 frames; a rule from when requests
+  ran on the frame thread, and one that never grew with the workers). The
+  credit is gone (and `terrain.sweepBuildShare` with it); the sweep still
+  builds only while nothing else is wanted, the lowest class, with at most
+  `max(1, workers − 1)` of its chains out, so a worker stays free for the
+  plan's work (a turn can't be cut short); inline and in lockstep one.
+  Settled (the build idle) no longer counts the sweep's work: it is
+  background and never ends. On the HD 620, beside the build before it
+  (two runs each): the pool busier (walk 47%, 52% → 54%, 54%; standing 10%,
+  8% → 19%, 18%; jump 16%, 18% → 31%, 31%), cube requests up (walk 183 →
+  272 in one run), slow intervals the same (132, 84 against 91, 93), no
+  frame over 33.3 ms in either. Walk and jump free-running validated every
+  frame and compatible with lockstep's worlds (621 and 608 nodes, no
+  conflicts).
+- **New lockstep references** (accepted at the close): the fixed-clock runs
+  now build the sweep as they go, so walk is `trees 73832304eeb7e83e meshes
+  c4d2e6409a6185b4`, jump `trees b0accc0c68d96941 meshes 02630cf5ce10575f`,
+  and four of the five baselines' digests move (underground's stays); every
+  baseline capture is identical, and two runs give the same digests.

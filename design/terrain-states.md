@@ -419,7 +419,9 @@ every other pixel.
 shown: a few rays a frame from the viewpoint to the handover, weighted toward
 the horizon and the motion. A ray asks for the first unmade node, and at a made
 node needs a line of sight through it to go on. Its requests are built last,
-within a credit of its own, so it can't take the frame over.
+only while nothing else is wanted, and fill spare workers: at most as many
+of its chains out as leave the pool a worker for the plan's work (v0.2.35;
+before workers, a credit of the frame thread's time).
 
 **Intake and rate.** A request puts a node in the wanted set, re-resolved
 against the plan and dropped unless renewed. The build makes the eager nodes

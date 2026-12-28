@@ -159,9 +159,11 @@ stopping at what is made and has no line of sight through it. It makes
 eventually asked for.
 
 **Rate.** Requests are an ordering (eager, then what is seen, then what
-completes a transition, then the sweep), nearest first; only the sweep has a
-share of the build, a credit. The seen samples have no back-off, so a signal
-gets a fast response.
+completes a transition, then the sweep), nearest first; the sweep only
+while nothing else is wanted, filling spare workers (its chains out capped
+at the pool's workers less one: v0.2.35, in place of a credit of the frame
+thread's time). The seen samples have no back-off, so a signal gets a fast
+response.
 
 The mechanics (slots, keys, the table of what each sample does, the wanted set
 and its limits) are in `design/terrain-states.md`.

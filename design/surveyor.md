@@ -391,7 +391,7 @@ whole residency plan.
 | Part | Owns | Doesn't |
 |---|---|---|
 | The trees (`Terrain`, `src/terrain_tree.h`) | the terrain tree (quadtree, `TerrainTree`) and the octree (`Octree`) over one node store, with typed `ColumnId` and `CubeId`; each node's state as types (stage, made state, intent), a cube node's octant nodes as its children; the invariants; secondary indexes (`TreeIndex`) | plan, build, keep timing or budgets, call the Cartographer, call out |
-| The Surveyor (`src/surveyor.h`) | the trees, private to it; the plan and the replan score; the build (`TerrainBuilder`: goal actors, installs, the sweep's credit); the terrain's source (`TerrainSource`); its draw | the renderer's state |
+| The Surveyor (`src/surveyor.h`) | the trees, private to it; the plan and the replan score; the build (`TerrainBuilder`: goal actors, installs, the sweep's share of the workers); the terrain's source (`TerrainSource`); its draw | the renderer's state |
 | Its draw (`SurveyorDraw`, `src/surveyor_draw.h`) | each node's meshes (sub-cubes, held meshes, probes, water boxes), the render items and their versions, the item-to-node map, the draw rule, coverage and digests | GPU objects |
 | The GPU side (the app's frame loop) | applying what the draw publishes; reading back installs and samples | deciding anything |
 

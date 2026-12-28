@@ -2685,7 +2685,6 @@ void testUnseenProbes() {
             for (std::int64_t dx = -kReach; dx <= kReach; dx += 64)
                 (void)viewSurveyor.want(x0 + dx, y0 + dy, z0 + dz, dx < 0 ? Why::Sweep : Why::Sample3D, 0.0);
     for (int i = 0; i < 400 && !(view.settled() && t.requestCount() == 0); ++i) {
-        viewSurveyor.accrueSweepCredit(50.0);  // the sweep's builds wait on a credit
         (void)view.update(deep);
     }
     CHECK(registry().defs()[*registry().find("probe")].material.probe);  // the probe block is the probe material (its pixels fill the probe sample)
@@ -2774,7 +2773,6 @@ void testFrontierProbes() {
     const WorldPos cave{-871766501.5, -783496808.3, 4098.6};
     // The renderer installs and draws what the view gives it: drawFlags reports it back.
     auto frame = [&](const WorldPos& at) {
-        viewSurveyor.accrueSweepCredit(50.0);
         (void)view.update(at);
         (void)view.drawFlags([](std::uint32_t) { return std::numeric_limits<std::uint64_t>::max(); });
     };
@@ -4739,7 +4737,9 @@ void testSweep() {
     for (int i = 0; i < 40 && viewSurveyor.madeBy()[static_cast<std::size_t>(Why::Sample3D)] == sample3DBefore; ++i) (void)view.update(vp, 1e-9, 1e-9);
     CHECK(viewSurveyor.madeBy()[static_cast<std::size_t>(Why::Sample3D)] == sample3DBefore + 1 && viewSurveyor.madeBy()[static_cast<std::size_t>(Why::Sweep)] == sweepsBefore);
     CHECK(t.cubes().plannedAt(nearOne[0] + 32, nearOne[1] + 32, nearOne[2] + 32).answer == PlannedAnswer::Pending);  // still waiting
-    for (int i = 0; i < 40 && !view.settled(); ++i) (void)view.update(vp);
+    // (Settled says nothing of the sweep's work from v0.2.35: it is
+    // background, so this waits for its node itself.)
+    for (int i = 0; i < 40 && viewSurveyor.madeBy()[static_cast<std::size_t>(Why::Sweep)] == sweepsBefore; ++i) (void)view.update(vp);
     CHECK(viewSurveyor.madeBy()[static_cast<std::size_t>(Why::Sweep)] == sweepsBefore + 1);  // and then made
     // A signal naming a sweep's node takes it over: tagged by the signal.
     std::optional<std::array<std::int64_t, 3>> again;

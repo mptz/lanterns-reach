@@ -251,7 +251,7 @@ void parseInto(const json& j, Scenario& s, const std::string& directory, int dep
         }
     }
     if (j.contains("terrain")) {
-        onlyFields(j["terrain"], "terrain", {"rungRadius", "handover", "reach3D", "farPixels", "fineReach", "splitLead", "levelKFar", "sweepRays", "sweepBuildShare", "blockSpacingMax", "gains", "caveFloor", "erosion", "mountains", "terraces"});
+        onlyFields(j["terrain"], "terrain", {"rungRadius", "handover", "reach3D", "farPixels", "fineReach", "splitLead", "levelKFar", "sweepRays", "blockSpacingMax", "gains", "caveFloor", "erosion", "mountains", "terraces"});
         if (j["terrain"].contains("terraces")) {
             const auto& m = j["terrain"]["terraces"];
             if (!m.is_object()) fail("terrain.terraces", "must be an object of terrace tunings");
@@ -391,11 +391,6 @@ void parseInto(const json& j, Scenario& s, const std::string& directory, int dep
             const auto& f = j["terrain"]["sweepRays"];
             if (!f.is_number_integer() || f.get<int>() < 0 || f.get<int>() > 256) fail("terrain.sweepRays", "must be an integer from 0 to 256");
             s.sweepRays = f.get<int>();
-        }
-        if (j["terrain"].contains("sweepBuildShare")) {
-            const auto& f = j["terrain"]["sweepBuildShare"];
-            if (!f.is_number() || f.get<double>() < 0.0 || f.get<double>() > 1.0) fail("terrain.sweepBuildShare", "must be a number from 0 to 1");
-            s.sweepBuildShare = f.get<double>();
         }
         if (j["terrain"].contains("splitLead")) {
             const auto& f = j["terrain"]["splitLead"];

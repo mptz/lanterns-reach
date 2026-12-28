@@ -366,8 +366,8 @@ there. `world/surveyor`
 
 **sweep** — The background source of requests for what no pixel has shown: a few
 rays a frame from the viewpoint, weighted toward the horizon and the motion,
-stopping at what is made and has no line of sight through it. The only request
-class with a share (a credit) of the build. `design/world-trees.md`
+stopping at what is made and has no line of sight through it. Built only
+while nothing else is wanted, filling spare workers. `design/world-trees.md`
 
 **System** — The root actor of the Dispenser's hierarchy, one per process;
 from outside, worlds are loaded, paused and shut down through it.

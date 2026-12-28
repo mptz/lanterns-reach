@@ -157,7 +157,6 @@ public:
     std::size_t requestsInFlight() const { return b_.requestsInFlight(); }
     std::size_t awaitingInstall() const { return b_.awaitingInstall(); }  // TerrainBuilder::awaitingInstall
     bool beingMade(TerrainNodeId id) const { return b_.beingMade(id); }
-    double sweepCredit() const { return b_.sweepCredit(); }
     bool idle() const { return b_.idle(); }  // nothing in flight or left to make (no plan needed)
     // A node's data as it is installed, for tests and tools with no output.
     void setVisitor(TerrainBuilder::Visitor v) { b_.setVisitor(std::move(v)); }
@@ -176,7 +175,6 @@ public:
                      double budget3DMs = std::numeric_limits<double>::infinity()) {
         return b_.build(budgetMs, budget3DMs);
     }
-    void accrueSweepCredit(double ms) { b_.accrueSweepCredit(ms); }
     // Request-to-made waits, handed over (telemetry); a height estimate
     // (the Cartographer, synchronous: planning's and the player's ground).
     std::vector<std::uint64_t> takeMadeWaits() { return b_.takeMadeWaits(); }
@@ -322,7 +320,6 @@ private:
     WorldPos viewpoint_;
     std::optional<WorldPos> planViewpoint_;  // the viewpoint it last planned at
     std::optional<double> plannedTime_;      // when, if the step was given the time
-    std::optional<double> lastStepAt_;       // the last step's `now`, for the sweep's credit
     // The sweep.
     SweepStats sweepStats_;
     std::uint64_t sweepRng_ = 0x5EEDF00D5EEDF00Dull;

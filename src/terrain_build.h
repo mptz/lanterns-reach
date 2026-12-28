@@ -82,7 +82,8 @@ struct TerrainRequest final : GoalActor {
     std::vector<NodeRef> made;
     cartographer::Request q;
     std::vector<bool> atRung;  // per node made, in order: meshed as a draw node (TerrainNode::atRungSize)
-    bool sweep = false;        // made toward only the sweep's wanted (charged to its credit)
+    bool sweep = false;        // made toward only the sweep's wanted
+    int sweepChain = 0;        // which of the sweep's chains (0: none), so chains out are counted
     // Ranked when pulled by its distance from the focus (v0.2.22 a): the box
     // of the nearest wanted node it leads to (the 2D's in plan).
     cartographer::NodeBox rankBox;
@@ -180,14 +181,10 @@ public:
     // At most this many of them the sweep's (a placeholder), so it can't
     // crowd out the signals' when the build is busy.
     static constexpr std::size_t kMaxSweepRequests = 32;
-    // The sweep's requests are built against a credit of milliseconds: each
-    // one's time charged to it, it accrues from the caller (the view, at a
-    // share of each frame), and a sweep node is made only while it isn't
-    // owing. A request is 20 to 180 ms on the frame thread, so unthrottled
-    // the sweep stutters the frames. Capped, so idle time doesn't bank a burst.
-    static constexpr double kSweepCreditMax = 50.0;
-    void accrueSweepCredit(double ms) { sweepCredit_ = std::min(sweepCredit_ + ms, kSweepCreditMax); }
-    double sweepCredit() const { return sweepCredit_; }
+    // (v0.2.35) The sweep's requests fill spare workers: registered only
+    // while nothing else is wanted, at most sweepLimit chains out (the pool's
+    // workers less one, at least one; inline and lockstep one). Before
+    // workers, a credit of the frame thread's time throttled them.
     // Drawable leaves made so far, by what wanted them.
     const std::array<int, kWhyCount>& madeBy() const { return madeBy_; }
     // Drawable leaves made where the same leaf was made before (the claim
@@ -291,7 +288,8 @@ private:
     BuildStats buildInline(double budgetMs, double budget3DMs);  // inline and lockstep: the build drives the pulls
     void awaitWorkers();
     void installWithin(BuildStats& stats, double budgetMs);
-    bool sweepOut() const;
+    int sweepLimit() const;      // how many of the sweep's chains may be out
+    int sweepChainsOut() const;  // its chains with goal actors not yet run
     bool columnsOut() const;
     // A completed result installed, or dropped if its target changed or went.
     void installResult(TerrainRequest& g, BuildStats& stats);
@@ -344,7 +342,7 @@ private:
     std::array<int, kWhyCount> madeBy_{};
     std::set<Key> swapping_;  // draw nodes wanted to complete a swap (Why::Swap)
     bool sweepStep_ = false;  // the last 3D step made toward only the sweep's wanted
-    double sweepCredit_ = 0.0;  // milliseconds
+    int sweepChain_ = 0;  // the last of the sweep's chains registered (TerrainRequest::sweepChain)
     std::set<Key> madeEver_;
     int remade_ = 0;
 };
