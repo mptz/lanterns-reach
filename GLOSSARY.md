@@ -174,6 +174,11 @@ authority's, which wins: the direction for client latency, leaning on
 physics rather than prediction; the model is still open. Single-player has
 none. `engine/frame-thread`
 
+**urgent worker** — The Dispenser's worker for the urgent lane: it pulls
+only sources registered there (the Surveyor's mail actor), on an eventcount
+of its own, so their short turns never wait behind the pool's long ones.
+`engine/dispenser`
+
 **lockstep mode** — A configuration in which one worker takes turns with
 the frame thread through a baton, never overlapping it: reduced
 concurrency, for refactor checks that should move nothing and for reading

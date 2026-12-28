@@ -436,11 +436,19 @@ asking it to validate (tree-level setups through `SurveyorTestAccess`).
 The invariants, the strata (underground, surface, sky) and coverage
 (invariant 19) are `design/terrain-states.md`'s.
 
-**Threads.** One, for now: everything above runs on the frame thread, and
-tools read the draw's and the trees' const API between turns. When
-planning and the draw move off it (v0.2.32), the batches and a snapshot
-for tools are what crosses, handed over or read under QSBR; the trees
-stay private.
+**Threads** (v0.2.32). The Surveyor's turn (its signals, the plan, the
+build's registration and installs, the draw pass) runs on the Dispenser's
+urgent worker as a mail actor (`SurveyorActor`): the frame thread posts a
+`SurveyorDraw::Mail` once a frame (the viewpoint, the time, the renderer's
+installs since the last, the last frame's signals, its settings) and
+applies each turn's `Output` whole (uploads, the draw delta, a report of
+what it records). Free-running it never waits: it takes what has finished,
+then posts; plans lag by a frame. In lockstep it hands the turn over and
+waits, so runs repeat. The frame thread's height queries read only the
+Cartographer's thread-safe estimate; dev views and checks read the trees
+and the draw between turns under a hold. The trees stay private. With
+terrain edits, frame-thread queries will need a published snapshot or the
+state's owner (versions.md v0.2.32 d).
 
 **Typed ids** (v0.2.26): the draw's sub-cubes, held meshes and probes are
 keyed by `CubeId`; each tree gives its nodes' children and octant nodes

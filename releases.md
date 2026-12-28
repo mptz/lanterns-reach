@@ -201,3 +201,70 @@ HD 620's host, 2 cores and 4 threads; `--workers N`); lockstep with
   frame 142, 103, 92 (jump 118, 97, 87); walk's cube requests 32, 45,
   57 ms each, so throughput about 1.4× one worker's with two and 1.65×
   with three. Two (T − 2) kept: smooth at 60 fps on the HD 620.
+
+---
+
+## v0.2.32 — The Surveyor off the frame thread
+Status: built 2026-12-27, awaiting judgement. Free-running, the
+Surveyor's turn runs on the Dispenser's urgent worker and the frame never
+waits for it; lockstep hands it over each frame and waits.
+- **Choices, agreed while building:**
+  - **A dedicated urgent worker, not the pool** (decided at the spec): its
+    own eventcount; outside the worker count. Lockstep's hand-over is
+    synchronous (the frame waits until the worker has run the turn or
+    found nothing to pull), after a hand left unanswered by a paused frame
+    let a turn share the baton with System's (TSan, then the new check, in
+    `ctest -j4`). Its turns carry no worker marker.
+  - **System's pause halts the Surveyor too:** P freezes the terrain
+    (no plans, installs or draw changes); the frame's mail waits, merged.
+  - **d, the snapshot, deferred:** the frame thread's height queries read
+    only the Cartographer's thread-safe estimate; the dev views and
+    `--check-seen` read between turns under a hold. It returns with
+    terrain edits.
+  - **The pool at nice 5** (`--worker-nice N`), kept after measuring (e).
+  - **Mail merges** while it waits: the latest viewpoint, time, budgets and
+    settings; every install, in order; the latest rules and signals (a
+    read-back and a sweep are streams).
+  - **Installs reported to the turn** (`Renderer::takeInstalls`), its draw
+    pass reading its own record of them, so it asks nothing of the
+    renderer.
+- **Built:** `SurveyorDraw::turn(Mail) -> Output` (a); the urgent lane and
+  `MailActor` (`src/mail_actor.h`), `SurveyorActor` one (b); take-then-post
+  free-running, holds for reads between turns (c); per-thread offline and
+  online (the build's wait for its workers now runs inside the turn).
+- **Verification:** at every step lockstep on the fixed clock identical to
+  the references on the HD 620 (the five baselines and their captures,
+  walk, jump); ctest 41/41 Release and Debug, repeatedly under `-j4`;
+  ThreadSanitizer quiet (`tsan_concurrency`, now 190 s). New tests: the
+  batch equals the frame's old pieces frame by frame (`testTurnAsPieces`);
+  the actor in lockstep equals inline turns through a pause with new rules
+  in it; the free-running random-order terrain built through the actor
+  (taking, posting, holding and asking heights beside its turns) equals
+  the inline executor's node by node; a mail actor beside a busy pool
+  loses no mail, never overlaps turns, keeps mail order and starts nothing
+  during a hold. In the app, walk, jump and a random-order walk
+  free-running validated every frame, their worlds compatible with
+  lockstep's (584, 457 and 589 nodes, no conflicts).
+- **Measured on the HD 620** (`tools/frame_baseline.sh`, v0.2.31 built and
+  run beside it, alternating, two runs each; ms):
+
+  | Case | v0.2.31 worst | v0.2.32 worst | Frames over 33.3, v0.2.31 → v0.2.32 |
+  |---|---|---|---|
+  | walk | 25.7, 27.2 | 30.3, 23.5 | 0, 0 → 0, 0 |
+  | standing | 27.2, 24.6 | 26.8, 22.9 | 0, 0 → 0, 0 |
+  | jump | 46.7, 44.1 | 29.7, 24.9 | 1, 1 → 0, 0 |
+
+  The claim holds: no frame over 33.3 ms; the jump's cold plan (26 to
+  35 ms) is off the frame thread. The frame thread's time handing the
+  terrain off (`terrain.frame_us`): under 0.1 ms on average, at most 0.7
+  to 3.7. The turns: 1.3 to 2.8 ms on average, at most 34.5 (the jump's
+  cold plan); a turn's mail waits 0.1 to 0.2 ms on average to start, at
+  most 28.8 (behind that plan); the plans lag the camera by 1 frame on
+  average, at most 3 (5 in an earlier run). With lockstep's hand-over the
+  frame's extra wait was 0.20 ms on average, 8.1 at most (b).
+- **The pool's priority** (e; two runs each, idle and beside four busy
+  loops at normal priority): frame times the same at nice 0 and 5 (idle
+  worst 24 to 33 ms; loaded 30 to 46, ten frames over 33.3 ms in each);
+  under load the terrain fills about four times slower at nice 5 (jump's
+  whole plan staged by frame 713 to 738 against 173 to 183), the cost of
+  yielding to the rest of the host.

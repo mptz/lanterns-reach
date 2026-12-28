@@ -193,6 +193,38 @@ prepared.]*
   (`sim/residency-levels`) and expresses it as priorities and rates; the
   Dispenser only honours them.
 
+## The urgent lane (v0.2.32)
+*[Built at v0.2.32 (adapted from "the Surveyor as an urgent actor in the
+pool", discussed when it was specified): a turn can't be preempted, and
+the pool's requests run tens to hundreds of milliseconds, so an urgent
+turn still waited for one to end.]*
+
+- **A worker of its own:** sources register on a lane (`Lane::Pool`, the
+  default, or `Lane::Urgent`). The urgent worker pulls only urgent-lane
+  sources and pool workers only the pool's; it sleeps on an eventcount of
+  its own (the same protocol, one sleeper, so no pool worker takes its
+  wake-up). It stands outside the worker count: it is busy only while a
+  short turn runs. What the lane admits must be short.
+- **The same rules otherwise:** halts (System's pause stops it too),
+  reclamation, deregistration waiting for a turn in flight. Its turns carry
+  no worker marker, so the Cartographer's check refuses them `generate`.
+- **Mail actors** (`MailActor`, `src/mail_actor.h`): an actor driven by
+  mail from one thread, the urgent lane's first kind. Mail merges while it
+  waits; a turn takes everything pending; one turn at a time; outputs queue
+  until taken. The poster takes and posts without waiting (free-running) or
+  hands the turn over and waits (lockstep); a hold keeps turns from
+  starting while it reads the actor's state between them. The Surveyor's
+  turn is one (`world/surveyor`).
+- **Lockstep:** the urgent worker pulls only when the caller hands it a
+  turn, and the caller waits until it has run it or found nothing to pull,
+  so turns fall where the frame puts them and the baton to the pool's
+  worker has one user at a time (checked).
+- **The pool's priority:** free-running pool workers lower their own
+  threads' OS priority (`nice` 5 by default); the frame thread and the
+  urgent worker stay at normal. Never an idle class: a worker holding a
+  lock could starve under a loaded host. On an idle host it changes no
+  frame; under load generation yields to the rest of the host.
+
 ## Waking: an eventcount, wake exactly one, chain wake
 - A worker reads the epoch E, scans, and if nothing is ready waits while
   the epoch is still E (C++20 `atomic::wait`, a futex on Linux). A signaller

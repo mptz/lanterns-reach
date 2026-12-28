@@ -164,7 +164,8 @@ For generation's cost on the frame thread, `tools/frame_baseline.sh OUT_DIR
 and prints frame time (with frames over 16.7, 33.3, 66.7 and 100 ms), the
 terrain update's time a frame and the Cartographer's request times (v0.2.20
 f), passing any further arguments to every run (`--lockstep`, `--workers
-N`, to compare modes side by side). Run it on the HD 620 for the record; on
+N`, `--worker-nice N`, to compare modes side by side), then (from v0.2.32)
+the Surveyor's turns: their time, their mail's wait to start, their lag. Run it on the HD 620 for the record; on
 lavapipe only the terrain's and the requests' times mean anything.
 
 `compare_captures.sh` reports each capture as `identical`, `invisible`
