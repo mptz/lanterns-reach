@@ -4,8 +4,9 @@
 // passkey, which only the Dispenser constructs, so code outside the turn
 // can't reach it. Types only, no runtime check: it inlines to a plain
 // member access. Its first uses come with the first actors that keep
-// turn-only state (the World, the Vicinity: arc 6); `ParentTurn`
-// (dispenser.h) and `GoalTurn` (goal_source.h) are the passkeys built so far.
+// turn-only state (the World, the Vicinity); `ParentTurn`
+// (dispenser_system.h), `GoalTurn` and `ClientTurn` (goal_source.h) are the
+// passkeys built so far.
 
 #include <utility>
 

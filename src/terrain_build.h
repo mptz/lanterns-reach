@@ -215,7 +215,8 @@ public:
     // fixed clock (eight a frame).
     static constexpr double kInstallBudgetMs = 1.0;
     static constexpr double kFixedInstallMs = 0.125;
-    std::size_t requestsInFlight() const { return inFlight_.size(); }
+    // Goal actors registered and not yet installed or dropped.
+    std::size_t requestsOutstanding() const { return outstanding_.size(); }
     // Results completed and not yet installed (v0.2.31 g: the backlog the
     // install budget leaves).
     std::size_t awaitingInstall() const;
@@ -296,7 +297,7 @@ private:
     void dropResult(TerrainRequest& g, BuildStats& stats);
     void unmark(const TerrainRequest& g);
     void deliver(TerrainNodeId id, cartographer::NodeData& d, NodeMeshes&& m);  // to the view (or the visitor)
-    void retireSettled();
+    void retireFinished();
     void install(TerrainNodeId c, cartographer::NodeData& d, NodeMeshes&& m, std::shared_ptr<const occupancy::Grid> occ,
                  BuildStats& stats);
     // The registration pass (v0.2.22 a): everything the plan and the
@@ -321,12 +322,14 @@ private:
     Visitor visitor_;
     SurveyorDraw* draw_ = nullptr;
     // The goal actors (v0.2.21): the source, their slab (the builder owns
-    // them), those in flight in registration order (install scans it), and
-    // those installed or dropped but still a dependency of one not yet run.
+    // them); those outstanding, registered and not yet installed or dropped
+    // (Pending, Running, or Completed awaiting install), in registration
+    // order (install scans it); and those finished, installed or dropped but
+    // still a dependency of one not yet run.
     GoalSource goals_;
     Slab<TerrainRequest> requestGoals_;
-    std::vector<SlabHandle> inFlight_;
-    std::vector<SlabHandle> settled_;
+    std::vector<SlabHandle> outstanding_;
+    std::vector<SlabHandle> finished_;
     BuildStats landed_;  // installs between builds, counted into the next
     WorldPos focus_{};
     WorldPos rankFocus_{};  // focus_ as the ranking sees it: written only under GoalSource's mutex

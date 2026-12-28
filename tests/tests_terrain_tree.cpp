@@ -186,7 +186,7 @@ struct SurveyorTestAccess {
     }
     // Every goal actor in flight withdrawn (each once; the cascade's settled).
     static void withdrawAll(Surveyor& s, BuildStats& st) {
-        for (const SlabHandle h : std::vector<SlabHandle>(s.b_.inFlight_))
+        for (const SlabHandle h : std::vector<SlabHandle>(s.b_.outstanding_))
             if (s.b_.requestGoals_.alive(h) && !s.b_.requestGoals_.get(h).withdrawn()) s.b_.withdraw(s.b_.requestGoals_.get(h), st);
         s.b_.installCompleted(st);
     }
@@ -1658,7 +1658,7 @@ void testRegisteredAtOnce() {
     const WorldPos vp = groundViewpoint("signal test");
     for (int i = 0; i < 20 && !view.settled(); ++i) (void)view.update(vp);
     const Terrain& t = view.terrain();
-    CHECK(view.settled() && viewSurveyor.requestsInFlight() == 0);
+    CHECK(view.settled() && viewSurveyor.requestsOutstanding() == 0);
     // The leaf holding a point, among the cube trees.
     auto leafAt = [&](std::int64_t x, std::int64_t y, std::int64_t z) {
         for (TerrainNodeId r : t.cubes().roots()) {
@@ -1709,11 +1709,11 @@ void testRegisteredAtOnce() {
     CHECK(t.node(nearL).classified() || viewSurveyor.beingMade(nearL));
     // (Had the far chain run first, a one-link chain would be made, or a
     // longer one's top made in place of the near one's.)
-    const std::size_t out = viewSurveyor.requestsInFlight();
+    const std::size_t out = viewSurveyor.requestsOutstanding();
     CHECK(viewSurveyor.validate().empty());
     // The rest within no budget: both made, by their request.
     const BuildStats rest = viewSurveyor.build();
-    CHECK(t.node(nearL).classified() && t.node(farL).classified() && viewSurveyor.requestsInFlight() == 0);
+    CHECK(t.node(nearL).classified() && t.node(farL).classified() && viewSurveyor.requestsOutstanding() == 0);
     CHECK(viewSurveyor.madeBy()[static_cast<std::size_t>(Why::Sample3D)] == before + 2);
     CHECK(viewSurveyor.madeBy()[static_cast<std::size_t>(Why::Untagged)] == 0);
     CHECK(viewSurveyor.validate().empty());
@@ -3653,12 +3653,12 @@ void caseStatesWithdrawnUnderHeld(Rig& rig, const WorldPos& vp) {
         ++steps;
     };
     for (int i = 0; i < 3; ++i) step(near);
-    const bool underWay = !rig.view.terrain().node(*coarse).isLeaf() && rig.surveyor.requestsInFlight() > 0;
+    const bool underWay = !rig.view.terrain().node(*coarse).isLeaf() && rig.surveyor.requestsOutstanding() > 0;
     for (int i = 0; i < 2000; ++i) {
         step(vp);
         if (rig.view.settled() && rig.pending.empty()) break;
     }
-    CHECK(underWay && withdrawn > 0 && !points.empty() && worst == 0 && rig.surveyor.requestsInFlight() == 0);
+    CHECK(underWay && withdrawn > 0 && !points.empty() && worst == 0 && rig.surveyor.requestsOutstanding() == 0);
     std::printf("  states, withdrawn under a held parent: %d goal actors withdrawn (%d more abandoned with them) over %d steps; at most %d of %zu "
                 "ground points drawn by nobody\n",
                 withdrawn, abandoned, steps, worst, points.size());
@@ -3774,7 +3774,7 @@ void caseStatesWithdrawAll(Rig& rig, const WorldPos& vp) {
         rig.flags();
     };
     for (int i = 0; i < 3; ++i) step(near);
-    const std::size_t out = rig.surveyor.requestsInFlight();
+    const std::size_t out = rig.surveyor.requestsOutstanding();
     const std::uint64_t before = rig.view.treesDigest();
     BuildStats st;
     SurveyorTestAccess::withdrawAll(rig.surveyor, st);
@@ -3787,7 +3787,7 @@ void caseStatesWithdrawAll(Rig& rig, const WorldPos& vp) {
         step(near);
         if (rig.view.settled() && rig.pending.empty()) break;
     }
-    CHECK(out > 0 && before == after && marked == 0 && rig.surveyor.requestsInFlight() == 0 && rig.surveyor.remade() == remadeBefore);
+    CHECK(out > 0 && before == after && marked == 0 && rig.surveyor.requestsOutstanding() == 0 && rig.surveyor.remade() == remadeBefore);
     std::printf("  states, every goal actor withdrawn: %zu out, %d withdrawn (%d abandoned with them); the trees' state %s, %d nodes marked after; "
                 "settled again with %d remade\n",
                 out, st.withdrawn, st.abandoned, before == after ? "unchanged" : "CHANGED", marked, rig.surveyor.remade() - remadeBefore);

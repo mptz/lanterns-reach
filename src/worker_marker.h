@@ -8,11 +8,13 @@
 //
 // Who may set what, by construction (each scope's constructor private to
 // the one that opens it):
-//   - Turn: the Dispenser, around a turn on its worker (and the tests'
-//     inline executor, TerrainBuilder with no Dispenser);
-//   - HeightEstimate: TerrainSource::heightAt alone, the one synchronous
-//     call the frame thread makes (the plan's height probes, the player's
-//     ground, the jump's aim; arc 3 keeps them synchronous). It admits the
+//   - Turn: the Dispenser, around a pool worker's turn, which generates
+//     (not the urgent worker's: the Surveyor's turn doesn't), and the tests'
+//     inline executor (TerrainBuilder with no Dispenser);
+//   - HeightEstimate: TerrainSource::heightAt alone, a synchronous
+//     estimate from any thread (the plan's height probes in the Surveyor's
+//     turn; the player's ground and the jump's aim on the frame thread). It
+//     admits the
 //     Cartographer's estimateSurface, never its generate;
 //   - TestTurn: tests and tools (the terrain dump), which call the
 //     Cartographer directly.
@@ -23,7 +25,8 @@ class TerrainSource;
 
 namespace worker {
 
-// In a turn: a worker's (or a test's) goal or function actor's turn.
+// In a generation turn: a pool worker's goal actor's (or a test's) turn;
+// not the urgent worker's.
 bool inTurn();
 // In a turn, or in TerrainSource's height estimate.
 bool mayEstimateHeight();

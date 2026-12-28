@@ -44,8 +44,8 @@ class GoalSource;
 class GoalCleanup;
 
 // Passkeys. A goal actor's turn is given a GoalTurn, which only GoalSource
-// makes; a client's turn (in arc 3 the terrain's update on the frame
-// thread) makes its own ClientTurn.
+// makes; a client's turn (the terrain's: the Surveyor's turn, on the urgent
+// worker from v0.2.32) makes its own ClientTurn.
 class GoalTurn {
     GoalTurn() = default;
     friend class GoalSource;

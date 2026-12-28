@@ -67,7 +67,7 @@ std::vector<std::string> TerrainBuilder::validate() const {
     // target; at most one mark per target (by construction: one field).
     {
         std::set<std::pair<std::uint32_t, std::uint32_t>> listed;
-        for (SlabHandle h : inFlight_) {
+        for (SlabHandle h : outstanding_) {
             if (!requestGoals_.alive(h)) {
                 out.emplace_back("in flight: an entry naming a freed goal actor");
                 continue;
@@ -109,7 +109,7 @@ std::vector<std::string> TerrainBuilder::validate() const {
     {
         std::array<std::size_t, 5> listed{};
         const GoalSource::Counts c = goals_.countsWith([&] {
-            for (const std::vector<SlabHandle>* list : {&inFlight_, &settled_})
+            for (const std::vector<SlabHandle>* list : {&outstanding_, &finished_})
                 for (SlabHandle h : *list)
                     if (requestGoals_.alive(h)) ++listed[static_cast<std::size_t>(requestGoals_.get(h).state())];
         });
@@ -144,8 +144,8 @@ TerrainBuilder::~TerrainBuilder() {
     FATAL_UNLESS(goals_.retiredOut() == 0, "the build destroyed with its goal actors' cleanups still pending");
     // The goal actors still out, withdrawn and freed (each exactly once).
     std::vector<GoalActor*> all;
-    for (SlabHandle h : inFlight_) all.push_back(&requestGoals_.get(h));
-    for (SlabHandle h : settled_) all.push_back(&requestGoals_.get(h));
+    for (SlabHandle h : outstanding_) all.push_back(&requestGoals_.get(h));
+    for (SlabHandle h : finished_) all.push_back(&requestGoals_.get(h));
     for (GoalActor* g : all)
         if (!g->withdrawn()) goals_.withdraw(turn, *g);
     GoalCleanup cleanup(goals_, [this](GoalActor& g) { requestGoals_.free(static_cast<TerrainRequest&>(g).self); }, /*now=*/true);
@@ -188,7 +188,7 @@ bool TerrainBuilder::idle() const {
     // no 3D one. The sweep's work doesn't count (v0.2.35): it is background,
     // fed by rays every frame, so it never ends; the plan's being done is.
     if (t_.requestsStale() || !t_.orphanWants().empty()) return false;
-    for (SlabHandle h : inFlight_)
+    for (SlabHandle h : outstanding_)
         if (!requestGoals_.get(h).sweep) return false;
     if (!candidates2D().empty()) return false;
     const Candidates3D c = candidates3D();
@@ -276,7 +276,7 @@ SlabHandle TerrainBuilder::registerRequest(TerrainRequest::Kind kind, TerrainNod
     ClientTurn turn;
     GoalActor* deps[] = {dep.valid() ? &requestGoals_.get(dep) : nullptr};
     goals_.registerGoal(turn, g, std::span<GoalActor* const>(deps, dep.valid() ? 1 : 0), rank);
-    inFlight_.push_back(h);
+    outstanding_.push_back(h);
     return h;
 }
 
@@ -392,8 +392,8 @@ void TerrainBuilder::installWithin(BuildStats& stats, double budgetMs) {
     double spent = 0.0;
     int installed = 0;
     // In registration order, so a parent's result lands before its children's.
-    for (std::size_t i = 0; i < inFlight_.size();) {
-        const SlabHandle h = inFlight_[i];
+    for (std::size_t i = 0; i < outstanding_.size();) {
+        const SlabHandle h = outstanding_[i];
         TerrainRequest& g = requestGoals_.get(h);
         const GoalState st = g.state();
         if (st == GoalState::Pending || st == GoalState::Running) {
@@ -417,26 +417,26 @@ void TerrainBuilder::installWithin(BuildStats& stats, double budgetMs) {
             countRequest(stats, g.q.box, g.ms);
         }
         unmark(g);
-        inFlight_.erase(inFlight_.begin() + static_cast<std::ptrdiff_t>(i));
-        settled_.push_back(h);
+        outstanding_.erase(outstanding_.begin() + static_cast<std::ptrdiff_t>(i));
+        finished_.push_back(h);
     }
-    retireSettled();
+    retireFinished();
 }
 
-void TerrainBuilder::retireSettled() {
+void TerrainBuilder::retireFinished() {
     // A goal actor is retired once nothing Pending depends on it: withdrawing
     // it sooner would abandon its dependents by the cascade.
     ClientTurn turn;
     GoalCleanup cleanup(goals_, [this](GoalActor& g) { requestGoals_.free(static_cast<TerrainRequest&>(g).self); });
-    for (std::size_t i = 0; i < settled_.size();) {
-        TerrainRequest& g = requestGoals_.get(settled_[i]);
+    for (std::size_t i = 0; i < finished_.size();) {
+        TerrainRequest& g = requestGoals_.get(finished_[i]);
         if (goals_.hasDependents(g)) {
             ++i;
             continue;
         }
         if (!g.withdrawn()) goals_.withdraw(turn, g);  // once each (withdrawn already: by the plan, v0.2.22 b)
         cleanup.add(g);
-        settled_.erase(settled_.begin() + static_cast<std::ptrdiff_t>(i));
+        finished_.erase(finished_.begin() + static_cast<std::ptrdiff_t>(i));
     }
 }
 
@@ -800,22 +800,22 @@ void TerrainBuilder::withdraw(TerrainRequest& g, BuildStats& stats) {
     // Withdrawn (Pending: Abandoned at once, with every Pending dependent by
     // the cascade); then everything Abandoned is unmarked and settled, so
     // the pass can register again where it is still wanted, and freed
-    // through the cleanup once nothing depends on it (retireSettled).
+    // through the cleanup once nothing depends on it (retireFinished).
     {
         ClientTurn turn;
         goals_.withdraw(turn, g);
     }
     ++stats.withdrawn;
-    for (std::size_t i = 0; i < inFlight_.size();) {
-        TerrainRequest& a = requestGoals_.get(inFlight_[i]);
+    for (std::size_t i = 0; i < outstanding_.size();) {
+        TerrainRequest& a = requestGoals_.get(outstanding_[i]);
         if (a.state() != GoalState::Abandoned) {
             ++i;
             continue;
         }
         if (&a != &g) ++stats.abandoned;
         unmark(a);
-        settled_.push_back(inFlight_[i]);
-        inFlight_.erase(inFlight_.begin() + static_cast<std::ptrdiff_t>(i));
+        finished_.push_back(outstanding_[i]);
+        outstanding_.erase(outstanding_.begin() + static_cast<std::ptrdiff_t>(i));
     }
 }
 
@@ -828,7 +828,7 @@ void TerrainBuilder::withdrawUnwanted(const Candidates3D& found, BuildStats& sta
         for (TerrainNodeId a = w; leadsTo.insert(a).second && !t_.node(a).isRoot();) a = t_.node(a).parent;
     // Found first, then withdrawn: a withdrawal changes the list.
     std::vector<SlabHandle> unwanted;
-    for (SlabHandle h : inFlight_) {
+    for (SlabHandle h : outstanding_) {
         const TerrainRequest& g = requestGoals_.get(h);
         if (g.state() == GoalState::Pending && !g.withdrawn() && !stillWanted(g, leadsTo, wanted)) unwanted.push_back(h);
     }
@@ -837,7 +837,7 @@ void TerrainBuilder::withdrawUnwanted(const Candidates3D& found, BuildStats& sta
         TerrainRequest& g = requestGoals_.get(h);
         if (g.state() == GoalState::Pending && !g.withdrawn()) withdraw(g, stats);
     }
-    if (!unwanted.empty()) retireSettled();
+    if (!unwanted.empty()) retireFinished();
 }
 
 bool TerrainBuilder::makeLeaf(TerrainNodeId leaf, BuildStats& stats) {
@@ -853,7 +853,7 @@ bool TerrainBuilder::makeLeaf(TerrainNodeId leaf, BuildStats& stats) {
         // installed (parents first).
         if (freeRunning()) {
             const auto out = [&] {
-                for (SlabHandle h : inFlight_)
+                for (SlabHandle h : outstanding_)
                     if (const GoalState st = requestGoals_.get(h).state(); st == GoalState::Pending || st == GoalState::Running) return true;
                 return false;
             };
@@ -963,7 +963,7 @@ void TerrainBuilder::awaitWorkers() {
 
 std::size_t TerrainBuilder::awaitingInstall() const {
     std::size_t n = 0;
-    for (SlabHandle h : inFlight_) n += requestGoals_.get(h).state() == GoalState::Completed ? 1 : 0;
+    for (SlabHandle h : outstanding_) n += requestGoals_.get(h).state() == GoalState::Completed ? 1 : 0;
     return n;
 }
 
@@ -975,7 +975,7 @@ int TerrainBuilder::sweepLimit() const {
 
 int TerrainBuilder::sweepChainsOut() const {
     std::set<int> chains;
-    for (SlabHandle h : inFlight_) {
+    for (SlabHandle h : outstanding_) {
         const TerrainRequest& g = requestGoals_.get(h);
         const GoalState st = g.state();
         if (g.sweep && (st == GoalState::Pending || st == GoalState::Running)) chains.insert(g.sweepChain);
@@ -984,7 +984,7 @@ int TerrainBuilder::sweepChainsOut() const {
 }
 
 bool TerrainBuilder::columnsOut() const {
-    for (SlabHandle h : inFlight_)
+    for (SlabHandle h : outstanding_)
         if (requestGoals_.get(h).q.box.kind == NodeKind::Column) return true;
     return false;
 }

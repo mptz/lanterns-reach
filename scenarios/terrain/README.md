@@ -40,8 +40,9 @@ worldwide noise field; viewpoints found with `.`), far from the origin
   units across the valley, into unmade terrain), to frame 1,200. With
   `walk.json` and `baseline/standing-far-field.json`, the cases of
   `tools/frame_baseline.sh OUT_DIR [beacon]`: frame time, the frame
-  thread's time in the terrain's update (`terrain.update_us`) and the
-  Cartographer's request times, on the wall clock.
+  thread's time in the terrain (its update before v0.2.32, `terrain.update_us`;
+  its hand-off from then, `terrain.hand_off_us`) and the Cartographer's
+  request times, on the wall clock.
 - `underground.json`: the camera inside the ground (the frontier probes' and
   certain-solid chunks' case: much of what is wanted is solid or unseen).
   Interactive; the baseline's `underground.json` includes it.

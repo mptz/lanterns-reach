@@ -128,13 +128,14 @@ public:
 
     // ---- Inputs (stage 3c): the signals and the output side's feedback,
     // translated to nodes by SurveyorDraw; the trees are changed only here.
-    // A node wanted made at a point, for `why` (Terrain::request).
+    // A node wanted made at a point, for `why` (TerrainBuilder::request).
     bool want(std::int64_t x, std::int64_t y, std::int64_t z, Why why, double now) { return b_.request(x, y, z, why, now); }
     // A probe seen: the node it stands for wanted made (octree step 5).
     void probeSeen(TerrainNodeId node, double now) {
         const TerrainNode& c = t_.node(node);
         const std::int64_t h = (std::int64_t{1} << c.box.log2Size) / 2;
-        if (c.live && !c.classified()) (void)b_.request(c.box.min.x + h, c.box.min.y + h, c.box.min.z + h, Why::Probe, now);
+        // Not ready to draw (unmade, or made without meshes: madeForDraw).
+        if (c.live && !c.madeForDraw()) (void)b_.request(c.box.min.x + h, c.box.min.y + h, c.box.min.z + h, Why::Probe, now);
     }
     // A seen sample on an octant's sub-cube (Terrain::reportSeen).
     void octantSeen(TerrainNodeId octant) {
@@ -154,7 +155,7 @@ public:
     const std::array<int, kWhyCount>& madeBy() const { return b_.madeBy(); }
     int remade() const { return b_.remade(); }
     std::size_t requestCount() const { return t_.requestCount(); }
-    std::size_t requestsInFlight() const { return b_.requestsInFlight(); }
+    std::size_t requestsOutstanding() const { return b_.requestsOutstanding(); }
     std::size_t awaitingInstall() const { return b_.awaitingInstall(); }  // TerrainBuilder::awaitingInstall
     bool beingMade(TerrainNodeId id) const { return b_.beingMade(id); }
     bool idle() const { return b_.idle(); }  // nothing in flight or left to make (no plan needed)

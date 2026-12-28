@@ -4,7 +4,7 @@
 # the wall clock (not --fixed-clock: the time is the measurement), each with
 # --dump-telemetry, and prints frame time, the frame thread's time in the
 # terrain (before v0.2.32 its update: planning, generation and meshing; from
-# v0.2.32 handing the Surveyor's turn off, terrain.frame_us) and the
+# v0.2.32 handing the Surveyor's turn off, terrain.hand_off_us) and the
 # Cartographer's request times, then (from v0.2.32) the Surveyor's turns:
 # their time, their mail's wait to start and their lag in frames, and (from
 # v0.2.35) the workers' duty cycles:
@@ -53,7 +53,8 @@ for name in ("walk", "standing", "jump"):
     with open(f"{out}/{name}.json", encoding="utf-8") as f:
         m = {x["name"]: x for x in json.load(f)["metrics"]}
     fr = m["engine.frame_us"]
-    tu = m.get("terrain.frame_us", m["terrain.update_us"])  # the frame thread's, whichever the build has
+    # The frame thread's, whichever the build has (terrain.frame_us at v0.2.32-35).
+    tu = m.get("terrain.hand_off_us", m.get("terrain.frame_us", m["terrain.update_us"]))
     cu, co = m["worldgen.request.cube_us"], m["worldgen.request.column_us"]
     over = {o["limit"]: o["count"] for o in fr["over"]}
     print(f"{name:9} {fr['count']:>6} {ms(fr['mean']):>6} {ms(fr['max']):>6} "

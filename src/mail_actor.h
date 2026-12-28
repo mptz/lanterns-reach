@@ -133,7 +133,7 @@ public:
 private:
     using Clock = std::chrono::steady_clock;
     void askIfDue() {  // under mutex_
-        if (registered_ && pending_ && !running_ && holds_ == 0) advertise(true, 0, /*urgent=*/true);
+        if (registered_ && pending_ && !running_ && holds_ == 0) advertise(true, 0);
     }
     std::optional<Batch> pullBatch(const Budget&) override {
         const std::lock_guard<std::mutex> lock(mutex_);
@@ -141,7 +141,7 @@ private:
         running_ = true;
         taken_ = std::exchange(pending_, std::nullopt);
         takenWaitMs_ = std::chrono::duration<double, std::milli>(Clock::now() - pendingSince_).count();
-        advertise(false, 0, /*urgent=*/true);
+        advertise(false, 0);
         return Batch{};
     }
     void returnRemainder(Batch) override { fatal("a mail actor: a remainder returned from a batch of one"); }

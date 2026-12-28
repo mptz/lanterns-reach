@@ -2,7 +2,7 @@
 // A source of work for the Dispenser (engine/dispenser; versions.md v0.2.23
 // b): what it hands out when pulled, what it advertises, and its
 // registration under a parent node. For source implementations only
-// (tools/check_dispenser_headers.py: GoalSource today); a source inherits
+// (tools/check_dispenser_headers.py: GoalSource, MailActor); a source inherits
 // privately, so nothing else can register it or pull it.
 
 #include <atomic>
@@ -18,7 +18,8 @@ using DispenserPriority = int;
 
 class Dispenser;
 
-// A batch handed out by a source's pull: one goal actor today.
+// A batch handed out by a source's pull: one goal actor (GoalSource), or
+// none named (a MailActor's turn: its own mail).
 struct Batch {
     GoalActor* goal = nullptr;
 };
@@ -49,8 +50,8 @@ public:
 
 protected:
     // Level-triggered: whether the source has work, and its best's priority
-    // (one global scale; urgent first). Makes no decisions.
-    void advertise(bool hasWork, DispenserPriority best, bool urgent = false);
+    // (one global scale). Makes no decisions.
+    void advertise(bool hasWork, DispenserPriority best);
 
 private:
     friend class Dispenser;
@@ -62,7 +63,7 @@ private:
     virtual void runBatch(Batch& batch) = 0;
     std::atomic<Dispenser*> dispenser_{nullptr};  // read by advertise, on any thread
     DispenserNode node_ = 0;
-    std::atomic<bool> hasWork_{false}, urgent_{false};
+    std::atomic<bool> hasWork_{false};
     std::atomic<DispenserPriority> best_{std::numeric_limits<DispenserPriority>::min()};
     dispenser::Lane lane_ = dispenser::Lane::Pool;  // set at registration
 };

@@ -429,10 +429,11 @@ resident. `world/surveyor`
 longer wanted, after which nothing that depends on it will start; it must
 come before the goal actor is freed. `engine/goal-source`
 
-**worker marker** — A thread-local mark set only while a turn runs on a
-worker (`worker::Turn`; tests' `worker::TestTurn`), checked by code that
-may run only in a turn, such as the Cartographer's `generate`. The frame
-thread's synchronous height estimate is its one named exception
+**worker marker** — A thread-local mark set only while a generation turn
+runs: a pool worker's (`worker::Turn`; tests' `worker::TestTurn`), not the
+urgent worker's (the Surveyor's turn doesn't generate). Checked by code that
+may run only in such a turn, such as the Cartographer's `generate`. A height
+estimate, from any thread, is its one named exception
 (`worker::HeightEstimate`). `engine/dispenser`
 
 **World** — The actor for one loaded world, holding its records and planning

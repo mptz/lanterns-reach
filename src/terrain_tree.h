@@ -211,7 +211,7 @@ enum class TreeIndex : std::uint8_t { Make3D, Replace3D, Make2D, OwesProbe, Want
 inline constexpr std::size_t kTreeIndexes = 5;
 
 enum class Why : std::uint8_t;
-// A want (Terrain::request): why, when a signal last named it, the point it
+// A want (TerrainBuilder::request): why, when a signal last named it, the point it
 // was asked for (the plan may split or merge the node that held it, so it
 // is resolved again to the node the plan has there), when first asked.
 struct TerrainWant {

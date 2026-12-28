@@ -3,9 +3,9 @@
 // Cartographer and the server's key provider for one world seed, owned by
 // the Surveyor. A request is generated, and a height estimated, with the
 // keys it lacks derived and given at once (a missing key is a fact, not a
-// wait). The inline executor stands in for a goal actor's turn until the
-// Dispenser (versions.md, Stand-ins in v0.2): each call opens the
-// Cartographer's entry guard on the calling thread.
+// wait). Generation runs in a goal actor's turn (a pool worker's, or the
+// tests' inline executor's: worker_marker.h); a height estimate runs on any
+// thread.
 
 #include <string>
 

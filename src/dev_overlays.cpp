@@ -429,7 +429,7 @@ void terrainTab(const std::function<SurveyorDraw::Memory()>& terrainMemory) {
         ImGui::EndTable();
     }
     ImGui::SeparatorText("the terrain's metrics");
-    metricTable("terrain", {"terrain."}, {"terrain.goals."});
+    metricTable("terrain", {"terrain."}, {"terrain.build."});
 }
 
 // F1's goals tab (v0.2.25 d: their own tab, goal work not being the
@@ -442,10 +442,10 @@ void goalsTab() {
     ImGui::SeparatorText("goal actors since the start");
     metricTable("goals total", {"goals.total."});
     ImGui::SeparatorText("the terrain's requests (wasted: run, then dropped as withdrawn)");
-    metricTable("terrain goals", {"terrain.goals."});
+    metricTable("terrain goals", {"terrain.build."});
     {
         const telemetry::Registry& reg = telemetry::registry();
-        const std::optional<std::uint32_t> run = reg.find("terrain.goals.run_us"), dropped = reg.find("terrain.goals.dropped_us");
+        const std::optional<std::uint32_t> run = reg.find("terrain.build.run_us"), dropped = reg.find("terrain.build.dropped_us");
         if (run && dropped && gShownNow[*run] > 0.0)
             ImGui::Text("wasted work: %.2f%% of the requests' time", 100.0 * gShownNow[*dropped] / gShownNow[*run]);
         else ImGui::TextDisabled("wasted work: no requests' time yet");

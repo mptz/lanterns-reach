@@ -22,8 +22,9 @@
 //   and every cleanup pending when the attempt began whose tag every online
 //   word has reached is run, here. A cleanup normally takes two attempts.
 //
-// The ticker (grace periods while every worker sleeps) is the Dispenser's,
-// not built until free-running workers (v0.2.31).
+// While every worker sleeps, grace periods move by the frame thread's attempt
+// each frame (dispenser::frameQuiescent; decided at v0.2.30 in place of a
+// ticker).
 
 #include <atomic>
 #include <chrono>

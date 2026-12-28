@@ -158,10 +158,10 @@ prepared.]*
       // A partial completion hands the unfinished remainder back.
       virtual void returnRemainder(Batch remainder) = 0;
   protected:
-      // Level-triggered: publish the urgent flag and the priority of the
-      // best available work; bumps the epoch and wakes one sleeping worker
+      // Level-triggered: publish whether there is work and the priority of
+      // the best available; bumps the epoch and wakes one sleeping worker
       // if any. Lock-free; makes no decisions.
-      void advertise(bool urgent, Priority best);
+      void advertise(bool hasWork, Priority best);
   };
   ```
   A source inherits from it privately and registers itself, so only the
@@ -173,11 +173,13 @@ prepared.]*
 - **The Dispenser stores no work:** work stays in its source until a worker
   is about to run it; the Dispenser holds only advertised priorities,
   fairness state and its own exit items.
-- **Choosing a source without taking from it:** each source advertises an
-  urgent flag and the priority of its best available work, on one global
+- **Choosing a source without taking from it:** each source advertises
+  whether it has work and the priority of its best, on one global
   scale that applies within and across sources (a trusted environment:
   priorities are tuned globally, nobody acquires resources adversarially).
-  The worker picks the highest, urgent first, then calls `pullBatch`. **Ageing**
+  The worker picks the highest, then calls `pullBatch` (work that mustn't
+  wait behind the pool's long turns has a lane of its own instead: the
+  urgent lane, below). **Ageing**
   raises a ready source's effective priority the longer it goes unserved,
   so no class starves. The advertisement is a hint and `pullBatch` is
   authoritative: a stale advertisement costs a slight misordering, and an
@@ -284,7 +286,7 @@ turn still waited for one to end.]*
   and gives the remainder back to its source. The Surveyor re-ranks
   returned generation work against current viewpoints; an actor's
   unprocessed messages simply stay queued and it stays runnable. Work
-  running late is advertised as urgent. There is no carry-over lane, since
+  running late is advertised at a higher priority. There is no carry-over lane, since
   that would store work. A batch that ran long is charged to its class.
 - **Function actors** are offered by a source like any other actor, for
   one-turn work that neither has dependencies nor is one, and any number
@@ -796,7 +798,8 @@ These mechanisms check the invariants below; each invariant's
     telemetry or watchdog: a duration stat per source
     (`engine/telemetry`).
 - **`invariant/dispenser/every-source-served`** — Every ready source is
-  eventually served, urgent first, then priority with ageing.
+  eventually served, by priority with ageing (the urgent lane by its own
+  worker).
   - **Enforced:** telemetry or watchdog: the release counters (per-class
     wait times, in debug).
 - **`invariant/dispenser/thread-count-between-items`** — The thread count

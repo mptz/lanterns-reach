@@ -165,8 +165,8 @@ public:
                                                               std::vector<TerrainNodeId>* drawnNodes = nullptr) const;
 
     const Stats& stats() const { return stats_; }
-    void setFixedRequestMs(std::optional<double> ms) { surveyor_.setFixedRequestMs(ms); }  // --fixed-clock (Terrain::setFixedRequestMs)
-    // Terrain::takeMadeWaits, for the telemetry.
+    void setFixedRequestMs(std::optional<double> ms) { surveyor_.setFixedRequestMs(ms); }  // --fixed-clock (TerrainBuilder::setFixedRequestMs)
+    // TerrainBuilder::takeMadeWaits, for the telemetry.
     std::vector<std::uint64_t> takeMadeWaits() { return surveyor_.takeMadeWaits(); }
     const Surveyor& surveyor() const { return surveyor_; }
     // Digests of the terrain (versions.md v0.2.21 g): the trees'
@@ -186,7 +186,7 @@ public:
     // items on a node of air.
     void checkMeshes(WorldReport& report) const;
     // Makes one drawable leaf now, with no budget, and returns the meshes
-    // made (tests and timing tools; Terrain::makeLeaf).
+    // made (tests and timing tools; TerrainBuilder::makeLeaf).
     std::vector<Upload> makeLeaf(TerrainNodeId leaf) {
         stats_ = {};
         (void)surveyor_.makeLeaf(leaf, stats_.build);

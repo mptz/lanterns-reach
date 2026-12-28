@@ -125,8 +125,8 @@ contracts, invariants and open questions.
   - **One rung per plan:** a plan that leaves refinement for later is
     repeated after 0.5 s, so the tree is never asked for several rungs at
     once.
-  - **Frontier probes:** `Surveyor::markFrontierProbes` marks the unmade
-    leaves within the handover that lie below the ground beside a made node
+  - **Frontier probes:** the trees index (`TreeIndex::OwesProbe`) the
+    leaves not ready to draw within the handover that lie below the ground beside a made node
     that isn't solid, so the view stands a probe for each until it is made.
   - **The quadtree** is planned separately and is 2:1 balanced
     (`Surveyor::plan2D`); the octree is not.

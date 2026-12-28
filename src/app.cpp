@@ -80,11 +80,11 @@ constexpr double kSlowFrameUs = 20'000.0;  // a missed vsync at 60 Hz
 struct EngineMetrics {
     telemetry::StatId frameUs, rebuildUs, mergeUs, sampleUs, sweepUs, terrainUpdateUs;
     telemetry::StatId terrainTurnUs;  // the terrain's whole turn (v0.2.32 a: the update, the draw pass, validation)
-    telemetry::StatId terrainHandOverUs;  // v0.2.32 b: the frame's wait for a turn, less the turn
+    telemetry::StatId terrainTurnWaitUs;  // v0.2.32 b: the frame's wait for a turn, less the turn
     telemetry::StatId terrainLagFrames;   // v0.2.32 c: frames from a turn's mail posted to its output taken
     // v0.2.32 g: the frame thread's time handing the terrain off (post and
     // take; in lockstep the turn too), and a turn's mail's wait to start.
-    telemetry::StatId terrainFrameUs, terrainStartWaitUs;
+    telemetry::StatId terrainHandOffUs, terrainStartWaitUs;
     telemetry::StatId terrainStageUs;  // the frame thread staging the terrain's uploads (Renderer::submitMesh)
     // The frame's phases (attributing slow frames): each frame's, and those of
     // the frame before each slow one (an interval over kSlowFrameUs), by
@@ -131,13 +131,17 @@ struct EngineMetrics {
                 .mergeUs = r.stat("telemetry.merge_us", "us"),
                 .sampleUs = r.stat("terrain.sample_requests_us", "us"),
                 .sweepUs = r.stat("terrain.sweep_us", "us"),
-                // The frame thread's time in the terrain's update a frame
-                // (planning, generation and meshing; v0.2.20 f).
+                // The update's time within each Surveyor turn (planning and
+                // the build's registration and installs; on the urgent worker
+                // from v0.2.32, the frame thread's before), the whole turn's,
+                // the frame's wait for a turn less the turn (lockstep and
+                // startup only), the turns' lag, and the frame thread's time
+                // handing the terrain off (the post and the take).
                 .terrainUpdateUs = r.stat("terrain.update_us", "us"),
                 .terrainTurnUs = r.stat("terrain.turn_us", "us"),
-                .terrainHandOverUs = r.stat("terrain.hand_over_us", "us"),
+                .terrainTurnWaitUs = r.stat("terrain.turn_wait_us", "us"),
                 .terrainLagFrames = r.stat("terrain.turn_lag_frames", "frames"),
-                .terrainFrameUs = r.stat("terrain.frame_us", "us"),
+                .terrainHandOffUs = r.stat("terrain.hand_off_us", "us"),
                 .terrainStartWaitUs = r.stat("terrain.turn_start_wait_us", "us"),
                 .terrainStageUs = r.stat("terrain.stage_us", "us"),
                 .planUs = r.stat("terrain.plan_us", "us"),
@@ -152,12 +156,12 @@ struct EngineMetrics {
                 .runnableFrame = r.stat("goals.runnable_frame", "goal actors"),
                 .validateUs = r.stat("terrain.validate_us", "us"),
                 .plans = r.counter("terrain.plans", "count"),
-                .requests = r.counter("terrain.goals.run", "count"),
-                .withdrawn = r.counter("terrain.goals.withdrawn", "count"),
-                .abandoned = r.counter("terrain.goals.abandoned", "count"),
-                .dropped = r.counter("terrain.goals.dropped", "count"),
-                .requestUs = r.counter("terrain.goals.run_us", "us"),
-                .droppedUs = r.counter("terrain.goals.dropped_us", "us"),
+                .requests = r.counter("terrain.build.run", "count"),
+                .withdrawn = r.counter("terrain.build.withdrawn", "count"),
+                .abandoned = r.counter("terrain.build.abandoned", "count"),
+                .dropped = r.counter("terrain.build.dropped", "count"),
+                .requestUs = r.counter("terrain.build.run_us", "us"),
+                .droppedUs = r.counter("terrain.build.dropped_us", "us"),
                 .goalsPending = r.gauge("goals.pending", "goal actors"),
                 .goalsRunnable = r.gauge("goals.runnable", "goal actors"),
                 .goalsRunning = r.gauge("goals.running", "goal actors"),
@@ -541,7 +545,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
         // wait for it (none: taken as it stood).
         auto recordTerrain = [&](SurveyorDraw::Output& out, std::optional<double> waitedS) {
             reg.record(metrics.terrainTurnUs, telemetry::microseconds(out.report.turnMs / 1000.0));
-            if (waitedS) reg.record(metrics.terrainHandOverUs, telemetry::microseconds(std::max(0.0, *waitedS - out.report.turnMs / 1000.0)));
+            if (waitedS) reg.record(metrics.terrainTurnWaitUs, telemetry::microseconds(std::max(0.0, *waitedS - out.report.turnMs / 1000.0)));
             reg.record(metrics.terrainLagFrames, static_cast<std::uint64_t>(std::max(0L, worldFrame - out.report.mailFrame)));
             terrainReport = out.report;
             const SurveyorDraw::Report& r = terrainReport;
@@ -598,7 +602,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
             // The frame thread's time in the terrain's hand-off (v0.2.32 g:
             // its waits on the actor's lock, the post, the take; in lockstep
             // the turn too).
-            reg.record(metrics.terrainFrameUs, telemetry::microseconds(waited));
+            reg.record(metrics.terrainHandOffUs, telemetry::microseconds(waited));
             std::vector<SurveyorDraw::Output> outs;
             for (SurveyorActor::Done& d : done) {
                 reg.record(metrics.terrainStartWaitUs, telemetry::microseconds(d.startWaitMs / 1000.0));
@@ -1276,7 +1280,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
             const std::vector<std::string> broken = terrainSurveyor->validate();
             for (std::size_t i = 0; i < broken.size() && i < 3; ++i) LOG_ERROR(World, "terrain: invariant broken: %s", broken[i].c_str());
             LOG_INFO(World, "terrain: at the end, %zu invariants broken, %d leaves remade, %zu goal actors in flight", broken.size(),
-                     terrainSurveyor->remade(), terrainSurveyor->requestsInFlight());
+                     terrainSurveyor->remade(), terrainSurveyor->requestsOutstanding());
             if (!broken.empty()) rc = 1;
         }
         if (opt.digestTerrain && terrainView)  // at the run's end (v0.2.21 g)

@@ -220,9 +220,8 @@ Dispenser& instance() {
 }
 }  // namespace
 
-void DispenserSource::advertise(bool hasWork, DispenserPriority best, bool urgent) {
+void DispenserSource::advertise(bool hasWork, DispenserPriority best) {
     best_.store(best, std::memory_order_relaxed);
-    urgent_.store(urgent, std::memory_order_relaxed);
     hasWork_.store(hasWork, std::memory_order_seq_cst);
     // Stored, then the epoch bumped and one sleeper woken (the model's
     // order: BumpFirst loses a wakeup).
@@ -427,7 +426,7 @@ std::optional<Dispenser::Ran> Dispenser::runHere(const Budget& budget, bool chai
     std::optional<Batch> b;
     {
         const std::lock_guard<std::mutex> lock(mutex_);
-        // The highest advertised source, urgent first (a hint: the pull is
+        // The highest advertised source of the lane (a hint: the pull is
         // authoritative), among those not halted; then the next if its pull
         // finds nothing the budget allows.
         std::vector<DispenserNode> order;
@@ -438,8 +437,6 @@ std::optional<Dispenser::Ran> Dispenser::runHere(const Budget& budget, bool chai
         }
         std::stable_sort(order.begin(), order.end(), [&](DispenserNode a, DispenserNode c) {
             const DispenserSource &x = *nodes_[a].source, &y = *nodes_[c].source;
-            const bool ux = x.urgent_.load(std::memory_order_relaxed), uy = y.urgent_.load(std::memory_order_relaxed);
-            if (ux != uy) return ux;
             return x.best_.load(std::memory_order_relaxed) > y.best_.load(std::memory_order_relaxed);
         });
         for (DispenserNode i : order) {
