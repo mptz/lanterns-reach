@@ -326,7 +326,6 @@ add_library(beacon_core STATIC
   src/qsbr.cpp
   src/slope_normal.cpp
   src/surveyor_draw.cpp
-  src/surveyor_actor.cpp
   src/terrain_node_mesh.cpp
   src/sub_cubes.cpp
   src/blocks.cpp

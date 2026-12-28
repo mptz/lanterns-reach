@@ -75,6 +75,9 @@ struct EngineMetrics {
     telemetry::StatId terrainTurnUs;  // the terrain's whole turn (v0.2.32 a: the update, the draw pass, validation)
     telemetry::StatId terrainHandOverUs;  // v0.2.32 b: the frame's wait for a turn, less the turn
     telemetry::StatId terrainLagFrames;   // v0.2.32 c: frames from a turn's mail posted to its output taken
+    // v0.2.32 g: the frame thread's time handing the terrain off (post and
+    // take; in lockstep the turn too), and a turn's mail's wait to start.
+    telemetry::StatId terrainFrameUs, terrainStartWaitUs;
     telemetry::StatId planUs, requestToMadeUs, frontierScanUs;  // the terrain's plans, requests and frontier scans
     telemetry::StatId installUs, installFrameUs, installsFrame;  // each result's install, and a frame's (v0.2.22 d)
     // v0.2.31 g: results completed awaiting install (a frame's end); the
@@ -121,6 +124,8 @@ struct EngineMetrics {
                 .terrainTurnUs = r.stat("terrain.turn_us", "us"),
                 .terrainHandOverUs = r.stat("terrain.hand_over_us", "us"),
                 .terrainLagFrames = r.stat("terrain.turn_lag_frames", "frames"),
+                .terrainFrameUs = r.stat("terrain.frame_us", "us"),
+                .terrainStartWaitUs = r.stat("terrain.turn_start_wait_us", "us"),
                 .planUs = r.stat("terrain.plan_us", "us"),
                 .requestToMadeUs = r.stat("terrain.request_to_made_us", "us"),
                 .frontierScanUs = r.stat("terrain.frontier_scan_us", "us"),
@@ -471,17 +476,25 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
         // for; free-running, those finished since the last frame, then this
         // frame's mail posted.
         auto terrainTurns = [&](double budgetMs, double budget3DMs, bool draw, bool waitFor) {
-            std::vector<SurveyorDraw::Output> outs;
+            const double t0 = glfwGetTime();
+            std::vector<SurveyorActor::Done> done;
             if (waitFor) {
-                const double t0 = glfwGetTime();
                 postTerrain(budgetMs, budget3DMs, draw);
-                outs = terrainActor->wait();
-                const double waited = glfwGetTime() - t0;
-                for (SurveyorDraw::Output& o : outs) recordTerrain(o, waited);
+                done = terrainActor->wait();
             } else {
-                outs = terrainActor->take();
-                for (SurveyorDraw::Output& o : outs) recordTerrain(o, std::nullopt);
+                done = terrainActor->take();
                 postTerrain(budgetMs, budget3DMs, draw);
+            }
+            const double waited = glfwGetTime() - t0;
+            // The frame thread's time in the terrain's hand-off (v0.2.32 g:
+            // its waits on the actor's lock, the post, the take; in lockstep
+            // the turn too).
+            reg.record(metrics.terrainFrameUs, telemetry::microseconds(waited));
+            std::vector<SurveyorDraw::Output> outs;
+            for (SurveyorActor::Done& d : done) {
+                reg.record(metrics.terrainStartWaitUs, telemetry::microseconds(d.startWaitMs / 1000.0));
+                recordTerrain(d.output, waitFor ? std::optional<double>(waited) : std::nullopt);
+                outs.push_back(std::move(d.output));
             }
             return outs;
         };

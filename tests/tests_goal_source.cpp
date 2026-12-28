@@ -13,6 +13,7 @@
 #include "dispenser_lifecycle.h"
 #include "dispenser_system.h"
 #include "goal_source.h"
+#include "mail_actor.h"
 #include "slab.h"
 #include "test_support.h"
 
@@ -683,6 +684,124 @@ void testFreeRunningHalts() {
                 static_cast<unsigned long long>(atPause), all.size());
 }
 
+// v0.2.32 f: a mail actor on the urgent lane (mail_actor.h, the Surveyor's
+// actor's machinery) while the pool is busy. Free-running: thousands of
+// mails posted, now and then a take and a hold; no mail is lost (the merged
+// counts sum to what was posted, the last output carries the last mail), no
+// two turns overlap, outputs come in mail order, and no turn starts during
+// a hold. Lockstep: each wait hands over exactly the turn on that mail.
+// Inline: the wait runs it here.
+struct TestMail {
+    int posts = 1;
+    long last = 0;
+    void merge(TestMail&& later) {
+        posts += later.posts;
+        last = later.last;
+    }
+};
+struct TestTurned {
+    int posts = 0;
+    long last = 0;
+};
+
+void testMailActor() {
+    std::atomic<int> inTurn{0}, overlaps{0};
+    auto turn = [&](TestMail m) {
+        if (inTurn.fetch_add(1) != 0) overlaps.fetch_add(1);
+        std::this_thread::sleep_for(std::chrono::microseconds(m.last % 7 * 40));
+        inTurn.fetch_sub(1);
+        return TestTurned{m.posts, m.last};
+    };
+    using Actor = MailActor<TestMail, TestTurned>;
+    // Free-running, the pool kept busy beside it.
+    {
+        const dispenser::Run run(dispenser::Mode::Free, 3);
+        Slab<Counted> slab;
+        std::map<const GoalActor*, SlabHandle> handles;
+        GoalSource src;
+        src.registerWith(dispenser::kSystem);
+        std::atomic<int> twice{0}, early{0};
+        ClientTurn t;
+        std::vector<GoalActor*> load;
+        for (int i = 0; i < 300; ++i) {
+            const SlabHandle h = slab.emplace();
+            Counted& g = slab.get(h);
+            handles[&g] = h;
+            g.twice = &twice, g.early = &early;
+            g.sleepUs = 2000;  // the pool's long turns
+            src.registerGoal(t, g, {}, 0);
+            load.push_back(&g);
+        }
+        constexpr long kPosts = 3000;
+        int sum = 0, outOfOrder = 0, duringHold = 0, outputs = 0;
+        long last = -1;
+        {
+            Actor actor(turn);
+            auto collect = [&](std::vector<Actor::Done> done) {
+                for (const Actor::Done& d : done) {
+                    sum += d.output.posts;
+                    outOfOrder += d.output.last > last ? 0 : 1;
+                    last = d.output.last;
+                    ++outputs;
+                }
+            };
+            for (long i = 0; i < kPosts; ++i) {
+                actor.post(TestMail{1, i});
+                if (i % 7 == 0) collect(actor.take());
+                if (i % 97 == 0) {
+                    const Actor::Hold hold(actor);
+                    for (int k = 0; k < 5; ++k) {
+                        duringHold += inTurn.load() != 0 ? 1 : 0;
+                        std::this_thread::sleep_for(std::chrono::microseconds(100));
+                    }
+                }
+                if (i % 13 == 0) std::this_thread::sleep_for(std::chrono::microseconds(150));
+            }
+            collect(actor.wait());
+        }
+        {
+            GoalCleanup cleanup(src, [&](GoalActor& g) {
+                const SlabHandle h = handles.at(&g);
+                handles.erase(&g);
+                slab.free(h);
+            });
+            src.withdraw(t, load);
+            for (int i = 0; i < 4000 && src.count(GoalState::Running) > 0; ++i) std::this_thread::sleep_for(std::chrono::microseconds(500));
+            for (GoalActor* g : load) cleanup.add(*g);
+        }
+        for (int i = 0; i < 100 && src.retiredOut() > 0; ++i) {
+            dispenser::reclaim();
+            (void)src.freeReturned(t);
+            std::this_thread::sleep_for(std::chrono::microseconds(200));
+        }
+        src.deregister();
+        CHECK(sum == kPosts && last == kPosts - 1 && outOfOrder == 0 && overlaps == 0 && duringHold == 0 && slab.live() == 0);
+        std::printf("  mail actor (free-running, the pool busy): %ld mails in %d turns, %d lost, %d overlapping, %d out of order, %d during a hold\n",
+                    kPosts, outputs, static_cast<int>(kPosts) - sum, overlaps.load(), outOfOrder, duringHold);
+    }
+    // Lockstep: one turn a wait, on that wait's mail.
+    {
+        const dispenser::Run run(/*lockstep=*/true);
+        Actor actor(turn);
+        int exact = 0;
+        for (long i = 0; i < 200; ++i) {
+            actor.post(TestMail{1, i});
+            const std::vector<Actor::Done> done = actor.wait();
+            exact += done.size() == 1 && done[0].output.posts == 1 && done[0].output.last == i ? 1 : 0;
+        }
+        CHECK(exact == 200 && overlaps == 0);
+        std::printf("  mail actor (lockstep): %d of 200 waits handed over exactly their mail's turn\n", exact);
+    }
+    // Inline (no Dispenser): the wait runs the turn here.
+    {
+        Actor actor(turn);
+        actor.post(TestMail{1, 1});
+        actor.post(TestMail{1, 2});
+        const std::vector<Actor::Done> done = actor.wait();
+        CHECK(done.size() == 1 && done[0].output.posts == 2 && done[0].output.last == 2);
+    }
+}
+
 }  // namespace
 
 void runGoalSourceTests() {
@@ -699,4 +818,5 @@ void runGoalSourceTests() {
     testCounts();
     testFreeRunningStress();
     testFreeRunningHalts();
+    testMailActor();
 }

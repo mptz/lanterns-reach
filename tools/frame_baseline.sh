@@ -3,8 +3,10 @@
 # v0.2.20 f): what arc 4's workers compete with. Runs three terrain cases on
 # the wall clock (not --fixed-clock: the time is the measurement), each with
 # --dump-telemetry, and prints frame time, the frame thread's time in the
-# terrain's update (planning, generation and meshing) and the Cartographer's
-# request times:
+# terrain (before v0.2.32 its update: planning, generation and meshing; from
+# v0.2.32 handing the Surveyor's turn off, terrain.frame_us) and the
+# Cartographer's request times, then (from v0.2.32) the Surveyor's turns:
+# their time, their mail's wait to start and their lag in frames:
 #   walk         scenarios/terrain/walk.json (a fixed camera path through every rung)
 #   standing     scenarios/terrain/baseline/standing-far-field.json
 #                (standing still at the start: the 3D filling in; the 2D is
@@ -49,11 +51,20 @@ print(f"{'case':9} {'frames':>6} {'mean':>6} {'max':>6} {'>16.7':>6} {'>33.3':>6
 for name in ("walk", "standing", "jump"):
     with open(f"{out}/{name}.json", encoding="utf-8") as f:
         m = {x["name"]: x for x in json.load(f)["metrics"]}
-    fr, tu = m["engine.frame_us"], m["terrain.update_us"]
+    fr = m["engine.frame_us"]
+    tu = m.get("terrain.frame_us", m["terrain.update_us"])  # the frame thread's, whichever the build has
     cu, co = m["worldgen.request.cube_us"], m["worldgen.request.column_us"]
     over = {o["limit"]: o["count"] for o in fr["over"]}
     print(f"{name:9} {fr['count']:>6} {ms(fr['mean']):>6} {ms(fr['max']):>6} "
           + " ".join(f"{over.get(l, 0):>6}" for l in (16667, 33333, 66667, 100000))
           + f" | {ms(tu['mean']):>12} {ms(tu['max']):>6} | {cu['count']:>6} {ms(cu['mean']):>6} {ms(cu['max']):>6}"
           + f" | {co['count']:>8} {ms(co['mean']):>6} {ms(co['max']):>6}")
+for name in ("walk", "standing", "jump"):
+    with open(f"{out}/{name}.json", encoding="utf-8") as f:
+        m = {x["name"]: x for x in json.load(f)["metrics"]}
+    if "terrain.turn_lag_frames" not in m:
+        continue
+    t, w, l = m["terrain.turn_us"], m["terrain.turn_start_wait_us"], m["terrain.turn_lag_frames"]
+    print(f"{name:9} turns {t['count']}: {ms(t['mean'])} ms mean, {ms(t['max'])} max; start wait {ms(w['mean'])}, "
+          f"{ms(w['max'])}; lag {l['mean']:.2f} frames mean, {l['max']} max")
 EOF

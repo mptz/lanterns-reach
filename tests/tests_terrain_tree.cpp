@@ -5103,7 +5103,7 @@ void testFreeRunningBuild() {
                 // finished taken, the next mail posted, never waiting; the
                 // frame's height queries beside the turns; now and then a
                 // hold, reading the trees and the draw between turns.
-                for (const SurveyorDraw::Output& out : actor->take()) settled = out.report.settled;
+                for (const SurveyorActor::Done& d : actor->take()) settled = d.output.report.settled;
                 SurveyorDraw::Mail mail;
                 mail.viewpoint = vp;
                 mail.draw = false;
@@ -5196,9 +5196,9 @@ void testSurveyorActor() {
             std::optional<SurveyorDraw::Output> out;
             if (actorSide) {
                 actor->post(std::move(mail));
-                std::vector<SurveyorDraw::Output> outs = actor->wait();
+                std::vector<SurveyorActor::Done> outs = actor->wait();
                 CHECK(outs.size() <= 1);  // lockstep: the one turn handed over, or none (paused)
-                if (!outs.empty()) out = std::move(outs.front());
+                if (!outs.empty()) out = std::move(outs.front().output);
             } else {
                 if (held) held->merge(std::move(mail));
                 else held = std::move(mail);
