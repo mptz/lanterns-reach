@@ -72,7 +72,8 @@ struct SurveyorRules {
     // child's detail beyond its band isn't wanted). terrain.splitLead.
     double splitLead = 0.125;
     double coarsenAfter = 4.0, coarsenAfterMax = 60.0;
-    // The background sweep (octree step 6d): rays a frame
-    // from the viewpoint, out to the handover (terrain.sweepRays; 0: none).
+    // The background sweep (octree step 6d): rays a frame for each chain it
+    // may have out (one but with several workers), from the viewpoint, out
+    // to the handover (terrain.sweepRays; 0: none).
     int sweepRays = 4;
 };

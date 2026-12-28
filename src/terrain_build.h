@@ -127,7 +127,7 @@ public:
     // replacement), so it is meshed without a request.
     void setDraw(SurveyorDraw* draw) { draw_ = draw; }  // the Surveyor's draw (stage 5a), if any
     // A fixed cost for every request, in place of the time it takes (--fixed-clock:
-    // the build's budget and the sweep's credit then count requests, so a run
+    // the build's budget then counts requests, so a run
     // makes the same nodes in the same frames whatever the machine's load);
     // with free-running workers each install costs kFixedInstallMs against
     // the install budget too, so it counts installs.
@@ -178,13 +178,16 @@ public:
     static constexpr double kRequestExpiry = 3.0;      // seconds (a placeholder)
     static constexpr std::size_t kMaxMadeWaits = 4096;  // left undrained (tests), the oldest stay
     static constexpr std::size_t kMaxRequests = 256;    // a placeholder
-    // At most this many of them the sweep's (a placeholder), so it can't
-    // crowd out the signals' when the build is busy.
+    // At most maxSweepRequests of them the sweep's, so it can't crowd out
+    // the signals' when the build is busy: kMaxSweepRequests (a placeholder),
+    // or twice the chains it may have out if more (v0.2.36: a request for
+    // every chain, with more workers).
     static constexpr std::size_t kMaxSweepRequests = 32;
+    std::size_t maxSweepRequests() const { return std::max(kMaxSweepRequests, 2 * static_cast<std::size_t>(sweepLimit())); }
     // (v0.2.35) The sweep's requests fill spare workers: registered only
     // while nothing else is wanted, at most sweepLimit chains out (the pool's
-    // workers less one, at least one; inline and lockstep one). Before
-    // workers, a credit of the frame thread's time throttled them.
+    // workers less one, at least one; inline and lockstep one).
+    int sweepLimit() const;
     // Drawable leaves made so far, by what wanted them.
     const std::array<int, kWhyCount>& madeBy() const { return madeBy_; }
     // Drawable leaves made where the same leaf was made before (the claim
@@ -205,16 +208,16 @@ public:
     // they were registered (parents first), or drops those whose target has
     // changed or gone; then frees the goal actors nothing Pending depends on
     // (v0.2.21 d). The step calls it first; the build before each choice.
-    // With free-running workers (v0.2.31 d), within kInstallBudgetMs (at
-    // least one install), each request's cost counted as it lands, and the
-    // sweep's charged to its credit then; inline and lockstep, all of them
-    // (counted as they ran).
+    // With free-running workers (v0.2.31 d), within installBudgetMs (at
+    // least one install); inline and lockstep, all of them.
     void installCompleted(BuildStats& stats);
-    // The install budget a frame (a placeholder until measured with workers,
-    // v0.2.31 g; an install is 60 to 125 us), and an install's cost on the
-    // fixed clock (eight a frame).
+    // The install budget a frame for every two pool workers (at least one
+    // share; v0.2.36: more workers land more results; a placeholder until
+    // measured with workers, v0.2.31 g; an install is 60 to 125 us), and an
+    // install's cost on the fixed clock (eight a share).
     static constexpr double kInstallBudgetMs = 1.0;
     static constexpr double kFixedInstallMs = 0.125;
+    double installBudgetMs() const;
     // Goal actors registered and not yet installed or dropped.
     std::size_t requestsOutstanding() const { return outstanding_.size(); }
     // Results completed and not yet installed (v0.2.31 g: the backlog the
@@ -289,7 +292,6 @@ private:
     BuildStats buildInline(double budgetMs, double budget3DMs);  // inline and lockstep: the build drives the pulls
     void awaitWorkers();
     void installWithin(BuildStats& stats, double budgetMs);
-    int sweepLimit() const;      // how many of the sweep's chains may be out
     int sweepChainsOut() const;  // its chains with goal actors not yet run
     bool columnsOut() const;
     // A completed result installed, or dropped if its target changed or went.

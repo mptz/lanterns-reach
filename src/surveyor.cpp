@@ -528,7 +528,9 @@ glm::dvec3 Surveyor::sweepDirection(std::uint64_t& rng, const glm::dvec3& veloci
 void Surveyor::sweep(const WorldPos& camera, double now) {
     ZoneScopedN("terrain.surveyor.sweep");
     sweepStats_ = {};
-    const int rays = rules_.sweepRays;
+    // v0.2.36: the rays for each chain the sweep may have out (more workers
+    // take more of what it finds; inline and lockstep one).
+    const int rays = rules_.sweepRays * b_.sweepLimit();
     // The viewpoint's velocity, smoothed over the calls (a frame's jitter).
     if (sweepAt_ && now > sweepTime_) {
         const glm::dvec3 v = glm::dvec3(camera.x - sweepAt_->x, camera.y - sweepAt_->y, camera.z - sweepAt_->z) / (now - sweepTime_);

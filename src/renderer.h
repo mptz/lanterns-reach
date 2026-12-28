@@ -516,7 +516,7 @@ private:
     std::uint64_t submitted_ = 0;  // the last value a submission signals
     // Staging (v0.2.6 step b): the block pool and its mapped buffers, the
     // descriptor vector, and the frame thread's side of the path.
-    static constexpr std::size_t kStagingCapBlocks = 256;     // 16 MB (a placeholder)
+    static constexpr std::size_t kStagingCapBlocks = 1024;    // 64 MB (a placeholder; v0.2.36: from 16 MB, for more workers)
     static constexpr std::size_t kStagingStartBlocks = 16;    // created at startup
     static constexpr std::size_t kStagingLowWater = 8;        // free blocks below which a frame adds more
     std::vector<std::unique_ptr<HostBuffer>> stagingBuffers_;  // per block; created by the frame thread

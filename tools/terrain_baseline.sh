@@ -6,8 +6,8 @@
 # fixed clock (--fixed-clock: the terrain's time the frame count, each request a
 # fixed cost of the build's budget), so on one machine and build the captures and
 # the chunks made repeat exactly, under load too: tools/compare_captures.sh
-# REF_DIR NEW_DIR says what a change moved. (On the wall clock the build's budget,
-# the sweep's credit and the timeouts made runs differ now and then, a whole
+# REF_DIR NEW_DIR says what a change moved. (On the wall clock the build's budget
+# and the timeouts made runs differ now and then, a whole
 # foreground at times. coast.json is left out: its water differed run to run.)
 #
 # Each run also logs the terrain's digests (--digest-terrain: the trees' state's and

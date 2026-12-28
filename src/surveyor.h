@@ -113,8 +113,7 @@ public:
     // renewed expires (given `now`, seconds), what has landed is installed,
     // what is retiring and no longer drawn is released, the Surveyor plans
     // when the replan score reaches 1 (movement and, with refinement held
-    // back, time since the last plan; replanScore), the
-    // sweep's credit accrues, and the trees build within `budgetMs` (the 3D
+    // back, time since the last plan; replanScore), and the trees build within `budgetMs` (the 3D
     // within `budget3DMs` of it too).
     StepStats advance(const WorldPos& viewpoint, double budgetMs, double budget3DMs, std::optional<double> now);
     // The Surveyor's draw (stage 5a; surveyor_draw.h): what each node's
@@ -170,7 +169,7 @@ public:
     void setRandomGoalOrder(std::uint64_t seed) { b_.setRandomOrder(seed); }  // TerrainBuilder::setRandomOrder
     const GoalSource& goals() const { return b_.goals(); }  // its requests' goal source (v0.2.25)
     // Pieces of the step, for tests that drive one mechanism alone: the
-    // wants' expiry, a build within budgets, the sweep's credit.
+    // wants' expiry, a build within budgets.
     void expire(double now) { b_.expireRequests(now); }
     BuildStats build(double budgetMs = std::numeric_limits<double>::infinity(),
                      double budget3DMs = std::numeric_limits<double>::infinity()) {
@@ -184,7 +183,8 @@ public:
     const TerrainSource& source() const { return source_; }
     // The background sweep (octree step 6d; the
     // Surveyor's since stage 3c): each call
-    // casts SurveyorRules::sweepRays rays from `camera`, walked by
+    // casts SurveyorRules::sweepRays rays from `camera` for each chain the
+    // sweep may have out (TerrainBuilder::sweepLimit), walked by
     // Terrain::firstVisibleAlong out to the handover; the first unmade cell on
     // a ray is requested (Why::Sweep, the lowest priority: built only when
     // nothing else is wanted). Directions follow a seeded sequence (runs

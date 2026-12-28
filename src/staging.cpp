@@ -71,7 +71,7 @@ std::vector<std::uint32_t> StagingPool::spareChain() {
         }
     }
     // A new chain vector holds the longest chain there can be, so no chain
-    // ever regrows (1 KB at the 256-block cap).
+    // ever regrows (4 KB at the 1,024-block cap).
     std::vector<std::uint32_t> c;
     c.reserve(cap_);
     return c;

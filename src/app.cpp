@@ -444,9 +444,9 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
 
         // Terra's toy terrain (world.generator "toy", v0.2.12): marked out
         // around the camera, its 2D built in full before the first frame and
-        // its 3D within kTerrainBudgetMs a frame from then on; marked out
-        // again as the camera moves and built within kTerrainBudgetMs a
-        // frame; every node meshed, uploaded within the staging budget a
+        // its 3D from then on (by free-running workers, or in lockstep within
+        // kTerrainBudgetMs a frame); marked out again as the camera moves;
+        // every node meshed, uploaded within the staging budget a
         // frame at a time; what is drawn follows what is installed
         // (render_items.h).
         constexpr double kTerrainBudgetMs = 4.0;

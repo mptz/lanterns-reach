@@ -236,7 +236,7 @@ bool TerrainBuilder::request(std::int64_t x, std::int64_t y, std::int64_t z, Why
         std::size_t sweeping = 0;
         for (TerrainNodeId id : t_.indexed(TreeIndex::Wanted)) sweeping += t_.wantAt(id)->why == Why::Sweep ? 1 : 0;
         for (const auto& [k2, r] : t_.orphanWants()) sweeping += r.why == Why::Sweep ? 1 : 0;
-        if (sweeping >= kMaxSweepRequests) return false;
+        if (sweeping >= maxSweepRequests()) return false;
     }
     t_.setWant(p.node, TerrainWant{why, now, {x, y, z}});
     return true;
@@ -382,7 +382,7 @@ void TerrainBuilder::unmark(const TerrainRequest& g) {
 bool TerrainBuilder::freeRunning() const { return dispenser_ && dispenser::freeRunning(); }
 
 void TerrainBuilder::installCompleted(BuildStats& stats) {
-    installWithin(stats, freeRunning() ? kInstallBudgetMs : std::numeric_limits<double>::infinity());
+    installWithin(stats, freeRunning() ? installBudgetMs() : std::numeric_limits<double>::infinity());
 }
 
 void TerrainBuilder::installWithin(BuildStats& stats, double budgetMs) {
@@ -971,6 +971,10 @@ int TerrainBuilder::sweepLimit() const {
     // Free-running: a worker kept for the plan's work, since a sweep request
     // running can't be cut short (at least one chain). Otherwise one.
     return freeRunning() ? std::max(1, dispenser::workers() - 1) : 1;
+}
+
+double TerrainBuilder::installBudgetMs() const {
+    return kInstallBudgetMs * std::max(1, dispenser::workers() / 2);
 }
 
 int TerrainBuilder::sweepChainsOut() const {
