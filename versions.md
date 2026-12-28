@@ -685,10 +685,16 @@ mobs; multiple dimensions; multiplayer; height-field ray-marching
   the draw rule moves with the turn, reading reported installed state
   (lagged but conservative: installed state only grows, and only the
   Surveyor retires items).
-- **d. The snapshot:** what the frame thread asks of the terrain (the
-  player's ground, the jump's aim, tools, the dev views) read from a
-  published snapshot, the one it replaces freed through QSBR; the
-  Surveyor's own height estimates stay synchronous inside its turn.
+- **d. The snapshot: deferred** (decided while building, 2026-12-27).
+  The frame thread's terrain queries (the player's ground, the jump's
+  aim, and tools through them) read only the Cartographer's height
+  estimate, already safe beside workers since v0.2.31, so they run beside
+  a turn as they are; the dev views and `--check-seen` read between turns
+  under a hold (c). It returns when a frame-thread query needs the
+  Surveyor's or the world's state: with terrain edits, the ground under
+  the player and a tool's aim depend on edited chunks, not the generator
+  alone, so they will read a published snapshot (the one it replaces
+  freed through QSBR) or ask the state's owner.
 - **e. The pool's priority** lowered (above), measured on its own.
 - **f. Tests:** the Surveyor's turn on the urgent worker under
   ThreadSanitizer; mail waking a turn (none lost, never two at once); a
