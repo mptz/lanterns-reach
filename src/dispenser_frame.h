@@ -37,8 +37,9 @@ void online();
 // Whether turns on the urgent lane run on the urgent worker (lockstep and
 // free-running), or are run by their caller (inline).
 bool urgentWorker();
-// Lockstep: the urgent worker's next turn handed over (it pulls only when
-// handed one, so its turns fall where the caller puts them); otherwise
+// Lockstep: the urgent worker's next turn handed over, and waited for (it
+// pulls only when handed one, so its turns fall where the caller puts them);
+// returns once it has run the turn or found nothing to pull. Otherwise
 // nothing (it pulls whenever woken).
 void handUrgent();
 // Reclamation's counts (telemetry): retired, freed, pending, the most

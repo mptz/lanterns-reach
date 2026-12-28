@@ -37,8 +37,15 @@ std::optional<SurveyorDraw::Output> SurveyorActor::wait() {
         if (!mail) return std::nullopt;
         return view_.turn(std::move(*mail));
     }
-    dispenser::handUrgent();  // lockstep: the turn handed over now
-    dispenser::offline();     // the wait holds nothing shared
+    dispenser::offline();  // the wait holds nothing shared
+    if (dispenser::lockstep()) {
+        // The turn handed over and waited for: its output, or none if
+        // nothing was pulled (halted; the mail stays pending).
+        dispenser::handUrgent();
+        dispenser::online();
+        const std::lock_guard<std::mutex> lock(mutex_);
+        return std::exchange(output_, std::nullopt);
+    }
     std::optional<SurveyorDraw::Output> out;
     {
         std::unique_lock<std::mutex> lock(mutex_);

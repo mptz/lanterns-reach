@@ -99,12 +99,16 @@ public:
     }
     bool hasUrgentWorker() const { return urgent_.joinable(); }
     // Lockstep: the urgent worker pulls only when the caller hands it a
-    // turn (a frame's), so its turns fall where the frame put them (and the
-    // baton has one user at a time); free-running, whenever it is woken.
+    // turn (a frame's), and the caller waits until it has: its turn run, or
+    // nothing pulled (halted, or no work). So its turns fall where the frame
+    // puts them, and the baton has one user at a time. Free-running: nothing
+    // (it pulls whenever woken).
     void handUrgent() {
         if (mode_ != Mode::Lockstep) return;
+        const std::uint64_t before = urgentDone_.load(std::memory_order_seq_cst);
         urgentAsked_.store(true, std::memory_order_seq_cst);
         signalUrgent();
+        while (urgentDone_.load(std::memory_order_seq_cst) == before) urgentDone_.wait(before, std::memory_order_seq_cst);
     }
 
 private:
@@ -160,6 +164,7 @@ private:
     std::thread urgent_;
     std::atomic<std::uint64_t> urgentEpoch_{0};
     std::atomic<bool> urgentAsked_{false};  // lockstep: a turn handed to it
+    std::atomic<std::uint64_t> urgentDone_{0};  // lockstep: hands answered
     std::atomic<bool> batonHeld_{false};    // lockstep: the baton's one user (a check)
 
 public:
@@ -310,6 +315,10 @@ void Dispenser::urgentLoop() {
         qsbr_.attempt();
         const bool asked = mode_ != Mode::Lockstep || urgentAsked_.exchange(false, std::memory_order_seq_cst);
         const bool ran = asked && runHere(any, /*chain=*/false, dispenser::Lane::Urgent).has_value();
+        if (asked && mode_ == Mode::Lockstep) {  // the hand answered
+            urgentDone_.fetch_add(1, std::memory_order_seq_cst);
+            urgentDone_.notify_all();
+        }
         qsbr_.quiescent(me);
         if (ran) continue;
         qsbr_.offline(me);
