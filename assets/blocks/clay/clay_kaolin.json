@@ -1,0 +1,2 @@
+{ "ulid": "01MB1CACFK7BQVZ9VV6S6G10BV", "name": "clay_kaolin", "symmetry": "uniform",
+  "textures": { "+z": { "random": "clay_kaolin.png", "tiles": 8 } } }

@@ -111,3 +111,46 @@ def write_all(out_dir, textures):
         path = os.path.join(out_dir, name + ".png")
         os.makedirs(os.path.dirname(path), exist_ok=True)
         write_png(path, make(seed), size)
+
+
+def pick(u, weighted):
+    """The entry of `weighted` ((value, weight), ...) that u in [0, 1) falls on."""
+    total = sum(w for _, w in weighted)
+    acc = 0.0
+    for value, w in weighted:
+        acc += w / total
+        if u < acc:
+            return value
+    return weighted[-1][0]
+
+
+def grain_set(colours, flecks, contrast):
+    """A `random` set's tiles of fine grain (stone, sand, clay): texel by
+    texel one of `colours` ((r, g, b), weight), or a fleck ((r, g, b),
+    share of texels), drawn toward the colours' mean by `contrast` (1: as
+    given; low reads as solid rock or clay, high as loose grains). Nothing
+    is larger than a texel, so any tile meets any other. make(seed) ->
+    px(tile, x, y), for tile_set."""
+    total = sum(w for _, w in colours)
+    mean = tuple(sum(c[i] * w for c, w in colours) / total for i in range(3))
+
+    def toward_mean(c):
+        return tuple(m + contrast * (ch - m) for ch, m in zip(c, mean))
+
+    def make(seed):
+        def px(t, x, y):
+            c = pick(h01(seed + t, x, y), colours)
+            for k, (fleck, share) in enumerate(flecks):
+                if h01(seed + 101 + 7 * k + t, x, y) < share:
+                    c = fleck
+                    break
+            v = 1.0 + contrast * 0.12 * (h01(seed + 50 + t, x, y) - 0.5)
+            return tuple(ch * v for ch in toward_mean(c))
+        return px
+    return make
+
+
+def plain_definition(name, ulid, texture):
+    """A uniform block's definition: one `random` set of 8 tiles on every face."""
+    return ('{ "ulid": "%s", "name": "%s", "symmetry": "uniform",\n'
+            '  "textures": { "+z": { "random": "%s.png", "tiles": 8 } } }\n' % (ulid, name, texture))

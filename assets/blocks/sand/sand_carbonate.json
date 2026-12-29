@@ -1,0 +1,2 @@
+{ "ulid": "01MB1CACEF7B2TXDCW3ZS1EZCG", "name": "sand_carbonate", "symmetry": "uniform",
+  "textures": { "+z": { "random": "sand_carbonate.png", "tiles": 8 } } }

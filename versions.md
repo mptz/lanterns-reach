@@ -466,6 +466,16 @@ mobs; multiple dimensions; multiplayer; height-field ray-marching
   stands for in `tools/textures/stone.py`; `stone` is `stone_grey`. Rock
   is independent of present climate (`geology/generation-sketch`); the
   geology fields that choose it come later in the arc.
+- **Gravel, sand and clay:** gravel follows the rock (one per stone
+  superclass, `gravel_white` … `gravel_rose`, and `gravel_mixed`, the
+  default, `gravel` before, for rivers and shingle; pebbles crossing edges,
+  `matched` nsew); sand follows the minerals that survive (`sand_quartz`,
+  the default, `_red`, `_grey`, `_black`, `_carbonate`); clay follows
+  weathering (`clay_red`, `_kaolin`, `_grey`), each family's generator
+  documenting why (`tools/textures/gravel.py`, `sand.py`, `clay.py`).
+  The global palette's natural materials: 43 (8 grasses, 10 soils, 8
+  stones, 9 gravels, 5 sands, 3 clays), with water about 49; rarer kinds
+  are for chunk palettes.
 - **The loader** reads subdirectories; the layer budget is 2048
   (`render/block-textures`).
 - **References moved and accepted (2026-12-29):** the trees' digests
@@ -474,8 +484,8 @@ mobs; multiple dimensions; multiplayer; height-field ray-marching
   `trees b0accc0c68d96941 meshes 1038ff0376e3d306`; two runs repeat.
 
 ### Still to do
-- Sands, gravels and clays. The stored captures rebaselined
-  (`baseline/captures-3`) at the close.
+- The close: tests, new references, the stored captures rebaselined
+  (`baseline/captures-3`).
 
 ---
 

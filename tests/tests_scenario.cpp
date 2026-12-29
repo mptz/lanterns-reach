@@ -183,7 +183,7 @@ void testScenarioIncludeAndScene() {
                                      "camera": {"pos": [2.5, 2.5, 6.0]},
                                      "view": {"features": ["orientation"]},
                                      "events": [{"frame": 5, "key": "6"}],
-                                     "scene": [{"place": "gravel", "at": [7, 7, 2]}]})",
+                                     "scene": [{"place": "gravel_mixed", "at": [7, 7, 2]}]})",
                                  BEACON_TEST_DIR "/fixtures", err);
     CHECK(s.has_value());
     if (!base || !s) return;
@@ -201,7 +201,7 @@ void testScenarioIncludeAndScene() {
     CHECK(testStates().type(g.probe({0, 0, 0})) == typeOf("stone_grey") && testStates().type(g.probe({6, 6, 1})) == typeOf("stone_grey"));
     CHECK(testStates().type(g.probe({2, 2, 1})) == typeOf("soil_loam") && g.probe({3, 3, 1}) == kAirState);
     CHECK(g.probe({0, 0, 2}) == registry().state(typeOf("log"), rotationAbout({0, 1, 0}, 90)));
-    CHECK(testStates().type(g.probe({6, 6, 2})) == typeOf("glass_blue") && testStates().type(g.probe({7, 7, 2})) == typeOf("gravel"));
+    CHECK(testStates().type(g.probe({6, 6, 2})) == typeOf("glass_blue") && testStates().type(g.probe({7, 7, 2})) == typeOf("gravel_mixed"));
     CHECK(g.probe({0, 0, 8}) == kAirState);
     // A missing block type is skipped with one warning.
     const auto missing = parseScenario(R"({"scene": [{"place": "unobtainium", "at": [0,0,0]},

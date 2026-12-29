@@ -50,10 +50,10 @@ from dataclasses import dataclass, field
 
 from textures.common import N, atlas_size, h01, tile_set
 
-# Bare ground between tufts: loam's main colour (tools/textures/soil.py),
-# and a placeholder sand until the sands.
+# Bare ground between tufts: loam's and quartz sand's main colours
+# (tools/textures/soil.py, sand.py).
 SOIL = (112, 84, 58)
-SAND = (196, 172, 124)
+SAND = (204, 182, 138)
 
 
 @dataclass(frozen=True)

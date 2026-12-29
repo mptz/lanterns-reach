@@ -1,0 +1,2 @@
+{ "ulid": "01MB1CAC7E409G4BQJYB985NCJ", "name": "gravel_white", "symmetry": "uniform",
+  "textures": { "+z": { "matched": "gravel_white.png", "edges": "nsew" } } }

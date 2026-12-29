@@ -22,8 +22,7 @@ world/block-orientation).
   - variant sets: atlases of N x N tiles, 4 per row, tile i at column i % 4,
     row i / 4 (render/block-textures, "three principles"):
     - `random`: stone brick (4 tiles, subtle wear and tint);
-    - `matched`: log bark (ns, 4 tiles: grain continuous end to end) and
-      gravel (nsew, 16 tiles: pebbles crossing edges, plain corners);
+    - `matched`: log bark (ns, 4 tiles: grain continuous end to end);
     - `connected`: glass_frames, 16 frame variants, a pale-grey band one
       texel wide on each framed edge, alpha = coverage (0.85 on the band, 0
       elsewhere), so tile 0 is fully transparent.
@@ -36,7 +35,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # tools/textures (python -I omits the script's dir)
 
-from textures import grass, soil, stone  # noqa: E402
+from textures import clay, grass, gravel, sand, soil, stone  # noqa: E402
 from textures.common import (N, SET_COLS, N_EDGE, E_EDGE, S_EDGE, W_EDGE, clamp8, h01, smooth, noise,  # noqa: F401
                              column_noise, tile_set, atlas_size, write_png, write_all)
 
@@ -269,56 +268,6 @@ def bark_set(seed):
     return px
 
 
-def gravel_set(seed):
-    """Gravel (`matched`, nsew): pebbles of 3–5 texels on fine grit. Pebbles
-    on an edge are a function of that edge's (axis, label) alone, centred on
-    the seam, so same-label edges continue them; they stay out of the
-    corners, which only plain grit fills (a corner is shared by four tiles
-    that each know two of its edges). Tile = N | E << 1 | S << 2 | W << 3."""
-    def pebbles(key, count, lo, hi, rmin=1.4, rmax=2.4):
-        out = []
-        for k in range(count):
-            u = lo + h01(key, k, 1) * (hi - lo)
-            r = rmin + h01(key, k, 2) * (rmax - rmin)
-            shade = h01(key, k, 3)
-            out.append((u, r, shade))
-        return out
-
-    # Edge pebbles per (axis, label): axis 0 = N/S edges (u along x), 1 = E/W.
-    # Pebbles keep their 16-texel sizes at 12 (v0.2.40); their places scale.
-    s = N / 16
-    edge = {(a, l): pebbles(seed + 100 + 2 * a + l, 2, 4.5 * s, 11.5 * s) for a in (0, 1) for l in (0, 1)}
-    inner = [[(2.5 + h01(seed + 200 + t, k, 0) * (N - 5.0), 2.5 + h01(seed + 200 + t, k, 1) * (N - 5.0),
-               1.3 + h01(seed + 200 + t, k, 2) * 1.0, h01(seed + 200 + t, k, 3)) for k in range(3)]
-             for t in range(16)]
-
-    def pebble_colour(shade, dx, dy, r):
-        base = 112 + shade * 60
-        lit = -(dx + dy) / (2 * r) * 18  # lighter toward the top left
-        rim = -20 if (dx * dx + dy * dy) ** 0.5 > r - 0.8 else 0
-        v = base + lit + rim
-        return (v, v * 0.94, v * 0.86)
-
-    def px(t, x, y):
-        cx, cy = x + 0.5, y + 0.5
-        hits = []
-        labels = {"n": t & 1, "e": (t >> 1) & 1, "s": (t >> 2) & 1, "w": (t >> 3) & 1}
-        for side, axis, centre in (("n", 0, lambda u: (u, 0.0)), ("s", 0, lambda u: (u, float(N))),
-                                   ("w", 1, lambda u: (0.0, u)), ("e", 1, lambda u: (float(N), u))):
-            for u, r, shade in edge[(axis, labels[side])]:
-                px0, py0 = centre(u)
-                hits.append((px0, py0, r, shade))
-        for px0, py0, r, shade in inner[t]:
-            hits.append((px0, py0, r, shade))
-        for px0, py0, r, shade in hits:
-            dx, dy = cx - px0, cy - py0
-            if dx * dx + dy * dy < r * r:
-                return pebble_colour(shade, dx, dy, r)
-        v = 92 + h01(seed + t, x, y) * 26
-        return (v, v * 0.95, v * 0.88)
-    return px
-
-
 # --- connected set (glass frames) ---------------------------------------------------
 
 def glass_frames(seed):
@@ -390,7 +339,6 @@ SQ = (N, N)
 TEXTURES = [  # (file name, generator, (width, height), seed): seeds fixed with each texture (v0.2.41)
     ("brick", brick, SQ, 7919),
     ("stone_brick_set", tile_set(stone_brick_set, 4), atlas_size(4), 39595),
-    ("gravel_set", tile_set(gravel_set, 16), atlas_size(16), 47514),
     ("log_end", log_end, SQ, 55433), ("bark_set", tile_set(bark_set, 4), atlas_size(4), 63352),
     ("furnace_front", furnace("F", front_extra), SQ, 71271), ("furnace_back", furnace("B", plain), SQ, 79190),
     ("furnace_right", furnace("R", plain), SQ, 87109), ("furnace_left", furnace("L", plain), SQ, 95028),
@@ -402,7 +350,7 @@ TEXTURES = [  # (file name, generator, (width, height), seed): seeds fixed with 
     ("opaque_water_1", opaque_water(0), SQ, 174218), ("opaque_water_2", opaque_water(1), SQ, 182137), ("opaque_water_3", opaque_water(2), SQ, 190056),
     ("opaque_water_4", opaque_water(3), SQ, 197975), ("opaque_water_5", opaque_water(4), SQ, 205894),
     ("probe", probe, SQ, 213813),
-] + grass.TEXTURES + soil.TEXTURES + stone.TEXTURES  # the material families' own generators (tools/textures/)
+] + grass.TEXTURES + soil.TEXTURES + stone.TEXTURES + gravel.TEXTURES + sand.TEXTURES + clay.TEXTURES  # the material families' own generators (tools/textures/)
 
 FIXTURES = {
     "wrong_size": [("big", big, (2 * N, 2 * N), 7919)],
@@ -417,6 +365,7 @@ if __name__ == "__main__":
     else:
         out = args[0] if args else os.path.join("assets", "blocks")
         write_all(out, TEXTURES)
-        for path, text in grass.DEFINITIONS + soil.DEFINITIONS + stone.DEFINITIONS:  # the families' definitions, beside their textures
+        for path, text in (grass.DEFINITIONS + soil.DEFINITIONS + stone.DEFINITIONS + gravel.DEFINITIONS
+                           + sand.DEFINITIONS + clay.DEFINITIONS):  # the families' definitions, beside their textures
             with open(os.path.join(out, path), "w") as f:
                 f.write(text)

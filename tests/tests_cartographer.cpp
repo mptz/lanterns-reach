@@ -650,7 +650,7 @@ void testMaterials() {
     // The palette translates against the shipped blocks.
     const WorldgenTranslation t(terra::palette(), testStates());
     CHECK(t.state(terra::kGrass) == stateOf("grass_meadow"));
-    CHECK(t.state(terra::kGravel) == stateOf("gravel"));
+    CHECK(t.state(terra::kGravel) == stateOf("gravel_mixed"));
     CHECK(t.state(terra::kWater) == stateOf("static_water"));
     // Coarse water by depth band (v0.2.14 step f): shallowest first.
     CHECK(terra::waterBand(0.5) == terra::kWaterBands[0] && terra::waterBand(2.0) == terra::kWaterBands[1] &&

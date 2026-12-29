@@ -43,7 +43,7 @@ deliberately speckled.
 """
 from dataclasses import dataclass
 
-from textures.common import atlas_size, h01, tile_set
+from textures.common import atlas_size, grain_set, plain_definition, tile_set
 
 
 @dataclass(frozen=True)
@@ -84,41 +84,11 @@ KINDS = [
 ]
 
 
-def pick(u, weighted):
-    total = sum(w for _, w in weighted)
-    acc = 0.0
-    for value, w in weighted:
-        acc += w / total
-        if u < acc:
-            return value
-    return weighted[-1][0]
-
-
-def stone_set(kind):
-    total = sum(w for _, w in kind.colours)
-    mean = tuple(sum(c[i] * w for c, w in kind.colours) / total for i in range(3))
-
-    def toward_mean(c):  # the kind's contrast: each colour drawn toward the mean
-        return tuple(m + kind.contrast * (ch - m) for ch, m in zip(c, mean))
-
-    def make(seed):
-        def px(t, x, y):
-            c = pick(h01(seed + t, x, y), kind.colours)
-            for k, (fleck, share) in enumerate(kind.flecks):
-                if h01(seed + 101 + 7 * k + t, x, y) < share:
-                    c = fleck
-                    break
-            v = 1.0 + kind.contrast * 0.12 * (h01(seed + 50 + t, x, y) - 0.5)
-            return tuple(ch * v for ch in toward_mean(c))
-        return px
-    return make
-
-
 def definition(kind):
-    return ('{ "ulid": "%s", "name": "%s", "symmetry": "uniform",\n'
-            '  "textures": { "+z": { "random": "%s.png", "tiles": 8 } } }\n' % (kind.ulid, kind.name, kind.name))
+    return plain_definition(kind.name, kind.ulid, kind.name)
 
 
 DEFINITIONS = [("stone/%s.json" % kind.name, definition(kind)) for kind in KINDS]  # (path, text)
 
-TEXTURES = [("stone/%s" % kind.name, tile_set(stone_set(kind), 8), atlas_size(8), kind.seed) for kind in KINDS]
+TEXTURES = [("stone/%s" % kind.name, tile_set(grain_set(kind.colours, kind.flecks, kind.contrast), 8), atlas_size(8), kind.seed)
+            for kind in KINDS]

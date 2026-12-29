@@ -1,0 +1,2 @@
+{ "ulid": "01MB1CAC82V62ESR2AYXM50SMV", "name": "gravel_cream", "symmetry": "uniform",
+  "textures": { "+z": { "matched": "gravel_cream.png", "edges": "nsew" } } }

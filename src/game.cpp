@@ -8,7 +8,7 @@ namespace {
 constexpr const char* kShovelFillDefault = "soil_loam";
 constexpr std::array<std::pair<const char*, std::uint32_t>, 3> kContainerDefault{
     {{"brick", 60}, {"stone_grey", 30}, {"soil_loam", 10}}};
-constexpr const char* kMainHotbar[] = {"stone_grey", "soil_loam", "gravel", "stone_brick", "log", "furnace", "lamp", "glass_blue"};
+constexpr const char* kMainHotbar[] = {"stone_grey", "soil_loam", "gravel_mixed", "stone_brick", "log", "furnace", "lamp", "glass_blue"};
 
 }  // namespace
 

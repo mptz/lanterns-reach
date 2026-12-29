@@ -1,0 +1,2 @@
+{ "ulid": "01MB1CACGDC4REJ0R75VR32W17", "name": "clay_grey", "symmetry": "uniform",
+  "textures": { "+z": { "random": "clay_grey.png", "tiles": 8 } } }
