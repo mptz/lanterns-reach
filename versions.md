@@ -442,12 +442,12 @@ mobs; multiple dimensions; multiplayer; height-field ray-marching
 ---
 
 ## v0.2.41 — Grasses, soils and stone
-- Status: **in progress** (from 2026-12-28). Procedural assets organised
+- Status: **CLOSED 2026-12-29** (tagged `v0.2.41`; notes in `releases.md`). Procedural assets organised
   by material family (`tools/textures/`: shared code, then a generator per
   family, each documenting its blocks), the families in their own
   directories under `assets/blocks/`.
 
-### Built so far
+### Built
 - **Grass:** eight kinds of ground cover (`grass_meadow`, the default,
   `grass_sward`, `_prairie`, `_steppe`, `_savanna`, `_desert`, `_tundra`,
   `_moor`), each block grass through (symmetry `column`): a speckled top
@@ -483,9 +483,14 @@ mobs; multiple dimensions; multiplayer; height-field ray-marching
   blocks. Walk `trees 73832304eeb7e83e meshes 83a79e3d01ad9178`, jump
   `trees b0accc0c68d96941 meshes 1038ff0376e3d306`; two runs repeat.
 
-### Still to do
-- The close: tests, new references, the stored captures rebaselined
-  (`baseline/captures-3`).
+- **References moved and accepted at the close (2026-12-29):** the trees'
+  digests unchanged; walk `trees 73832304eeb7e83e meshes 746b668e3c06987e`,
+  jump `trees b0accc0c68d96941 meshes ecba8315c1fdc461`; the stored
+  captures `baseline/captures-3`.
+
+## v0.2.42 — next (designed as it goes)
+- Status: **not started**. Noted so far: the hotbar's gravel slot takes
+  `gravel_grey` in place of `gravel_mixed` (owner, at v0.2.41's close).
 
 ---
 

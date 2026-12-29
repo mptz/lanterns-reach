@@ -51,7 +51,8 @@ What still holds from them:
   `build-capture/<tag>/`. A rebaseline is reviewed images, then a new tag.
   `baseline/captures-1` is on `a0d2847` (clang 19.1.7, Mesa 25.0.7
   lavapipe); `baseline/captures-2` on `18a0d60` (v0.2.40: the textures at
-  12×12; the same compiler and Mesa).
+  12×12; the same compiler and Mesa); `baseline/captures-3` on `0908a8f`
+  (v0.2.41: grasses, soils, stone and gravel).
 - **Test scenes** (v0.2.19): tests wanting a realistic pocket of the game
   use the test scene; tests of one mechanism use narrow fixtures of their
   own, inline or in `tests/fixtures/`. A change to the test scene is a
@@ -191,3 +192,48 @@ arc is designed as it goes.
   headless check on lavapipe 51/51 Release and 52/52 Debug; the seven
   stored captures reviewed beside `baseline/captures-1` and tagged
   `baseline/captures-2` on 18a0d60.
+
+---
+
+## v0.2.41 — Grasses, soils and stone (closed 2026-12-29)
+Status: closed 2026-12-29, tagged `v0.2.41`. The world's natural blocks
+for the global worldgen palette, made procedurally; worldgen still places
+only the defaults (meadow grass, loam, grey stone, mixed gravel).
+- **Built:** procedural assets by material family: `tools/textures/`
+  holds the shared code (size, hashing, noise, atlases, a grain
+  generator, the PNG writer; every texture's seed fixed with it) and a
+  generator per family, each documenting its blocks (conditions, what
+  they stand for, why they look as they do) and writing their
+  definitions beside their textures under `assets/blocks/<family>/`. The
+  loader reads subdirectories.
+  - **Grass, 8:** `grass_meadow` (the default; `grass` before), `sward`,
+    `prairie`, `steppe`, `savanna`, `desert`, `tundra`, `moor`, from the
+    plants catalogue's ground-cover grasses by climate. Each is grass
+    through (`column`): a speckled top and bottom, sides of vertical
+    streaks matched at top and bottom and staggered side to side.
+  - **Soils, 10:** five topsoils (`soil_loam`, the default, `dirt`
+    before; `black_earth`, `podzol`, `peat`, `desert`) and five subsoils
+    (`subsoil_clay`, `laterite`, `rust`, `gley`, `caliche`), and the
+    profiles they make with the grasses.
+  - **Stone, 8:** appearance superclasses, the coarse-LOD stand-ins for
+    the specific rocks to come (`stone_grey`, the default, `stone`
+    before; white, cream, tan, red, charcoal, olive, rose); low contrast
+    but for olive and rose, deliberately speckled.
+  - **Gravel 9, sand 5, clay 3:** gravel follows the rock (one per
+    superclass, angular, and `gravel_mixed`, the default, `gravel`
+    before, worn round), a jumble of packed, overlapping pebbles at
+    random tilts; sand follows the minerals that survive (`sand_quartz`,
+    the default; red, grey, black, carbonate); clay follows weathering
+    (red, kaolin, grey).
+- **Choices:** 43 natural blocks in the global palette (about 49 with
+  water); rarer kinds for chunk palettes. Rock is independent of present
+  climate (`geology/generation-sketch`). The texture layer budget is 2048
+  (`render/block-textures`); 492 used. The shovel's soft materials are
+  the grass, soil, subsoil, gravel, sand and clay families. Not yet
+  enforced: superclasses unobtainable.
+- **Checked:** ctest 41/41 Release and Debug; the trees' digests
+  unchanged throughout, the meshes' and captures moved with the blocks
+  and repeat (walk `trees 73832304eeb7e83e meshes 746b668e3c06987e`, jump
+  `trees b0accc0c68d96941 meshes ecba8315c1fdc461`, accepted); the
+  headless check on lavapipe 51/51 Release and 52/52 Debug, the stored
+  captures reviewed and tagged `baseline/captures-3`.

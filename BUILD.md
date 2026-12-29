@@ -143,7 +143,7 @@ compiler or Mesa. Then compare a Release run with them:
 ```
 tools/capture_baseline.sh
 tools/headless_check.sh build-release OUT
-tools/compare_captures.sh build-capture/baseline/captures-2 OUT   # the newest tag
+tools/compare_captures.sh build-capture/baseline/captures-3 OUT   # the newest tag
 ```
 
 To rebaseline, review the new images, then create a new `baseline/captures-N`
