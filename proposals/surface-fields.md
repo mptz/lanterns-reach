@@ -396,10 +396,18 @@ differ slightly between levels of detail; judged when built.
   jump on the HD 620); ctest 41/41 Release and Debug. A chunk across the
   ground 27.8 → 20.5 ms (−26%), 8 of them 113 → 99 ms (−13%); underground
   unchanged (`beacon_tests --time-cartographer`, Release).
-- **b. Surface fields** (section 1): computed, carried, hashed; the 2D's
-  normals from them (section 4's second half). Captures identical or
-  within a texel's rounding (the same normals); digests may move if the
-  fields enter the fingerprint (no material changes yet).
+- **b. Surface fields** (section 1): **built** (2026-12-29). Every node's
+  fields carry `surface`'s gradient (`kSurfaceSlopeX`, `Y`, derived field
+  ids past the noise fields'), per node over its grid with its apron (the
+  same values as over the request's region at every sample a node uses);
+  a column node's `ColumnTop` carries its drawn surface's gradient (the
+  sea flat: the 2D's normals, `slopeX`, `slopeY`), hashed in the
+  fingerprint. Both 2D meshers (the far surfaces, and the block columns'
+  coarse slope normals, a third place that computed them) read it in place
+  of their own differences. Digests and captures identical (baselines,
+  walk, jump on the HD 620; the trees' digest doesn't hash fields);
+  ctest 41/41 Release and Debug. `--write-world` records now include the
+  new fields, so records written before differ.
 - **c. Layering and the crust** (sections 2, 3, 4, 9: C2): one depth for
   the soil layers and the caves' bias; 3D materials from the layer sweep,
   the 2D's from the column rule, the apron widened, `subsoil_clay` in the

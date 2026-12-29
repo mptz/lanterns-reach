@@ -238,6 +238,7 @@ std::vector<NodeData> composeNodes(const Request& request, const KeyView& keys) 
         const std::array<int, 3> at2{static_cast<int>((b.min.x - kApronSamples * s - landmass.origin()[0]) / s),
                                      static_cast<int>((b.min.y - kApronSamples * s - landmass.origin()[1]) / s), 0};
         grids.push_back({kLandmass, landmass.block(at2, {n, n, 1})});
+        for (FieldGrid& f : surfaceFields(grids.back().grid)) grids.push_back(std::move(f));  // v0.2.42 b
         if (cubes) {
             const std::array<int, 3> at3{at2[0], at2[1], static_cast<int>((b.min.z - kApronSamples * s - caves->origin()[2]) / s)};
             grids.push_back({kCaves, caves->block(at3, {n, n, n})});
@@ -276,6 +277,8 @@ Cartographer::Fingerprint fingerprint(const std::vector<NodeData>& nodes) {
             hashGrid(h, t->top);
             for (const WorldgenMaterial m : t->material) hashValue(h, m.value);
             for (const WorldgenMaterial m : t->beneath) hashValue(h, m.value);
+            for (const float v : t->slopeX) hashValue(h, v);
+            for (const float v : t->slopeY) hashValue(h, v);
         }
         if (const auto* b = n.brick()) hashValue(h, b->fullDigest(worldgenDigestTerm));
         if (n.digest()) hashValue(h, *n.digest());

@@ -500,6 +500,9 @@ mobs; multiple dimensions; multiplayer; height-field ray-marching
 - **a. The caves' safe band (built):** the caves sampled only where they
   can cut (at least `terra::safeDepth`, about 20 units, under the
   surface); digests identical; a chunk across the ground 26% faster.
+- **b. The surface fields (built):** `surface`'s gradient in every node's
+  fields; the 2D's normals from worldgen (`ColumnTop::slopeX`) in place of
+  both 2D meshers' own differences; digests and captures identical.
 - Noted: the hotbar's gravel slot takes `gravel_grey` in place of
   `gravel_mixed` (owner, at v0.2.41's close).
 

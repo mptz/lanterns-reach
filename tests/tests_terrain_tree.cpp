@@ -44,6 +44,18 @@
 
 namespace {
 
+// A hand-made ColumnTop with its slopes (worldgen's columnTop fills them,
+// v0.2.42 b): from its unrounded surface, or from its rounded top if it has
+// none.
+cartographer::ColumnTop sloped(cartographer::ColumnTop t) {
+    if (!t.surface.empty()) {
+        cartographer::fillSlope(t);
+    } else {
+        cartographer::gradient(t.top.values(), t.top.size()[0], t.top.size()[1], static_cast<double>(t.top.spacing()), t.slopeX, t.slopeY);
+    }
+    return t;
+}
+
 // The scenarios' places the tests use (scenarios/terrain, chosen on the
 // worldwide field): their seeds and cameras.
 constexpr const char* kGround3dSeed = "01M9N6XMC0MY4VZ3EWDP56B229";
@@ -613,7 +625,7 @@ void testColumnMesh() {
             beneath.push_back(i - a < 20 ? terra::kWater : terra::kDirt);
         }
     const std::array<std::int64_t, 3> origin{box.min.x - a * s, box.min.y - a * s, 0};
-    const cartographer::ColumnTop ct{Grid(origin, s, {n, n, 1}, top), mat, beneath};
+    const cartographer::ColumnTop ct = sloped({Grid(origin, s, {n, n, 1}, top), mat, beneath});
     const WorldgenTranslation tr(terra::palette(), testStates());
     const std::vector<WorldMesh> meshes = meshColumnNode(box, ct, tr, testStates());
     // Faces as absolute unit faces (cell, face).
@@ -668,7 +680,7 @@ void testColumnMesh() {
     std::vector<float> lower = top;
     for (int j = 0; j < n; ++j) lower[static_cast<std::size_t>((n - 1) + n * j)] = lower[static_cast<std::size_t>((n - 2) + n * j)] =
                                     lower[static_cast<std::size_t>((n - 3) + n * j)] = 80.0f * s;
-    const cartographer::ColumnTop stepped{Grid(origin, s, {n, n, 1}, lower), mat, beneath};
+    const cartographer::ColumnTop stepped = sloped({Grid(origin, s, {n, n, 1}, lower), mat, beneath});
     std::set<std::int64_t> edge;
     for (const WorldMesh& m : meshColumnNode(box, stepped, tr, testStates())) {
         const std::int64_t z0 = static_cast<std::int64_t>(m.origin.z) / s;
@@ -704,7 +716,7 @@ void testColumnSurface() {
             beneath.push_back(i - a < 10 ? terra::kWater : terra::kDirt);
         }
     const std::array<std::int64_t, 3> origin{box.min.x - a * s, box.min.y - a * s, 0};
-    const cartographer::ColumnTop ct{Grid(origin, s, {n, n, 1}, rounded), mat, beneath, unrounded};
+    const cartographer::ColumnTop ct = sloped({Grid(origin, s, {n, n, 1}, rounded), mat, beneath, unrounded});
     const WorldgenTranslation tr(terra::palette(), testStates());
     const WorldMesh m = meshColumnSurface(box, ct, tr, testStates(), -1.0);
     CHECK(m.quads.empty() && m.translucentQuads.empty() && m.cutoutQuads.empty());
@@ -809,7 +821,7 @@ void testColumnSurface() {
     // A flat tile (open sea): two triangles, four vertices.
     std::vector<float> flat(static_cast<std::size_t>(n * n), 0.0f);
     std::vector<cartographer::WorldgenMaterial> sea(static_cast<std::size_t>(n * n), terra::kWater);
-    const cartographer::ColumnTop open{Grid(origin, s, {n, n, 1}, flat), sea, sea, flat};
+    const cartographer::ColumnTop open = sloped({Grid(origin, s, {n, n, 1}, flat), sea, sea, flat});
     const WorldMesh f = meshColumnSurface(box, open, tr, testStates(), 0.0);
     CHECK(f.surfaceIndices.size() == 6 && f.surfaceVertices.size() == 4 && f.origin.z == 0.0);
     // A tile spanning more than 16 bits of eighths (the sea at 0 and a peak
@@ -817,7 +829,7 @@ void testColumnSurface() {
     std::vector<float> tall(static_cast<std::size_t>(n * n), 0.0f);
     for (int j = 0; j < n; ++j)
         for (int i = n / 2; i < n; ++i) tall[static_cast<std::size_t>(i + n * j)] = static_cast<float>(terra::kSurfaceCeiling);
-    const cartographer::ColumnTop peak{Grid(origin, s, {n, n, 1}, tall), sea, sea, tall};
+    const cartographer::ColumnTop peak = sloped({Grid(origin, s, {n, n, 1}, tall), sea, sea, tall});
     const WorldMesh c = meshColumnSurface(box, peak, tr, testStates(), 0.0);
     std::uint32_t top = 0, bottom = surface::kMaxHeight;
     for (const std::uint64_t w : c.surfaceVertices) {
@@ -852,7 +864,7 @@ void testFarSurfaceSkirts() {
             mat.push_back(terra::kGrass);
         }
     const std::array<std::int64_t, 3> origin{box.min.x - a * s, box.min.y - a * s, 0};
-    const cartographer::ColumnTop ct{Grid(origin, s, {n, n, 1}, rounded), mat, mat, unrounded};
+    const cartographer::ColumnTop ct = sloped({Grid(origin, s, {n, n, 1}, rounded), mat, mat, unrounded});
     const WorldgenTranslation tr(terra::palette(), testStates());
     const double tol = 3.0;
     const WorldMesh plain = meshColumnSurface(box, ct, tr, testStates(), tol);
@@ -903,7 +915,7 @@ void testFarSurfaceSkirts() {
     // A flat tile (open sea): the minimum skirt, four flaps of a segment each.
     std::vector<float> flat(static_cast<std::size_t>(n * n), 0.0f);
     std::vector<cartographer::WorldgenMaterial> sea(static_cast<std::size_t>(n * n), terra::kWater);
-    const cartographer::ColumnTop open{Grid(origin, s, {n, n, 1}, flat), sea, sea, flat};
+    const cartographer::ColumnTop open = sloped({Grid(origin, s, {n, n, 1}, flat), sea, sea, flat});
     const WorldMesh f = meshColumnSurface(box, open, tr, testStates(), 0.0, true);
     CHECK(f.surfaceIndices.size() == 6 + 4 * 6 && f.surfaceVertices.size() == 4 + 4 * 2);
     // No border left open, at two places.

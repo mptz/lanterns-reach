@@ -65,8 +65,9 @@ WorldMesh meshColumnSurface(const NodeBox& box, const ColumnTop& top, const Worl
                             const StateTable& states, double tolerance, bool skirts) {
     constexpr int kApron = cartographer::kApronSamples;
     const int n = top.top.size()[0];
-    FATAL_UNLESS(n == kCells + 1 + 2 * kApron && top.top.size()[1] == n && top.surface.size() == static_cast<std::size_t>(n * n),
-                 "a far surface from a grid that isn't a node's");
+    FATAL_UNLESS(n == kCells + 1 + 2 * kApron && top.top.size()[1] == n && top.surface.size() == static_cast<std::size_t>(n * n) &&
+                     top.slopeX.size() == top.surface.size() && top.slopeY.size() == top.surface.size(),
+                 "a far surface from a grid that isn't a node's (or without its slopes)");
     const std::int64_t s = top.top.spacing();
     FATAL_UNLESS(std::has_single_bit(static_cast<std::uint64_t>(s)), "a column node's spacing isn't a power of two");
     auto sample = [&](int i, int j) { return static_cast<std::size_t>(i + kApron + n * (j + kApron)); };
@@ -168,7 +169,6 @@ WorldMesh meshColumnSurface(const NodeBox& box, const ColumnTop& top, const Worl
     m.cellLog2 = std::countr_zero(static_cast<std::uint64_t>(s));
     std::map<WorldgenMaterial, std::uint32_t> materials;  // to its index in the appearances
     m.surfaceVertices.reserve(static_cast<std::size_t>(used) + (skirts ? 4 * kSide : 0));
-    const double twoS = 2.0 * static_cast<double>(s);
     for (int k = 0; k < kSide * kSide; ++k) {
         if (index[static_cast<std::size_t>(k)] < 0) continue;
         const int i = k % kSide, j = k / kSide;
@@ -178,9 +178,10 @@ WorldMesh meshColumnSurface(const NodeBox& box, const ColumnTop& top, const Worl
             FATAL_UNLESS(m.surfaceAppearances.size() < surface::kMaxMaterials, "a far surface with more materials than a byte names");
             m.surfaceAppearances.push_back(states.appearance(translation.state(mat), orient::PosZ));
         }
-        // The smooth normal by central differences over the full grid (the
-        // apron holds the edge samples' neighbours).
-        const glm::dvec3 normal(-(z(i + 1, j) - z(i - 1, j)) / twoS, -(z(i, j + 1) - z(i, j - 1)) / twoS, 1.0);
+        // The smooth normal: the drawn surface's slope there, from worldgen
+        // (ColumnTop::slopeX; central differences, the apron holding the edge
+        // samples' neighbours).
+        const glm::dvec3 normal(-static_cast<double>(top.slopeX[sample(i, j)]), -static_cast<double>(top.slopeY[sample(i, j)]), 1.0);
         surface::Vertex v{.x = i, .y = j, .material = it->second,
                           .height = static_cast<std::uint32_t>(
                               std::clamp(std::lround((z(i, j) - base) / surface::kHeightStep), 0L, static_cast<long>(surface::kMaxHeight)))};

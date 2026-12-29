@@ -117,8 +117,44 @@ ColumnTop columnTop(const TerrainInputs& in) {
             material.push_back(terra::material(surface - 0.5, true, surface, 0.0));
             beneath.push_back(terra::material(t - s - 0.5, true, t, 0.0));  // the cell under the top cell's top point
         }
-    return {Grid(g.origin(), g.spacing(), g.size(), std::move(top)), std::move(material), std::move(beneath),
-            std::move(unrounded)};
+    ColumnTop out{Grid(g.origin(), g.spacing(), g.size(), std::move(top)), std::move(material), std::move(beneath),
+                  std::move(unrounded), {}, {}};
+    fillSlope(out);
+    return out;
+}
+
+void gradient(const std::vector<float>& heights, int n0, int n1, double spacing, std::vector<float>& dx, std::vector<float>& dy) {
+    FATAL_UNLESS(n0 >= 2 && n1 >= 2 && heights.size() == static_cast<std::size_t>(n0 * n1), "a gradient of a grid under 2 samples a side");
+    dx.assign(heights.size(), 0.0f);
+    dy.assign(heights.size(), 0.0f);
+    auto h = [&](int i, int j) { return static_cast<double>(heights[static_cast<std::size_t>(i + n0 * j)]); };
+    // Rows, then columns: each a pass over contiguous samples. The interior's
+    // central difference is the meshers' (h(i + 1) − h(i − 1)) / 2s, so the
+    // 2D's normals are what they were.
+    for (int j = 0; j < n1; ++j)
+        for (int i = 0; i < n0; ++i) {
+            const int lo = i == 0 ? 0 : i - 1, hi = i == n0 - 1 ? i : i + 1;
+            dx[static_cast<std::size_t>(i + n0 * j)] = static_cast<float>((h(hi, j) - h(lo, j)) / (static_cast<double>(hi - lo) * spacing));
+        }
+    for (int j = 0; j < n1; ++j) {
+        const int lo = j == 0 ? 0 : j - 1, hi = j == n1 - 1 ? j : j + 1;
+        for (int i = 0; i < n0; ++i)
+            dy[static_cast<std::size_t>(i + n0 * j)] = static_cast<float>((h(i, hi) - h(i, lo)) / (static_cast<double>(hi - lo) * spacing));
+    }
+}
+
+std::vector<FieldGrid> surfaceFields(const Grid& landmass) {
+    const int n0 = landmass.size()[0], n1 = landmass.size()[1];
+    std::vector<float> s(landmass.values().size());
+    for (std::size_t k = 0; k < s.size(); ++k) s[k] = static_cast<float>(terra::surface(static_cast<double>(landmass.values()[k])));
+    std::vector<float> dx, dy;
+    gradient(s, n0, n1, static_cast<double>(landmass.spacing()), dx, dy);
+    return {{kSurfaceSlopeX, Grid(landmass.origin(), landmass.spacing(), landmass.size(), std::move(dx))},
+            {kSurfaceSlopeY, Grid(landmass.origin(), landmass.spacing(), landmass.size(), std::move(dy))}};
+}
+
+void fillSlope(ColumnTop& top) {
+    gradient(top.surface, top.top.size()[0], top.top.size()[1], static_cast<double>(top.top.spacing()), top.slopeX, top.slopeY);
 }
 
 namespace {

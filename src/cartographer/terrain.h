@@ -56,6 +56,14 @@ Classification classify(const TerrainInputs& in, const std::vector<WorldgenMater
 // uniform kind).
 Classification classify(const TerrainInputs& in);
 ColumnTop columnTop(const TerrainInputs& in);
+
+// A 2D grid's gradient (v0.2.42 b): per sample of `heights` (x fastest, n0 ×
+// n1, `spacing` apart), central differences, one-sided at the edges.
+void gradient(const std::vector<float>& heights, int n0, int n1, double spacing, std::vector<float>& dx, std::vector<float>& dy);
+// The surface fields of a node's `landmass` grid (kSurfaceSlopeX, Y).
+std::vector<FieldGrid> surfaceFields(const Grid& landmass);
+// A hand-made ColumnTop's slopes from its `surface` (columnTop fills them).
+void fillSlope(ColumnTop& top);
 // The node's Brick from its cells (cellMaterials).
 // `extent` (1 to 64): the cells hold materials only in their low extent³ corner,
 // the rest air (sub_cubes::downsample's coarse cells); the corner alone is read,

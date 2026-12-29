@@ -62,6 +62,15 @@ struct FieldGrid {
     Grid grid;
 };
 
+// Derived fields (v0.2.42 b; proposals/surface-fields.md): computed from the
+// sampled fields, not noise, carried in a node's fields with them (so the
+// fingerprint and sampled regeneration cover them). Ids past every noise
+// field's (terra::kFieldIdCount).
+// The surface fields: `surface`'s gradient (∂h/∂x, ∂h/∂y, unitless) per 2D
+// sample, by central differences over the node's grid (the apron holds its
+// cells' neighbours), one-sided at the grid's own edges.
+inline constexpr std::uint32_t kSurfaceSlopeX = 0x100, kSurfaceSlopeY = 0x101;
+
 // What bounds say of a cube node's box (terrain.h): nothing, or the same at
 // every cell at full detail.
 enum class Content : std::uint8_t { Mixed, Air, Water, Solid };
@@ -103,6 +112,10 @@ struct ColumnTop {
     // The surface itself, unrounded, per sample (the sea's: sea level): what
     // a far surface's triangles are made from (versions.md v0.2.15 step c).
     std::vector<float> surface;
+    // That drawn surface's gradient per sample (∂/∂x, ∂/∂y; the sea flat), the
+    // 2D's normals (v0.2.42 b: from worldgen, not its meshers): as the
+    // surface fields (kSurfaceSlopeX), over `surface` (fillSlope, terrain.h).
+    std::vector<float> slopeX, slopeY;
 };
 
 // What a node holds besides its sampled fields (step e).

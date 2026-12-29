@@ -79,22 +79,19 @@ std::vector<WorldMesh> meshColumnNode(const NodeBox& box, const ColumnTop& top, 
     };
     // Top faces, merged where level and alike (the sea's too: opaque water
     // at sea level, a whole number of cells: 0).
-    // A coarse mesh's slope normal per column (v0.2.15 step d2): central
-    // differences of the unrounded surface (the rounded top's where a test
-    // gives none), as the far surfaces' normals.
+    // A coarse mesh's slope normal per column (v0.2.15 step d2): the drawn
+    // surface's slope from worldgen (ColumnTop::slopeX, v0.2.42 b), as the
+    // far surfaces' normals.
     const bool slopes = quad::slopeNormals(cellLog2);
     std::vector<std::uint32_t> normal(kCells * kCells, slope::kNone);
     if (slopes) {
-        const bool unrounded = top.surface.size() == static_cast<std::size_t>(n * n);
-        auto zAt = [&](int i, int j) {
-            return unrounded ? static_cast<double>(top.surface[static_cast<std::size_t>(i + n * j)]) : static_cast<double>(g.at(i, j));
-        };
-        const double twoS = 2.0 * static_cast<double>(s);
+        FATAL_UNLESS(top.slopeX.size() == static_cast<std::size_t>(n * n) && top.slopeY.size() == top.slopeX.size(),
+                     "a coarse column mesh from a top without its slopes");
         for (int j = 0; j < kCells; ++j)
             for (int i = 0; i < kCells; ++i) {
-                const int si = i + kApron, sj = j + kApron;
+                const auto k = static_cast<std::size_t>(i + kApron + n * (j + kApron));
                 normal[static_cast<std::size_t>(i + kCells * j)] =
-                    slope::encode({-(zAt(si + 1, sj) - zAt(si - 1, sj)) / twoS, -(zAt(si, sj + 1) - zAt(si, sj - 1)) / twoS, 1.0});
+                    slope::encode({-static_cast<double>(top.slopeX[k]), -static_cast<double>(top.slopeY[k]), 1.0});
             }
     }
     std::vector<std::int64_t> h(kCells * kCells);

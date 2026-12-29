@@ -818,10 +818,11 @@ void testComposition() {
     const NodeData& dW = rW.nodes()[0];
 
     // The roots: every sample, on a 128² grid at 1,024 (plus the far edge and
-    // the apron); one field.
+    // the apron); one sampled field and the surface fields (v0.2.42 b).
     for (const NodeData* d : {&d0, &dW}) {
         const Grid* g = d->field(kLandmassId);
-        CHECK(g && g->spacing() == cartographer::kRoot2DSpacing && g->size()[0] == 128 + 1 + 4 && d->fields().size() == 1);
+        CHECK(g && g->spacing() == cartographer::kRoot2DSpacing && g->size()[0] == 128 + 1 + 4 && d->fields().size() == 3 &&
+              d->field(cartographer::kSurfaceSlopeX) && d->field(cartographer::kSurfaceSlopeY));
         checkAgainstReference(*d, ref, 0, rng);
     }
 
