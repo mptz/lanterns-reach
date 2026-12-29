@@ -72,32 +72,22 @@ node's data carries them (an extra few 2D grids, about 19 KB each at 69²
 floats). Computed once over the region, the boxes of one request share the
 work at their seams; the apron gives every node cell its neighbours.
 
-**The scale of the slope** is the one real decision (A below). A gradient
-by central differences at the node's own spacing sees a different surface
-at each level of detail: a coarse grid samples only octaves of wavelength
-at least 4 spacings (`terra::finestSampled`), and a fractal surface's slope
-is spread over its octaves (each octave's slope about the same, with gain
-1/2), so the coarser the level, the gentler its slopes, and stone would
-spread as one comes closer. Options:
-
-- **A1, the node's own spacing:** simplest; the mismatch shows as stone
-  appearing on approach, partly hidden by haze and by the stone
-  superclasses matching the near rock's colour.
-- **A2, a fixed scale λ (recommended):** the shaping engine builds
-  `surface` octave by octave, coarsest first (`terra::schedule`); a
-  snapshot of the state after the last octave of wavelength ≥ λ is the
-  surface at scale λ (the mountains combined with it as after the last
-  octave, `terra::finish` and `terra::withMountains` on copies of the
-  state, so the snapshot is a surface, not a partial sum), and its
-  gradient is the slope used for stoniness, the
-  same at every level that samples down to λ (spacing ≤ λ/4). With λ = 64,
-  that is every level with cells of 16 units or smaller, all of the near
-  3D; the far 2D (and the far coarse 3D) see their own, gentler slopes.
-  Cost: one copy of the 2D state, and a second gradient pass.
-- **A3, both:** stoniness from the λ slope (big cliffs, consistent across
-  levels) and, at full detail only, bare outcrops from the fine slope
-  (small steps a few units high; small, so their pop on approach is
-  small).
+**The scale of the slope (decided, A1, 2026-12-29).** A slope depends on
+the horizontal distance it is measured over (a terraced hill is 27° over
+200 units, its risers 40° over 10), and each level of detail measures over
+its own sample spacing. A fixed scale (a snapshot of the surface after its
+octaves of 64 units and longer, the same at every level) would have kept
+stone from popping, but every cliff smaller than the scale would have kept
+its soil: near-vertical grass on risers and rock steps up close. So **each
+level uses the finest slope it resolves**, its own spacing's, for the soil
+thickness and for the sweep's faces: full detail sees every riser, and a
+small cliff turns to stone when its level first resolves it, about when it
+spans 4 pixels, as its shape appears. To be experienced before any
+correction. In reserve, if distant mountainsides read greener than they
+turn out (a level is blind to the steepness of the octaves it doesn't
+sample): an expected stone coverage per column from those octaves'
+amplitudes and wavelengths (the shaping tables have them), blending the
+top colour toward stone.
 
 The lighting normal is a separate use and wants the fine gradient (the
 surface as drawn), so the pass computes both.
@@ -217,8 +207,8 @@ below the line keeps its soil.
 
 The 2D's `ColumnTop` takes its `material` (and `beneath`) from the same
 column rule at the surface, so peaks and cliffs are stone in the 2D where
-the 3D will be stone: the same inputs at the same scale (A2) give the same
-answer at the handover. Its vertex normals come from the surface fields'
+the 3D will be stone: the same rule on the same surface, each at its own
+resolution (section 1's decision A). Its vertex normals come from the surface fields'
 fine gradient in place of `surface_mesh`'s own central differences (the
 same values; one place).
 
@@ -288,9 +278,9 @@ A request's work becomes passes over its whole region, each a plain loop
 over contiguous rows (vectorisable, and the existing octave sampler
 already is):
 
-1. `landmass` by octaves (as now), with the snapshot at λ (A2);
+1. `landmass` by octaves (as now);
 2. `surface` (the clamp), as now;
-3. gradients (fine and λ), normals, slopes;
+3. gradients, normals, slopes;
 4. per column: the stone line's and the soil noise's values, T and T′, the
    steep mask, the 2D's top and `beneath`;
 5. caves only below each column's safe depth;
@@ -350,7 +340,8 @@ carve-outs come:
 
 ## Decisions for the owner
 
-- **A.** The slope's scale: A1, A2 (recommended, λ = 64), or A3.
+- **A. Decided (2026-12-29):** the finest slope each level resolves (section
+  1); the expected-coverage correction in reserve.
 - **B.** The slope thresholds θ₁, θ₂ (30° and 40° to start).
 - **C.** The stone line: 3,000 ± 300, blend 400 to start; and whether its
   noise is a new field or borrowed.
