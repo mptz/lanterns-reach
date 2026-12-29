@@ -1,6 +1,7 @@
 # Surface fields: soil layering, stony peaks and cliffs, normals in worldgen
 
-Status: **for review** (drafted 2026-12-29 for v0.2.42). Nothing built.
+Status: **decided, to build** (drafted and reviewed with the owner
+2026-12-29 for v0.2.42; decisions below). Nothing built.
 
 ## Why
 
@@ -338,20 +339,26 @@ carve-outs come:
   gradient, handed to the mesher in memory; `slope::Field` no longer used
   for natural terrain. Captures reviewed at the handover and in a cave.
 
-## Decisions for the owner
+## Decisions (with the owner, 2026-12-29)
 
-- **A. Decided (2026-12-29):** the finest slope each level resolves (section
-  1); the expected-coverage correction in reserve.
-- **B.** The slope thresholds θ₁, θ₂ (30° and 40° to start).
-- **C.** The stone line: 3,000 ± 300, blend 400 to start; and whether its
-  noise is a new field or borrowed.
-- **D.** Subsoil in the profile now (`subsoil_clay` in the palette), or
-  grass and loam over stone only until soils vary with climate.
-- **E.** Scree (gravel at cliff feet: under steep ground, on gentle
-  ground) now or later. It wants the upslope's steepness at a column, which
-  the surface fields make cheap, but it is a deposit, not a soil.
+- **A.** The finest slope each level resolves (section 1); the
+  expected-coverage correction in reserve.
+- **B.** Soil thins between θ₁ = 30° and θ₂ = 40°; θ₂ also makes a face in
+  the layer sweep. Tunable.
+- **C.** The stone line at 3,000 units, ± 300 of noise, blended over 400, to
+  judge by eye; one height everywhere until climate. Its noise (a new
+  low-frequency 2D field, or an octave borrowed from an existing one) is
+  chosen when built.
+- **D.** Subsoil now: grass, loam, `subsoil_clay`, stone, with
+  `subsoil_clay` in the worldgen palette.
+- **E.** No scree in v0.2.42: this release is the grass-to-stone
+  transition. Scree (gravel at cliff feet) goes to the open items.
 
 ## Open, later
+
+- Scree: gravel at the feet of cliffs, on gentle ground below steep ground
+  (the upslope's steepness at a column, cheap from the surface fields); a
+  deposit, not a soil layer.
 
 - Climate: the stone line from temperature, soils from temperature and
   moisture (`geology/soils-and-sediments`), aspect (sunny and shady sides).

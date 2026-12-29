@@ -25,7 +25,7 @@ Today:
 - `surface-fields.md`: soil layering by slope and elevation (stone on
   cliffs and peaks, the 2D matching the 3D), normals and a depth-along-
   the-normal field computed in worldgen over the 2D surface, and less 3D
-  sampling from it (drafted 2026-12-29 for v0.2.42; for review).
+  sampling from it (drafted 2026-12-29 for v0.2.42; decided, to build).
 - `adl-n-flicker.md`: terrain flickering on Intel ADL-N (Gen12, ANV) while
   standing still; what is ruled out, a barrier gap found and fixed, and the hunt
   (opened 2026-12-21; being investigated).

@@ -489,11 +489,12 @@ mobs; multiple dimensions; multiplayer; height-field ray-marching
   captures `baseline/captures-3`.
 
 ## v0.2.42 — Stony peaks and cliffs
-- Status: **being designed** (from 2026-12-29). Soil thickness by slope and
+- Status: **designed, to build** (from 2026-12-29). Soil thickness by slope and
   elevation, so steep ground and the highest peaks are bare stone, the 2D
   matching the 3D; normals and a depth-along-the-normal field in worldgen
-  over the 2D surface; less 3D sampling from it. The design and its stages:
-  `proposals/surface-fields.md` (for review).
+  over the 2D surface; less 3D sampling from it. The design, its decisions
+  and its stages (a to e): `proposals/surface-fields.md` (decided, to
+  build). No scree in this release.
 - Noted: the hotbar's gravel slot takes `gravel_grey` in place of
   `gravel_mixed` (owner, at v0.2.41's close).
 
