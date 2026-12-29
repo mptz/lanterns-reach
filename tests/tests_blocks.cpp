@@ -1,5 +1,7 @@
 // Tests: blocks. Registered through beacon_tests.cpp.
 
+#include <bit>
+
 #include "test_support.h"
 
 namespace {
@@ -147,14 +149,15 @@ void testMeshFaceTextures() {
 }
 
 
-// The mip chain (render/block-textures): complete (16 → 1) for every
-// shipped layer, each level a linear-light box filter, the 1×1 level the
-// face's mean colour; alpha averages linearly.
+// The mip chain (render/block-textures): complete (to 1×1) for every
+// shipped layer, each level a linear-light box filter (an odd side's an
+// area average, v0.2.40), the 1×1 level the face's mean colour; alpha
+// averages linearly.
 void testMipChain() {
     for (const Image& layer : registry().layers()) {
         CHECK(layer.width == kTextureSize && layer.height == kTextureSize);
         const std::vector<Image> chain = buildMipChain(layer);
-        CHECK(chain.size() == 5);
+        CHECK(chain.size() == static_cast<std::size_t>(std::bit_width(kTextureSize)));
         for (std::size_t m = 0; m < chain.size(); ++m)
             CHECK(chain[m].width == (kTextureSize >> m) && chain[m].height == (kTextureSize >> m) &&
                   chain[m].rgba.size() == static_cast<std::size_t>(chain[m].width) * chain[m].height * 4);
@@ -167,8 +170,18 @@ void testMipChain() {
             setPixel(half, x, y, x < 8 ? 0 : 255);
             half.rgba[(y * 16 + x) * 4 + 3] = x < 8 ? 0 : 255;
         }
-    const Image last = buildMipChain(half).back();
-    CHECK(last.width == 1 && (last.rgba[0] == 187 || last.rgba[0] == 188) && (last.rgba[3] == 127 || last.rgba[3] == 128));
+    // The same at 12 (12 → 6 → 3 → 1): the 3 → 1 step averages all nine
+    // texels (a 2 × 2 box there reads the black side's quarter: about 137).
+    Image half12 = solid(12);
+    for (std::uint32_t y = 0; y < 12; ++y)
+        for (std::uint32_t x = 0; x < 12; ++x) {
+            setPixel(half12, x, y, x < 6 ? 0 : 255);
+            half12.rgba[(y * 12 + x) * 4 + 3] = x < 6 ? 0 : 255;
+        }
+    for (const Image& h : {half, half12}) {
+        const Image last = buildMipChain(h).back();
+        CHECK(last.width == 1 && (last.rgba[0] == 187 || last.rgba[0] == 188) && (last.rgba[3] == 127 || last.rgba[3] == 128));
+    }
 }
 
 }  // namespace

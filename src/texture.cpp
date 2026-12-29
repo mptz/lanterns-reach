@@ -12,11 +12,12 @@
 namespace {
 
 Image checker() {
-    Image p{16, 16, std::vector<std::uint8_t>(16 * 16 * 4)};
-    for (std::uint32_t y = 0; y < 16; ++y)
-        for (std::uint32_t x = 0; x < 16; ++x) {
-            const bool light = ((x / 4) + (y / 4)) % 2 == 0;
-            std::uint8_t* px = &p.rgba[(y * 16 + x) * 4];
+    constexpr std::uint32_t t = kTextureSize;
+    Image p{t, t, std::vector<std::uint8_t>(t * t * 4)};
+    for (std::uint32_t y = 0; y < t; ++y)
+        for (std::uint32_t x = 0; x < t; ++x) {
+            const bool light = ((x * 4 / t) + (y * 4 / t)) % 2 == 0;  // 4 × 4 squares
+            std::uint8_t* px = &p.rgba[(y * t + x) * 4];
             px[0] = light ? 220 : 60;
             px[1] = light ? 200 : 90;
             px[2] = light ? 160 : 140;

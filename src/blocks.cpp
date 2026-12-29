@@ -68,6 +68,33 @@ std::vector<Image> buildMipChain(const Image& level0) {
         const Image& src = chain.back();
         const std::uint32_t n = src.width / 2;
         Image dst{n, n, std::vector<std::uint8_t>(static_cast<std::size_t>(n) * n * 4)};
+        if (src.width % 2 != 0) {
+            // An odd side (v0.2.40: 12 → 6 → 3 → 1): each texel the area
+            // average of the source span it covers, w/n texels a side, the
+            // edge texels weighted by the part inside (3 → 1: all nine).
+            const double span = static_cast<double>(src.width) / n;
+            auto weight = [&](std::uint32_t i, std::uint32_t s) {
+                const double lo = std::max(i * span, static_cast<double>(s)), hi = std::min((i + 1) * span, s + 1.0);
+                return std::max(0.0, hi - lo);
+            };
+            for (std::uint32_t y = 0; y < n; ++y)
+                for (std::uint32_t x = 0; x < n; ++x)
+                    for (std::uint32_t c = 0; c < 4; ++c) {
+                        double sum = 0.0, total = 0.0;
+                        for (std::uint32_t sy = 0; sy < src.height; ++sy)
+                            for (std::uint32_t sx = 0; sx < src.width; ++sx) {
+                                const double w = weight(y, sy) * weight(x, sx);
+                                if (w == 0.0) continue;
+                                const std::uint8_t v = src.rgba[(sy * src.width + sx) * 4 + c];
+                                sum += w * (c == 3 ? v / 255.0 : toLinear(v));
+                                total += w;
+                            }
+                        dst.rgba[(y * n + x) * 4 + c] =
+                            c == 3 ? static_cast<std::uint8_t>(std::lround(sum / total * 255.0)) : toSrgb(sum / total);
+                    }
+            chain.push_back(std::move(dst));
+            continue;
+        }
         for (std::uint32_t y = 0; y < n; ++y)
             for (std::uint32_t x = 0; x < n; ++x)
                 for (std::uint32_t c = 0; c < 4; ++c) {
@@ -385,14 +412,15 @@ std::string checkTextures(const ParsedDefinition& def,
         const std::string size = std::to_string(img->width) + "×" + std::to_string(img->height);
         if (ref.set == VariantSet::None) {
             if (img->width != kTextureSize || img->height != kTextureSize)
-                return "texture \"" + ref.file + "\" is " + size + "; block textures are 16×16";
+                return "texture \"" + ref.file + "\" is " + size + "; block textures are " + std::to_string(kTextureSize) + "×" +
+                       std::to_string(kTextureSize);
             continue;
         }
         const std::uint32_t rows = (ref.tiles + kSetColumns - 1) / kSetColumns;
         const std::uint32_t w = kTextureSize * kSetColumns, h = kTextureSize * rows;
         if (img->width != w || img->height != h)
             return "variant set \"" + ref.file + "\" is " + size + "; " + std::to_string(ref.tiles) +
-                   " tiles of 16×16, 4 per row, need " + std::to_string(w) + "×" + std::to_string(h);
+                   " tiles of " + std::to_string(kTextureSize) + "×" + std::to_string(kTextureSize) + ", 4 per row, need " + std::to_string(w) + "×" + std::to_string(h);
     }
     return "";
 }
