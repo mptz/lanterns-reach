@@ -1,0 +1,2 @@
+{ "ulid": "01MB17P01T4KWA8PW6F6RT2HVD", "name": "soil_podzol", "symmetry": "uniform",
+  "textures": { "+z": { "random": "soil_podzol.png", "tiles": 8 } } }

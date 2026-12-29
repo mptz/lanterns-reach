@@ -1,0 +1,2 @@
+{ "ulid": "01MB17P071CDE73H806TRJX6YY", "name": "subsoil_caliche", "symmetry": "uniform",
+  "textures": { "+z": { "random": "subsoil_caliche.png", "tiles": 8 } } }

@@ -50,8 +50,9 @@ from dataclasses import dataclass, field
 
 from textures.common import N, atlas_size, h01, tile_set
 
-# Bare ground between tufts: placeholders until soils (the next step).
-SOIL = (122, 98, 66)
+# Bare ground between tufts: loam's main colour (tools/textures/soil.py),
+# and a placeholder sand until the sands.
+SOIL = (112, 84, 58)
 SAND = (196, 172, 124)
 
 

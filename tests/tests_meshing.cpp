@@ -283,7 +283,7 @@ void testFrameBitsFromMasks() {
         {"fill": "glass_green", "from": [11, 2, 1], "to": [15, 6, 3]}, {"fill": "air", "from": [12, 3, 2], "to": [14, 5, 3]},
         {"fill": "glass_red", "from": [2, 8, 1], "to": [3, 9, 2]}, {"fill": "glass_green", "from": [4, 8, 1], "to": [5, 9, 2]},
         {"fill": "glass_blue", "from": [2, 10, 1], "to": [5, 10, 2]},
-        {"fill": "dirt", "from": [9, 8, 1], "to": [9, 11, 3]}, {"fill": "glass_blue", "from": [10, 8, 1], "to": [10, 11, 3]},
+        {"fill": "soil_loam", "from": [9, 8, 1], "to": [9, 11, 3]}, {"fill": "glass_blue", "from": [10, 8, 1], "to": [10, 11, 3]},
         {"place": "glow", "at": [12, 9, 1]}, {"fill": "glass_red", "from": [12, 9, 2], "to": [12, 9, 3]},
         {"place": "grate", "at": [14, 9, 1]}, {"place": "glass_green", "at": [15, 9, 1]}]})", ".", err);
     CHECK(scene.has_value());

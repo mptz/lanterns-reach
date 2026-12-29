@@ -1,0 +1,2 @@
+{ "ulid": "01MB17P05XYYGYSDSCBPQN4CV1", "name": "subsoil_rust", "symmetry": "uniform",
+  "textures": { "+z": { "random": "subsoil_rust.png", "tiles": 8 } } }

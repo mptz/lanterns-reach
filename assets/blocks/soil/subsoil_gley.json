@@ -1,0 +1,2 @@
+{ "ulid": "01MB17P06FZ47JMDPRDFGXQ3XV", "name": "subsoil_gley", "symmetry": "uniform",
+  "textures": { "+z": { "random": "subsoil_gley.png", "tiles": 8 } } }

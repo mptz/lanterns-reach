@@ -1,0 +1,2 @@
+{ "ulid": "01MB17P053KRQNF0JWV5NW61H3", "name": "subsoil_laterite", "symmetry": "uniform",
+  "textures": { "+z": { "random": "subsoil_laterite.png", "tiles": 8 } } }

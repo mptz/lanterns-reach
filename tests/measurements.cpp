@@ -232,7 +232,7 @@ void timeMeshers() {
     shapes.push_back({"uniform solid", Cells(kBrickCells, solidState())});
     {
         Cells c(kBrickCells, kAirState);  // a heightmap: stone, dirt, grass
-        const StateId stone = solidState(), dirt = registry().state(typeOf("dirt"), orient::kIdentity), grass = registry().state(typeOf("grass_meadow"), orient::kIdentity);
+        const StateId stone = solidState(), dirt = registry().state(typeOf("soil_loam"), orient::kIdentity), grass = registry().state(typeOf("grass_meadow"), orient::kIdentity);
         for (int y = 0; y < 64; ++y)
             for (int x = 0; x < 64; ++x) {
                 const int top = 24 + static_cast<int>(8.0 * std::sin(x * 0.15) * std::cos(y * 0.11)) + static_cast<int>(rng() % 2);

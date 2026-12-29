@@ -35,14 +35,17 @@ const char* placementModeName(PlacementMode m) {
 }
 
 // The soft materials the shovel digs and places (tools/catalog: "soft
-// materials (dirt, sand, gravel, clay)"; every grass_* block, v0.2.41). By
-// name until block data carries a material class.
-constexpr std::array<std::string_view, 3> kSoftMaterials{"dirt", "sand", "gravel"};
+// materials (dirt, sand, gravel, clay)"; every grass_*, soil_* and subsoil_*
+// block, v0.2.41). By name until block data carries a material class.
+constexpr std::array<std::string_view, 2> kSoftMaterials{"sand", "gravel"};
+constexpr std::array<std::string_view, 3> kSoftFamilies{"grass_", "soil_", "subsoil_"};
 
 bool isSoft(const BlockRegistry& registry, BlockTypeId t) {
     if (t == kAirType) return false;
     const std::string& n = registry.def(t).name;
-    return n.starts_with("grass_") || std::find(kSoftMaterials.begin(), kSoftMaterials.end(), n) != kSoftMaterials.end();
+    for (std::string_view family : kSoftFamilies)
+        if (n.starts_with(family)) return true;
+    return std::find(kSoftMaterials.begin(), kSoftMaterials.end(), n) != kSoftMaterials.end();
 }
 
 orient::Rot inferredOrientation(BlockTypeId type, const ToolTarget& t, const BlockRegistry& registry) {

@@ -182,7 +182,7 @@ void testBulkFill() {
     const auto scene = parseScenario(R"({"scene": [
         {"fill": "stone", "from": [0, 0, 0], "to": [63, 63, 30]},
         {"fill": "grass_meadow", "from": [0, 0, 31], "to": [63, 63, 31]},
-        {"fill": "dirt", "from": [0, 0, 31], "to": [63, 63, 31]},
+        {"fill": "soil_loam", "from": [0, 0, 31], "to": [63, 63, 31]},
         {"place": "glass_red", "at": [5, 5, 32]},
         {"place": "glass_blue", "at": [5, 5, 32]}]})", ".", err);
     CHECK(scene.has_value());

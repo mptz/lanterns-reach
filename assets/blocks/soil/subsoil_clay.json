@@ -1,0 +1,2 @@
+{ "ulid": "01MB17P04CDNCHWQ02EMAM0ZP5", "name": "subsoil_clay", "symmetry": "uniform",
+  "textures": { "+z": { "random": "subsoil_clay.png", "tiles": 8 } } }

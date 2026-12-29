@@ -1,0 +1,2 @@
+{ "ulid": "01M8F3N34KP3V5GR6YZN05KRG3", "name": "soil_loam", "symmetry": "uniform",
+  "textures": { "+z": { "random": "soil_loam.png", "tiles": 8 } } }

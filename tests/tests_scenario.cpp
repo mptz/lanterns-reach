@@ -199,7 +199,7 @@ void testScenarioIncludeAndScene() {
     g.apply(sceneEdits(*s, registry(), warnings));
     CHECK(warnings.empty());
     CHECK(testStates().type(g.probe({0, 0, 0})) == typeOf("stone") && testStates().type(g.probe({6, 6, 1})) == typeOf("stone"));
-    CHECK(testStates().type(g.probe({2, 2, 1})) == typeOf("dirt") && g.probe({3, 3, 1}) == kAirState);
+    CHECK(testStates().type(g.probe({2, 2, 1})) == typeOf("soil_loam") && g.probe({3, 3, 1}) == kAirState);
     CHECK(g.probe({0, 0, 2}) == registry().state(typeOf("log"), rotationAbout({0, 1, 0}, 90)));
     CHECK(testStates().type(g.probe({6, 6, 2})) == typeOf("glass_blue") && testStates().type(g.probe({7, 7, 2})) == typeOf("gravel"));
     CHECK(g.probe({0, 0, 8}) == kAirState);

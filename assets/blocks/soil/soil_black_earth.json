@@ -1,0 +1,2 @@
+{ "ulid": "01MB17P010WEY0638HK9970HMP", "name": "soil_black_earth", "symmetry": "uniform",
+  "textures": { "+z": { "random": "soil_black_earth.png", "tiles": 8 } } }
