@@ -88,35 +88,66 @@ def gravel_set(kind):
         theta = h01(key, k, 7) * math.pi
         return a, b, math.cos(theta), math.sin(theta)
 
+    def extent(shape):
+        """The ellipse's half-extents along x and y at its tilt."""
+        a, b, c, sn = shape
+        return math.hypot(a * c, b * sn), math.hypot(a * sn, b * c)
+
+    def inside(dx, dy, shape):
+        a, b, c, sn = shape
+        u, v = dx * c + dy * sn, -dx * sn + dy * c
+        return (u / a) ** 2 + (v / b) ** 2 < 1.0
+
+    def covered(cx, cy, shape):
+        """How many texel centres the pebble covers, placed at (cx, cy)."""
+        ex, ey = extent(shape)
+        return sum(inside(x + 0.5 - cx, y + 0.5 - cy, shape)
+                   for x in range(math.floor(cx - ex) - 1, math.ceil(cx + ex) + 1)
+                   for y in range(math.floor(cy - ey) - 1, math.ceil(cy + ey) + 1))
+
+    def placed(key, k, place):
+        """A pebble's shape and centre: redrawn (up to a few times) until it
+        covers at least 7 texels, since smaller ones read as a "+"."""
+        for r in range(6):
+            shape = ellipse(key, 16 * k + r)
+            cx, cy = place(shape, r)
+            if covered(cx, cy, shape) >= 7:
+                break
+        return shape, cx, cy
+
     def make(seed):
-        def edge_pebbles(key):
+        def edge_pebbles(key, axis):
+            """Along an edge: 4 pebbles centred on the seam, spread along it
+            and clear of the corners by their extent along the edge (a
+            pebble past a corner would cross the other edge's seam)."""
             out = []
-            for k in range(3):
-                shape = ellipse(key, k)
-                lo, hi = 1.0 + shape[0], N - 1.0 - shape[0]
-                u = lo + (k + h01(key, k, 1)) / 3 * (hi - lo)  # spread along the edge
-                out.append((u, shape, h01(key, k, 3), pick(h01(key, k, 4), kind.pebbles)))
+            for k in range(4):
+                def place(shape, r):
+                    half = extent(shape)[axis]
+                    lo, hi = half + 0.3, N - half - 0.3
+                    u = lo + (k + h01(key, 16 * k + r, 1)) / 4 * (hi - lo)
+                    return (u, 0.0) if axis == 0 else (0.0, u)
+                shape, cx, cy = placed(key, k, place)
+                out.append(((cx if axis == 0 else cy), shape, h01(key, k, 3), pick(h01(key, k, 4), kind.pebbles)))
             return out
 
-        edge = {(a, l): edge_pebbles(seed + 100 + 2 * a + l) for a in (0, 1) for l in (0, 1)}
+        edge = {(a, l): edge_pebbles(seed + 100 + 2 * a + l, a) for a in (0, 1) for l in (0, 1)}
 
         def inner_pebbles(t):
+            """A tile's own 10 pebbles: wholly inside it, clear of the seams
+            by their extent at their tilt."""
             out = []
             key = seed + 200 + t
             for k in range(10):
-                shape = ellipse(key, k)
-                r = shape[0]  # the bounding radius: inside the tile, clear of the seam
-                cx = r + 0.5 + h01(key, k, 0) * (N - 2 * r - 1)
-                cy = r + 0.5 + h01(key, k, 1) * (N - 2 * r - 1)
+                def place(shape, r):
+                    ex, ey = extent(shape)
+                    return (ex + 0.3 + h01(key, 16 * k + r, 0) * (N - 2 * ex - 0.6),
+                            ey + 0.3 + h01(key, 16 * k + r, 1) * (N - 2 * ey - 0.6))
+                shape, cx, cy = placed(key, k, place)
                 out.append((cx, cy, shape, h01(key, k, 3), pick(h01(key, k, 4), kind.pebbles)))
             return out
 
         inner = [inner_pebbles(t) for t in range(16)]
-
-        def inside(dx, dy, shape):
-            a, b, c, sn = shape
-            u, v = dx * c + dy * sn, -dx * sn + dy * c
-            return (u / a) ** 2 + (v / b) ** 2 < 1.0
 
         def pebble_colour(colour, shade, dx, dy, shape):
             v = 0.86 + 0.24 * shade - (dx + dy) / (2 * shape[0]) * 0.18  # lighter toward the top left
@@ -138,7 +169,7 @@ def gravel_set(kind):
                     return pebble_colour(colour, shade, dx, dy, shape)
             # Grit: fragments in the pebbles' colours, in shadow.
             c = pick(h01(seed + 300 + t, x, y), kind.pebbles)
-            v = 0.52 + 0.22 * h01(seed + t, x, y)
+            v = 0.58 + 0.20 * h01(seed + t, x, y)
             return tuple(ch * v for ch in c)
         return px
     return make
