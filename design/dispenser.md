@@ -697,7 +697,9 @@ age is in F1's goals tab (v0.2.25).]*
 on the frame thread, "run this counted share now and wait"; the share is
 what the build's per-frame budget admitted before workers ran free (under
 `--fixed-clock`, counted requests), so refactor checks stay identical
-across v0.2.31.]*
+across v0.2.31. Since v0.2.32 the Surveyor's turn runs on the urgent
+worker: the frame thread hands it the turn and waits, and the turn's
+build hands the pool's worker the baton for each request.]*
 
 Reduced concurrency for repeatable refactor checks and for reading bugs, not
 a reference (`sim/concurrency-model`, "Lockstep mode", says what it is for,

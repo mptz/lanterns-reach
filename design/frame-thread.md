@@ -317,8 +317,9 @@ aren't needed yet; they stay direction.]*
 ## Lockstep mode
 A reduced-concurrency configuration for repeatable refactor checks and for
 reading bugs, not a reference (`sim/concurrency-model`): the frame thread
-runs its part of the frame, hands a baton to the worker and waits; the
-worker runs a counted share of turns and hands it back. The frame thread
+runs its part of the frame, hands the Surveyor's turn to the urgent worker
+and waits; within the turn the build hands the pool's one worker a baton
+for each request, a counted share of the frame (v0.2.32). The frame thread
 still runs no turn, so its role and every check stay the same in all
 modes. The one rule relaxed, by declaration, is waiting: in lockstep the
 frame thread waits behind the worker on purpose, and its blocked-time

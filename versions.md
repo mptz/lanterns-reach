@@ -840,6 +840,39 @@ urgent worker.
 2. Lockstep's references unchanged.
 3. Measured on the HD 620 (walk, standing, jump).
 
+## v0.2.36 — Cleanup of arc 4
+- Status: **in progress** (from 2026-12-27).
+
+### Built so far
+- **Nomenclature:** the obvious misnomers (group A): the dead `urgent`
+  advertisement flag removed; metrics renamed (`terrain.hand_off_us`,
+  `terrain.turn_wait_us`, `terrain.build.*`); the builder's lists
+  (`outstanding_`, `finished_`); stale comments. "Classified" kept (the
+  design docs define it).
+- **Command-line options:** `--windowed` removed; the terrain dump's
+  `--seed` and `--at` renamed `--dump-seed` and `--dump-at`; the
+  `SANDBOX_*` carry-overs (environment and CMake) and the scenario
+  migration errors (`view.overlays`, `world.grid`, `render.mergedQuad`)
+  removed; `--count-fragments` kept.
+- **Dead code:** what nothing read (`TerrainBuilder::landed_`,
+  `Renderer::installedVersion` and `itemLastSeen`,
+  `FeatureInfo::worldSpace`, `kGridLog2`); the `--fullscreen` override a
+  plain bool.
+- **Limits that held more capable hardware back:** the install budget 1
+  ms a turn for every two pool workers; the sweep's rays
+  (`terrain.sweepRays`) for each chain it may have out, and the requests
+  it may hold at least twice those chains; the staging cap 64 MB (from
+  16). Unchanged with two workers and in lockstep. Left as they are, with
+  room or not a rate: the upload budget (walk's peak 200 KB a frame of 4
+  MB), the wanted set's cap, the sample walks, lockstep's terrain budget,
+  the mesh pool and item caps.
+- **Lockstep audited again:** kept (`sim/concurrency-model`, "Lockstep
+  mode"): the "nothing moved" check of every step of the arc, repeating
+  exactly, for little code of its own; no decision reads the wall clock
+  under `--fixed-clock`. Its blind spot named: it runs the inline build,
+  not the free-running scheduling. The docs brought up to the urgent
+  worker's hand-over.
+
 ## Roadmap beyond v0.2 (direction, 2026-10-30)
 - **Note (2026-11-10):** the v0.4 and v0.5 bullets predate
   `sim/concurrency-model` (outboxes and reserve-then-commit are superseded by

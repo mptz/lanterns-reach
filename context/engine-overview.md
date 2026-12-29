@@ -682,8 +682,8 @@ pointers with pre-reserved capacity.
 - **Lockstep mode:** one worker takes turns with the frame thread or a test
   driver through a baton, a counted share per handoff, for repeatable
   refactor checks and reading bugs; not a reference, nothing promised
-  (audit, v0.2.26); tests run in one mode each. Default worker count: cores − 2,
-  at least one.
+  (audit, v0.2.26); tests run in one mode each. Default worker count: hardware threads − 2
+  below 6, − 3 from 6, at least one.
 - **Invariants** (`invariant/dispenser/…`): `invisible-pool`, `no-submit`,
   `stores-no-work`, `waits-only-at-acquisition`, `no-lost-wakeup`,
   `non-blocking-signalling`, `sources-never-block`, `every-source-served`,

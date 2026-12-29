@@ -920,7 +920,7 @@ BuildStats TerrainBuilder::buildInline(double budgetMs, double budget3DMs) {
         const double before = stats.milliseconds;
         if (runOne(stats, ms3D < budget3DMs)) {
             if (lastRunCube_) ms3D += stats.milliseconds - before;
-            if (lastRunSweep_) break;  // the sweep's one request a call (inline and lockstep: the frame waits on requests)
+            if (lastRunSweep_) break;  // the sweep's one request a call (inline and lockstep: the turn waits on requests)
             continue;
         }
         // Nothing allowed ran. A pass that found nothing new ends the call

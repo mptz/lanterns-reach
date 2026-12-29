@@ -790,10 +790,21 @@ lost one is a nuisance, not a duplication route.
     test in two: most inline (no worker); free-running workers, under
     ThreadSanitizer, for what only overlap can show (races, lost wakes,
     late results, contention), so lockstep never stands in for that.
-  - **Open until v0.2.30 prepares arc 4:** how lockstep is built on the
-    pool, how budgets set by time are counted under `--fixed-clock`,
-    which tests run on free-running workers, and whether lockstep is
-    still worth keeping (audited again at v0.2.36).
+  - **Kept (audited again at v0.2.36):** the "nothing moved" check of
+    every arc 4 step, repeating exactly on every run, for about 60 lines
+    of its own (the baton loop, the urgent worker's hand-over, the mail
+    actor's waited turn); the inline build it drives stays for the inline
+    tests anyway. Under `--fixed-clock` no decision reads the wall clock
+    (requests and installs cost counted shares; every other read is
+    telemetry or the QSBR stall report), so no check of it is wanted
+    unless a decision comes to read time.
+  - **What it can't check:** the free-running scheduling (the build
+    registering once a call and workers pulling on their own, the
+    install budget, the sweep's chains past one, the ranking at pull).
+    Lockstep runs the inline build, so a refactor there is checked only
+    by the free-running tests, ThreadSanitizer and the world checks
+    (`--check-world`, `--write-world`), which judge the terrain made, not
+    the order.
   - Not to be confused with lockstep networking (`net/lockstep`, out of
     scope): this is two threads in one process.
 - **ThreadSanitizer** stress scenarios (streaming, edits while streaming,
