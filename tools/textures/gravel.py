@@ -17,11 +17,12 @@ for chunk palettes. Written to assets/blocks/gravel/.
 
 Each block's faces are one `matched` nsew set of 16 tiles (symmetry
 `uniform`; tile = N | E << 1 | S << 2 | W << 3): pebbles of 3 to 5 texels
-on fine grit. Pebbles on an edge are a function of that edge's (axis,
+on fine grit, each a rounded box on the texel grid (its corners cut). Pebbles on an edge are a function of that edge's (axis,
 label) alone, centred on the seam, so same-label edges continue them
 (their colour too); they stay out of the corners, which only grit fills
 (a corner is shared by four tiles that each know two of its edges).
 """
+import math
 from dataclasses import dataclass
 
 from textures import stone
@@ -62,44 +63,71 @@ KINDS = [from_stone(STONES["stone_" + c], ULIDS[c], 19001 + 24 * i) for i, c in 
 
 
 def gravel_set(kind):
+    """Pebbles are rounded boxes on the texel grid (v0.2.41): w x h texels,
+    3 to 5 a side but never 3 x 3, their corner texels removed, so each
+    reads as round (a disc that small rounds to a square or a "+")."""
+    sizes = [(3, 4), (4, 3), (4, 4), (4, 5), (5, 4), (5, 5), (3, 5), (5, 3)]
+
+    def snap(c, w):
+        """A centre on the grid for an extent w: on a texel boundary if w is
+        even, a texel's centre if odd."""
+        return round(c) if w % 2 == 0 else math.floor(c) + 0.5
+
     def make(seed):
-        def pebbles(key, count, lo, hi, rmin=1.8, rmax=2.5):  # at least 1.8: a smaller one halved at a seam reads as a "+"
+        def edge_pebbles(key, axis):
+            """The two pebbles of an edge: centred on the seam (so their
+            extent across it is even: half in each face), clear of the
+            corners."""
             out = []
-            for k in range(count):
-                u = lo + h01(key, k, 1) * (hi - lo)
-                r = rmin + h01(key, k, 2) * (rmax - rmin)
-                out.append((u, r, h01(key, k, 3), pick(h01(key, k, 4), kind.pebbles)))
+            for k in range(2):
+                along, across = sizes[int(h01(key, k, 2) * len(sizes))]
+                across = 4  # 2 texels in each face
+                lo, hi = 2 + along / 2, N - 2 - along / 2
+                u = snap(lo + h01(key, k, 1) * (hi - lo), along)
+                out.append((u, along, across, h01(key, k, 3), pick(h01(key, k, 4), kind.pebbles)))
             return out
 
-        # Edge pebbles per (axis, label): axis 0 = N/S edges (u along x), 1 = E/W.
-        # Pebbles keep their 16-texel sizes at 12 (v0.2.40); their places scale.
-        s = N / 16
-        edge = {(a, l): pebbles(seed + 100 + 2 * a + l, 2, 4.5 * s, 11.5 * s) for a in (0, 1) for l in (0, 1)}
-        inner = [[(2.5 + h01(seed + 200 + t, k, 0) * (N - 5.0), 2.5 + h01(seed + 200 + t, k, 1) * (N - 5.0),
-                   1.3 + h01(seed + 200 + t, k, 2) * 1.0, h01(seed + 200 + t, k, 3),
-                   pick(h01(seed + 200 + t, k, 4), kind.pebbles)) for k in range(3)]
-                 for t in range(16)]
+        edge = {(a, l): edge_pebbles(seed + 100 + 2 * a + l, a) for a in (0, 1) for l in (0, 1)}
 
-        def pebble_colour(colour, shade, dx, dy, r):
-            v = 0.84 + 0.30 * shade - (dx + dy) / (2 * r) * 0.12  # lighter toward the top left
-            if (dx * dx + dy * dy) ** 0.5 > r - 0.8:
-                v -= 0.14  # the rim
+        def inner_pebbles(t):
+            out = []
+            for k in range(3):
+                key = seed + 200 + t
+                w, h = sizes[int(h01(key, k, 2) * len(sizes))]
+                cx = snap(w / 2 + h01(key, k, 0) * (N - w), w)
+                cy = snap(h / 2 + h01(key, k, 1) * (N - h), h)
+                out.append((cx, cy, w, h, h01(key, k, 3), pick(h01(key, k, 4), kind.pebbles)))
+            return out
+
+        inner = [inner_pebbles(t) for t in range(16)]
+
+        def inside(dx, dy, w, h):
+            ax, ay = abs(dx), abs(dy)
+            if ax >= w / 2 or ay >= h / 2:
+                return False
+            return not (ax > w / 2 - 1 and ay > h / 2 - 1)  # the corner texels
+
+        def pebble_colour(colour, shade, dx, dy, w, h):
+            v = 0.84 + 0.30 * shade - (dx / w + dy / h) * 0.24  # lighter toward the top left
+            if dx > w / 2 - 1 or dy > h / 2 - 1:
+                v -= 0.10  # the shadowed rim, lower right only (all round reads as a ring)
             return tuple(c * v for c in colour)
 
         def px(t, x, y):
             cx, cy = x + 0.5, y + 0.5
             hits = []
             labels = {"n": t & 1, "e": (t >> 1) & 1, "s": (t >> 2) & 1, "w": (t >> 3) & 1}
-            for side, axis, centre in (("n", 0, lambda u: (u, 0.0)), ("s", 0, lambda u: (u, float(N))),
-                                       ("w", 1, lambda u: (0.0, u)), ("e", 1, lambda u: (float(N), u))):
-                for u, r, shade, colour in edge[(axis, labels[side])]:
-                    px0, py0 = centre(u)
-                    hits.append((px0, py0, r, shade, colour))
+            for side, axis, at in (("n", 0, 0.0), ("s", 0, float(N)), ("w", 1, 0.0), ("e", 1, float(N))):
+                for u, along, across, shade, colour in edge[(axis, labels[side])]:
+                    if axis == 0:
+                        hits.append((u, at, along, across, shade, colour))
+                    else:
+                        hits.append((at, u, across, along, shade, colour))
             hits.extend(inner[t])
-            for px0, py0, r, shade, colour in hits:
+            for px0, py0, w, h, shade, colour in hits:
                 dx, dy = cx - px0, cy - py0
-                if dx * dx + dy * dy < r * r:
-                    return pebble_colour(colour, shade, dx, dy, r)
+                if inside(dx, dy, w, h):
+                    return pebble_colour(colour, shade, dx, dy, w, h)
             v = 0.88 + 0.24 * h01(seed + t, x, y)
             return tuple(c * v for c in kind.grit)
         return px
