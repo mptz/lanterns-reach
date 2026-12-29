@@ -724,8 +724,10 @@ writes), structure plans. Invariants (`invariant/goal-source/…`):
   safety A1–A7, B1–B5, C1–C6, liveness F1–F4 (up to 46M states). Finding:
   the claim-time withdrawn check is a backstop that prevents use-after-free
   when another guard breaks, hence fatal in every build.
-- Planned: the eventcount and halts before v0.2.31; the first hard-simulation
-  model (`sim/exact-core`) before v0.4.
+- **`Eventcount.tla`** (v0.2.30) checks the workers' waking (an epoch with
+  `atomic::wait`, wake-one, chain wake, exit at `destroy()`); **`Halts.tla`**
+  (v0.2.23) one level of halts with N workers.
+- Planned: the first hard-simulation model (`sim/exact-core`) before v0.4.
 
 ## 9. Simulation (`design/sim.md`, `design/physics.md`)
 
@@ -1138,7 +1140,7 @@ process (`mix64`/SplitMix64 in `src/hash.h`).
   terrain nodes, G gap candidates, 2 hides 2D, 3 hides 3D…); scenarios open
   them by name.
 
-## 15. Roadmap and status (as of 2026-12-26)
+## 15. Roadmap and status (as of 2026-12-28)
 
 ### Arcs
 Arcs start at multiples of ten; each opens with a Preparation release and
@@ -1211,13 +1213,27 @@ ends with Operations and Cleanup.
     worldgen increment as arc 5 (later arcs renumbered); the design's
     status (intentions at the time, adapted by discussion); typed ids
     through the draw; arc 3's open items dispositioned.
-- **Arc 4, concurrency** (v0.2.30–.36): .31 N workers, eventcount, TSan,
-  header gates (TLA+ models of eventcount and halts first; claim: the
-  terrain N workers make has the inline executor's data at every node); .32 the
-  Surveyor off the frame thread (batches prototyped on it first; claim: a
-  plan is never a frame's cost); .33 concurrent meshing to the GPU; .34
-  priorities and ageing (fast flight degrades to coarser, not gaps); .35
-  telemetry; .36 cleanup.
+- **Arc 4, concurrency** (v0.2.30–.36; closed 2026-12-28, tags
+  v0.2.30–v0.2.36; specs and notes in `attic/versions-v0.2-arc4.md` and
+  `attic/releases-v0.2-arc4.md`):
+  - .30 preparation (arc 4's designs reviewed against the code; the
+    eventcount's TLA+ model); .31 free-running workers by default (the
+    eventcount, wake-one and chain wake; the build registers, workers pull;
+    an install budget; TSan on free-running tests; lockstep as the
+    one-worker pool, `--lockstep`); .32 the Surveyor off the frame thread
+    (its turn as mail to an actor on the Dispenser's urgent worker, the
+    frame taking the last output and posting the next; pool workers at
+    nice 5); .33 fullscreen (F11, `--fullscreen`, `--fullscreen-mode`;
+    concurrent meshing dropped: staging was small and the slow frames were
+    presentation); .34 fly speed (F3's movement tab; priorities and ageing
+    dropped as overtaken; `madeForDraw` for a coarse mesh stuck in fast
+    flight); .35 the workers' duty cycles, and the sweep filling spare
+    workers in place of its credit (new lockstep references).
+  - .36 cleanup: misnomers renamed, options removed (`--windowed`, the
+    migration errors) or renamed (`--dump-seed`, `--dump-at`), dead code,
+    limits that scale with the workers (install budget, sweep rays,
+    staging), lockstep audited again (kept; its blind spot, the
+    free-running scheduling, named).
 - **Arc 5, a worldgen increment** (v0.2.40–): once
   there is concurrency and before simulation and Vicinities; texture updates
   and stone and other variations on the surface; detailed when it starts.

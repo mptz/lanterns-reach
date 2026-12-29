@@ -784,7 +784,8 @@ These mechanisms check the invariants below; each invariant's
 - **`invariant/dispenser/no-lost-wakeup`** — If any source advertises work,
   some worker is awake or will wake.
   - **Enforced:** telemetry or watchdog: the release counters' readiness
-    watchdog; model and test: stress and model (planned, before v0.2.31).
+    watchdog; model and test: `model/Eventcount.tla` (v0.2.30) and the
+    free-running stress test (`testFreeRunningStress`).
 - **`invariant/dispenser/non-blocking-signalling`** — Signalling never
   blocks and makes no decisions: `advertise` and the idle-to-scheduled flip
   are lock-free (atomics plus at most one wake).
@@ -821,8 +822,9 @@ These mechanisms check the invariants below; each invariant's
   - **Enforced:** type: the build boundary and the API shape.
 - **`invariant/dispenser/no-dispatch-under-halt`** — Nothing is dispatched
   under a halt: no batch of an effectively halted node's subtree starts.
-  - **Enforced:** fatal check: halt asserts; model and test: stress and
-    model (planned, before v0.2.31).
+  - **Enforced:** fatal check: halt asserts; model and test:
+    `model/Halts.tla` (v0.2.23) and the free-running halts test
+    (`testFreeRunningHalts`).
 - **`invariant/dispenser/holder-releases-halt`** — Only the holder releases
   a halt, and a parent waits only on children it halted itself (halt and
   continuation are one call).
@@ -830,8 +832,9 @@ These mechanisms check the invariants below; each invariant's
 - **`invariant/dispenser/continuation-once`** — A continuation runs exactly
   once, after every child it names is quiet, as a turn of the caller and
   never alongside another turn of the caller.
-  - **Enforced:** fatal check: halt asserts; model and test: stress and
-    model (planned, before v0.2.31).
+  - **Enforced:** fatal check: halt asserts; model and test:
+    `model/Halts.tla` (v0.2.23) and the free-running halts test
+    (`testFreeRunningHalts`).
 - **`invariant/dispenser/bottom-up-halts`** — Halts take effect bottom-up:
   a node is dispatch-halted only once its children are quiet and its
   halting turn's last continuation has run; the parent chooses the order

@@ -179,8 +179,10 @@ only sources registered there (the Surveyor's mail actor), on an eventcount
 of its own, so their short turns never wait behind the pool's long ones.
 `engine/dispenser`
 
-**lockstep mode** — A configuration in which one worker takes turns with
-the frame thread through a baton, never overlapping it: reduced
+**lockstep mode** — A configuration in which the terrain's work takes
+turns with the frame thread, never overlapping it: the Surveyor's turn
+handed to the urgent worker and waited for, and within it each request
+handed to the pool's one worker through a baton (v0.2.32). Reduced
 concurrency, for refactor checks that should move nothing and for reading
 a bug in a defined order (`--lockstep`; free-running workers are the
 default from v0.2.31). Repeatable in practice under `--fixed-clock`,

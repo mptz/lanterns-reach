@@ -52,7 +52,7 @@ configured with another compiler can't be reused: make a fresh one (or set
 entries each (`terrain_states_1`, `_2`, `terrain_tree_1`, `_2`, from
 `beacon_tests --only-terrain-states=N` and `--only-terrain-tree=N`), so
 `-j` runs them side by side; on the reference laptop (2 cores, 4 threads)
-`ctest -j4` takes about 2 minutes in Release and 4 in Debug. Many terrain
+`ctest -j4` takes about 2½ minutes in Release and 4 in Debug (v0.2.36). Many terrain
 cases share one built scene, in a set order (v0.2.26): the case functions
 say what they rely on. To see each test function's time:
 
@@ -65,7 +65,8 @@ threads (GoalSource, the Dispenser's lockstep worker and free-running
 pool, halts, terrains built through both, QSBR's ordering and stress tests,
 the append-only array), not the app
 (the Vulkan driver and layers report races of their own). Any report fails
-the test; it takes about two minutes:
+the test; it takes 3 to 10 minutes (v0.2.36: `tsan_concurrency`, 180 to
+590 s run to run):
 
 ```
 cmake -S . -B build-tsan -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DBEACON_TSAN=ON
@@ -123,8 +124,8 @@ at a time). It runs:
 
 That is 51 checks in Release and 52 in Debug. Every run must exit 0, with
 no validation errors. With a mesher (`greedy`, `unmerged`, `per-cell`),
-every scenario uses it. A run takes about 7 minutes in Release and 8 in
-Debug on the reference laptop (v0.2.26).
+every scenario uses it. A run takes about 7 minutes in Release and in
+Debug on the reference laptop (v0.2.36).
 
 **When to run it**: at the end of an arc, or when the
 owner and the agent agree to. For every step, ctest and captures of the

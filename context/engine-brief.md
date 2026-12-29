@@ -150,7 +150,7 @@ assistants.
   agreement; stored captures are compared with a `baseline/captures-N`
   tag's by `tools/compare_captures.sh`. Tracy for profiling.
 
-## Status (2026-12-26)
+## Status (2026-12-28)
 
 - **Done (v0.1–v0.2.19; arcs 1 and 2 closed, arc 2 on 2026-12-20):** the
   v0.1 harness (hands, hotbars, tools, preview, containers stub); the chunk
@@ -170,9 +170,17 @@ assistants.
   (v0.2.23); QSBR for goal actors' cleanups (v0.2.24); F1's goals tab
   (v0.2.25); the cleanup (v0.2.26: faster terrain tests, the lockstep
   audit, typed ids through the draw).
-- **Next, arc 4 (v0.2.30+):** real worker threads, then more parallel
-  step by step (`versions.md`).
-- **Not yet built:** worker threads (v0.2.31+), a worldgen increment (arc 5,
+- **Arc 4 (v0.2.30–v0.2.36), concurrency:** free-running workers by
+  default on an eventcount, the build registering and workers pulling,
+  ThreadSanitizer on the threaded tests (v0.2.31); the Surveyor's turn off
+  the frame thread, a mail actor on the Dispenser's urgent worker
+  (v0.2.32); fullscreen (v0.2.33); fly speed (v0.2.34); the workers' duty
+  cycles and the sweep filling spare workers (v0.2.35); the cleanup
+  (v0.2.36). No frame over 33.3 ms on the HD 620 in walk, standing or jump
+  since v0.2.32.
+- **Next, arc 5 (v0.2.40+):** a worldgen increment, planned at its
+  preparation (`versions.md`).
+- **Not yet built:** a worldgen increment (arc 5,
   v0.2.40+: textures, stone and other surface variation), the Vicinity and
   edits on real chunk actors (v0.2.51+), simulation rates (v0.2.61+). Then
   real worldgen (v0.3) and hard simulation with the ledger (v0.4).
