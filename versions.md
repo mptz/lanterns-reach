@@ -441,6 +441,37 @@ mobs; multiple dimensions; multiplayer; height-field ray-marching
 
 ---
 
+## v0.2.41 — Grasses and soils
+- Status: **in progress** (from 2026-12-28). Procedural assets organised
+  by material family (`tools/textures/`: shared code, then a generator per
+  family, each documenting its blocks), the families in their own
+  directories under `assets/blocks/`.
+
+### Built so far
+- **Grass:** eight kinds of ground cover (`grass_meadow`, the default,
+  `grass_sward`, `_prairie`, `_steppe`, `_savanna`, `_desert`, `_tundra`,
+  `_moor`), each block grass through (symmetry `column`): a speckled top
+  and bottom, sides of vertical streaks matched at top and bottom and
+  staggered side to side. Their conditions, the catalogue's grasses they
+  stand for and their looks are in `tools/textures/grass.py`.
+- **Soils:** five topsoils (`soil_loam`, the default, `soil_black_earth`,
+  `soil_podzol`, `soil_peat`, `soil_desert`) and five subsoils
+  (`subsoil_clay`, `_laterite`, `_rust`, `_gley`, `_caliche`), with their
+  profiles, in `tools/textures/soil.py`; soils that follow the rock or a
+  locality are for chunk palettes. `dirt` is `soil_loam`.
+- **The loader** reads subdirectories; the layer budget is 2048
+  (`render/block-textures`).
+- **References moved and accepted (2026-12-29):** the trees' digests
+  unchanged; the meshes' and the captures moved with the grass and soil
+  blocks. Walk `trees 73832304eeb7e83e meshes 83a79e3d01ad9178`, jump
+  `trees b0accc0c68d96941 meshes 1038ff0376e3d306`; two runs repeat.
+
+### Still to do
+- Sands, gravels and clays; stone. The stored captures rebaselined
+  (`baseline/captures-3`) at the close.
+
+---
+
 ## Roadmap beyond v0.2 (direction, 2026-10-30)
 - **Note (2026-11-10):** the v0.4 and v0.5 bullets predate
   `sim/concurrency-model` (outboxes and reserve-then-commit are superseded by
