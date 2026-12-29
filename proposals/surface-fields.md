@@ -348,7 +348,20 @@ carve-outs come:
 - **C.** The stone line at 3,000 units, ± 300 of noise, blended over 400, to
   judge by eye; one height everywhere until climate. Its noise (a new
   low-frequency 2D field, or an octave borrowed from an existing one) is
-  chosen when built.
+  chosen when built, analytic either way: precomputed noise tiles (chosen
+  and rotated at random) were weighed and set aside. Our 2D noise is 3 to
+  6 ns a sample an octave (`beacon_tests --time-noise`, AVX2, this host),
+  so 2 or 3 octaves over a node's 2D grid are 50 to 90 µs against a
+  request's 35 ms or so, and a tile's lookup would save perhaps 50 µs;
+  while tiles break continuity at their edges (visible as kinks in a soil
+  edge or the stone line unless cross-faded, which doubles the lookups),
+  need prefiltered copies to agree across levels of detail (analytic
+  octaves agree by construction), repeat at the kilometre wavelengths the
+  line wants, and need a set per world seed. Precomputed patterns would pay
+  for expensive features (erosion stamps simulated offline, authored
+  shapes), not for noise. The real noise cost is the 3D caves (about 6 ns
+  a sample, 8 octaves, up to about 16 ms a chunk), which the safe band
+  (section 6) cuts directly.
 - **D.** Subsoil now: grass, loam, `subsoil_clay`, stone, with
   `subsoil_clay` in the worldgen palette.
 - **E.** No scree in v0.2.42: this release is the grass-to-stone
