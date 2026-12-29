@@ -222,34 +222,45 @@ answer at the handover. Its vertex normals come from the surface fields'
 fine gradient in place of `surface_mesh`'s own central differences (the
 same values; one place).
 
-### 5. The 3D's lighting normals from the surface fields
+### 5. Every natural terrain normal from the worldgen pass
 
 Only coarse meshes (cells of 2 units and more) carry a computed normal; full
 detail lights each face by its axis. Today the coarse normal is the
-occupancy gradient over a box 3 cells each way (`slope::Field`), clamped
-at the Brick's edge, where the mesher doesn't know the neighbours. With the
-surface fields it isn't needed (the owner's question, 2026-12-29):
+occupancy gradient (which cells are filled) over a box 3 cells each way
+(`slope::Field`), computed in the mesher and clamped at the Brick's edge,
+where it doesn't know the neighbours. In its place (decided with the owner,
+2026-12-29), every normal of naturally generated terrain is computed in the
+worldgen pass, over the samples and their aprons, and the mesher only reads
+them:
 
-- the surface is a height field, so every exposed face near it belongs to
-  a column whose normal the surface-field pass has (the fine gradient at
-  the node's spacing, the 2D's too);
-- caves can't open within the safe band (section 6), so from outside every
-  visible coarse face is the height field's; only cave walls aren't, and
-  they are seen only from underground;
-- and it is better, not only cheaper: the apron gives a Brick's edge
-  columns their neighbours (no clamp seams), and the 3D's normals are the
-  2D's values, so the lighting agrees at the handover.
+| Faces | Normal from | Computed |
+|---|---|---|
+| the generated surface | the height field's 2D gradient (the fine one, at the node's spacing; the 2D's too) | per column, in the surface-field pass |
+| cave walls and carve-outs (section 8) | the density's 3D gradient: density = bias(depth) + caves, from the node's caves grid (the caves field's sampled values, with their apron) by central differences | per exposed cell next to carved air (the layer sweep finds them), in the same pass |
+| player-placed and edited blocks | their own geometry, in the mesher | later: only once edited ground is drawn coarse (edited chunks stay at full detail, lit by axis) |
 
-A node's data carries its normal grid per column (the 8-bit slope code, or
-two components) beside its Brick; the mesher reads a face's column in place
-of building the occupancy field; merged quads average their cells' codes
-as now. Faces below the safe band (cave walls, and carve-outs, section 8)
-light by their axis, as full detail does; if that reads badly, they keep
-the occupancy rule. With the axis, `slope::Field` goes.
+- **Why two natural sources:** near the surface the density says nothing
+  about the surface's direction (in the crust the bias is a constant and the
+  caves can't reach, so the step from air to solid is set by `surface`);
+  at a cave wall the density's zero crossing is the wall, and its gradient
+  the wall's true normal, smooth, not stepped like occupancy.
+- **Why from worldgen:** the aprons give a Brick's edge cells their real
+  neighbours, so no clamp seams; and the surface's normals are the 2D's
+  values, so the lighting agrees at the handover.
+- **Handed over in memory, not stored:** the mesher runs in the same turn as
+  generation, on the same worker (`TerrainRequest::runTurn`: generate, then
+  `meshTerrainNode`), and the tree keeps no node data (its classification,
+  digest and occupancy only; a re-mesh generates again). So the normals go
+  to the mesher as the simplest thing to read: the surface's per column,
+  the caves' as a dense per-cell code array for the node (written at
+  exposed cells; 256 KB for a chunk, alive for part of one turn), freed with
+  the request. Merged quads average their cells' codes as now.
+- **Computed only where needed:** gradients at exposed cells and per
+  column; interior cells only if materials come to want direction (cave
+  floors and ceilings, section 8), then as working data of the same pass.
 
-Not covered: edited ground. Edited chunks are held at full detail and never
-coarsened (`versions.md`'s stand-ins), which lights by axis, so nothing
-breaks; a design that coarsens edited ground will need its own normals.
+With this, `slope::Field` no longer serves natural terrain; a geometry
+normal in the mesher remains for edits, later.
 
 ### 6. Less 3D sampling, from the 2D
 
@@ -311,9 +322,9 @@ carve-outs come:
   soil): the caves are known before materials, so the sweep reads the
   carved masks of the k layers below too (rings in z, the same bit
   operations).
-- **The 3D's normals** for carved faces are those of faces outside the
-  height field: by their axis (section 5); only columns whose safe band
-  allows carving need the test.
+- **The 3D's normals** for carved faces are the density's gradient, as
+  cave walls' (section 5); only columns whose safe band allows carving
+  need the test.
 - **The 2D doesn't see small carve-outs:** its top stays `surface`, and an
   entrance or a rock shelter is too small to matter at its distances. A
   large one (a collapsed doline, a gorge's undercut) would want the 2D's
@@ -332,9 +343,10 @@ carve-outs come:
   palette, the tunables in scenarios (`terrain.*`). References move; captures reviewed (mountains, cliffs,
   terraces, a peak above the line).
 - **d. Whole-node decisions** (section 6, second item), measured.
-- **e.** The coarse 3D's normals from the surface fields (section 5),
-  cave walls by their axis; `slope::Field` removed if the axis suffices.
-  Captures reviewed at the handover.
+- **e.** Every natural terrain normal from the worldgen pass (section 5):
+  the surface's from the height field, cave walls' from the density's
+  gradient, handed to the mesher in memory; `slope::Field` no longer used
+  for natural terrain. Captures reviewed at the handover and in a cave.
 
 ## Decisions for the owner
 
@@ -353,6 +365,9 @@ carve-outs come:
 - Climate: the stone line from temperature, soils from temperature and
   moisture (`geology/soils-and-sediments`), aspect (sunny and shady sides).
 - Curvature: thin soil on convex ridges, thick in hollows (the catena).
+- Cave materials by direction: sediment on floors, bare rock or crusts on
+  ceilings and overhangs, from the nearest wall's normal (section 5's
+  density gradient) for cells within reach of a cave.
 - The specific rocks under the superclasses, from geology's fields
   (`geology/generation-sketch`), and strata following the vector field.
 - Solid above `surface` (arches, floating rock): ruled out (section 8);
