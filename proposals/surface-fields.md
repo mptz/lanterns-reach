@@ -89,8 +89,8 @@ sample): an expected stone coverage per column from those octaves'
 amplitudes and wavelengths (the shaping tables have them), blending the
 top colour toward stone.
 
-The lighting normal is a separate use and wants the fine gradient (the
-surface as drawn), so the pass computes both.
+The lighting normal uses the same gradient (the surface as drawn), so the
+pass computes one.
 
 ### 2. A surface vector field: depth along the normal
 
