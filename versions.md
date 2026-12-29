@@ -327,13 +327,13 @@ later releases keep is in the design docs.
 **Arc 5 — A worldgen increment** (v0.2.40–): once
 there is concurrency (arc 4) and before simulation and Vicinities (arcs 6
 and 7). It will include texture updates and stone and other variations on
-the surface; its releases are planned when it starts (its preparation,
-v0.2.40, is decided as v0.2.36 starts building). It goes before the
+the surface. Designed as it goes, release by release (it is driven by how
+the world looks rather than planned ahead): v0.2.40 takes the textures to
+12×12 (detailed below), then grass and a few others. It goes before the
 Vicinity's chunk actors so that the terrain they take over from leaf nodes
-is the richer one. Its preparation also decides whether the terrain tests
-move onto a synthetic source (raised at v0.2.26): the worldgen change will
-alter the scenes they search seeds for, and generation is most of their
-time.
+is the richer one. Still open: whether the terrain tests move onto a
+synthetic source (raised at v0.2.26), decided when a worldgen change first
+moves the scenes they search seeds for (generation is most of their time).
 
 **Arc 6 — Chunks in a Vicinity** (v0.2.50–v0.2.56):
 - **v0.2.50 Preparation for the Vicinity:** contents decided when it starts.
@@ -416,6 +416,29 @@ simulation, conserved objects, scarce resources, harvesting and the real
 inventory (v0.4); persistence; the player's body (`sim/concurrency-model`); fluids;
 mobs; multiple dimensions; multiplayer; height-field ray-marching
 (`render/terrain`'s option); override grids for edited chunks.
+
+---
+
+## v0.2.40 — 12×12 textures
+- Status: **in progress** (from 2026-12-28). Arc 5 is designed as it goes,
+  release by release (aesthetic work rather than systems engineering); this
+  first release only changes the texture size, so the world renders at
+  12×12 before the textures themselves are reworked (grass's sides first,
+  with edge matching, in the next).
+
+### Built so far
+- **a.** Textures sized by `kTextureSize` throughout; the mip chain's odd
+  sides an area average (12 → 6 → 3 → 1: the 3 → 1 step averages all nine
+  texels), so the far surfaces' colour, the 1×1 level, stays the face's
+  mean. Nothing moved at 16.
+- **b.** Every texture regenerated at 12×12 by `tools/gen_block_texture.py`
+  (its recipes scale with the size; at 16 they reproduce the old textures
+  exactly; gravel's pebbles keep their size); icons the same 48 points.
+  The terrain's digests are unchanged; every textured capture differs.
+
+### Still to do
+- The stored captures rebaselined (`baseline/captures-2`, after review),
+  and the world looked at on the HD 620.
 
 ---
 
