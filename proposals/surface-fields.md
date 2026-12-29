@@ -222,14 +222,34 @@ answer at the handover. Its vertex normals come from the surface fields'
 fine gradient in place of `surface_mesh`'s own central differences (the
 same values; one place).
 
-### 5. The 3D's slope normals (optional, last)
+### 5. The 3D's lighting normals from the surface fields
 
-The coarse 3D's lighting normals could come from the surface fields too,
-in place of the occupancy box: no clamp at Brick edges (the apron gives
-the neighbours), and the same normal as the 2D at the handover. Caves'
-walls would keep the occupancy rule (they aren't the height field). Worth
-doing only if the handover's lighting shows a seam; listed so it isn't
-lost.
+Only coarse meshes (cells of 2 units and more) carry a computed normal; full
+detail lights each face by its axis. Today the coarse normal is the
+occupancy gradient over a box 3 cells each way (`slope::Field`), clamped
+at the Brick's edge, where the mesher doesn't know the neighbours. With the
+surface fields it isn't needed (the owner's question, 2026-12-29):
+
+- the surface is a height field, so every exposed face near it belongs to
+  a column whose normal the surface-field pass has (the fine gradient at
+  the node's spacing, the 2D's too);
+- caves can't open within the safe band (section 6), so from outside every
+  visible coarse face is the height field's; only cave walls aren't, and
+  they are seen only from underground;
+- and it is better, not only cheaper: the apron gives a Brick's edge
+  columns their neighbours (no clamp seams), and the 3D's normals are the
+  2D's values, so the lighting agrees at the handover.
+
+A node's data carries its normal grid per column (the 8-bit slope code, or
+two components) beside its Brick; the mesher reads a face's column in place
+of building the occupancy field; merged quads average their cells' codes
+as now. Faces below the safe band (cave walls, and carve-outs, section 8)
+light by their axis, as full detail does; if that reads badly, they keep
+the occupancy rule. With the axis, `slope::Field` goes.
+
+Not covered: edited ground. Edited chunks are held at full detail and never
+coarsened (`versions.md`'s stand-ins), which lights by axis, so nothing
+breaks; a design that coarsens edited ground will need its own normals.
 
 ### 6. Less 3D sampling, from the 2D
 
@@ -270,6 +290,35 @@ Steps 3 and 4 are per column; step 5 removes 3D samples; step 6 replaces a
 material call per cell with bit operations per row. SIMD for steps 3, 4
 and 6 to be explored when built.
 
+### 8. Caves, entrances and overhangs: carve-outs only
+
+The owner's plan (2026-12-29): cave entrances and overhangs are carve-outs
+from the 2D surface, never solid above it, so `surface` stays the top of
+the solid everywhere (`terra::kNothingSolidAboveSurface` holds). That is
+what this design rests on, so it is compatible, with four adjustments when
+carve-outs come:
+
+- **The safe band becomes per column.** An entrance or an overhang is the
+  near surface cut, so wherever one can be, the crust must let the caves
+  (or a carving feature) through there: d_safe is computed per column from
+  that column's bias (or the feature's 2D footprint), and the caves are
+  sampled from that depth down. Elsewhere the band and its saving stand.
+  Stage d's whole-node decisions use the per-column band too.
+- **The layer sweep's air includes carved air,** so soil thins toward an
+  entrance's walls as toward a cliff's, and carved air counts as a face
+  whatever its slope (a cave wall is rock). Carved air below a cell needs
+  a look downward as well (a cave's roof near the surface is rock, not
+  soil): the caves are known before materials, so the sweep reads the
+  carved masks of the k layers below too (rings in z, the same bit
+  operations).
+- **The 3D's normals** for carved faces are those of faces outside the
+  height field: by their axis (section 5); only columns whose safe band
+  allows carving need the test.
+- **The 2D doesn't see small carve-outs:** its top stays `surface`, and an
+  entrance or a rock shelter is too small to matter at its distances. A
+  large one (a collapsed doline, a gorge's undercut) would want the 2D's
+  top lowered where carved, a question for when such features exist.
+
 ## Stages
 
 - **a. The safe band** (section 6, first item): no visible change, digests
@@ -283,7 +332,9 @@ and 6 to be explored when built.
   palette, the tunables in scenarios (`terrain.*`). References move; captures reviewed (mountains, cliffs,
   terraces, a peak above the line).
 - **d. Whole-node decisions** (section 6, second item), measured.
-- **e. (optional)** the 3D's slope normals (section 5).
+- **e.** The coarse 3D's normals from the surface fields (section 5),
+  cave walls by their axis; `slope::Field` removed if the axis suffices.
+  Captures reviewed at the handover.
 
 ## Decisions for the owner
 
@@ -304,5 +355,5 @@ and 6 to be explored when built.
 - Curvature: thin soil on convex ridges, thick in hollows (the catena).
 - The specific rocks under the superclasses, from geology's fields
   (`geology/generation-sketch`), and strata following the vector field.
-- Overhangs: the vector field assumes a height field; if the density ever
-  makes solid above `surface`, d⊥ needs a real distance.
+- Solid above `surface` (arches, floating rock): ruled out (section 8);
+  everything here assumes `surface` is the top of the solid.
