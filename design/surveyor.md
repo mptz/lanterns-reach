@@ -448,7 +448,7 @@ waits, so runs repeat. The frame thread's height queries read only the
 Cartographer's thread-safe estimate; dev views and checks read the trees
 and the draw between turns under a hold. The trees stay private. With
 terrain edits, frame-thread queries will need a published snapshot or the
-state's owner (versions.md v0.2.32 d).
+state's owner (`attic/versions-v0.2-arc4.md`, v0.2.32 d).
 
 **Typed ids** (v0.2.26): the draw's sub-cubes, held meshes and probes are
 keyed by `CubeId`; each tree gives its nodes' children and octant nodes
