@@ -321,6 +321,63 @@ carve-outs come:
   large one (a collapsed doline, a gorge's undercut) would want the 2D's
   top lowered where carved, a question for when such features exist.
 
+### 9. The crust, and openings in it (for review, 2026-12-29)
+
+**Today:** no cave reaches the surface anywhere. Since v0.2.15 g (caves
+only carve; the crust 1.5 from the surface down, above the caves' bound of
+1, "buried only briefly") the crust is unbroken to about 20 units below
+every column's top. Before it, openings came from the crust's one-unit
+rise from 0 (pockmarks wherever the caves were strong at the surface,
+steep faces included), the ramp above the surface (solid above it), and
+for four days a 2D `overhang` field that weakened the crust to 0.6 (cave
+mouths). The crust is also measured **vertically**, so its thickness
+against a slope or a face isn't controlled; no cave breaks a face today
+only because adjacent columns never differ by 20 units.
+
+**How to measure the crust** (the bias's depth d):
+- **C1, vertical** (today): `surface − z`. Exact at every level of detail,
+  but its thickness against slopes shrinks with steepness and is undefined
+  against faces.
+- **C2, along the normal** (recommended): d⊥ = (surface − z) · cos θ, from
+  the surface fields (the owner's "a magnitude with each unit normal"): the
+  same crust thickness measured perpendicular on every slope. Per column a
+  constant factor, so as cheap as now, and the safe band stays per column
+  (its vertical depth d_safe / cos θ). It approximates the true distance
+  where the surface is locally plane; at a cliff's lip, under the plateau
+  just behind the face, it overstates the distance (the column's own top
+  is flat), so the crust is thinner there than it looks, which is where a
+  cliff's openings would be anyway.
+- **C3, the true distance to the surface air** per layer (the soil sweep's
+  measure, out to the crust's fall, about 40 cells): exact in every
+  direction, but 40 rings a layer and an apron of 40 at full detail; and
+  the distance differs slightly between levels of detail near faces, so
+  solidity would too. More than the crust needs.
+
+**Whether, and how much, to open it:**
+- **O1, none** (today).
+- **O2, natural mouths where the crust thins** (recommended to try first):
+  the crust's strength per column falls with steepness and with a
+  low-frequency 2D openness field: crust = 1.5 · (1 − k · steep(θ) ·
+  openness), so on gentle ground it holds and on steep ground, where the
+  field is high, it drops below the caves' bound and the caves at depth
+  open through it. Real openings are mostly in cliffs, steep valley sides
+  and gorges (erosion exposing what is below), and C2 measures the crust
+  across those faces. The degree is the dial: k and the field's coverage
+  (say, a share of steep faces) tuned by eye. The safe band becomes per
+  column (section 8), exact still. Materials: carved air joins the soil
+  sweep (section 8).
+- **O3, deliberate entrances** (later): features placed by hash over
+  region cells (as ore sites will be), each a passage carved from the
+  surface down to the caves, preferring slopes and cliffs. Guaranteed,
+  countable, legible access for play; it needs a feature placement
+  system, which doesn't exist yet. Complements O2 rather than replacing it.
+- Karst (sinkholes on limestone in the rain) is the flat ground's own kind
+  of opening, for when rocks and climate exist.
+
+Openings in this release or a later one is itself a question: v0.2.42 is
+the grass-to-stone transition; C2 belongs with the surface fields, and O2
+moves the world (references), so it could follow as its own step.
+
 ## Stages
 
 - **a. The safe band** (section 6, first item): **built** (2026-12-29).
@@ -344,6 +401,8 @@ carve-outs come:
   for natural terrain. Captures reviewed at the handover and in a cave.
 
 ## Decisions (with the owner, 2026-12-29)
+
+(Open: the crust's measure and openings, section 9.)
 
 - **A.** The finest slope each level resolves (section 1); the
   expected-coverage correction in reserve.
