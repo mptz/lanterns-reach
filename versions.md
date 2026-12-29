@@ -494,7 +494,9 @@ mobs; multiple dimensions; multiplayer; height-field ray-marching
   matching the 3D; normals and a depth-along-the-normal field in worldgen
   over the 2D surface; less 3D sampling from it. The design, its decisions
   and its stages (a to e): `proposals/surface-fields.md` (decided, to
-  build). No scree in this release.
+  build). No scree in this release. The crust measured along the normal,
+  one depth with the soil (C2); natural openings where steep ground thins
+  it (O2) as stage f if it fits.
 - **a. The caves' safe band (built):** the caves sampled only where they
   can cut (at least `terra::safeDepth`, about 20 units, under the
   surface); digests identical; a chunk across the ground 26% faster.

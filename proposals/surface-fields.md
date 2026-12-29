@@ -321,7 +321,7 @@ carve-outs come:
   large one (a collapsed doline, a gorge's undercut) would want the 2D's
   top lowered where carved, a question for when such features exist.
 
-### 9. The crust, and openings in it (for review, 2026-12-29)
+### 9. The crust, and openings in it (decided, 2026-12-29: C2 and O2)
 
 **Today:** no cave reaches the surface anywhere. Since v0.2.15 g (caves
 only carve; the crust 1.5 from the surface down, above the caves' bound of
@@ -374,9 +374,19 @@ only because adjacent columns never differ by 20 units.
 - Karst (sinkholes on limestone in the rain) is the flat ground's own kind
   of opening, for when rocks and climate exist.
 
-Openings in this release or a later one is itself a question: v0.2.42 is
-the grass-to-stone transition; C2 belongs with the surface fields, and O2
-moves the world (references), so it could follow as its own step.
+**Decided (with the owner):** C2 and O2. In v0.2.42 at least C2, so the
+crust and the soil share one treatment: **one depth for both**, d =
+min(d⊥, the distance to a steep face within the sweep's R), d⊥ = (surface
+− z) · cos θ. The soil layers are d < T (the sweep's `dv < T′` is d⊥ < T
+restated) and the bias is bias(d): no separate vertical depth for the
+caves. The safe band stays per column, at the vertical depth d_safe /
+cos θ (deeper under slopes: the crust is the same thickness across them).
+The world moves (caves under slopes recede a little), so C2 is built with
+the layering (stage c), one move of the references. The crust still holds
+everywhere until O2. O2 follows as its own stage (f), in v0.2.42 if it
+fits, else the next. Like the soil, the crust's depth on a slope follows
+each level's resolved slope (decision A), so caves under slopes may
+differ slightly between levels of detail; judged when built.
 
 ## Stages
 
@@ -390,19 +400,25 @@ moves the world (references), so it could follow as its own step.
   normals from them (section 4's second half). Captures identical or
   within a texel's rounding (the same normals); digests may move if the
   fields enter the fingerprint (no material changes yet).
-- **c. Layering** (sections 2, 3, 4): 3D materials from the layer sweep,
+- **c. Layering and the crust** (sections 2, 3, 4, 9: C2): one depth for
+  the soil layers and the caves' bias; 3D materials from the layer sweep,
   the 2D's from the column rule, the apron widened, `subsoil_clay` in the
-  palette, the tunables in scenarios (`terrain.*`). References move; captures reviewed (mountains, cliffs,
-  terraces, a peak above the line).
+  palette, the tunables in scenarios (`terrain.*`). References move;
+  captures reviewed (mountains, cliffs, terraces, a peak above the line).
 - **d. Whole-node decisions** (section 6, second item), measured.
 - **e.** Every natural terrain normal from the worldgen pass (section 5):
   the surface's from the height field, cave walls' from the density's
   gradient, handed to the mesher in memory; `slope::Field` no longer used
   for natural terrain. Captures reviewed at the handover and in a cave.
+- **f. Openings** (section 9: O2): the crust thinned on steep ground by
+  an openness field; the safe band per column; carved air in the sweep
+  (section 8). In v0.2.42 if it fits.
 
 ## Decisions (with the owner, 2026-12-29)
 
-(Open: the crust's measure and openings, section 9.)
+- **Crust (section 9):** C2 (the crust measured along the normal, one
+  depth with the soil) in v0.2.42; O2 (natural openings where steep ground
+  and an openness field thin it) as stage f.
 
 - **A.** The finest slope each level resolves (section 1); the
   expected-coverage correction in reserve.
