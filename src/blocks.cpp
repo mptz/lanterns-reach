@@ -435,7 +435,9 @@ BlockRegistry BlockRegistry::load(const std::string& dir) {
     BlockRegistry reg;
     std::vector<fs::path> files;
     std::error_code ec;
-    for (const auto& entry : fs::directory_iterator(dir, ec))
+    // Subdirectories too (v0.2.41: a material family's blocks together, as
+    // grass/); a definition's textures are relative to its own file.
+    for (const auto& entry : fs::recursive_directory_iterator(dir, ec))
         if (entry.path().extension() == ".json") files.push_back(entry.path());
     if (ec) {
         reg.errors_.push_back(dir + ": " + ec.message());

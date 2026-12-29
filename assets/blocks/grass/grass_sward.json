@@ -1,0 +1,3 @@
+{ "ulid": "01MB15Q7W449MYDSAKB8ER67CP", "name": "grass_sward", "symmetry": "column",
+  "textures": { "+z": { "random": "grass_sward_top.png", "tiles": 8 },
+                "-y": { "matched": "grass_sward_side.png", "edges": "ns" } } }

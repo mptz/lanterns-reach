@@ -1,0 +1,3 @@
+{ "ulid": "01MB15Q7WQ3JH0VRGPV82E4B7R", "name": "grass_prairie", "symmetry": "column",
+  "textures": { "+z": { "random": "grass_prairie_top.png", "tiles": 8 },
+                "-y": { "matched": "grass_prairie_side.png", "edges": "ns" } } }

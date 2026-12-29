@@ -429,4 +429,8 @@ if __name__ == "__main__":
     if args[:1] == ["--fixtures"]:  # --fixtures NAME DIR
         write_all(args[2], FIXTURES[args[1]])
     else:
-        write_all(args[0] if args else os.path.join("assets", "blocks"), TEXTURES)
+        out = args[0] if args else os.path.join("assets", "blocks")
+        write_all(out, TEXTURES)
+        for path, text in grass.DEFINITIONS:  # the grass blocks' definitions, beside their textures
+            with open(os.path.join(out, path), "w") as f:
+                f.write(text)

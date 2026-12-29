@@ -107,6 +107,7 @@ def write_png(path, px, size):
 
 def write_all(out_dir, textures):
     """textures: (file name, make(seed) -> px(x, y), (width, height), seed)."""
-    os.makedirs(out_dir, exist_ok=True)
-    for name, make, size, seed in textures:
-        write_png(os.path.join(out_dir, name + ".png"), make(seed), size)
+    for name, make, size, seed in textures:  # a name may hold a subdirectory ("grass/grass_meadow")
+        path = os.path.join(out_dir, name + ".png")
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        write_png(path, make(seed), size)

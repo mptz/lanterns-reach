@@ -28,7 +28,7 @@ void testToolsPureAndCommit() {
     EditSet ground;
     for (int y = 0; y < 12; ++y)
         for (int x = 0; x < 12; ++x)
-            for (int z = 0; z < 3; ++z) ground.edits.push_back({{x, y, z}, registry().state(typeOf(z == 2 ? "grass" : "dirt"), orient::kIdentity)});
+            for (int z = 0; z < 3; ++z) ground.edits.push_back({{x, y, z}, registry().state(typeOf(z == 2 ? "grass_meadow" : "dirt"), orient::kIdentity)});
     ground.edits.push_back({{6, 6, 3}, registry().state(typeOf("furnace"), orient::kIdentity)});
     w.apply(ground);
     ToolSettings settings;

@@ -10,12 +10,16 @@ import subprocess
 import sys
 
 
+def pngs(root):
+    """Every PNG under root, as paths relative to it (subdirectories too)."""
+    return sorted(os.path.relpath(os.path.join(d, n), root) for d, _, names in os.walk(root) for n in names if n.endswith(".png"))
+
+
 def main(tool, assets, scratch):
     shutil.rmtree(scratch, ignore_errors=True)
     out = os.path.join(scratch, "nested", "out")  # does not exist yet
     subprocess.run([sys.executable, "-I", tool, out], check=True)
-    made = sorted(n for n in os.listdir(out) if n.endswith(".png"))
-    committed = sorted(n for n in os.listdir(assets) if n.endswith(".png"))
+    made, committed = pngs(out), pngs(assets)
     if made != committed:
         print("generated set", made, "differs from committed set", committed)
         return 1

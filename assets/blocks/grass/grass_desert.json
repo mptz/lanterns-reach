@@ -1,0 +1,3 @@
+{ "ulid": "01MB15Q7YRZYW4GNNP14TF620F", "name": "grass_desert", "symmetry": "column",
+  "textures": { "+z": { "random": "grass_desert_top.png", "tiles": 8 },
+                "-y": { "matched": "grass_desert_side.png", "edges": "ns" } } }

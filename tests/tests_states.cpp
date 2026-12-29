@@ -238,7 +238,7 @@ void testPinnedDigests() {
     std::string err;
     const auto scene = parseScenario(R"({"scene": [
         {"fill": "stone", "from": [0, 0, 0], "to": [63, 63, 9]},
-        {"fill": "grass", "from": [0, 0, 10], "to": [63, 63, 10]},
+        {"fill": "grass_meadow", "from": [0, 0, 10], "to": [63, 63, 10]},
         {"fill": "dirt", "from": [8, 8, 10], "to": [15, 15, 12]},
         {"place": "log", "at": [20, 20, 11], "rotation": 16},
         {"place": "furnace", "at": [22, 20, 11], "rotation": 3},

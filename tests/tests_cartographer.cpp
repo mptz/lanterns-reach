@@ -175,7 +175,7 @@ void testTranslation() {
     StateTable& states = testStates();
     const WorldgenTranslation t(kPalette, states);
     CHECK(t.state(cartographer::kWorldgenAir) == kAirState);
-    CHECK(t.state(WorldgenMaterial{1}) == stateOf("grass"));
+    CHECK(t.state(WorldgenMaterial{1}) == stateOf("grass_meadow"));
     CHECK(t.state(WorldgenMaterial{3}) == stateOf("stone"));
     CHECK(t.state(WorldgenMaterial{5}) == stateOf("glass_blue"));
     CHECK(fires([&] { (void)t.state(WorldgenMaterial{4}); }));  // not in the palette
@@ -649,7 +649,7 @@ void testMaterials() {
     CHECK(material(150.5, false, 100.0, 8.0) == cartographer::kWorldgenAir);
     // The palette translates against the shipped blocks.
     const WorldgenTranslation t(terra::palette(), testStates());
-    CHECK(t.state(terra::kGrass) == stateOf("grass"));
+    CHECK(t.state(terra::kGrass) == stateOf("grass_meadow"));
     CHECK(t.state(terra::kGravel) == stateOf("gravel"));
     CHECK(t.state(terra::kWater) == stateOf("static_water"));
     // Coarse water by depth band (v0.2.14 step f): shallowest first.
