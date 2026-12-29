@@ -828,7 +828,15 @@ short, for the renderer:
   - **Chosen in the fragment shader from world position**, not per vertex,
     so it works across greedy-merged quads (`world/chunk-meshing`).
     Everything stays in **one 12×12 texture array**; variants are more
-    layers (under 1 KB each), so memory is negligible.
+    layers (under 1 KB each), so memory is negligible. **Layer budget:
+    2048** (v0.2.41), the `maxImageArrayLayers` of the HD 620, lavapipe and
+    typical desktop and integrated GPUs (Vulkan's floor of 256 survives
+    mainly on mobile, not a target); the loader checks the device's limit
+    at startup. A material family like grass's eight kinds takes about 12
+    layers a kind. Past 2048, several arrays indexed by `layer / 2048`
+    (descriptor indexing), not an atlas: an atlas's mips bleed between
+    tiles, worst at the 3×3 and 1×1 levels the far faces and surfaces read,
+    and its tiles need remapping for per-cell repeat and derivatives.
   - **Selection rules, per set:** `random` (any number of variants, one per
     face by a hash of cell and face; no edge constraints), `matched` (tiles
     indexed by the labels of the matched edges only, each label a hash of the
