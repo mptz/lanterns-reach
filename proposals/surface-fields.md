@@ -37,7 +37,8 @@ line everywhere; climate later).
   (`terra::kNothingSolidAboveSurface`), so the surface's normal at a column
   is a function of the 2D `surface` alone: n = (−∂h/∂x, −∂h/∂y, 1)
   normalised. Every node samples `surface` (from `landmass`) on its 2D grid
-  first, with an apron of 2 samples beyond its box (`kApronSamples`), and a
+  first, with an apron of 2 samples beyond its box (`kApronSamples`; to
+  widen, section 2), and a
   request samples it once over the region of all the boxes it makes
   (`composeNodes`), before any 3D.
 - **The caves can't reach the near surface.** The caves field is normalised
@@ -119,14 +120,66 @@ The field is the same one later work wants (strata dipping with the
 surface, weathered rock, case-hardening on cliff faces), which is why it is
 a vector field in depth and not only a surface normal.
 
-**It needs no per-cell normal.** Within one column cos θ is a constant, so
-each layer is a vertical interval: the column's grass from `surface` down
-1 unit, its topsoil to `surface − T_top / cos θ`, its subsoil to `surface −
-T / cos θ`, stone below (clamped: on near-vertical columns the
-intervals vanish). The column's boundaries are computed in the 2D pass;
-filling a Brick is then runs of cells per column between boundaries (a
-fill, not a material function per cell), and coarse cells take their
-topmost point's layer as now (`render/terrain`).
+**The column's own slope is not enough** (the owner's question,
+2026-12-29). A column's normal is one value, but a column can have several
+surfaces near it: a gentle column at a cliff's lip has its top above it and
+the face beside it. By its own slope it keeps 4 units of soil, which the
+face then shows as a stripe of loam under the lip, and its cells a block
+or two behind the face are loam though the nearest air is the face. What
+decides a cell's layer is its distance to the **nearest** surface point,
+in any direction, and the soil's thickness there: behind a face the
+nearest is the face (thickness about 0: stone), deep under a plateau it is
+the top (the usual soil), and at the very lip, the two about equally near,
+a thin layer is left, as on real cliff edges. So the layers blend over the
+few blocks within reach of a face. The same holds on a steep slope's
+staircase, where each step's riser is a small face.
+
+**A layer sweep, top down.** In the horizontal layer at height z the air is
+exactly the columns whose surface is below z, so a solid cell's distance
+sideways to the surface is its distance within that layer to the nearest
+air: a small 2D distance per layer, with no stepping between columns. Each
+layer is rows of bits (as `slope_normal.cpp`'s occupancy rows; with the
+apron a row is 64 + 2R bits, two 64-bit words), and per layer:
+
+1. **Faces:** `faces` = the layer's air columns that are steep (slope
+   above θ₂). The steep mask is 2D and the same for every layer (the
+   surface-field pass makes it), so a one-block step on a gentle slope is
+   not a face: its riser keeps its soil.
+2. **Rings:** `faces` dilated k times, k = 1 … R: the cells within k of a
+   face. A dilation is a few shifts and ORs per row; alternating 4- and
+   8-neighbour steps keeps the distance near round.
+3. **Soil:** a solid cell is soil where its vertical depth dv = h − z is
+   under both its column's thickness T′ = T / cos θ (its own slope, as
+   above) and its distance to the nearest face. "dv at least k" is itself a
+   per-layer mask (the columns with h ≥ z + k), so
+
+   `soil = solid & (dv < T′) & ~⋃ₖ (ringₖ & (h ≥ z + k))`
+
+   all bit operations. Subsoil the same with its thickness; grass the
+   soil's top cell where the column is vegetated (section 3).
+
+**Incrementally:** the air shrinks as z descends (a column leaves the air
+at its surface), so columns are bucketed once by the layer they leave at,
+and each layer clears only its few bits: O(columns) for the whole Brick,
+not per layer. **And it stops early:** below the highest surface less the
+thickest soil less R, every cell is stone or cave, and the rest of the
+Brick is a fill (with the caves' safe band, section 6).
+
+**Cost:** per layer, R dilations of 2R + 64 two-word rows and a few masks:
+a few thousand word operations per layer of a chunk, against 4,096 cells,
+so cheaper than the material call per cell it replaces, and branch-free.
+Whether it vectorises further (SIMD across rows, or wider rows in one
+register) is to be explored when built.
+
+**At every level of detail** the same, R in cells (R_units / the cell
+size): one or two rings at 4-unit cells, none at 8 and above, where a face
+is a steep column. Coarse cells take their topmost point's layer as now
+(`render/terrain`).
+
+**The apron** grows to R ≥ the thickest soil, about 5 at full detail, for
+the 2D grid (73² or 74² samples a node in place of 69²; cheap in 2D). This
+is one reason the work belongs in worldgen over the sample grids, which
+have aprons, and not in meshing, which sees one Brick.
 
 ### 3. Stoniness: how thick the soil is
 
@@ -207,13 +260,15 @@ already is):
 1. `landmass` by octaves (as now), with the snapshot at λ (A2);
 2. `surface` (the clamp), as now;
 3. gradients (fine and λ), normals, slopes;
-4. per column: the stone line's and the soil noise's values, T, the layer
-   boundaries, the 2D's top and `beneath`;
+4. per column: the stone line's and the soil noise's values, T and T′, the
+   steep mask, the 2D's top and `beneath`;
 5. caves only below each column's safe depth;
-6. cells by runs between each column's boundaries, cut per box.
+6. per box, the layer sweep top down (section 2), stopping early into a
+   fill.
 
-Steps 3 and 4 replace per-cell work with per-column work; step 5 removes
-3D samples; step 6 replaces a material call per cell with fills.
+Steps 3 and 4 are per column; step 5 removes 3D samples; step 6 replaces a
+material call per cell with bit operations per row. SIMD for steps 3, 4
+and 6 to be explored when built.
 
 ## Stages
 
@@ -223,8 +278,8 @@ Steps 3 and 4 replace per-cell work with per-column work; step 5 removes
   normals from them (section 4's second half). Captures identical or
   within a texel's rounding (the same normals); digests may move if the
   fields enter the fingerprint (no material changes yet).
-- **c. Layering** (sections 2, 3, 4): 3D and 2D materials from the column
-  rule, `subsoil_clay` in the palette, the tunables in scenarios
+- **c. Layering** (sections 2, 3, 4): 3D materials from the layer sweep,
+  the 2D's from the column rule, the apron widened, `subsoil_clay` in the palette, the tunables in scenarios
   (`terrain.*`). References move; captures reviewed (mountains, cliffs,
   terraces, a peak above the line).
 - **d. Whole-node decisions** (section 6, second item), measured.
