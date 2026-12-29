@@ -437,8 +437,22 @@ re-checked; numbers are approximate and only meant to set relative weights.
 
 - **Rock from field combinations** (`geology/rock-suites`): likely needs a
   few geology-specific slow fields (e.g. a crustal-setting or crustal-age
-  field) besides `surface`, `moisture` (evaporites) and `temperature`
-  (carbonate platforms). Contacts mostly sharp, so steep conditions.
+  field) besides `surface` and depth. Contacts mostly sharp, so steep
+  conditions.
+- **Rock is independent of present climate (the baseline, v0.2.41).** On
+  Earth bedrock records the environments it formed in, not today's (red
+  desert sandstone under rainy Britain, swamp coal in Svalbard, warm-sea
+  limestone in the Alps), so rock is chosen from geology's own fields, not
+  from `temperature` or `moisture`; evaporites and carbonate platforms
+  follow their crustal setting, not today's dryness or warmth. Combining
+  independent rock and climate gives more variety. Climate acts on the
+  layer between them: how thick the surface layers are (bare rock in
+  drylands, deep soil and weathered rock in humid land, so climate sets
+  how much rock shows, not which), surface weathering (desert varnish,
+  lichen, karst on limestone in rain), and the soils, sands, gravels and
+  clays formed from the rock (`geology/soils-and-sediments`). What
+  interdependence matters is handled there and in the choice of specific
+  rocks, not by tying rock to climate.
 - **Ore bodies:** `geology/ore-forms`.
 - **Structure:** layer boundaries as depth bands warped by low
   frequency noise (folds, tilt and dip; steeper in mountain belts);
