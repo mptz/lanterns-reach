@@ -240,7 +240,7 @@ void parseInto(const json& j, Scenario& s, const std::string& directory, int dep
         }
     }
     if (j.contains("terrain")) {
-        onlyFields(j["terrain"], "terrain", {"rungRadius", "handover", "reach3D", "farPixels", "fineReach", "splitLead", "levelKFar", "sweepRays", "blockSpacingMax", "gains", "caveFloor", "erosion", "mountains", "terraces"});
+        onlyFields(j["terrain"], "terrain", {"rungRadius", "handover", "reach3D", "farPixels", "fineReach", "splitLead", "levelKFar", "sweepRays", "blockSpacingMax", "gains", "caveFloor", "soilDepth", "soilSlopes", "stoneLine", "erosion", "mountains", "terraces"});
         if (j["terrain"].contains("terraces")) {
             const auto& m = j["terrain"]["terraces"];
             if (!m.is_object()) fail("terrain.terraces", "must be an object of terrace tunings");
@@ -359,6 +359,25 @@ void parseInto(const json& j, Scenario& s, const std::string& directory, int dep
             const auto& f = j["terrain"]["caveFloor"];
             if (!f.is_number() || f.get<double>() < -1.0 || f.get<double>() > 1.0) fail("terrain.caveFloor", "must be a number in [-1, 1]");
             s.caveFloor = f.get<double>();
+        }
+        if (j["terrain"].contains("soilDepth")) {
+            const auto& f = j["terrain"]["soilDepth"];
+            if (!f.is_number() || f.get<double>() < 0.0 || f.get<double>() > 16.0) fail("terrain.soilDepth", "must be a number in [0, 16]");
+            s.soilDepth = f.get<double>();
+        }
+        if (j["terrain"].contains("soilSlopes")) {
+            const auto& f = j["terrain"]["soilSlopes"];
+            if (!f.is_array() || f.size() != 2 || !f[0].is_number() || !f[1].is_number() || f[0].get<double>() < 0.0 ||
+                f[0].get<double>() >= f[1].get<double>() || f[1].get<double>() > 90.0)
+                fail("terrain.soilSlopes", "must be [start, end] degrees, 0 ≤ start < end ≤ 90");
+            s.soilSlopes = std::array<double, 2>{f[0].get<double>(), f[1].get<double>()};
+        }
+        if (j["terrain"].contains("stoneLine")) {
+            const auto& f = j["terrain"]["stoneLine"];
+            if (!f.is_array() || f.size() != 3 || !f[0].is_number() || !f[1].is_number() || !f[2].is_number() ||
+                f[1].get<double>() < 0.0 || f[2].get<double>() <= 0.0)
+                fail("terrain.stoneLine", "must be [height, noise, blend] units, noise ≥ 0, blend > 0");
+            s.stoneLine = std::array<double, 3>{f[0].get<double>(), f[1].get<double>(), f[2].get<double>()};
         }
         if (j["terrain"].contains("blockSpacingMax")) {
             const auto& b = j["terrain"]["blockSpacingMax"];

@@ -503,6 +503,11 @@ mobs; multiple dimensions; multiplayer; height-field ray-marching
 - **b. The surface fields (built):** `surface`'s gradient in every node's
   fields; the 2D's normals from worldgen (`ColumnTop::slopeX`) in place of
   both 2D meshers' own differences; digests and captures identical.
+- **c. Layering and the crust (built):** soil by slope (30° to 40°) and
+  the stone line (3,000 ± 300 by a new `stoneLine` field), grass, loam,
+  `subsoil_clay`, stone, along the normal, with the crust; the 2D by the
+  same rule; a face beside a cell within 1 column (the wider apron and
+  the sweep to follow). References moved (to accept).
 - Noted: the hotbar's gravel slot takes `gravel_grey` in place of
   `gravel_mixed` (owner, at v0.2.41's close).
 

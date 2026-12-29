@@ -41,11 +41,12 @@ enum class Field : std::uint8_t {
     Caves = 5,
     // 6: `ranges`, the belts' and coasts' (gone, step j)
     Mountains = 7,
-    RidgeStyle = 8
+    RidgeStyle = 8,
+    StoneLine = 9  // the stone line's noise (v0.2.42 c), 2D, low frequency
 };
-inline constexpr Field kFields[] = {Field::Landmass, Field::Trigger, Field::Erosion, Field::LandStyle, Field::Terraces,
-                                    Field::Caves,    Field::Mountains, Field::RidgeStyle};
-inline constexpr int kFieldIdCount = 9;  // ids are below this
+inline constexpr Field kFields[] = {Field::Landmass, Field::Trigger,   Field::Erosion,    Field::LandStyle, Field::Terraces,
+                                    Field::Caves,    Field::Mountains, Field::RidgeStyle, Field::StoneLine};
+inline constexpr int kFieldIdCount = 10;  // ids are below this
 const char* fieldName(Field f);
 constexpr std::uint32_t fieldId(Field f) { return static_cast<std::uint32_t>(f); }
 constexpr bool is3D(Field f) { return f == Field::Caves; }
@@ -363,19 +364,37 @@ inline constexpr BiasProfile kDefaultBias{1.5, 8.0, 40.0, 0.15};
 // Values to judge by eye, set from a scenario (many
 // combinations to try): once, before anything is generated, and read only
 // after (the tables are built from them once, so no cost per sample).
+// --- soil (v0.2.42 c; proposals/surface-fields.md sections 2, 3, 9) ----------
+// A column's soil, perpendicular to its surface: `depth` on flat ground,
+// thinning to nothing as the slope goes from slopeStart to slopeEnd
+// degrees (loose soil stands to about its angle of repose, 35°), and as the
+// surface rises through the stone line (stoneLine ± stoneLineNoise by the
+// `stoneLine` field, blended over stoneLineBlend units): bare stone above.
+// A placeholder line, one height everywhere, until climate.
+struct SoilTuning {
+    double depth;           // units, perpendicular, on flat ground below the line
+    double slopeStart, slopeEnd;  // degrees
+    double stoneLine, stoneLineNoise, stoneLineBlend;  // units
+};
+inline constexpr SoilTuning kDefaultSoil{4.0, 30.0, 40.0, 3000.0, 300.0, 400.0};
+
 struct Tuning {
     std::array<float, kTierCount> landmassGain;  // each tier's band's gain, in Tier's order
     double caveFloor;                            // the bias's deep floor (caves cut under −floor)
     ErosionTuning erosion;                       // `landmass`'s weathering by `erosion`
     MountainTuning mountains;                    // the ranges
     TerraceTuning terraces;                      // the per-octave terracing
+    SoilTuning soil;                             // the soil's depth, the slopes and the stone line
 };
 Tuning defaultTuning();
 // Fatal once the tables are in use (anything generated).
 void tune(const Tuning& t);
 // The bias profile in use (kDefaultBias, or tuned).
 const BiasProfile& biasProfile();
-// The bias at depth d > 0 below `surface` (d = surface − z).
+// The soil tuning in use.
+const SoilTuning& soilTuning();
+// The bias at depth d > 0 below `surface` (d, since v0.2.42 c, measured
+// along the normal: (surface − z) · cos θ, C2).
 double bias(double d, const BiasProfile& p = biasProfile());
 // The caves field's bound: |caves| ≤ 1 (its octaves' amplitudes are
 // normalised to sum to 1, each octave within ±1).
@@ -407,9 +426,30 @@ inline constexpr double kWaterBandDepths[] = {2.0, 6.0, 14.0, 30.0};  // each ba
 constexpr bool isWater(WorldgenMaterial m) { return m == kWater || (m.value >= kWaterBands[0].value && m.value <= kWaterBands[4].value); }
 // The band for water `depth` units deep (sea level less the floor).
 WorldgenMaterial waterBand(double depth);
-inline constexpr double kSoilDepth = 4.0;  // dirt (or gravel under water) this deep below the top
+inline constexpr double kSoilDepth = 4.0;  // gravel under water this deep below the top (along the normal)
+inline constexpr WorldgenMaterial kSubsoil{11};  // v0.2.42 c: subsoil_clay, under the topsoil
 
-// A cell's material at height z (its topmost point), from what is known at
+// A column's soil (v0.2.42 c), from its surface, its slope (∂h/∂x, ∂h/∂y)
+// and the stone line's field there: cos θ (so a depth along the normal is
+// the vertical one times it), the soil's thickness perpendicular (0: bare
+// stone), and whether the column is steep (past slopeEnd: a face, for the
+// soil of the columns beside it).
+struct ColumnSoil {
+    double cos = 1.0;
+    double depth = 0.0;
+    bool steep = false;
+};
+ColumnSoil columnSoil(double surface, double slopeX, double slopeY, double stoneLine);
+// The topsoil's share of the soil: grass in the top unit, loam to this, the
+// subsoil below it to the soil's depth.
+inline constexpr double kTopsoilDepth = 2.0;
+// A solid cell's material at depth d along the normal below its column's
+// surface (d ≥ 0), with `face` the nearest steep face's distance (∞ if none
+// within reach): bare stone where the soil is thinner than half a unit, or
+// where the face is nearer than the top; else grass, loam, subsoil by d,
+// stone below. Gravel under the sea.
+WorldgenMaterial soilLayer(double d, const ColumnSoil& c, bool land, double face);
+// (Before v0.2.42 c, and still for open air.) A cell's material at height z (its topmost point), from what is known at
 // the cell (generation stays local, no probing of the
 // column): `solid` from the density, `top` the column's `surface` there
 // (the 2D's top: a node's own surface). Grass within a unit of `top` (or

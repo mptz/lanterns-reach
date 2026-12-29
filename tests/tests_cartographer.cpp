@@ -767,9 +767,12 @@ void checkAgainstReference(const NodeData& n, Reference& ref, int samples3, std:
                   k = s < 8 ? ((s >> 2) & 1) * last : at(rng);
         const auto p = g3->position(i, j, k);
         // Sampled only where the caves can cut (caves only carve, and not
-        // within the safe band under the surface, v0.2.42 a); 0 elsewhere.
+        // within the safe band under the surface, along the normal, v0.2.42
+        // a and c); 0 elsewhere.
         const double top = terra::surface(static_cast<double>(g->at(i, j)));
-        const bool below = static_cast<double>(p[2]) < top && static_cast<double>(p[2]) <= top - terra::safeDepth();
+        const double cos = terra::columnSoil(top, static_cast<double>(n.field(cartographer::kSurfaceSlopeX)->at(i, j)),
+                                             static_cast<double>(n.field(cartographer::kSurfaceSlopeY)->at(i, j)), 0.0).cos;
+        const bool below = static_cast<double>(p[2]) < top && (top - static_cast<double>(p[2])) * cos >= terra::safeDepth();
         const float want = below ? ref.value(Field::Caves, g3->spacing(), p[0], p[1], p[2]) : 0.0f;
         const float got = g3->at(i, j, k);
         same3 = same3 && std::memcmp(&want, &got, sizeof(float)) == 0;
@@ -818,10 +821,11 @@ void testComposition() {
     const NodeData& dW = rW.nodes()[0];
 
     // The roots: every sample, on a 128² grid at 1,024 (plus the far edge and
-    // the apron); one sampled field and the surface fields (v0.2.42 b).
+    // the apron); one sampled field, the surface fields (v0.2.42 b) and the
+    // stone line's (c).
     for (const NodeData* d : {&d0, &dW}) {
         const Grid* g = d->field(kLandmassId);
-        CHECK(g && g->spacing() == cartographer::kRoot2DSpacing && g->size()[0] == 128 + 1 + 4 && d->fields().size() == 3 &&
+        CHECK(g && g->spacing() == cartographer::kRoot2DSpacing && g->size()[0] == 128 + 1 + 4 && d->fields().size() == 4 &&
               d->field(cartographer::kSurfaceSlopeX) && d->field(cartographer::kSurfaceSlopeY));
         checkAgainstReference(*d, ref, 0, rng);
     }
@@ -1086,10 +1090,15 @@ void testCoarseBricks(TerrainFixture& f) {
 // at twice the spacing, cell by cell, at the surface (parents of 128 to 1,024
 // units, several places). They read slightly different fields (a coarser
 // grid's octaves), so they match only nearly: under 3% of the cells not air
-// differ in kind (air, water, solid), with no bias (solid in each alone
-// within 60:40; the old any-solid rule's were 98% solid in the downsample
-// alone, the visible step up), and under 0.1% of the tops both share differ
-// in material.
+// differ in kind (air, water, solid), with little bias (solid in each alone
+// within 65:35; the old any-solid rule's were 98% solid in the downsample
+// alone, the visible step up), and few of the tops both share differ in
+// material. Since v0.2.42 c each level reads its own resolved slope (the
+// surface fields' decision A): a finer level sees steeper ground, so more of
+// its tops are bare stone (the pop on approach, accepted: about 13% of tops
+// at parents of 128, falling to 0.1% at 1,024, bounded below at 20%, 6%, 1%
+// and 0.3%), and its crust, measured along the normal (C2), reaches deeper
+// under slopes, so fewer cave cells (60:40 before, about 63:37 at 128).
 void testDownsampleMatchesNative(TerrainFixture& f) {
     const std::int64_t places[][2] = {{4096, 4096}, {-9216, 3072}, {20480, -14336}, {1024, 61440}};
     for (int log2 = 7; log2 <= 10; ++log2) {
@@ -1136,7 +1145,9 @@ void testDownsampleMatchesNative(TerrainFixture& f) {
             }
         }
         CHECK(surfaceCells > 0 && tops > 0);
-        CHECK(kindDiffer * 100 < surfaceCells * 3 && std::max(oursSolid, nativeSolid) * 10 <= kindDiffer * 6 + 10 && topMaterialDiffer * 1000 < tops);
+        const long topsPerMille = log2 == 7 ? 200 : log2 == 8 ? 60 : log2 == 9 ? 10 : 3;  // the bound on tops differing, per 1,000
+        CHECK(kindDiffer * 100 < surfaceCells * 3 && std::max(oursSolid, nativeSolid) * 100 <= kindDiffer * 65 + 10 &&
+              topMaterialDiffer * 1000 < tops * topsPerMille);
         std::printf("  downsample vs native, parents of %lld: %ld cells (%ld not air), %ld differ in kind (%.3f%%; solid in the downsample alone %ld, "
                     "in the native alone %ld); of %ld tops, %ld differ in material\n",
                     static_cast<long long>(size), cells, surfaceCells, kindDiffer,
@@ -1226,8 +1237,8 @@ void testTerrain() {
     // The root and column nodes carry a top; cube nodes a Brick.
     CHECK(f.rootData().top() != nullptr && f.rootData().top()->top.spacing() == cartographer::kRoot2DSpacing);
     // At a root, blocks are 1,024 units: land lower than half a block rounds
-    // to a top of 0, but stays land (grass) by its surface; the root holds
-    // land and sea.
+    // to a top of 0, but stays land (grass or bare stone, v0.2.42 c) by its
+    // surface; the root holds land and sea.
     {
         const NodeData& r = f.rootData();
         const cartographer::TerrainInputs in{r.box(), r.fields()};
@@ -1235,7 +1246,8 @@ void testTerrain() {
         for (int j = 2; j < 130; ++j)
             for (int i = 2; i < 130; ++i) {
                 const double s = cartographer::surfaceAt(in, i, j);
-                const bool g = r.top()->material[static_cast<std::size_t>(i + 133 * j)] == terra::kGrass;
+                const cartographer::WorldgenMaterial m = r.top()->material[static_cast<std::size_t>(i + 133 * j)];
+                const bool g = m == terra::kGrass || m == terra::kStone;
                 land += s > terra::kSeaLevel ? 1 : 0;
                 grass += g ? 1 : 0;
                 CHECK(g == (s > terra::kSeaLevel));

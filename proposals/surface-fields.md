@@ -408,11 +408,38 @@ differ slightly between levels of detail; judged when built.
   walk, jump on the HD 620; the trees' digest doesn't hash fields);
   ctest 41/41 Release and Debug. `--write-world` records now include the
   new fields, so records written before differ.
-- **c. Layering and the crust** (sections 2, 3, 4, 9: C2): one depth for
-  the soil layers and the caves' bias; 3D materials from the layer sweep,
-  the 2D's from the column rule, the apron widened, `subsoil_clay` in the
-  palette, the tunables in scenarios (`terrain.*`). References move;
-  captures reviewed (mountains, cliffs, terraces, a peak above the line).
+- **c. Layering and the crust** (sections 2, 3, 4, 9: C2): **built**
+  (2026-12-29). Each column's soil (`terra::columnSoil`): 4 units along the
+  normal, thinning from 30° to 40°, and to nothing through the stone line
+  (3,000 ± 300 by a new 2D field, `stoneLine`, 8,192 and 4,096 units,
+  blended over 400); grass in the top unit, loam to 2, `subsoil_clay` to
+  the soil's depth, stone below; bare stone where the soil is under half a
+  unit; gravel under the sea. The crust's bias reads the depth along the
+  normal, and the caves' safe band is along it too. The 2D's top and
+  `beneath` by the same rule. Tunable: `terrain.soilDepth`, `soilSlopes`,
+  `stoneLine`. As built, differing from the design:
+  - **The face test, not yet a layer sweep:** per potential soil cell, the
+    steep air columns beside it within `reach`; and **reach 1**, not about
+    5: the apron (2) is shared by the 2D and 3D grids, and its outermost
+    samples' slopes are one-sided here but central in the neighbouring
+    node (they could disagree on steepness: a seam), so the reach stops
+    one short. That handles the column beside a face, whose side shows.
+    The wider 2D apron, and with it the sweep, are a follow-up.
+  - **The crust doesn't take the face distance:** d⊥ alone (a face only
+    makes a cell more solid, and within the safe band caves can't cut
+    anyway), so `densityAt` stays per column.
+  - **The levels of detail now differ** where decision A says they will:
+    the composition test's downsample check measured 13% of tops differing
+    at parents of 128 (3.1% at 256, 0.4% at 512, 0.1% at 1,024), and a
+    63:37 bias in cave cells at 128 (the finer crust deeper under slopes);
+    nothing seen in play, so its bounds were relaxed to the design (20%,
+    6%, 1%, 0.3%; 65:35), not the design changed.
+  Trees' digests unchanged; meshes and captures moved and repeat (walk
+  `trees 73832304eeb7e83e meshes 0129cca43c1cacbf`, jump `trees
+  b0accc0c68d96941 meshes 9566c2d708aa1392`); ctest 41/41 Release and
+  Debug. Time: a column request 0.3 to 0.5 ms more, a root about 4 ms
+  more (the stone line's field); a chunk across the ground 20.5 → 17.5 ms
+  (the safe band deeper under slopes).
 - **d. Whole-node decisions** (section 6, second item), measured.
 - **e.** Every natural terrain normal from the worldgen pass (section 5):
   the surface's from the height field, cave walls' from the density's

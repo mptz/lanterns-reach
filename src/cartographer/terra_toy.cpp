@@ -66,6 +66,10 @@ constexpr Band kMountains[] = {
     {Tier::Far, 0, 7, 65536.0, 1.0, 0.5f},
     {Tier::Near, 7, 8, 512.0, 1.0 / 128.0, 0.5f},
 };
+// stoneLine: the stone line's wobble (v0.2.42 c), 8,192 and 4,096 (miles).
+constexpr Band kStoneLine[] = {
+    {Tier::Far, 0, 2, 8192.0, 1.0 / 1.5, 0.5f},
+};
 constexpr Band kCaves[] = {
     {Tier::Near, 0, 8, 512.0, 1.0 / kCavesSum, 0.6f},
 };
@@ -77,6 +81,7 @@ std::atomic<bool> gBuilt{false};
 struct Table {
     std::array<Band, std::size(kLandmass)> landmass;      // kLandmass with the tuned gains
     BiasProfile bias;
+    SoilTuning soil;
     ErosionTuning erosionTuning;  // its far, mid and near curve points by wavelength, not tiers
     MountainTuning mountains;
     TerraceTuning terraces;
@@ -95,6 +100,7 @@ std::span<const Band> bandsOf(const Table& t, Field f) {
         case Field::RidgeStyle: return kStyle;
         case Field::Mountains: return kMountains;
         case Field::Caves: return kCaves;
+        case Field::StoneLine: return kStoneLine;
     }
     return {};
 }
@@ -107,6 +113,10 @@ Table build() {
     }
     t.bias = kDefaultBias;
     t.bias.deepFloor = gTuning.caveFloor;
+    t.soil = gTuning.soil;
+    FATAL_UNLESS(t.soil.depth >= 0.0 && t.soil.slopeStart >= 0.0 && t.soil.slopeStart < t.soil.slopeEnd && t.soil.slopeEnd <= 90.0 &&
+                     t.soil.stoneLineNoise >= 0.0 && t.soil.stoneLineBlend > 0.0,
+                 "a soil tuning out of range");
     const ErosionTuning& e = gTuning.erosion;
     t.erosionTuning = e;
     FATAL_UNLESS(e.decay >= 0.0 && e.decay < 1.0 && e.spread > 0.0, "erosion's decay out of [0, 1), or its spread not positive");
@@ -216,6 +226,7 @@ const char* fieldName(Field f) {
         case Field::RidgeStyle: return "ridgeStyle";
         case Field::Mountains: return "mountains";
         case Field::Caves: return "caves";
+        case Field::StoneLine: return "stoneLine";
     }
     return "?";
 }
@@ -227,6 +238,7 @@ Tuning defaultTuning() {
     t.erosion = kDefaultErosion;
     t.mountains = kDefaultMountains;
     t.terraces = kDefaultTerraces;
+    t.soil = kDefaultSoil;
     return t;
 }
 
@@ -236,6 +248,8 @@ void tune(const Tuning& t) {
 }
 
 const BiasProfile& biasProfile() { return table().bias; }
+
+const SoilTuning& soilTuning() { return table().soil; }
 
 std::span<const Band> bands(Field f) { return bandsOf(table(), f); }
 
@@ -552,6 +566,30 @@ double safeDepth(const BiasProfile& p) {
     return p.crustDepth + (p.crust - kCavesBound) / (p.crust - p.deepFloor) * (p.fallDepth - p.crustDepth);
 }
 
+ColumnSoil columnSoil(double surface, double slopeX, double slopeY, double stoneLine) {
+    const SoilTuning& t = soilTuning();
+    const double tan2 = slopeX * slopeX + slopeY * slopeY;
+    const double degrees = std::atan(std::sqrt(tan2)) * (180.0 / std::numbers::pi);
+    auto smooth = [](double a, double b, double x) {
+        const double u = std::clamp((x - a) / (b - a), 0.0, 1.0);
+        return u * u * (3.0 - 2.0 * u);
+    };
+    const double line = t.stoneLine + t.stoneLineNoise * stoneLine;
+    ColumnSoil c;
+    c.cos = 1.0 / std::sqrt(1.0 + tan2);
+    c.steep = degrees > t.slopeEnd;
+    c.depth = t.depth * (1.0 - smooth(t.slopeStart, t.slopeEnd, degrees)) *
+              (1.0 - smooth(line - 0.5 * t.stoneLineBlend, line + 0.5 * t.stoneLineBlend, surface));
+    return c;
+}
+
+WorldgenMaterial soilLayer(double d, const ColumnSoil& c, bool land, double face) {
+    if (!land) return d < kSoilDepth ? kGravel : kStone;
+    if (c.depth < 0.5 || d >= c.depth || face < d) return kStone;  // bare, below the soil, or nearer a face than the top
+    if (d < 1.0) return kGrass;
+    return d < std::min(kTopsoilDepth, c.depth) ? kDirt : kSubsoil;
+}
+
 WorldgenMaterial material(double z, bool solid, double top, double crustDepth) {
     if (!solid) return z < kSeaLevel && z >= top - crustDepth ? kWater : kWorldgenAir;
     const double depth = top - z;  // below the column's top face
@@ -578,6 +616,7 @@ const WorldgenPalette& palette() {
         {kWaterBands[2], "water, 6 to 14 deep", "01M93KW0Q4H5JA8VPFN70Y213M"},
         {kWaterBands[3], "water, 14 to 30 deep", "01M93KW0Q4H5JA8VPFN70Y213N"},
         {kWaterBands[4], "water, 30 or more deep", "01M93KW0Q4H5JA8VPFN70Y213P"},
+        {kSubsoil, "subsoil", "01MB17P04CDNCHWQ02EMAM0ZP5"},  // subsoil_clay (v0.2.42 c)
     };
     static constexpr WorldgenPalette kPalette{kEntries};
     return kPalette;
