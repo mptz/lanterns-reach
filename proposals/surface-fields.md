@@ -279,8 +279,8 @@ and 6 to be explored when built.
   within a texel's rounding (the same normals); digests may move if the
   fields enter the fingerprint (no material changes yet).
 - **c. Layering** (sections 2, 3, 4): 3D materials from the layer sweep,
-  the 2D's from the column rule, the apron widened, `subsoil_clay` in the palette, the tunables in scenarios
-  (`terrain.*`). References move; captures reviewed (mountains, cliffs,
+  the 2D's from the column rule, the apron widened, `subsoil_clay` in the
+  palette, the tunables in scenarios (`terrain.*`). References move; captures reviewed (mountains, cliffs,
   terraces, a peak above the line).
 - **d. Whole-node decisions** (section 6, second item), measured.
 - **e. (optional)** the 3D's slope normals (section 5).
