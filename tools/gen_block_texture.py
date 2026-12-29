@@ -21,7 +21,7 @@ world/block-orientation).
     front has an opening and the top an arrow toward the front.
   - variant sets: atlases of N x N tiles, 4 per row, tile i at column i % 4,
     row i / 4 (render/block-textures, "three principles"):
-    - `random`: stone, dirt, grass (8 tiles each, independent per-texel
+    - `random`: dirt (8 tiles, independent per-texel
       noise) and stone brick (4 tiles, subtle wear and tint);
     - `matched`: log bark (ns, 4 tiles: grain continuous end to end) and
       gravel (nsew, 16 tiles: pebbles crossing edges, plain corners);
@@ -37,6 +37,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # tools/textures (python -I omits the script's dir)
 
+from textures import grass, stone  # noqa: E402
 from textures.common import (N, SET_COLS, N_EDGE, E_EDGE, S_EDGE, W_EDGE, clamp8, h01, smooth, noise,  # noqa: F401
                              column_noise, tile_set, atlas_size, write_png, write_all)
 
@@ -215,16 +216,6 @@ def plain(x, y, col):
 # own index. No feature is larger than a texel, so any tile meets any other
 # without a seam and nothing repeats at the block period.
 
-def stone_set(seed):
-    def px(t, x, y):
-        v = h01(seed + t, x, y) * 34 + h01(seed + 50 + t, x, y) * 14 - 24
-        if h01(seed + 101 + t, x, y) < 0.07:  # dark flecks
-            v -= 22
-        g = 104 + v
-        return (g, g, g + 4)
-    return px
-
-
 def dirt_set(seed):
     def px(t, x, y):
         v = h01(seed + t, x, y) * 30 - 15
@@ -234,15 +225,6 @@ def dirt_set(seed):
         elif r < 0.10:  # light grit
             v += 30
         return (120 + v, 84 + v * 0.8, 55 + v * 0.6)
-    return px
-
-
-def grass_set(seed):
-    def px(t, x, y):
-        v = h01(seed + t, x, y) * 40 - 20
-        if h01(seed + 101 + t, x, y) < 0.12:  # light blade tips
-            v += 35
-        return (70 + v * 0.6, 135 + v, 45 + v * 0.3)
     return px
 
 
@@ -420,8 +402,7 @@ def full_atlas(seed):
 SQ = (N, N)
 TEXTURES = [  # (file name, generator, (width, height), seed): seeds fixed with each texture (v0.2.41)
     ("brick", brick, SQ, 7919),
-    ("stone_set", tile_set(stone_set, 8), atlas_size(8), 15838), ("dirt_set", tile_set(dirt_set, 8), atlas_size(8), 23757),
-    ("grass_set", tile_set(grass_set, 8), atlas_size(8), 31676),
+    ("dirt_set", tile_set(dirt_set, 8), atlas_size(8), 23757),
     ("stone_brick_set", tile_set(stone_brick_set, 4), atlas_size(4), 39595),
     ("gravel_set", tile_set(gravel_set, 16), atlas_size(16), 47514),
     ("log_end", log_end, SQ, 55433), ("bark_set", tile_set(bark_set, 4), atlas_size(4), 63352),
@@ -435,7 +416,7 @@ TEXTURES = [  # (file name, generator, (width, height), seed): seeds fixed with 
     ("opaque_water_1", opaque_water(0), SQ, 174218), ("opaque_water_2", opaque_water(1), SQ, 182137), ("opaque_water_3", opaque_water(2), SQ, 190056),
     ("opaque_water_4", opaque_water(3), SQ, 197975), ("opaque_water_5", opaque_water(4), SQ, 205894),
     ("probe", probe, SQ, 213813),
-]
+] + grass.TEXTURES + stone.TEXTURES  # the material families' own generators (tools/textures/)
 
 FIXTURES = {
     "wrong_size": [("big", big, (2 * N, 2 * N), 7919)],
