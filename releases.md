@@ -384,3 +384,43 @@ concurrency telemetry planned before workers (the rest dropped:
   c4d2e6409a6185b4`, jump `trees b0accc0c68d96941 meshes 02630cf5ce10575f`,
   and four of the five baselines' digests move (underground's stays); every
   baseline capture is identical, and two runs give the same digests.
+
+## v0.2.36 — Cleanup of arc 4 (closed 2026-12-28)
+Status: closed 2026-12-28, tagged `v0.2.36`. Closes arc 4.
+- **Nomenclature** (the obvious misnomers only): the dead `urgent`
+  advertisement flag removed; `terrain.frame_us` → `terrain.hand_off_us`,
+  `terrain.hand_over_us` → `terrain.turn_wait_us`, `terrain.goals.*` →
+  `terrain.build.*`; the builder's `inFlight_` → `outstanding_`,
+  `settled_` → `finished_`; stale comments. "Classified" kept: the design
+  docs define it.
+- **Options:** `--windowed` removed (`--fullscreen` alone overrides
+  `window.fullscreen`); `--seed` and `--at` renamed `--dump-seed` and
+  `--dump-at`; removed with their tests: the `SANDBOX_*` warnings and
+  CMake carry-over, and the scenario errors for `view.overlays`,
+  `world.grid` and `render.mergedQuad`. `--count-fragments` kept.
+- **Dead code:** `TerrainBuilder::landed_`, `Renderer::installedVersion`
+  and `itemLastSeen`, `FeatureInfo::worldSpace`, `kGridLog2`; found by a
+  scan for symbols referenced once and a clang build with extra unused
+  warnings (none).
+- **Limits that scale with the workers** (a host with more of them was
+  held back by fixed caps): the install budget is 1 ms a turn for every
+  two pool workers; the sweep casts `terrain.sweepRays` for each chain it
+  may have out (the pool's workers less one) and may hold at least twice
+  that many requests (32 at least); the staging cap is 64 MB (from 16).
+  Measured first on the HD 620's walk: 1.1 installs a turn of a budget of
+  about 8, the upload 200 KB at most a frame of 4 MB, staging 67 blocks
+  at most of 256. Nothing changes with two workers or in lockstep; a walk
+  with `--workers 6` (oversubscribed here, so a smoke test) ran with the
+  scaled values and `--check-world` clean.
+- **Lockstep audited again:** kept. It was every step's "nothing moved"
+  check through the arc and repeated exactly, for about 60 lines of its
+  own. Under `--fixed-clock` no decision reads the wall clock. Its blind
+  spot: it runs the inline build, so the free-running scheduling is
+  checked only by the free-running tests, ThreadSanitizer and the world
+  checks.
+- **Checked:** identical on the HD 620 on `--fixed-clock` after each
+  change (baselines and captures, walk, jump); ctest 41/41 Release (2½
+  min) and Debug (4 min); the end-of-arc headless check on lavapipe 51/51
+  Release and 52/52 Debug (about 7 min each), the stored captures
+  identical to `baseline/captures-1`; the views capture reviewed (the
+  version string and F3's new movement tab).

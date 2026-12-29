@@ -446,8 +446,8 @@ step by step:
   largely delivered for the frame by the measurements before v0.2.33 (the
   frame's phases, the slow intervals' longest phase, the GPU's frames over
   16.7 ms).
-- **v0.2.36 Cleanup of arc 4:** contents decided when it starts; lockstep
-  mode audited again. Listed so far (2026-12-27): an audit for
+- **v0.2.36 Cleanup of arc 4** (closed 2026-12-28, detailed below;
+  lockstep mode audited again): an audit for
   idiosyncratic or misleading nomenclature; an audit of the command-line
   options for ones that can go; the dead code and simplifications those
   leave; the headless check's views capture rebaselined (F3's movement
@@ -841,9 +841,10 @@ urgent worker.
 3. Measured on the HD 620 (walk, standing, jump).
 
 ## v0.2.36 — Cleanup of arc 4
-- Status: **in progress** (from 2026-12-27).
+- Status: **CLOSED 2026-12-28** (tagged `v0.2.36`; notes in `releases.md`).
+  Closes arc 4.
 
-### Built so far
+### Built
 - **Nomenclature:** the obvious misnomers (group A): the dead `urgent`
   advertisement flag removed; metrics renamed (`terrain.hand_off_us`,
   `terrain.turn_wait_us`, `terrain.build.*`); the builder's lists
@@ -872,6 +873,10 @@ urgent worker.
   under `--fixed-clock`. Its blind spot named: it runs the inline build,
   not the free-running scheduling. The docs brought up to the urgent
   worker's hand-over.
+- **The end-of-arc headless check** on lavapipe: 51/51 Release, 52/52
+  Debug, the stored captures identical to `baseline/captures-1`; the
+  views capture reviewed (it differs only in the version and F3's
+  movement tab).
 
 ## Roadmap beyond v0.2 (direction, 2026-10-30)
 - **Note (2026-11-10):** the v0.4 and v0.5 bullets predate
