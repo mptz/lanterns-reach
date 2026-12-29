@@ -9,7 +9,7 @@ StateTable& testStates() { return registry().states(); }
 
 StateId stateOf(const char* name, orient::Rot orientation) { return registry().state(*registry().find(name), orientation); }
 
-StateId solidState() { return stateOf("stone"); }
+StateId solidState() { return stateOf("stone_grey"); }
 
 BlockTypeId typeOf(const char* name) { return *registry().find(name); }
 

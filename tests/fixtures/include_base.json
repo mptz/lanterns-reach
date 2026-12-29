@@ -4,7 +4,7 @@
   "view": {"features": ["targeting"]},
   "events": [{"frame": 2, "key": "1"}, {"frame": 3, "key": "2"}],
   "scene": [
-    {"fill": "stone", "from": [0, 0, 0], "to": [7, 7, 1]},
+    {"fill": "stone_grey", "from": [0, 0, 0], "to": [7, 7, 1]},
     {"fill": "soil_loam", "from": [2, 2, 1], "to": [5, 5, 1]},
     {"place": "air", "at": [3, 3, 1]},
     {"place": "log", "at": [0, 0, 2], "rotation": 16},

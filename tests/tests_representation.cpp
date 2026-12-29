@@ -180,7 +180,7 @@ void testBulkFill() {
     CHECK(TA::isUniform(ChunkWorldTestAccess::chunk(w)));  // the empty generator
     std::string err;
     const auto scene = parseScenario(R"({"scene": [
-        {"fill": "stone", "from": [0, 0, 0], "to": [63, 63, 30]},
+        {"fill": "stone_grey", "from": [0, 0, 0], "to": [63, 63, 30]},
         {"fill": "grass_meadow", "from": [0, 0, 31], "to": [63, 63, 31]},
         {"fill": "soil_loam", "from": [0, 0, 31], "to": [63, 63, 31]},
         {"place": "glass_red", "at": [5, 5, 32]},

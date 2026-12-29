@@ -417,6 +417,6 @@ if __name__ == "__main__":
     else:
         out = args[0] if args else os.path.join("assets", "blocks")
         write_all(out, TEXTURES)
-        for path, text in grass.DEFINITIONS + soil.DEFINITIONS:  # the families' definitions, beside their textures
+        for path, text in grass.DEFINITIONS + soil.DEFINITIONS + stone.DEFINITIONS:  # the families' definitions, beside their textures
             with open(os.path.join(out, path), "w") as f:
                 f.write(text)

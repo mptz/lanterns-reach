@@ -1,0 +1,2 @@
+{ "ulid": "01MB1BGRP6NVJBTW1GBCZSV2GB", "name": "stone_red", "symmetry": "uniform",
+  "textures": { "+z": { "random": "stone_red.png", "tiles": 8 } } }

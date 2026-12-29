@@ -176,14 +176,14 @@ void testTranslation() {
     const WorldgenTranslation t(kPalette, states);
     CHECK(t.state(cartographer::kWorldgenAir) == kAirState);
     CHECK(t.state(WorldgenMaterial{1}) == stateOf("grass_meadow"));
-    CHECK(t.state(WorldgenMaterial{3}) == stateOf("stone"));
+    CHECK(t.state(WorldgenMaterial{3}) == stateOf("stone_grey"));
     CHECK(t.state(WorldgenMaterial{5}) == stateOf("glass_blue"));
     CHECK(fires([&] { (void)t.state(WorldgenMaterial{4}); }));  // not in the palette
     CHECK(fires([&] { (void)t.state(WorldgenMaterial{9}); }));
 
     // A uniform Brick.
     auto u = t.translate(std::make_unique<UniformBrick<WorldgenMaterial>>(WorldgenMaterial{3}));
-    CHECK(u->width() == 0 && u->at(0) == stateOf("stone"));
+    CHECK(u->width() == 0 && u->at(0) == stateOf("stone_grey"));
 
     // A palette Brick at every width: the same cells, indices kept, and the
     // digest of a Brick built directly with the states.

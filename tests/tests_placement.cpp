@@ -88,7 +88,7 @@ void testPlacementRule() {
 // the inferred one, until X is released.
 void testOrientationLatch() {
     ChunkWorld w(registry());
-    w.apply({{{{4, 4, 0}, registry().state(typeOf("stone"), orient::kIdentity)}}});
+    w.apply({{{{4, 4, 0}, registry().state(typeOf("stone_grey"), orient::kIdentity)}}});
     const BlockTypeId furnace = typeOf("furnace");
     ToolSettings settings;
     OrientationLatch latch;
@@ -118,7 +118,7 @@ void testOrientationLatch() {
 // on a wall seen obliquely, where raw screen-right would snap onto n.
 void testGhostReachability() {
     ChunkWorld w(registry());
-    w.apply({{{{4, 4, 0}, registry().state(typeOf("stone"), orient::kIdentity)}, {{4, 4, 1}, registry().state(typeOf("stone"), orient::kIdentity)}}});
+    w.apply({{{{4, 4, 0}, registry().state(typeOf("stone_grey"), orient::kIdentity)}, {{4, 4, 1}, registry().state(typeOf("stone_grey"), orient::kIdentity)}}});
     struct View {
         WorldPos eye, at;
         glm::dvec3 right;

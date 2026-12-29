@@ -277,7 +277,7 @@ void testGlassAgainstStone() {
 void testFrameBitsFromMasks() {
     std::string err;
     const auto scene = parseScenario(R"({"scene": [
-        {"fill": "stone", "from": [0, 0, 0], "to": [31, 31, 0]},
+        {"fill": "stone_grey", "from": [0, 0, 0], "to": [31, 31, 0]},
         {"place": "glass_red", "at": [2, 2, 1]}, {"place": "glass_red", "at": [3, 2, 1]}, {"place": "glass_red", "at": [2, 3, 1]},
         {"fill": "glass_blue", "from": [6, 2, 1], "to": [8, 4, 1]}, {"place": "air", "at": [7, 3, 1]},
         {"fill": "glass_green", "from": [11, 2, 1], "to": [15, 6, 3]}, {"fill": "air", "from": [12, 3, 2], "to": [14, 5, 3]},

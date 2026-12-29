@@ -21,7 +21,7 @@ void testScenarioParse() {
     // Every section.
     const auto s = parseScenario(R"({
         "world": {"generator": "empty"},
-        "scene": [{"fill": "stone", "from": [0,0,0], "to": [1,1,0]}, {"place": "log", "at": [3,4,5], "rotation": 8}],
+        "scene": [{"fill": "stone_grey", "from": [0,0,0], "to": [1,1,0]}, {"place": "log", "at": [3,4,5], "rotation": 8}],
         "camera": {"pos": [1, 2, 3.5], "look": [4, 5, 6]},
         "window": {"size": [800, 600], "resize": {"frame": 40, "size": [640, 480]}},
         "view": {"buffer": "variant", "screens": ["stats", "launcher"], "features": ["editSet"], "preview": true,
@@ -161,7 +161,7 @@ void testScenarioParse() {
                          Bad{R"({"view": {"screens": ["launcher"], "tabs": {"launcher": "frame"}}})", "view.tabs.launcher"},
                          Bad{R"({"view": {"tabs": {"tuning": "haze"}}})", "view.tabs.tuning"},
                          Bad{R"({"render": {"faceOrder": "sideways"}})", "render.faceOrder"},
-                         Bad{R"({"scene": [{"fill": "stone", "from": [0,0,0]}]})", "scene[0]"},
+                         Bad{R"({"scene": [{"fill": "stone_grey", "from": [0,0,0]}]})", "scene[0]"},
                          Bad{R"({"scene": [{"place": "log", "at": [0,0,0], "rotation": 24}]})", "scene[0].rotation"},
                          Bad{R"({"tools": {"patch": 10}})", "tools.patch"}}) {
         CHECK(!parseScenario(b.text, ".", err));
@@ -198,7 +198,7 @@ void testScenarioIncludeAndScene() {
     std::vector<std::string> warnings;
     g.apply(sceneEdits(*s, registry(), warnings));
     CHECK(warnings.empty());
-    CHECK(testStates().type(g.probe({0, 0, 0})) == typeOf("stone") && testStates().type(g.probe({6, 6, 1})) == typeOf("stone"));
+    CHECK(testStates().type(g.probe({0, 0, 0})) == typeOf("stone_grey") && testStates().type(g.probe({6, 6, 1})) == typeOf("stone_grey"));
     CHECK(testStates().type(g.probe({2, 2, 1})) == typeOf("soil_loam") && g.probe({3, 3, 1}) == kAirState);
     CHECK(g.probe({0, 0, 2}) == registry().state(typeOf("log"), rotationAbout({0, 1, 0}, 90)));
     CHECK(testStates().type(g.probe({6, 6, 2})) == typeOf("glass_blue") && testStates().type(g.probe({7, 7, 2})) == typeOf("gravel"));

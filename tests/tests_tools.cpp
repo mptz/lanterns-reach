@@ -33,7 +33,7 @@ void testToolsPureAndCommit() {
     w.apply(ground);
     ToolSettings settings;
     settings.shovelFill = typeOf("soil_loam");
-    settings.container.slots = {{{typeOf("brick"), 6}, {typeOf("stone"), 3}, {typeOf("soil_loam"), 1}}};
+    settings.container.slots = {{{typeOf("brick"), 6}, {typeOf("stone_grey"), 3}, {typeOf("soil_loam"), 1}}};
     OrientationLatch latch;
     const ToolContext ctx{registry(), settings, latch};
     const Item items[] = {Item::blockStack(typeOf("log")), Item::blockStack(typeOf("furnace")), Item::pick(),
@@ -51,7 +51,7 @@ void testToolsPureAndCommit() {
 // The shovel on stepped soft ground with rock in it.
 void testShovel() {
     ChunkWorld w(registry());
-    const BlockTypeId dirt = typeOf("soil_loam"), stone = typeOf("stone");
+    const BlockTypeId dirt = typeOf("soil_loam"), stone = typeOf("stone_grey");
     EditSet e;
     for (int y = 0; y < 12; ++y)
         for (int x = 0; x < 12; ++x)
@@ -114,9 +114,9 @@ void testContainerModes() {
     ChunkWorld w(registry());
     EditSet floor;
     for (int y = 0; y < 40; ++y)
-        for (int x = 0; x < 40; ++x) floor.edits.push_back({{x, y, 0}, registry().state(typeOf("stone"), orient::kIdentity)});
+        for (int x = 0; x < 40; ++x) floor.edits.push_back({{x, y, 0}, registry().state(typeOf("stone_grey"), orient::kIdentity)});
     w.apply(floor);
-    const BlockTypeId brick = typeOf("brick"), stone = typeOf("stone"), dirt = typeOf("soil_loam");
+    const BlockTypeId brick = typeOf("brick"), stone = typeOf("stone_grey"), dirt = typeOf("soil_loam");
     ToolSettings settings;
     settings.container.slots = {{{brick, 60}, {stone, 30}, {dirt, 10}}};
     OrientationLatch latch;
@@ -193,9 +193,9 @@ void testContainerPatch() {
     ChunkWorld w(registry());
     EditSet floor;
     for (int y = 0; y < 24; ++y)
-        for (int x = 0; x < 24; ++x) floor.edits.push_back({{x, y, 0}, registry().state(typeOf("stone"), orient::kIdentity)});
+        for (int x = 0; x < 24; ++x) floor.edits.push_back({{x, y, 0}, registry().state(typeOf("stone_grey"), orient::kIdentity)});
     w.apply(floor);
-    const BlockTypeId brick = typeOf("brick"), stone = typeOf("stone"), dirt = typeOf("soil_loam");
+    const BlockTypeId brick = typeOf("brick"), stone = typeOf("stone_grey"), dirt = typeOf("soil_loam");
     ToolSettings settings;
     settings.container.slots = {{{brick, 60}, {stone, 30}, {dirt, 10}}};
     OrientationLatch latch;
@@ -305,7 +305,7 @@ void testSecondaryFallsBack() {
     w.apply({{{{4, 4, 0}, registry().state(typeOf("furnace"), orient::kIdentity)}}});  // oriented: every turn shows
     ToolSettings settings;
     settings.shovelFill = typeOf("soil_loam");
-    settings.container.slots = {{{typeOf("brick"), 6}, {typeOf("stone"), 3}, {typeOf("soil_loam"), 1}}};
+    settings.container.slots = {{{typeOf("brick"), 6}, {typeOf("stone_grey"), 3}, {typeOf("soil_loam"), 1}}};
     OrientationLatch latch;
     const ToolContext ctx{registry(), settings, latch};
     const auto t = aim(w, {4.5, 2.5, 3.0}, {4.5, 4.5, 0.5});
