@@ -766,8 +766,10 @@ void checkAgainstReference(const NodeData& n, Reference& ref, int samples3, std:
         const int i = s < 8 ? (s & 1) * last : at(rng), j = s < 8 ? ((s >> 1) & 1) * last : at(rng),
                   k = s < 8 ? ((s >> 2) & 1) * last : at(rng);
         const auto p = g3->position(i, j, k);
-        // Sampled below the surface only (caves only carve); 0 above.
-        const bool below = static_cast<double>(p[2]) < terra::surface(static_cast<double>(g->at(i, j)));
+        // Sampled only where the caves can cut (caves only carve, and not
+        // within the safe band under the surface, v0.2.42 a); 0 elsewhere.
+        const double top = terra::surface(static_cast<double>(g->at(i, j)));
+        const bool below = static_cast<double>(p[2]) < top && static_cast<double>(p[2]) <= top - terra::safeDepth();
         const float want = below ? ref.value(Field::Caves, g3->spacing(), p[0], p[1], p[2]) : 0.0f;
         const float got = g3->at(i, j, k);
         same3 = same3 && std::memcmp(&want, &got, sizeof(float)) == 0;

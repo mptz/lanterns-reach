@@ -352,9 +352,11 @@ struct BiasProfile {
     double deepFloor;    // the bias below that: caves cut where the field is under −deepFloor
 };
 // Terra's one profile by default. The crust (1.5, above the caves' bound of
-// 1) keeps caves buried for now, briefly (nothing is
-// built on that); the floor 0.15 (bigger, more common
-// caves than 0.25's; about 21% of the deep volume carved).
+// 1) keeps caves buried for now (v0.2.15 g: "briefly"; openings are a
+// question for v0.2.42, proposals/surface-fields.md), to about 20 units
+// down (safeDepth), where the caves are not sampled; the floor 0.15
+// (bigger, more common caves than 0.25's; about 21% of the deep volume
+// carved).
 inline constexpr BiasProfile kDefaultBias{1.5, 8.0, 40.0, 0.15};
 
 // --- tuning ------------------------------------------------------------------
@@ -375,6 +377,16 @@ void tune(const Tuning& t);
 const BiasProfile& biasProfile();
 // The bias at depth d > 0 below `surface` (d = surface − z).
 double bias(double d, const BiasProfile& p = biasProfile());
+// The caves field's bound: |caves| ≤ 1 (its octaves' amplitudes are
+// normalised to sum to 1, each octave within ±1).
+inline constexpr double kCavesBound = 1.0;
+// The safe band (v0.2.42 a; proposals/surface-fields.md section 6): the
+// depth above which the caves can't cut, whatever they are (bias(d) >
+// kCavesBound for every d under it, so bias + caves > 0: solid). The
+// crust's bias holds to crustDepth and then falls to the floor, so it is
+// where the fall reaches the bound; 0 if the crust is under the bound
+// (the caves could cut anywhere), the fall's end if the floor is over it.
+double safeDepth(const BiasProfile& p = biasProfile());
 
 // Solid where bias + caves > 0 (world: the density threshold), below
 // `surface` only: caves only carve.

@@ -546,6 +546,12 @@ double bias(double d, const BiasProfile& p) {
     return p.deepFloor;
 }
 
+double safeDepth(const BiasProfile& p) {
+    if (p.crust <= kCavesBound) return 0.0;
+    if (p.deepFloor > kCavesBound) return p.fallDepth;
+    return p.crustDepth + (p.crust - kCavesBound) / (p.crust - p.deepFloor) * (p.fallDepth - p.crustDepth);
+}
+
 WorldgenMaterial material(double z, bool solid, double top, double crustDepth) {
     if (!solid) return z < kSeaLevel && z >= top - crustDepth ? kWater : kWorldgenAir;
     const double depth = top - z;  // below the column's top face

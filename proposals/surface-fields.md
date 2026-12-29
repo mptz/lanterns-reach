@@ -323,8 +323,12 @@ carve-outs come:
 
 ## Stages
 
-- **a. The safe band** (section 6, first item): no visible change, digests
-  identical (the refactor check), and a measurement.
+- **a. The safe band** (section 6, first item): **built** (2026-12-29).
+  `terra::safeDepth` from the profile in use (19.85 units by default);
+  the caves sampled only where d ≥ it. Digests identical (baselines, walk,
+  jump on the HD 620); ctest 41/41 Release and Debug. A chunk across the
+  ground 27.8 → 20.5 ms (−26%), 8 of them 113 → 99 ms (−13%); underground
+  unchanged (`beacon_tests --time-cartographer`, Release).
 - **b. Surface fields** (section 1): computed, carried, hashed; the 2D's
   normals from them (section 4's second half). Captures identical or
   within a texel's rounding (the same normals); digests may move if the

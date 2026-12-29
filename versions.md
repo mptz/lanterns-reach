@@ -495,6 +495,9 @@ mobs; multiple dimensions; multiplayer; height-field ray-marching
   over the 2D surface; less 3D sampling from it. The design, its decisions
   and its stages (a to e): `proposals/surface-fields.md` (decided, to
   build). No scree in this release.
+- **a. The caves' safe band (built):** the caves sampled only where they
+  can cut (at least `terra::safeDepth`, about 20 units, under the
+  surface); digests identical; a chunk across the ground 26% faster.
 - Noted: the hotbar's gravel slot takes `gravel_grey` in place of
   `gravel_mixed` (owner, at v0.2.41's close).
 

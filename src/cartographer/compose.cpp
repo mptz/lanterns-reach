@@ -69,9 +69,13 @@ Grid sampleField(terra::Field field, const Region& region, std::int64_t spacing,
     for (std::size_t a = 0; a < 3; ++a)
         for (int t = 0; t < n[a]; ++t)
             axes[a].push_back(a == 2 && !threeD ? 0.0 : static_cast<double>(g.origin()[a] + t * spacing));
-    // Caves: per column, the samples below `surface` (z ascending, so they lead).
+    // Caves: per column, the samples where they can cut (z ascending, so they
+    // lead): below `surface` by at least the safe depth (v0.2.42 a). Above
+    // that the caves can't cut whatever they are, so those samples are left
+    // at 0 (solid by the bias alone) and never sampled.
     std::vector<int> zCount;
     if (field == terra::Field::Caves) {
+        const double safe = terra::safeDepth();
         FATAL_UNLESS(landmass && landmass->spacing() == spacing && landmass->origin()[0] == g.origin()[0] &&
                          landmass->origin()[1] == g.origin()[1] && landmass->size()[0] == n[0] && landmass->size()[1] == n[1],
                      "caves sampled without the surface over their columns");
@@ -80,7 +84,9 @@ Grid sampleField(terra::Field field, const Region& region, std::int64_t spacing,
             for (int i = 0; i < n[0]; ++i) {
                 const double s = terra::surface(static_cast<double>(landmass->at(i, j)));
                 int c = 0;
-                while (c < n[2] && axes[2][static_cast<std::size_t>(c)] < s) ++c;
+                // Sampled to d == safe inclusive: there the bias is at the
+                // bound and the caves at −bound would cut, so it can't be skipped.
+                while (c < n[2] && axes[2][static_cast<std::size_t>(c)] < s && axes[2][static_cast<std::size_t>(c)] <= s - safe) ++c;
                 zCount[static_cast<std::size_t>(i + n[0] * j)] = c;
             }
     }
