@@ -16,11 +16,11 @@ for chunk palettes. Written to assets/blocks/gravel/.
 | gravel_mixed (the default) | rivers, shingle beaches, the sea floor near shore | rounded pebbles of many rocks on brown-grey grit |
 
 Each block's faces are one `matched` nsew set of 16 tiles (symmetry
-`uniform`; tile = N | E << 1 | S << 2 | W << 3): pebbles of 3 to 5 texels
-on fine grit, each a tilted ellipse. Pebbles on an edge are a function of that edge's (axis,
-label) alone, centred on the seam, so same-label edges continue them
-(their colour too); they stay out of the corners, which only grit fills
-(a corner is shared by four tiles that each know two of its edges).
+`uniform`; tile = N | E << 1 | S << 2 | W << 3): a jumble of packed,
+overlapping pebbles of 3 to 5 texels, each a tilted ellipse, with fine
+fragments in shadow between them (`gravel_set` says how edges continue;
+a corner, shared by four tiles that each know two of its edges, is left
+to the tiles' own pebbles and grit).
 """
 import math
 from dataclasses import dataclass
@@ -64,34 +64,38 @@ KINDS = [from_stone(STONES["stone_" + c], ULIDS[c], 19001 + 24 * i) for i, c in 
 
 
 def gravel_set(kind):
-    """Pebbles are tilted ellipses (v0.2.41), at any angle, so they don't
-    read as grid-aligned. Broken rock's are elongated (semi-axes 1.6 to 2.6
-    texels by 55 to 80% of that), which at this size come out angular, as
-    scree is; worn gravel's are larger and nearly round (2.1 to 2.7, 80 to
-    95%: smaller round ones round to squares). A texel is a pebble's if its
-    centre falls inside the ellipse; the texels whose lower-right neighbour
-    falls outside are its shadowed rim."""
+    """Gravel as a jumble (v0.2.41): many pebbles of a constrained range of
+    sizes, packed and overlapping, each drawn over the ones before it, on a
+    grit of fine fragments in the pebbles' own colours, darker, so the gaps
+    read as small stones in shadow rather than a background. Each pebble is
+    an ellipse at a random tilt (not grid-aligned): broken rock's elongated,
+    which at this size reads as angular scree; worn gravel's nearly round
+    (`rounded`). A texel is a pebble's if its centre falls inside it; the
+    texels whose lower-right neighbour falls outside are its shadowed rim,
+    which also sets a pebble on top of the one it covers.
+
+    Edges: the pebbles along an edge are a function of its (axis, label)
+    alone, centred on the seam and clear of the corners, the bottom layer;
+    a tile's own pebbles lie wholly inside it, over them. So the texels at
+    a seam are the edge's pebbles' in both faces, and they continue."""
     def ellipse(key, k):
         if kind.rounded:
-            a = 2.1 + h01(key, k, 5) * 0.6
+            a = 1.7 + h01(key, k, 5) * 0.8
             b = a * (0.80 + h01(key, k, 6) * 0.15)
         else:
-            a = 1.6 + h01(key, k, 5) * 1.0
-            b = a * (0.55 + h01(key, k, 6) * 0.25)
+            a = 1.5 + h01(key, k, 5) * 0.9
+            b = a * (0.60 + h01(key, k, 6) * 0.25)
         theta = h01(key, k, 7) * math.pi
         return a, b, math.cos(theta), math.sin(theta)
 
     def make(seed):
         def edge_pebbles(key):
-            """The two pebbles of an edge: centred on the seam (the same in
-            both faces, being a function of the edge's axis and label),
-            clear of the corners."""
             out = []
-            for k in range(2):
-                a, b, c, sn = ellipse(key, k)
-                lo, hi = 1.5 + a, N - 1.5 - a
-                u = lo + h01(key, k, 1) * (hi - lo)
-                out.append((u, (a, b, c, sn), h01(key, k, 3), pick(h01(key, k, 4), kind.pebbles)))
+            for k in range(3):
+                shape = ellipse(key, k)
+                lo, hi = 1.0 + shape[0], N - 1.0 - shape[0]
+                u = lo + (k + h01(key, k, 1)) / 3 * (hi - lo)  # spread along the edge
+                out.append((u, shape, h01(key, k, 3), pick(h01(key, k, 4), kind.pebbles)))
             return out
 
         edge = {(a, l): edge_pebbles(seed + 100 + 2 * a + l) for a in (0, 1) for l in (0, 1)}
@@ -99,11 +103,11 @@ def gravel_set(kind):
         def inner_pebbles(t):
             out = []
             key = seed + 200 + t
-            for k in range(3):
+            for k in range(10):
                 shape = ellipse(key, k)
-                r = shape[0]  # the bounding radius: the pebble stays inside the tile
-                cx = r + h01(key, k, 0) * (N - 2 * r)
-                cy = r + h01(key, k, 1) * (N - 2 * r)
+                r = shape[0]  # the bounding radius: inside the tile, clear of the seam
+                cx = r + 0.5 + h01(key, k, 0) * (N - 2 * r - 1)
+                cy = r + 0.5 + h01(key, k, 1) * (N - 2 * r - 1)
                 out.append((cx, cy, shape, h01(key, k, 3), pick(h01(key, k, 4), kind.pebbles)))
             return out
 
@@ -115,25 +119,27 @@ def gravel_set(kind):
             return (u / a) ** 2 + (v / b) ** 2 < 1.0
 
         def pebble_colour(colour, shade, dx, dy, shape):
-            v = 0.84 + 0.30 * shade - (dx + dy) / (2 * shape[0]) * 0.20  # lighter toward the top left
+            v = 0.86 + 0.24 * shade - (dx + dy) / (2 * shape[0]) * 0.18  # lighter toward the top left
             if not inside(dx + 1, dy + 1, shape):
-                v -= 0.10  # the shadowed rim, lower right
+                v -= 0.14  # the shadowed rim, lower right
             return tuple(ch * v for ch in colour)
 
         def px(t, x, y):
             cx, cy = x + 0.5, y + 0.5
-            hits = []
+            layers = []
             labels = {"n": t & 1, "e": (t >> 1) & 1, "s": (t >> 2) & 1, "w": (t >> 3) & 1}
             for side, axis, at in (("n", 0, 0.0), ("s", 0, float(N)), ("w", 1, 0.0), ("e", 1, float(N))):
                 for u, shape, shade, colour in edge[(axis, labels[side])]:
-                    hits.append((u, at, shape, shade, colour) if axis == 0 else (at, u, shape, shade, colour))
-            hits.extend(inner[t])
-            for px0, py0, shape, shade, colour in hits:
+                    layers.append((u, at, shape, shade, colour) if axis == 0 else (at, u, shape, shade, colour))
+            layers.extend(inner[t])
+            for px0, py0, shape, shade, colour in reversed(layers):  # the topmost first
                 dx, dy = cx - px0, cy - py0
                 if inside(dx, dy, shape):
                     return pebble_colour(colour, shade, dx, dy, shape)
-            v = 0.88 + 0.24 * h01(seed + t, x, y)
-            return tuple(ch * v for ch in kind.grit)
+            # Grit: fragments in the pebbles' colours, in shadow.
+            c = pick(h01(seed + 300 + t, x, y), kind.pebbles)
+            v = 0.52 + 0.22 * h01(seed + t, x, y)
+            return tuple(ch * v for ch in c)
         return px
     return make
 
