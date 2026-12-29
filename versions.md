@@ -420,13 +420,13 @@ mobs; multiple dimensions; multiplayer; height-field ray-marching
 ---
 
 ## v0.2.40 — 12×12 textures
-- Status: **in progress** (from 2026-12-28). Arc 5 is designed as it goes,
+- Status: **CLOSED 2026-12-28** (tagged `v0.2.40`; notes in `releases.md`). Arc 5 is designed as it goes,
   release by release (aesthetic work rather than systems engineering); this
   first release only changes the texture size, so the world renders at
   12×12 before the textures themselves are reworked (grass's sides first,
   with edge matching, in the next).
 
-### Built so far
+### Built
 - **a.** Textures sized by `kTextureSize` throughout; the mip chain's odd
   sides an area average (12 → 6 → 3 → 1: the 3 → 1 step averages all nine
   texels), so the far surfaces' colour, the 1×1 level, stays the face's
@@ -436,9 +436,8 @@ mobs; multiple dimensions; multiplayer; height-field ray-marching
   exactly; gravel's pebbles keep their size); icons the same 48 points.
   The terrain's digests are unchanged; every textured capture differs.
 
-### Still to do
-- The stored captures rebaselined (`baseline/captures-2`, after review),
-  and the world looked at on the HD 620.
+- **c.** The world looked at on the HD 620 (fine for this step); the
+  stored captures rebaselined after review (`baseline/captures-2`).
 
 ---
 
