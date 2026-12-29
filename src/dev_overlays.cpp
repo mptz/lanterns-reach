@@ -35,7 +35,7 @@ std::string itemName(const Item& item, const BlockRegistry& registry) {
 // its front (local −y) — at a whole-number scale times the DPI scale; a
 // connected set shows its fully framed tile over its tint; tools show a
 // letter.
-constexpr float kIconScale = 3.0f;  // texels → points before DPI scaling; chosen by eye
+constexpr float kIconScale = 4.0f;  // texels → points before DPI scaling; chosen by eye (3 at 16 texels: the same 48)
 
 namespace {
 

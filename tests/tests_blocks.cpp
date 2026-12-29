@@ -77,38 +77,42 @@ void testParseDefinition() {
     CHECK(!parseDefinition(R"({"ulid":"0000000000000000000000TEST","name":"x","symmetry":"uniform","textures":{"+z":"a.png"},"roughness":1.5})", err));
     CHECK(!parseDefinition(R"({"ulid":"0000000000000000000000TEST","name":"x","symmetry":"uniform","textures":{"+z":"a.png"},"emissive":[1,-1,0]})", err));
 
-    // Image checks, structural only: 16×16 singles; a set's atlas is 64 wide
-    // and exactly tall enough for its tiles. Asymmetric art is legal.
+    // Image checks, structural only: kTextureSize² singles; a set's atlas is
+    // 4 tiles wide and exactly tall enough for its tiles. Asymmetric art is
+    // legal.
     auto rect = [](std::uint32_t w, std::uint32_t h) {
         return Image{w, h, std::vector<std::uint8_t>(static_cast<std::size_t>(w) * h * 4, 128)};
     };
-    Image end = solid(16), side = solid(16);
+    constexpr std::uint32_t t = kTextureSize;
+    const std::string square = std::to_string(t) + "×" + std::to_string(t);
+    Image end = solid(t), side = solid(t);
     setPixel(side, 0, 0, 255);
     const Image* sidePtr = &side;
     const Image* endPtr = &end;
     auto images = [&](const std::string& f) -> const Image* { return f == "e.png" ? endPtr : sidePtr; };
     CHECK(checkTextures(*log, images).empty());
-    const Image big = solid(32);
+    const Image big = solid(2 * t);
     sidePtr = &big;
-    CHECK(checkTextures(*log, images).find("block textures are 16×16") != std::string::npos);
-    const Image a64x32 = rect(64, 32), a64x16 = rect(64, 16), a64x64 = rect(64, 64);
-    sidePtr = &a64x32;
+    CHECK(checkTextures(*log, images).find("block textures are " + square) != std::string::npos);
+    const Image twoRows = rect(4 * t, 2 * t), oneRow = rect(4 * t, t), fourRows = rect(4 * t, 4 * t);
+    sidePtr = &twoRows;
     CHECK(checkTextures(*rnd, images).empty());  // 8 tiles: two rows
-    sidePtr = &a64x16;
-    CHECK(checkTextures(*rnd, images).find("need 64×32") != std::string::npos);
+    sidePtr = &oneRow;
+    CHECK(checkTextures(*rnd, images).find("need " + std::to_string(4 * t) + "×" + std::to_string(2 * t)) != std::string::npos);
     CHECK(checkTextures(*ns, images).empty());  // 4 tiles: one row
-    sidePtr = &a64x64;
-    CHECK(checkTextures(*ns, images).find("4 tiles of 16×16") != std::string::npos);
+    sidePtr = &fourRows;
+    CHECK(checkTextures(*ns, images).find("4 tiles of " + square) != std::string::npos);
     CHECK(checkTextures(*nsew, images).empty() && checkTextures(*conn, images).empty());
 }
 
 // Variant sets: the atlas split (4 tiles per row, any count).
 void testVariantSets() {
-    Image atlas{64, 32, std::vector<std::uint8_t>(64 * 32 * 4, 128)};
+    constexpr std::uint32_t t = kTextureSize;
+    Image atlas{4 * t, 2 * t, std::vector<std::uint8_t>(static_cast<std::size_t>(4 * t) * 2 * t * 4, 128)};
     for (std::uint32_t i = 0; i < 8; ++i)  // mark each tile's top-left texel with its index
-        setPixel(atlas, (i % 4) * 16, (i / 4) * 16, static_cast<std::uint8_t>(i));
+        setPixel(atlas, (i % 4) * t, (i / 4) * t, static_cast<std::uint8_t>(i));
     const std::vector<Image> tiles = splitSet(atlas, 8);
-    CHECK(tiles.size() == 8 && tiles[0].width == 16 && tiles[0].height == 16);
+    CHECK(tiles.size() == 8 && tiles[0].width == t && tiles[0].height == t);
     for (std::uint32_t i = 0; i < 8; ++i) CHECK(pixel(tiles[i], 0, 0) == i && pixel(tiles[i], 1, 0) == 128);
     CHECK(splitSet(atlas, 6).size() == 6);
     CHECK(setTileCount(VariantSet::Random, 5) == 5 && setTileCount(VariantSet::MatchedNS, 0) == 4 &&

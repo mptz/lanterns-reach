@@ -472,8 +472,8 @@ add_test(NAME engine_loads_blocks COMMAND beacon --check-blocks --blocks ${BLOCK
 # Negative fixtures: (name, reason).
 set(BAD_FIXTURES
   "wrong_keys|do not match the orbit representatives"
-  "not16|block textures are 16×16"
-  "wrong_tiles|4 tiles of 16×16"
+  "wrong_size|block textures are 12×12"
+  "wrong_tiles|4 tiles of 12×12"
   "no_ulid|missing \"ulid\""
   "bad_ulid|is not 26 characters of Crockford base32"
   "dup_ulid|is also"

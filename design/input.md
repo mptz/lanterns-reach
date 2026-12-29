@@ -144,7 +144,7 @@ differently. The decisions below remove the overload structurally instead.
     vertical stack per corner is an alternative if 9 horizontal slots crowd
     narrow windows.
   - **Placeholder slot visuals**: a block slot shows its
-    16×16 texture scaled up crisply; items with no texture show one letter
+    12×12 texture scaled up crisply; items with no texture show one letter
     (P pick, W wrench, S shovel, C container); the active
     slot's name sits centred above it, nudged sideways only at a screen edge.
     Very much a placeholder for real item icons.

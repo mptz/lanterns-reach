@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Generate the 16x16 block textures as PNGs (stdlib only).
+"""Generate the N x N block textures as PNGs (stdlib only; N = 12 since
+v0.2.40, 16 before).
 
 usage: gen_block_texture.py [out-dir]       (default: assets/blocks; created if absent)
-       gen_block_texture.py --fixtures not16|wrong_tiles DIR
+       gen_block_texture.py --fixtures wrong_size|wrong_tiles DIR
                                             negative-test fixture textures (tests/blocks_bad/)
 
 Deterministic (fixed seeds, hash-based noise). Every face texture is a real
-16x16 source (render/block-textures); textures need no rotational symmetry
+N x N source (render/block-textures); textures need no rotational symmetry
 (rotational invariance comes from canonical orientations,
 world/block-orientation).
 
@@ -18,7 +19,7 @@ world/block-orientation).
     carries a letter in its top-left corner (F front, B back, R right,
     L left, U top, D bottom), so mirroring or a wrong turn is visible; the
     front has an opening and the top an arrow toward the front.
-  - variant sets: atlases of 16x16 tiles, 4 per row, tile i at column i % 4,
+  - variant sets: atlases of N x N tiles, 4 per row, tile i at column i % 4,
     row i / 4 (render/block-textures, "three principles"):
     - `random`: stone, dirt, grass (8 tiles each, independent per-texel
       noise) and stone brick (4 tiles, subtle wear and tint);
@@ -36,7 +37,8 @@ import struct
 import sys
 import zlib
 
-N = 16          # texels per face edge
+N = 12          # texels per face edge (blocks.h kTextureSize); the recipes scale with it
+                # (at 16 they give the textures before v0.2.40), gravel's pebbles excepted
 SET_COLS = 4    # a variant set's atlas has 4 tiles per row
 N_EDGE, E_EDGE, S_EDGE, W_EDGE = 1, 2, 4, 8
 
@@ -83,15 +85,19 @@ def noise(seed, cell, period=None):
 # --- single textures ---------------------------------------------------------------
 
 def brick(seed):
-    # Pinwheel bond: four 10x6 bricks turning about a 4x4 centre square.
+    # Pinwheel bond: four A x B bricks turning about a centre square (10 x 6
+    # about 4 x 4 at 16; 7 x 5 about 2 x 2 at 12).
+    a = 5 * N // 8
+    b = N - a
+
     def region(x, y):
-        if x < 10 and y < 6:
+        if x < a and y < b:
             return 1
-        if x < 6 and y >= 6:
+        if x < b and y >= b:
             return 2
-        if x >= 6 and y >= 10:
+        if x >= b and y >= a:
             return 3
-        if x >= 10 and y < 10:
+        if x >= a and y < a:
             return 4
         return 0  # centre square
 
@@ -100,7 +106,7 @@ def brick(seed):
     def px(x, y):
         # Shifted so the wrap seam runs through bricks, not along a joint
         # (a joint on the seam reads as a seam to the tileable metric).
-        x, y = (x + 3) % N, (y + 3) % N
+        x, y = (x + 3 * N // 16) % N, (y + 3 * N // 16) % N
         r = region(x, y)
         # Mortar on each brick's top and left edge (wrapping), so every joint
         # is one texel wide.
@@ -120,10 +126,10 @@ def lamp(seed):
 
     def px(x, y):
         dx, dy = abs(x - c), abs(y - c)
-        if max(dx, dy) > 6 or min(dx, dy) < 1:  # frame and mullions
+        if max(dx, dy) > c - 1.5 or min(dx, dy) < 1:  # frame and mullions
             v = 46 + h01(seed, x, y) * 10
             return (v, v * 0.95, v * 0.9)
-        glow = 1.0 - (dx * dx + dy * dy) / (2 * 6.5 ** 2)
+        glow = 1.0 - (dx * dx + dy * dy) / (2 * (c - 1) ** 2)
         v = 200 + 55 * glow + h01(seed, x, y) * 10
         return (v, v * 0.82, v * 0.5)
     return px
@@ -132,7 +138,7 @@ def lamp(seed):
 def polished(seed):
     # Pale marble: soft veins over a light base. Shared by the low- and
     # high-roughness test blocks, so only roughness differs between them.
-    coarse = noise(seed, 8, period=N)
+    coarse = noise(seed, N // 2, period=N)
     fine = noise(seed + 1, 4, period=N)
 
     def px(x, y):
@@ -176,10 +182,10 @@ def log_end(seed):
 
     def px(x, y):
         dx, dy = x - c, y - c
-        if max(abs(dx), abs(dy)) > 6:  # bark rim
+        if max(abs(dx), abs(dy)) > c - 1.5:  # bark rim
             v = 70 + h01(seed, x, y) * 20
             return (v, v * 0.75, v * 0.5)
-        ring = int((dx * dx + dy * dy) ** 0.5 / 1.6)
+        ring = int((dx * dx + dy * dy) ** 0.5 / (1.6 * N / 16))
         v = (176 if ring % 2 else 152) + h01(seed + 1, x, y) * 14
         if ring == 0:
             v -= 30  # pith
@@ -219,19 +225,23 @@ def furnace(letter, extra):
     return make
 
 
+FRONT_X0, FRONT_Y0, FRONT_END = 6 + (N - 12) // 4, 7 + (N - 12) // 2, N - 2  # the opening, clear of the letter
+
+
 def front_extra(x, y, col):
-    if 7 <= x <= 14 and 9 <= y <= 14:  # the opening, glowing at the bottom
-        if x in (7, 14) or y == 9:
+    if FRONT_X0 <= x <= FRONT_END and FRONT_Y0 <= y <= FRONT_END:  # the opening, glowing at the bottom
+        if x in (FRONT_X0, FRONT_END) or y == FRONT_Y0:
             return (40, 36, 34)
-        glow = (y - 9) / 5
+        glow = (y - FRONT_Y0) / (FRONT_END - FRONT_Y0)
         return (60 + 190 * glow, 25 + 90 * glow, 15 + 10 * glow)
     return col
 
 
 def top_extra(x, y, col):
     # Arrow pointing to image-down = local -y = the front (the +z frame has up = +y).
-    shaft = 7 <= x <= 8 and 4 <= y <= 9
-    head = 10 <= y <= 14 and abs(x - 7.5) <= (14 - y) + 0.5
+    c, head_top = (N - 1) / 2, N - 2 - N // 4
+    shaft = abs(x - c) <= 0.5 and N // 4 <= y < head_top
+    head = head_top <= y <= N - 2 and abs(x - c) <= (N - 2 - y) + 0.5
     return (210, 70, 50) if shaft or head else col
 
 
@@ -240,7 +250,7 @@ def plain(x, y, col):
 
 
 # --- variant sets ------------------------------------------------------------------
-# Atlases of 16x16 tiles, 4 per row, tile i at column i % 4, row i / 4.
+# Atlases of N x N tiles, 4 per row, tile i at column i % 4, row i / 4.
 
 def tile_set(make, count):
     """make(seed) -> px(tile, x, y); returns an atlas function (unused slots black)."""
@@ -334,7 +344,7 @@ def bark_set(seed):
     them."""
     band = [column_noise(seed + 10 + label, 4) for label in (0, 1)]
     interior = [column_noise(seed + 20 + t, 4) for t in range(4)]
-    reach = 6.0  # texels from the edge over which the band fades out
+    reach = 6.0 * N / 16  # texels from the edge over which the band fades out
 
     def weight(d):  # 1 on the two rows at the seam, then fading
         a = abs(d)
@@ -374,8 +384,10 @@ def gravel_set(seed):
         return out
 
     # Edge pebbles per (axis, label): axis 0 = N/S edges (u along x), 1 = E/W.
-    edge = {(a, l): pebbles(seed + 100 + 2 * a + l, 2, 4.5, 11.5) for a in (0, 1) for l in (0, 1)}
-    inner = [[(2.5 + h01(seed + 200 + t, k, 0) * 11.0, 2.5 + h01(seed + 200 + t, k, 1) * 11.0,
+    # Pebbles keep their 16-texel sizes at 12 (v0.2.40); their places scale.
+    s = N / 16
+    edge = {(a, l): pebbles(seed + 100 + 2 * a + l, 2, 4.5 * s, 11.5 * s) for a in (0, 1) for l in (0, 1)}
+    inner = [[(2.5 + h01(seed + 200 + t, k, 0) * (N - 5.0), 2.5 + h01(seed + 200 + t, k, 1) * (N - 5.0),
                1.3 + h01(seed + 200 + t, k, 2) * 1.0, h01(seed + 200 + t, k, 3)) for k in range(3)]
              for t in range(16)]
 
@@ -424,12 +436,13 @@ def grate(seed):
     # The cutout test block (v0.2.5): an iron lattice, bars two texels wide
     # at the edges and through the middle, square holes between them fully
     # transparent (alpha 0; the G-buffer's alpha test discards below 0.5).
-    bars = {0, 1, 7, 8, 14, 15}
+    bars = {0, 1, N // 2 - 1, N // 2, N - 2, N - 1}
+    bevel = (1, N // 2, N - 1)
 
     def px(x, y):
         if x not in bars and y not in bars:
             return (0, 0, 0, 0)
-        v = 70 + h01(seed, x, y) * 18 + (10 if (x in (1, 8, 15) or y in (1, 8, 15)) else 0)  # a lit bevel
+        v = 70 + h01(seed, x, y) * 18 + (10 if (x in bevel or y in bevel) else 0)  # a lit bevel
         return (v, v + 3, v + 8, 255)
     return px
 
@@ -461,12 +474,12 @@ def opaque_water(band):
 # --- negative-test fixtures ---------------------------------------------------------
 
 def big(seed):
-    """A 32x32 texture: block textures must be 16x16."""
+    """A 2N x 2N texture: block textures must be N x N."""
     return lambda x, y: (100 + h01(seed, x, y) * 40, 100, 100)
 
 
 def full_atlas(seed):
-    """A 64x64 atlas (16 tiles) declared as matched ns, which needs 4 (64x16)."""
+    """A 16-tile atlas declared as matched ns, which needs 4 (4N x N)."""
     return lambda x, y: (90 + h01(seed, x, y) * 40, 90, 90)
 
 
@@ -515,7 +528,7 @@ TEXTURES = [  # (file name, generator, (width, height))
 ]
 
 FIXTURES = {
-    "not16": [("big", big, (2 * N, 2 * N))],
+    "wrong_size": [("big", big, (2 * N, 2 * N))],
     "wrong_tiles": [("full_atlas", full_atlas, atlas_size(16))],
 }
 

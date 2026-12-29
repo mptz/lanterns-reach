@@ -73,7 +73,7 @@ struct Image {
 Image rotateCcw(const Image& img, int quarterTurns);
 std::optional<Image> loadPng(const std::string& path, std::string& error);
 
-inline constexpr std::uint32_t kTextureSize = 16;  // texels per block face edge (render/block-textures)
+inline constexpr std::uint32_t kTextureSize = 12;  // texels per block face edge (render/block-textures)
 inline constexpr std::uint32_t kSetColumns = 4;    // tiles per atlas row
 inline constexpr std::uint32_t kMaxRandomTiles = 32;  // texture info (block_mesh.h packTexInfo) carries count − 1 in 5 bits
 

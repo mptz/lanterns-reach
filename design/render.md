@@ -778,15 +778,18 @@ short, for the renderer:
   classic flood-filled renderer for low-end devices. Our difference: no
   light value feeds gameplay, so every class is free to vary by platform.
 
-## render/block-textures — 16×16 pixel-art faces, sharp sampling, random variants by position (edge matching only where features cross edges), larger patterns by orientation
+## render/block-textures — 12×12 pixel-art faces, sharp sampling, random variants by position (edge matching only where features cross edges), larger patterns by orientation
 
-- **Block face textures are real 16×16 sources** (a style rule the block
-  validator checks), not larger textures that only look pixelated: upscaled
-  copies sampled with nearest filtering look identical at 16× the memory.
-  At our 1-ft blocks (`world/voxel-scale`) a texel is ¾", about three times
-  finer per unit of world than Minecraft. PBR maps (roughness, metallic,
-  normal) stay at 16×16 too, so lighting adds no detail the colors don't have;
-  blocky shadows (`render/shadows`) then snap to 16 texels per block.
+- **Block face textures are real 12×12 sources** (16×16 until v0.2.40; a
+  style rule the block validator checks), not larger textures that only look
+  pixelated: upscaled copies sampled with nearest filtering look identical
+  at many times the memory. At our 1-ft blocks (`world/voxel-scale`) a texel
+  is 1", about two and a half times finer per unit of world than Minecraft,
+  and 12 divides by 2, 3, 4 and 6 (not 8). PBR maps (roughness, metallic,
+  normal) stay at 12×12 too, so lighting adds no detail the colors don't
+  have; blocky shadows (`render/shadows`) then snap to 12 texels per block.
+  The mip chain is 12, 6, 3, 1, its odd 3 → 1 step an average of all nine
+  texels.
 - **Sampling:** **anti-aliased nearest** up close (each texel a flat color,
   edges between texels blended over about one screen pixel using `fwidth`,
   so pixels stay crisp without crawling), plus **mipmaps** and anisotropic
@@ -824,8 +827,8 @@ short, for the renderer:
     state or chunk palettes.
   - **Chosen in the fragment shader from world position**, not per vertex,
     so it works across greedy-merged quads (`world/chunk-meshing`).
-    Everything stays in **one 16×16 texture array**; variants are more
-    layers (1 KB each), so memory is negligible.
+    Everything stays in **one 12×12 texture array**; variants are more
+    layers (under 1 KB each), so memory is negligible.
   - **Selection rules, per set:** `random` (any number of variants, one per
     face by a hash of cell and face; no edge constraints), `matched` (tiles
     indexed by the labels of the matched edges only, each label a hash of the

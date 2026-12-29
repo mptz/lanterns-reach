@@ -15,7 +15,7 @@
 // tile here, per fragment, from the face's cell; a connected face's from
 // which of its cell's edges lie on a framed side of its quad.
 
-const float kTexelsPerFace = 16.0;  // blocks.h kTextureSize
+const float kTexelsPerFace = 12.0;  // blocks.h kTextureSize
 
 uint texTurn(uint texInfo) { return texInfo & 3u; }
 uint texSet(uint texInfo) { return (texInfo >> 2u) & 7u; }

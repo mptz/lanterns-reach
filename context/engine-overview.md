@@ -499,7 +499,7 @@ vary by platform or quality. Desktop GPUs only.
   sky colour; ~0.7 ms on the HD 620. Far-terrain contrast (1 − d/R)², floored
   at 5%. The view radius is adjustable only downward, with haze scaled to
   keep the fade at the draw limit.
-- **`render/block-textures`:** real 16×16 textures (PBR maps too),
+- **`render/block-textures`:** real 12×12 textures (PBR maps too; 16×16 until v0.2.40),
   anti-aliased nearest near, mipmaps and anisotropy far; variants chosen in
   the shader from cell and face (`random`, `matched` Wang edges, `connected`
   glass frames), never in block state. **Appearance ids:** a process-wide

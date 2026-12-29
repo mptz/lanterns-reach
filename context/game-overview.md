@@ -769,7 +769,7 @@ What the engine guarantees or forbids, and why it shapes the game:
   instances live in a versioned table; a crash rolls back to the last save,
   never duplicates (`data/entity-ledger`).
 - **Rendering** is presentation only: deferred lighting with many small
-  dynamic lights, real 16×16 block textures, fog-like haze to the 25-mile view
+  dynamic lights, real 12×12 block textures, fog-like haze to the 25-mile view
   limit; nothing in gameplay reads it.
 
 ## 14. Status and where to look
