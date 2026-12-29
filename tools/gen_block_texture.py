@@ -33,53 +33,12 @@ world/block-orientation).
 """
 import math
 import os
-import struct
 import sys
-import zlib
 
-N = 12          # texels per face edge (blocks.h kTextureSize); the recipes scale with it
-                # (at 16 they give the textures before v0.2.40), gravel's pebbles excepted
-SET_COLS = 4    # a variant set's atlas has 4 tiles per row
-N_EDGE, E_EDGE, S_EDGE, W_EDGE = 1, 2, 4, 8
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # tools/textures (python -I omits the script's dir)
 
-
-def clamp8(v):
-    return max(0, min(255, int(v)))
-
-
-def h01(seed, x, y):
-    """Deterministic hash of (seed, x, y) in [0, 1)."""
-    v = (seed * 0x9E3779B1 + x * 0x85EBCA77 + y * 0xC2B2AE3D) & 0xFFFFFFFF
-    v ^= v >> 15
-    v = (v * 0x2C1B3C6D) & 0xFFFFFFFF
-    v ^= v >> 12
-    v = (v * 0x297A2D39) & 0xFFFFFFFF
-    v ^= v >> 15
-    return v / 2**32
-
-
-def smooth(t):
-    return t * t * (3 - 2 * t)
-
-
-def noise(seed, cell, period=None):
-    """Value noise in [0, 1] on a `cell`-texel lattice, evaluated at texel
-    centres. With `period` (texels) it wraps; otherwise it is defined over the
-    whole plane (negative coordinates included)."""
-    def lattice(i, j):
-        if period:
-            n = period // cell
-            i, j = i % n, j % n
-        return h01(seed, i & 0xFFFF, j & 0xFFFF)
-
-    def at(x, y):
-        fx, fy = (x + 0.5) / cell, (y + 0.5) / cell
-        i, j = math.floor(fx), math.floor(fy)
-        tx, ty = smooth(fx - i), smooth(fy - j)
-        a = lattice(i, j) * (1 - tx) + lattice(i + 1, j) * tx
-        b = lattice(i, j + 1) * (1 - tx) + lattice(i + 1, j + 1) * tx
-        return a * (1 - ty) + b * ty
-    return at
+from textures.common import (N, SET_COLS, N_EDGE, E_EDGE, S_EDGE, W_EDGE, clamp8, h01, smooth, noise,  # noqa: F401
+                             column_noise, tile_set, atlas_size, write_png, write_all)
 
 
 # --- single textures ---------------------------------------------------------------
@@ -252,22 +211,6 @@ def plain(x, y, col):
 # --- variant sets ------------------------------------------------------------------
 # Atlases of N x N tiles, 4 per row, tile i at column i % 4, row i / 4.
 
-def tile_set(make, count):
-    """make(seed) -> px(tile, x, y); returns an atlas function (unused slots black)."""
-    def atlas(seed):
-        px = make(seed)
-
-        def at(X, Y):
-            t = (Y // N) * SET_COLS + X // N
-            return px(t, X % N, Y % N) if t < count else (0, 0, 0)
-        return at
-    return atlas
-
-
-def atlas_size(count):
-    return (N * SET_COLS, N * ((count + SET_COLS - 1) // SET_COLS))
-
-
 # `random` sets: every tile is independent per-texel noise, hashed with its
 # own index. No feature is larger than a texel, so any tile meets any other
 # without a seam and nothing repeats at the block period.
@@ -324,17 +267,6 @@ def stone_brick_set(seed):
 # edge's label and is one continuous function across the seam (seam
 # coordinates: d = 0 on the seam, increasing down / right), so same-label
 # edges meet seamlessly by construction. Unlabelled edges are free.
-
-def column_noise(seed, cell):
-    """Noise varying smoothly along y (lattice every `cell` texels) and
-    independently per column x: grain."""
-    def at(x, d):
-        f = (d + 0.5) / cell
-        j = math.floor(f)
-        t = smooth(f - j)
-        return h01(seed, x & 0xFFFF, j & 0xFFFF) * (1 - t) + h01(seed, x & 0xFFFF, (j + 1) & 0xFFFF) * t
-    return at
-
 
 def bark_set(seed):
     """Log bark (`matched`, ns): grain along the image's columns, i.e. along
@@ -485,58 +417,30 @@ def full_atlas(seed):
 
 # --- output -------------------------------------------------------------------------
 
-def write_png(path, px, size):
-    w, h = size
-    raw = bytearray()
-    channels = len(px(0, 0))
-    for y in range(h):
-        raw.append(0)  # filter: none
-        for x in range(w):
-            raw.extend(clamp8(c) for c in px(x, y))
-
-    def chunk(tag, data):
-        c = struct.pack(">I", len(data)) + tag + data
-        return c + struct.pack(">I", zlib.crc32(tag + data) & 0xFFFFFFFF)
-
-    color_type = 6 if channels == 4 else 2
-    png = b"\x89PNG\r\n\x1a\n"
-    png += chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, color_type, 0, 0, 0))
-    png += chunk(b"IDAT", zlib.compress(bytes(raw), 9))
-    png += chunk(b"IEND", b"")
-    with open(path, "wb") as f:
-        f.write(png)
-
-
 SQ = (N, N)
-TEXTURES = [  # (file name, generator, (width, height))
-    ("brick", brick, SQ),
-    ("stone_set", tile_set(stone_set, 8), atlas_size(8)), ("dirt_set", tile_set(dirt_set, 8), atlas_size(8)),
-    ("grass_set", tile_set(grass_set, 8), atlas_size(8)),
-    ("stone_brick_set", tile_set(stone_brick_set, 4), atlas_size(4)),
-    ("gravel_set", tile_set(gravel_set, 16), atlas_size(16)),
-    ("log_end", log_end, SQ), ("bark_set", tile_set(bark_set, 4), atlas_size(4)),
-    ("furnace_front", furnace("F", front_extra), SQ), ("furnace_back", furnace("B", plain), SQ),
-    ("furnace_right", furnace("R", plain), SQ), ("furnace_left", furnace("L", plain), SQ),
-    ("furnace_top", furnace("U", top_extra), SQ), ("furnace_bottom", furnace("D", plain), SQ),
-    ("lamp", lamp, SQ), ("polished", polished, SQ), ("gold", gold, SQ),
-    ("glass_frames", glass_frames, atlas_size(16)), ("glow", glow, SQ),
-    ("grate", grate, SQ),
-    ("clear", clear, SQ),
-    ("opaque_water_1", opaque_water(0), SQ), ("opaque_water_2", opaque_water(1), SQ), ("opaque_water_3", opaque_water(2), SQ),
-    ("opaque_water_4", opaque_water(3), SQ), ("opaque_water_5", opaque_water(4), SQ),  # new ones last: every texture's seed is its position here
-    ("probe", probe, SQ),
+TEXTURES = [  # (file name, generator, (width, height), seed): seeds fixed with each texture (v0.2.41)
+    ("brick", brick, SQ, 7919),
+    ("stone_set", tile_set(stone_set, 8), atlas_size(8), 15838), ("dirt_set", tile_set(dirt_set, 8), atlas_size(8), 23757),
+    ("grass_set", tile_set(grass_set, 8), atlas_size(8), 31676),
+    ("stone_brick_set", tile_set(stone_brick_set, 4), atlas_size(4), 39595),
+    ("gravel_set", tile_set(gravel_set, 16), atlas_size(16), 47514),
+    ("log_end", log_end, SQ, 55433), ("bark_set", tile_set(bark_set, 4), atlas_size(4), 63352),
+    ("furnace_front", furnace("F", front_extra), SQ, 71271), ("furnace_back", furnace("B", plain), SQ, 79190),
+    ("furnace_right", furnace("R", plain), SQ, 87109), ("furnace_left", furnace("L", plain), SQ, 95028),
+    ("furnace_top", furnace("U", top_extra), SQ, 102947), ("furnace_bottom", furnace("D", plain), SQ, 110866),
+    ("lamp", lamp, SQ, 118785), ("polished", polished, SQ, 126704), ("gold", gold, SQ, 134623),
+    ("glass_frames", glass_frames, atlas_size(16), 142542), ("glow", glow, SQ, 150461),
+    ("grate", grate, SQ, 158380),
+    ("clear", clear, SQ, 166299),
+    ("opaque_water_1", opaque_water(0), SQ, 174218), ("opaque_water_2", opaque_water(1), SQ, 182137), ("opaque_water_3", opaque_water(2), SQ, 190056),
+    ("opaque_water_4", opaque_water(3), SQ, 197975), ("opaque_water_5", opaque_water(4), SQ, 205894),
+    ("probe", probe, SQ, 213813),
 ]
 
 FIXTURES = {
-    "wrong_size": [("big", big, (2 * N, 2 * N))],
-    "wrong_tiles": [("full_atlas", full_atlas, atlas_size(16))],
+    "wrong_size": [("big", big, (2 * N, 2 * N), 7919)],
+    "wrong_tiles": [("full_atlas", full_atlas, atlas_size(16), 7919)],
 }
-
-
-def write_all(out_dir, textures):
-    os.makedirs(out_dir, exist_ok=True)
-    for seed, (name, make, size) in enumerate(textures, start=1):
-        write_png(os.path.join(out_dir, name + ".png"), make(seed * 7919), size)
 
 
 if __name__ == "__main__":
