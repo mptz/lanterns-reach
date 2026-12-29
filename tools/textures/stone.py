@@ -36,7 +36,10 @@ added as landmarks when they exist. Each block's faces are one `random`
 set of 8 tiles (symmetry `uniform`): a fine grain of the class's colours
 texel by texel and a few flecks (the dark and light minerals most of its
 rocks show), nothing larger than a texel, since a superclass stands for
-many textures and should read as their average.
+many textures and should read as their average. The grain is low in
+contrast (high inter-texel contrast reads as sand), except for olive and
+rose, whose rocks (serpentinite and schist, pink granite) are
+deliberately speckled.
 """
 from dataclasses import dataclass
 
@@ -50,6 +53,7 @@ class Kind:
     colours: tuple    # ((r, g, b), weight): the grain, texel by texel
     flecks: tuple     # ((r, g, b), share of texels)
     seed: int
+    contrast: float = 0.4  # between texels: 1 the colours as given; low reads as rock, high as sand
 
 
 KINDS = [
@@ -73,10 +77,10 @@ KINDS = [
          (((104, 104, 106), 0.04),), seed=15996),
     Kind("stone_olive", "01MB1BGRQJMS5SPB5XSVRY4YNR",
          (((98, 110, 84), 0.5), ((86, 96, 74), 0.3), ((112, 124, 96), 0.2)),
-         (((60, 70, 56), 0.05), ((140, 150, 120), 0.03)), seed=16020),
+         (((52, 62, 48), 0.07), ((150, 162, 128), 0.05)), seed=16020, contrast=1.0),  # deliberately speckled
     Kind("stone_rose", "01MB1BGRR4R0XM4TZKQFD4HNZG",
          (((178, 140, 130), 0.5), ((160, 124, 116), 0.3), ((192, 156, 144), 0.2)),
-         (((70, 64, 64), 0.05), ((220, 214, 208), 0.04)), seed=16044),
+         (((70, 64, 64), 0.05), ((220, 214, 208), 0.04)), seed=16044, contrast=1.0),  # deliberately speckled
 ]
 
 
@@ -91,6 +95,12 @@ def pick(u, weighted):
 
 
 def stone_set(kind):
+    total = sum(w for _, w in kind.colours)
+    mean = tuple(sum(c[i] * w for c, w in kind.colours) / total for i in range(3))
+
+    def toward_mean(c):  # the kind's contrast: each colour drawn toward the mean
+        return tuple(m + kind.contrast * (ch - m) for ch, m in zip(c, mean))
+
     def make(seed):
         def px(t, x, y):
             c = pick(h01(seed + t, x, y), kind.colours)
@@ -98,8 +108,8 @@ def stone_set(kind):
                 if h01(seed + 101 + 7 * k + t, x, y) < share:
                     c = fleck
                     break
-            v = 0.94 + 0.12 * h01(seed + 50 + t, x, y)
-            return tuple(ch * v for ch in c)
+            v = 1.0 + kind.contrast * 0.12 * (h01(seed + 50 + t, x, y) - 0.5)
+            return tuple(ch * v for ch in toward_mean(c))
         return px
     return make
 
