@@ -102,12 +102,45 @@ difficulty.
   (`kApronSamples`); a 3D column index i is 2D index i + 3
   (`kApronOffset`). Widening the 3D apron to 5 would sample about 30% more
   caves (estimated, not measured).
-- **Levels of detail.** The same rule in units at every level, each at its
-  own cell size (decision A). A reach of 4 units is 4 cells at full
-  detail, 2 at 2-unit cells, 1 at 4-unit cells, and none at 8 and above,
-  where the field degenerates to the column's own values. What the reach
-  bounds is a rate, not a size: the soil's taper at a lip (the soil
-  model), not its thickness.
+- **Levels of detail: visual continuity, not identical rules**
+  (2026-12-30). A coarse node is replaced by finer ones as the player
+  approaches, so it needs only to look right from its own distance. Rules
+  are of three kinds:
+  - **World-space patterns stay in units:** the stone line, the layers'
+    presence and edge noise, patches. A coarse node samples the same
+    world-space function at its own spacing (the per-level octave rule
+    drops octaves it can't resolve). A wavelength that scaled with the
+    cell size would change its shapes' size from rung to rung, visible as
+    shifting at each rung boundary. Slope bands' angles have no size, and
+    each level measures slope at its own spacing (decision A).
+  - **Rules that change the shape stay in units:** the crust's bias, the
+    safe band, O2's openings. A crust or opening that scaled with the cell
+    size would open holes at a distance that close as the player
+    approaches, a worse popping than a colour's.
+  - **Rules for the material inside the solid may scale with the cell
+    size:** the layers' thicknesses in depth, the taper's reach, tier 2's
+    depth levels. A visual choice, judged by eye, starting with the same
+    rule in cells (the owner's suggestion): every level then has a taper
+    and its full layering, since the 2D apron is 5 samples at every level.
+  What the reach bounds is a rate, not a size: the soil's taper at a lip
+  (the soil model), not its thickness.
+
+  **What a coarse cell's side shows** is where the third kind is
+  visible: beyond the 2-unit rung only tops show, and the taper never
+  changes a top cell (g ≥ 1). A riser 8 units tall shows mostly gravel
+  and rock up close, with thin soil bands at its top. For an 8-unit cell
+  standing for it:
+  - **in units, its topmost point** (as now): closest to the material
+    there, but thin layers vanish (a 1-unit soil can't win an 8-unit
+    cell);
+  - **in cells** (the starting point): each layer a cell thick, so the
+    thin layers are exaggerated, about 8 times their thickness at 8-unit
+    cells, which may suit showing more materials at a distance;
+  - **by coverage** (the layer covering most of the cell's depth): the
+    most faithful downsample, thin layers vanishing as by the topmost
+    point.
+  Only coarse sides depend on this choice, so it can change later without
+  touching anything else.
 - **Carve-outs only.** `surface` is the top of the solid everywhere
   (`terra::kNothingSolidAboveSurface`; "Caves, entrances and overhangs").
   So within a layer the air is the columns whose surface is below it, and
@@ -427,9 +460,10 @@ its tier 2 values interpolated at its depth, and (for cells near carved
 air) its tier 3 values. In the Brick's order, with no lookaside.
 
 **Open:** the depth levels (units and scale, next); the values' precision;
-closed form, kernel or both; how coarse levels read the field (a level's
-cells span several depth levels: the topmost point's value, as materials
-take now, or a mean); the taper's shape.
+closed form, kernel or both; the depth levels in units or in cells at
+coarse levels ("Constraints every option must meet": in cells to start;
+in units a coarse cell spans several levels, read at its topmost point or
+by coverage); the taper's shape.
 
 ### Tier 3: carved air
 
@@ -487,8 +521,8 @@ the soil model's taper (g = 1, T_steep = 0), with its reach tied to the
 thickness. The cell loop reads only its column's list, in the Brick's
 order.
 
-- **For:** seam-safe (bounded reach, inside the apron); the same rule in
-  units at every level; exact and testable per cell; measured at no cost
+- **For:** seam-safe (bounded reach, inside the apron); exact and
+  testable per cell; measured at no cost
   against the build before it (stage e′).
 - **Against:** it is a decision, not information: nothing is left for a
   later stage to read, so each later rule (the crust's depth for C2, O2,
@@ -496,8 +530,9 @@ order.
   accumulation the strategy avoids. Hard thresholds (a binary steep mask,
   a `min`) give one-block steps at lips and no blend. No direction:
   a cell knows only its own column's normal. Horizontal distance within
-  a layer only (a wedge, not a true distance). Blind to carved air. At
-  8-unit cells and above, nothing.
+  a layer only (a wedge, not a true distance). Blind to carved air. Its
+  reach is in units, so at 8-unit cells and above it does nothing (in
+  cells it would, per "Constraints every option must meet").
 
 ### M2. The bitmask layer sweep (designed, not built)
 
@@ -547,7 +582,7 @@ reach is the apron's, exactly.
 
 - **For:** it meets the strategy: shared information, local decisions,
   the Brick's order, no rule-by-rule gathers. Smooth by construction.
-  Seam-safe and in units at every level, as M1. Completes C2 (one depth
+  Seam-safe, as M1. Completes C2 (one depth
   for the soil and the crust) and gives O2, cave materials and strata one
   thing to read.
 - **Against:** horizontal reach capped at 4 at full detail (the 2D
@@ -582,9 +617,10 @@ smoothed both horizontally and vertically.
   the apron), so a node would sweep extra layers above its box, from the
   2D surface alone, down to the depth past which nothing reads the field
   (the crust's, about 20 to 40 units).
-- **Against, levels of detail:** a kernel iterated per layer at each
-  level's cell size differs by level unless it is defined in units, and
-  at 8-unit cells and above it degenerates.
+- **Against, levels of detail** (as first written; since 2026-12-30 the
+  levels need visual continuity only, so a kernel in cells is acceptable
+  for material inside the solid): a kernel iterated per layer at each
+  level's cell size differs by level unless it is defined in units.
 - **Against, what it can know:** information flows down only. A cave
   below can't affect the cells above it, so it gives no crust for cave
   ceilings and no look-ahead to lower strata (the owner's point,
@@ -627,11 +663,11 @@ what seeds the information and which way it flows:
 | | Information for later stages | Smooth | Seams | Levels of detail | Cave ceilings | Cost | State |
 |---|---|---|---|---|---|---|---|
 | M0 column depth | per-column depth | per column | safe | agree | no | least | built (base) |
-| M1 face rule | none (decides) | no | safe, reach 4 | in units, none ≥ 8 | no | level with before | built |
-| M2 bit sweep | none (masks) | no | safe, reach 4 | in units | with z rings, 2 cells | least of the 3D ones | designed |
-| M3 first form | per-cell record | yes | safe, closed form | in units | with look-down, 2 cells | moderate (est.) | superseded |
-| M4 diffusion | per-cell vectors | yes | needs layers above the box; capped | needs kernel in units | no (top down) | moderate, plus layers above | on record |
-| **Tier 2: 2.5D field** | per column, per depth level | yes (closed form or M4's kernel) | safe, 2D apron | depth levels in units | tier 3's job | 2D only (est. under 1 M operations a node) | **plan of record** |
+| M1 face rule | none (decides) | no | safe, reach 4 | in units (none ≥ 8); in cells possible | no | level with before | built |
+| M2 bit sweep | none (masks) | no | safe, reach 4 | units or cells | with z rings, 2 cells | least of the 3D ones | designed |
+| M3 first form | per-cell record | yes | safe, closed form | units or cells | with look-down, 2 cells | moderate (est.) | superseded |
+| M4 diffusion | per-cell vectors | yes | needs layers above the box; capped | units or cells | no (top down) | moderate, plus layers above | on record |
+| **Tier 2: 2.5D field** | per column, per depth level | yes (closed form or M4's kernel) | safe, 2D apron | depth levels in units or cells | tier 3's job | 2D only (est. under 1 M operations a node) | **plan of record** |
 
 ## The crust's strength and openings (C2 decided; O2 to follow)
 
@@ -883,6 +919,10 @@ baseline and the requests' times (walk, standing, jump) before and after.
 
 ## Decisions (with the owner)
 
+- **2026-12-30, levels of detail:** visual continuity, not identical
+  rules. World-space patterns and rules that change the shape stay in
+  units; rules for the material inside the solid may scale with the cell
+  size, starting with the same rule in cells, judged by eye.
 - **2026-12-30, the plan of record:** three tiers of information by what
   each needs (the column; the 2D apron; the 3D apron). Height-field cliffs
   are tier 2, propagated once in 2D into a 2.5D crust field indexed by
