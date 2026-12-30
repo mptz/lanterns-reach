@@ -209,7 +209,10 @@ NodeContent contentOf(const Request& request, const NodeBox& b, const std::vecto
         flagOnly = true;  // the flag is its data (air and water)
         return content;
     }
-    if (brick) content.brick = buildBrick(cells);
+    if (brick) {
+        content.brick = buildBrick(cells);
+        content.caveNormals = caveNormals(in, cells);  // v0.2.42 e: the mesher's, in this turn
+    }
     if (b.log2Size == kChunkLog2) content.digest = content.brick->fullDigest(worldgenDigestTerm);
     return content;
 }

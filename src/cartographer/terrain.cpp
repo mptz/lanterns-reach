@@ -316,6 +316,53 @@ Classification classifyKinds(const NodeBox& box, const Kinds& k) {
 
 }  // namespace
 
+std::vector<NodeContent::CaveNormal> caveNormals(const TerrainInputs& in, const std::vector<WorldgenMaterial>& cells) {
+    FATAL_UNLESS(cells.size() == kBrickCells, "cave normals from other than a Brick's cells");
+    const Grid& caves = required(in, kCaves);
+    const Columns c = columns(in);
+    const double s = static_cast<double>(caves.spacing());
+    const terra::BiasProfile& p = terra::biasProfile();
+    const double safe = terra::safeDepth(p);
+    std::vector<double> cos(static_cast<std::size_t>(c.n0 * c.n1));
+    for (int sj = 0; sj < c.n1; ++sj)
+        for (int si = 0; si < c.n0; ++si) cos[static_cast<std::size_t>(si + c.n0 * sj)] = soilAt(in, si, sj).cos;
+    // The density at a sample, as the cells' solidity reads it (positive:
+    // solid; the caves 0 where not sampled, the safe band, solid anyway).
+    auto density = [&](int si, int sj, int sk) {
+        const double d = c.at(si, sj) - static_cast<double>(caves.position(si, sj, sk)[2]);
+        if (d <= 0.0) return -p.crust;
+        return terra::bias(d * cos[static_cast<std::size_t>(si + c.n0 * sj)], p) + static_cast<double>(caves.at(si, sj, sk));
+    };
+    auto solidCell = [&](int i, int j, int k) {
+        if (i < 0 || j < 0 || k < 0 || i >= kChunkSize || j >= kChunkSize || k >= kChunkSize)
+            return density(i + kApronSamples, j + kApronSamples, k + kApronSamples) > 0.0;  // beyond the Brick: the apron's sample
+        const WorldgenMaterial m = cells[brickCellIndex(i, j, k)];
+        return m != kWorldgenAir && !terra::isWater(m);
+    };
+    std::vector<NodeContent::CaveNormal> out;
+    for (int k = 0; k < kChunkSize; ++k) {
+        const double z = static_cast<double>(caves.position(0, 0, k + kApronSamples)[2]);
+        for (int j = 0; j < kChunkSize; ++j)
+            for (int i = 0; i < kChunkSize; ++i) {
+                const int si = i + kApronSamples, sj = j + kApronSamples, sk = k + kApronSamples;
+                // Below the safe band only: above it no cave reaches, so every
+                // face is the height field's.
+                if ((c.at(si, sj) - z) * cos[static_cast<std::size_t>(si + c.n0 * sj)] < safe) continue;
+                if (!solidCell(i, j, k)) continue;
+                if (solidCell(i - 1, j, k) && solidCell(i + 1, j, k) && solidCell(i, j - 1, k) && solidCell(i, j + 1, k) &&
+                    solidCell(i, j, k - 1) && solidCell(i, j, k + 1))
+                    continue;  // no face
+                const double twoS = 2.0 * s;
+                const double gx = (density(si + 1, sj, sk) - density(si - 1, sj, sk)) / twoS;
+                const double gy = (density(si, sj + 1, sk) - density(si, sj - 1, sk)) / twoS;
+                const double gz = (density(si, sj, sk + 1) - density(si, sj, sk - 1)) / twoS;
+                out.push_back({static_cast<std::uint32_t>(brickCellIndex(i, j, k)), static_cast<float>(-gx), static_cast<float>(-gy),
+                               static_cast<float>(-gz)});
+            }
+    }
+    return out;
+}
+
 std::vector<WorldgenMaterial> cellMaterials(const TerrainInputs& in) {
     std::vector<WorldgenMaterial> cells(kBrickCells);
     forEachCell(in, [&](std::size_t at, WorldgenMaterial m) {

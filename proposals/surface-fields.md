@@ -457,9 +457,20 @@ differ slightly between levels of detail; judged when built.
   a surface chunk (the order was the cost: the stretches alone, column by
   column, saved nothing measurable).
 - **e.** Every natural terrain normal from the worldgen pass (section 5):
-  the surface's from the height field, cave walls' from the density's
-  gradient, handed to the mesher in memory; `slope::Field` no longer used
-  for natural terrain. Captures reviewed at the handover and in a cave.
+  **built** (2026-12-29). The surface's per column from the surface fields
+  (stage b's gradient); cave walls' from the density's gradient, per solid
+  cell below the safe band beside a cell that isn't (the apron's samples
+  beyond the Brick), carried as vectors (`NodeContent::caveNormals`: the
+  Cartographer's include boundary keeps the 8-bit code out, so the mesher
+  encodes); water lit flat (the sea's surface, not the floor's slope). The
+  mesher fills each cell's code from these (a coarse cell's the mean of its
+  fine cells', its 2×2 columns' where no cave wall or sea is among them);
+  `slope::Field` no longer serves natural terrain (kept for edits later).
+  Trees unchanged; meshes and captures moved (the coarse 3D's mountainsides
+  and far caves; the sea up to 7/255) and repeat (walk `trees
+  73832304eeb7e83e meshes 5d4190740ba121b4`, jump `trees b0accc0c68d96941
+  meshes c8aeac78bd833c65`); ctest 41/41 Release and Debug. Meshing time
+  not measured separately.
 - **f. Openings** (section 9: O2): the crust thinned on steep ground by
   an openness field; the safe band per column; carved air in the sweep
   (section 8). In v0.2.42 if it fits.

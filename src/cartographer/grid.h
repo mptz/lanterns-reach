@@ -126,6 +126,17 @@ struct NodeContent {
     std::optional<ColumnTop> top;                     // column nodes and roots
     std::unique_ptr<Brick<WorldgenMaterial>> brick;   // cube nodes: 64³ cells at their spacing
     std::optional<std::uint64_t> digest;              // chunk-sized leaves: the Brick's content digest
+    // Cave walls' normals (v0.2.42 e, proposals/surface-fields.md section 5):
+    // per solid cell below the safe band beside a cell that isn't (caves
+    // carve only there), the density's gradient turned outward, −∇(bias +
+    // caves) by central differences over the samples and their apron. Every
+    // other face of the node is the height field's, its column's normal
+    // from the surface fields. For the mesher, in the turn that made them.
+    struct CaveNormal {
+        std::uint32_t cell;  // brickCellIndex
+        float x, y, z;
+    };
+    std::vector<CaveNormal> caveNormals;
 };
 
 // A node's sampled fields and content. A root holds its 2D field at a
@@ -156,6 +167,7 @@ public:
     const ColumnTop* top() const { return content_.top ? &*content_.top : nullptr; }
     const Brick<WorldgenMaterial>* brick() const { return content_.brick.get(); }
     std::optional<std::uint64_t> digest() const { return content_.digest; }
+    const std::vector<NodeContent::CaveNormal>& caveNormals() const { return content_.caveNormals; }
     std::size_t bytes() const;
 
 private:

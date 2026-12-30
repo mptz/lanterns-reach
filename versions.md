@@ -512,6 +512,10 @@ mobs; multiple dimensions; multiplayer; height-field ray-marching
   saving). In their place **the run fill (built):** the cells layer by
   layer in the Brick's own order, per-column data gathered first (the face
   rule's neighbours too); identical digests; the content pass halved.
+- **e. Natural terrain normals from worldgen (built):** the coarse 3D's
+  surface from the surface fields, cave walls from the density's gradient
+  over the apron, water flat; the mesher no longer computes them
+  (`slope::Field` kept for edits). Meshes and captures moved and repeat.
 - Noted: the hotbar's gravel slot takes `gravel_grey` in place of
   `gravel_mixed` (owner, at v0.2.41's close).
 

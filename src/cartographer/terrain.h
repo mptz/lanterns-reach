@@ -47,6 +47,9 @@ SurfaceBounds surfaceBounds(const TerrainInputs& in);
 // A cube node's materials at its spacing: 64³ cells, each from the sample at
 // its minimum corner, by the topmost-solid rule (terra_toy.h).
 std::vector<WorldgenMaterial> cellMaterials(const TerrainInputs& in);
+// The cave walls' normals of a cube node's cells (NodeContent::caveNormals,
+// v0.2.42 e): from its grids and the cells made from them.
+std::vector<NodeContent::CaveNormal> caveNormals(const TerrainInputs& in, const std::vector<WorldgenMaterial>& cells);
 // A cube node's classification from its own cells: air, water, or (chunks
 // only) solid where every cell is, else mixed. Relative to its level, a
 // statement about what it sampled, except where exact (`certain`): at chunk

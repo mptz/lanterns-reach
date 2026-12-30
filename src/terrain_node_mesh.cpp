@@ -5,6 +5,7 @@
 #include <optional>
 
 #include "bitmask_mesh.h"
+#include "cartographer/terra_toy.h"
 #include "cartographer/terrain.h"
 #include "far_tolerance.h"
 #include "fatal.h"
@@ -46,10 +47,67 @@ NodeMeshes meshTerrainNode(const cartographer::NodeData& d, bool atRungSize, con
     if (d.box().log2Size != cartographer::kChunkLog2 && !atRungSize) return out;  // a draw node, or a downgrade's replacement
     const auto t0 = std::chrono::steady_clock::now();
     const MeshContext context{in.registry, in.states};
-    // The fine Brick's occupancy field (octree step 5b): the fine mesh's
-    // slope normals, and the coarse mesh's and the caps' from it too, so
-    // both sides of a seam light a slope alike.
-    std::optional<slope::Field> fineField;
+    // The slope normals, all from worldgen (v0.2.42 e, proposals/surface-fields.md
+    // section 5): per fine cell its column's height-field normal (the surface
+    // fields' gradient), or for a cave wall the density's gradient
+    // (NodeData::caveNormals); per coarse cell the mean of its 2×2×2 fine
+    // cells' (the 2×2 columns' where no cave wall is among them), so both
+    // sides of a seam light a slope alike.
+    const cartographer::Grid* slopeX = d.field(cartographer::kSurfaceSlopeX);
+    const cartographer::Grid* slopeY = d.field(cartographer::kSurfaceSlopeY);
+    FATAL_UNLESS(slopeX && slopeY, "a cube node meshed without its surface fields");
+    constexpr int a = cartographer::kApronSamples;
+    auto columnNormal = [&](int i, int j) {
+        return glm::dvec3(-static_cast<double>(slopeX->at(i + a, j + a)), -static_cast<double>(slopeY->at(i + a, j + a)), 1.0);
+    };
+    std::vector<std::uint8_t> fineCodes(kBrickCells);
+    for (int j = 0; j < kChunkSize; ++j)
+        for (int i = 0; i < kChunkSize; ++i) {
+            const auto code = static_cast<std::uint8_t>(slope::encode(columnNormal(i, j)));
+            for (int k = 0; k < kChunkSize; ++k) fineCodes[brickCellIndex(i, j, k)] = code;
+        }
+    for (const auto& cn : d.caveNormals())
+        fineCodes[cn.cell] = static_cast<std::uint8_t>(slope::encode({static_cast<double>(cn.x), static_cast<double>(cn.y), static_cast<double>(cn.z)}));
+    // Water is the flat sea's surface, not the floor's slope under it: only in
+    // columns below sea level (the crust keeps water out of caves elsewhere).
+    const auto up = static_cast<std::uint8_t>(slope::encode({0.0, 0.0, 1.0}));
+    std::vector<std::uint8_t> sea(static_cast<std::size_t>(kChunkSize * kChunkSize), 0);
+    if (const auto* wb = d.brick())
+        for (int j = 0; j < kChunkSize; ++j)
+            for (int i = 0; i < kChunkSize; ++i) {
+                if (cartographer::surfaceAt({d.box(), d.fields()}, i + a, j + a) >= cartographer::terra::kSeaLevel) continue;
+                sea[static_cast<std::size_t>(i + kChunkSize * j)] = 1;
+                for (int k = 0; k < kChunkSize; ++k)
+                    if (cartographer::terra::isWater(wb->at(static_cast<std::uint32_t>(brickCellIndex(i, j, k))))) fineCodes[brickCellIndex(i, j, k)] = up;
+            }
+    // A coarse cell's (x, y, z < 32) code, in a Brick's layout.
+    std::vector<std::uint8_t> coarseCodes;
+    auto makeCoarse = [&] {
+        coarseCodes.assign(kBrickCells, 0);
+        constexpr int h = kChunkSize / 2;
+        for (int y = 0; y < h; ++y)
+            for (int x = 0; x < h; ++x) {
+                const glm::dvec3 sum = columnNormal(2 * x, 2 * y) + columnNormal(2 * x + 1, 2 * y) + columnNormal(2 * x, 2 * y + 1) +
+                                       columnNormal(2 * x + 1, 2 * y + 1);
+                const auto code = static_cast<std::uint8_t>(slope::encode(sum));
+                for (int z = 0; z < h; ++z) coarseCodes[brickCellIndex(x, y, z)] = code;
+            }
+        auto mean8 = [&](int x, int y, int z) {  // a coarse cell's fine cells' mean
+            slope::Average mean;
+            for (int dz = 0; dz < 2; ++dz)
+                for (int dy = 0; dy < 2; ++dy)
+                    for (int dx = 0; dx < 2; ++dx) mean.add(fineCodes[brickCellIndex(2 * x + dx, 2 * y + dy, 2 * z + dz)]);
+            coarseCodes[brickCellIndex(x, y, z)] = static_cast<std::uint8_t>(mean.code());
+        };
+        for (const auto& cn : d.caveNormals())  // a coarse cell holding a cave wall
+            mean8(static_cast<int>(cn.cell % kChunkSize) / 2, static_cast<int>(cn.cell / kChunkSize % kChunkSize) / 2,
+                  static_cast<int>(cn.cell / (kChunkSize * kChunkSize)) / 2);
+        for (int y = 0; y < h; ++y)  // and a coarse column over the sea (its water flat)
+            for (int x = 0; x < h; ++x)
+                if (sea[static_cast<std::size_t>(2 * x + kChunkSize * 2 * y)] || sea[static_cast<std::size_t>(2 * x + 1 + kChunkSize * 2 * y)] ||
+                    sea[static_cast<std::size_t>(2 * x + kChunkSize * (2 * y + 1))] || sea[static_cast<std::size_t>(2 * x + 1 + kChunkSize * (2 * y + 1))])
+                    for (int z = 0; z < h; ++z) mean8(x, y, z);
+    };
     auto meshBrick = [&](const Brick<cartographer::WorldgenMaterial>& from, int cellLog2, bool coarse) {
         const std::unique_ptr<Brick<StateId>> states = in.translation.translate(from.clone());
         WorldMesh m;
@@ -58,14 +116,14 @@ NodeMeshes meshTerrainNode(const cartographer::NodeData& d, bool atRungSize, con
         if (const auto* uniform = dynamic_cast<const UniformBrick<StateId>*>(states.get())) {
             if (uniform->state() != kAirState) bitmaskMeshUniform(uniform->state(), context, true, m);
         } else if (const auto* palette = dynamic_cast<const PaletteBrick<StateId>*>(states.get())) {
-            // A coarse Brick's faces carry its slope normals (v0.2.15 step d2),
-            // a coarse mesh's from the fine Brick's field.
-            if (!coarse) fineField.emplace(*palette, in.states);
-            std::vector<std::uint8_t> normals;
-            if (quad::slopeNormals(m.cellLog2))
-                normals = !coarse ? slope::ofBrick(*fineField) : fineField ? slope::ofCoarse(*fineField, *palette, in.states) : slope::ofBrick(*palette, in.states);
+            // A coarse Brick's faces carry its slope normals (v0.2.15 step d2).
+            const std::uint8_t* normals = nullptr;
+            if (quad::slopeNormals(m.cellLog2)) {
+                if (coarse && coarseCodes.empty()) makeCoarse();
+                normals = coarse ? coarseCodes.data() : fineCodes.data();
+            }
             // A coarse Brick's cells are its low 32³ (sub_cubes::downsample): the mesher reads that corner alone.
-            bitmaskMeshPalette(*palette, context, true, m, normals.empty() ? nullptr : normals.data(), coarse ? kChunkSize / 2 : kChunkSize);
+            bitmaskMeshPalette(*palette, context, true, m, normals, coarse ? kChunkSize / 2 : kChunkSize);
         }
         return m;
     };
@@ -96,10 +154,10 @@ NodeMeshes meshTerrainNode(const cartographer::NodeData& d, bool atRungSize, con
         return in.states.appearance(in.translation.state(mat), static_cast<orient::Face>(face));
     };
     sub_cubes::CapNormal fineNormal, coarseNormal;
-    if (fineField) {
-        if (quad::slopeNormals(m.cellLog2)) fineNormal = [&](glm::ivec3 c) { return fineField->code(c); };
-        coarseNormal = [&](glm::ivec3 c) { return fineField->blockCode(c); };
-    }
+    if (coarseCodes.empty()) makeCoarse();
+    if (quad::slopeNormals(m.cellLog2))
+        fineNormal = [&](glm::ivec3 c) { return static_cast<std::uint32_t>(fineCodes[brickCellIndex(c.x, c.y, c.z)]); };
+    coarseNormal = [&](glm::ivec3 c) { return static_cast<std::uint32_t>(coarseCodes[brickCellIndex(c.x, c.y, c.z)]); };
     sub_cubes::addFineCaps(m, *brick, coarseCells, appearance, fineNormal);
     out.fine = sub_cubes::splitByOctant(m);
     const std::unique_ptr<Brick<cartographer::WorldgenMaterial>> coarseBrick = cartographer::buildBrick(coarseCells, kChunkSize / 2);
