@@ -261,7 +261,10 @@ is
 T(r) = min(T_column, T_steep + g · r)
 
 where T_steep is the steep ground's own thickness and g the taper rate,
-in units of depth per unit across. Horizontal distance counts more than
+in units of depth per unit across. (As built in g2, the taper is a
+threshold on one anisotropic distance to air, D, which rounds this
+wedge's corner and counts every neighbour: "Tier 2: the 2.5D crust
+field". The reach bound below is the same.) Horizontal distance counts more than
 vertical depth (g > 1): a steep wedge, the soil running to the lip and
 thinning over its last few columns, as on real cliff edges. Its reach is
 
@@ -503,36 +506,60 @@ cell's depth. Indexed by depth, not z:
   a node stored compactly (for example 75² × 6 levels × 8 bytes, 270 KB),
   no 3D apron.
 
-**What it holds** (a first cut): the horizontal distance to the nearest
-exposure at that depth and which side it is on (a lip below, a foot
-above), for the taper; a propagated normal-like vector (the surface's
-direction blended with the faces'), for orientation and later strata;
-the layer boundaries as adjusted by the taper, so block assignment
-compares depth with them and nothing else. d⊥ itself stays tier 1.
+**What it holds** (decided 2026-12-30): at each depth level,
 
-**How it is propagated:** two ways, to be chosen when built:
-- **closed form:** per level, the distances from the neighbours' heights
-  directly (exact within the reach; true z comparisons);
-- **the kernel (M4, in 2.5D):** top down through the depth levels, each
-  step blending over neighbouring columns (the lateral part) and carrying
-  values from the level above (the vertical part), seeded from the
-  surface normals and, per level, the exposures at that depth (column c
-  at depth d is exposed where a neighbour's surface is below h(c) − d).
-  Lateral reach bounded by the 2D apron.
-- **A subtlety for the kernel:** neighbouring columns' values at one depth
-  index are at different z (each column's depth is from its own surface),
-  so lateral blending runs along sheets that follow the surface, not
-  horizontal planes. That suits mantle-like quantities (layer boundaries,
-  orientation); horizontal distances to a cliff want the closed form's
-  true z comparisons. Perhaps both: distances closed form, vectors by the
-  kernel.
+- **the anisotropic distance to air,** D, the soil's input. For a cell in
+  column c at height z, the least of its own term and its neighbours':
+
+  D = min( (h(c) − z) · cos θ,  min over c′ within reach of √((g·r)² + max(0, h(c′) − z)²) )
+
+  where r is the horizontal distance to c′ and g the horizontal weight
+  (g > 1: horizontal distance counts more than depth). The own term is
+  d⊥, so the soil stays deeper vertically on slopes. A neighbour whose
+  surface is below the cell (an exposure beside it) gives g·r; one
+  slightly above gives the diagonal, which rounds the corner at a lip;
+  every neighbour counts, gentle or steep. The layers are thresholds on
+  D (soil below T_soil, subsoil below T_subsoil, gravel below T_gravel,
+  from the column's thicknesses, tier 1). Terms with g·r over the
+  thickest threshold can't matter, so the reach is T_max ÷ g (4, the
+  2D apron's), as before;
+- **the crust's distance,** the same with the crust's own weight and its
+  reach of 3 ("Retiring the bias"), through a smooth function, so the
+  cave walls' normals don't tilt;
+- **the foot side,** a separate small value: steep ground rising above
+  the cell within reach (for scree at cliff feet and colluvium), since it
+  isn't a distance to air.
+
+d⊥ itself stays tier 1. A propagated normal-like vector (orientation,
+strata, perhaps coarse lighting) comes with its first consumer, by an
+averaging kernel (below).
+
+**How it is computed** (decided 2026-12-30): **closed form**, the true
+height comparisons per neighbour. Taking the least over neighbours within
+a radius is itself a kernel, a min-plus one (a distance transform) rather
+than an averaging one, applied once at radius R; a small one swept
+repeatedly (a chamfer) would approximate it. So the owner's top-down
+kernel survives for distances in its correct form for distances, and the
+closed form is the cheaper way to apply it. Cost: about 75² columns × 6
+levels × up to 81 neighbours, a few million simple operations a node,
+less with neighbours skipped once g·r passes the least term so far and
+only for columns with soil or crust in the box; to measure in g2.
+
+**The averaging kernel** (M4, in 2.5D) stays the tool for orientation-like
+vectors: top down through the depth levels, each step blending over
+neighbouring columns and carrying values from the level above, seeded
+from the surface normals. Neighbouring columns' values at one depth index
+are at different z (each column's depth is from its own surface), so its
+lateral blending runs along sheets that follow the surface, not
+horizontal planes: right for orientation, which changes smoothly along
+the mantle, and wrong for distances to air, which need true heights.
 
 **Block assignment** then reads, per cell: its column's tier 1 values,
 its tier 2 values interpolated at its depth, and (for cells near carved
 air) its tier 3 values. In the Brick's order, with no lookaside.
 
-**Open:** the depth levels (units and scale, next); the values' precision;
-closed form, kernel or both; the depth levels in units or in cells at
+**Open:** the depth levels; the values' precision; the depth levels in
+units or in cells at
 coarse levels ("Constraints every option must meet": in cells to start;
 in units a coarse cell spans several levels, read at its topmost point or
 by coverage); the taper's shape.
@@ -1112,6 +1139,12 @@ baseline and the requests' times (walk, standing, jump) before and after.
 
 ## Decisions (with the owner)
 
+- **2026-12-30, tier 2's core value:** one anisotropic distance to air per
+  depth level (the own column's d⊥, or each neighbour's √((g·r)² +
+  max(0, h′ − z)²), the least), the layers thresholds on it; the crust's
+  the same with its own weight and reach 3; the foot side a separate
+  value. Computed in closed form (a min-plus kernel at radius R); the
+  averaging kernel for vectors when they have a consumer.
 - **2026-12-30, the noise and scree:** curvature an option in g4;
   `erosion` for openness; three shared channels as three separate fields;
   warped thresholds. Scree at cliff feet as a narrow band within tier 2's
