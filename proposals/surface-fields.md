@@ -141,7 +141,22 @@ difficulty.
     most faithful downsample, thin layers vanishing as by the topmost
     point.
   Only coarse sides depend on this choice, so it can change later without
-  touching anything else.
+  touching anything else. **Decided (2026-12-30):** in cells to start,
+  compared by eye with the other two once g1 and g2 show coarse sides.
+
+  **The 2D follows the same rule.** Its tops are already consistent: a
+  top cell's own term (under 1 unit) beats every neighbour's (at least
+  g·r ≥ 1), so a top is decided per column, alike in the 2D and the 3D.
+  Its block columns (column nodes inside the handover, cells of 8 units
+  and more) draw sides as the top material in the top cell and one
+  material, `beneath`, below it (`terrain_mesh.cpp`). Tier 2 needs only
+  the 2D grid and its apron, which column nodes have, so their sides can
+  show the same profile: runs of materials down the side from tiers 1
+  and 2, a short per-column list by cell depth in place of `beneath`
+  (and at a lip the taper's stone). With the same coarse-level choice as
+  the 3D's, so the two agree across the handover, where the 3D's 8-unit
+  cells and the 2D's block columns meet. Far surfaces (triangles) stay
+  tops only. Proposed with g1 (the profile) and g2 (the taper).
 - **Carve-outs only.** `surface` is the top of the solid everywhere
   (`terra::kNothingSolidAboveSurface`; "Caves, entrances and overhangs").
   So within a layer the air is the columns whose surface is below it, and
@@ -326,8 +341,11 @@ missing anywhere in the stack: soil directly on rock is a normal case.
 **Grass** is part of the 2D surface: a per-column rule in the surface
 fields (where the vegetation line already lives) decides whether a soil
 column's top block is grass. Non-solid vegetation comes later, on top.
-**Open:** whether bare soil tops exist at all (below the vegetation line,
-eroded patches), or soil shows only on sides, under grass.
+**Bare soil tops** (decided 2026-12-30): rarely, by a threshold on the
+profile field's regional channel (eroded scars, the ground just below the
+vegetation line), in g4; until then grass on every soil top. Not by a
+rule such as grass needing a gentler slope than the soil: that would draw
+a predictable fringe along the contours.
 
 **"Steep" means bare by slope:** past the last layer's band, so a face
 (for the taper) and bare rock are the same thing whatever the bands'
@@ -577,10 +595,10 @@ neighbour's height and distance), evaluated exactly per cell. At coarse
 levels the soil's levels may follow cells (in cells to start), the
 crust's stay in units.
 
-**Open:** the depth levels in units or in cells at
-coarse levels ("Constraints every option must meet": in cells to start;
-in units a coarse cell spans several levels, read at its topmost point or
-by coverage); the taper's shape.
+**The taper's shape** (closed 2026-12-30): the level sets of D, a rounded
+corner at a lip (a quarter-ellipse stretched by g), tuned by g and the
+layers' thresholds; g varying (with the profile field, later the rock) a
+parameter in reserve.
 
 ### Tier 3: carved air
 
@@ -1157,6 +1175,10 @@ baseline and the requests' times (walk, standing, jump) before and after.
 
 ## Decisions (with the owner)
 
+- **2026-12-30, coarse cells and bare soil:** coarse cells read the inner
+  materials in cells to start, by eye; the taper's shape is D's level
+  sets (closed); bare soil tops rarely, by the profile field's regional
+  channel (g4).
 - **2026-12-30, tier 2's depth levels:** sampled, every unit to 14, every
   4 to 40, 8-bit at a quarter unit, read by interpolation; the profile as
   terms in reserve.
