@@ -507,7 +507,7 @@ mobs; multiple dimensions; multiplayer; height-field ray-marching
   the stone line (3,000 ± 300 by a new `stoneLine` field), grass, loam,
   `subsoil_clay`, stone, along the normal, with the crust; the 2D by the
   same rule; a face beside a cell within 1 column (the wider apron and
-  the sweep to follow). References moved (to accept).
+  the sweep to follow). References moved with it and repeat.
 - Noted: the hotbar's gravel slot takes `gravel_grey` in place of
   `gravel_mixed` (owner, at v0.2.41's close).
 
