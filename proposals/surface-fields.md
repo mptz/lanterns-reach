@@ -156,7 +156,8 @@ difficulty.
   (and at a lip the taper's stone). With the same coarse-level choice as
   the 3D's, so the two agree across the handover, where the 3D's 8-unit
   cells and the 2D's block columns meet. Far surfaces (triangles) stay
-  tops only. Proposed with g1 (the profile) and g2 (the taper).
+  tops only. **Decided (2026-12-30), to try:** with g1 (the profile) and
+  g2 (the taper).
 - **Carve-outs only.** `surface` is the top of the solid everywhere
   (`terra::kNothingSolidAboveSurface`; "Caves, entrances and overhangs").
   So within a layer the air is the columns whose surface is below it, and
@@ -995,8 +996,9 @@ their aprons, and the mesher only reads them:
   travel as vectors and the mesher encodes them. A coarse cell's code is
   the mean of its fine cells' (its 2×2 columns' where no cave wall or sea
   is among them).
-- With tier 2, its propagated normal could serve the coarse surface's lighting
-  as well; whether it should (it would light lips by the blend) is open.
+- Lighting stays as built (closed 2026-12-30): the surface's normals are
+  the height field's gradient, the cave walls' the density's; tier 2
+  holds distances, no normal, and nothing needs one for lighting.
 
 `slope::Field` no longer serves natural terrain; it is kept for edits.
 
@@ -1175,6 +1177,10 @@ baseline and the requests' times (walk, standing, jump) before and after.
 
 ## Decisions (with the owner)
 
+- **2026-12-30, the 2D and lighting:** the 2D's block sides show the same
+  profile from tiers 1 and 2 (in place of `beneath`), with the 3D's
+  coarse-level choice, to try in g1 and g2; lighting stays the height
+  field's and the density's gradients (no propagated normal).
 - **2026-12-30, coarse cells and bare soil:** coarse cells read the inner
   materials in cells to start, by eye; the taper's shape is D's level
   sets (closed); bare soil tops rarely, by the profile field's regional
