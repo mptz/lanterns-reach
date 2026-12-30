@@ -3,13 +3,13 @@
 Status: **being built** (v0.2.42; drafted and reviewed with the owner
 2026-12-29). The 2D surface fields, the crust's depth along the normal, the
 normals, the safe band and the wider 2D apron are built (stages a to e′).
-**The crust's 3D information is reopened** (2026-12-30): the per-cell face
-rule that was built drifted from the strategy below, so the options are
-laid out side by side in "The crust's 3D information". The owner's
-direction is the bounded crust field (option M3), to be adopted once this
-rewrite is reviewed. The diffusion kernel (M4) is kept on record.
-The soil model is set as a concept (2026-12-30): an approximate catena,
-thickness per column plus an anisotropic near-field taper at lips.
+**Plan of record (2026-12-30):** three tiers of information (column-local;
+the 2D neighbourhood, as a 2.5D crust field indexed by depth below the
+surface; the 3D neighbourhood, carved air), with the soil model (an
+approximate catena) and its layers on tiers 1 and 2. The built face rule
+drifted from the strategy below and is to be replaced by the 2.5D field;
+the options considered, the diffusion kernel among them, are kept on
+record. Units and scale are next.
 
 Sections are referred to by name (from code comments too), not number.
 
@@ -352,7 +352,101 @@ the bands and patches carry into the far terrain.
 v0.2.42; scree here is a by-product of the gravel band, so building this
 model would bring it in.
 
-## The crust's 3D information: the options
+## The plan of record: three tiers of information (2026-12-30)
+
+Information for choosing materials falls into three tiers, by what it
+needs. Each rule's cost follows from its tier, and a rule needing more
+than its tier gives is a decision to take explicitly (a wider apron), not
+a workaround.
+
+| Tier | Information | Needs | Cost |
+|---|---|---|---|
+| 1. Column-local | depth below the surface (vertical, d⊥); per-column thicknesses, slope bands, presence, grass | the column alone | free |
+| 2. The 2D neighbourhood | distance to height-field cliffs and lips, with side; propagated normal-like information; the soil model's taper | the 2D apron | cheap (2D) |
+| 3. The 3D neighbourhood | distance to carved air: cave ceilings and walls, O2 openings, overhangs | the 3D apron | costly (3D, kept at 2) |
+
+**Why cliffs are tier 2.** The surface is a height field, so a cliff is a
+set of steep columns, and anything propagated inward from the surface
+(a distance, a blended normal, a diffused vector) is a function of x, y
+and z fixed by the heights within reach. A propagation through the 3D
+volume would compute the same function, at far greater cost and needing
+the layers above each box. So the lookasides happen once, in 2D
+preprocessing, and block assignment reads only its own column: the
+strategy's split, propagation first and local decisions after.
+
+**The separation it gives** (the owner, 2026-12-30):
+- **2D-informed surface features** (soil, subsoil, gravel, grass, the
+  taper, later strata orientation near the surface): tiers 1 and 2.
+- **3D-informed surface features** (cave openings, cave-wall materials,
+  cave vegetation such as glowing moss): tier 3.
+
+### Tier 2: the 2.5D crust field, indexed by depth
+
+Per column, values at a handful of **depths below the column's own
+surface** (placeholders: 0, 1, 2, 4, 8, 12 units; units and scale to be
+settled). A chunk reads its column's values and interpolates at each
+cell's depth. Indexed by depth, not z:
+
+- **the same under any chunk:** every node computes it from its 2D grid,
+  whatever the node's z, so no layers above a box are needed and
+  neighbours agree where their 2D aprons overlap;
+- **a cliff's dependence on z fits:** a cliff counts for a cell only above
+  its foot, which at depth d under column c is the comparison h(c′) <
+  h(c) − d for a neighbour c′;
+- **2D cost:** about 75² columns × 6 to 8 levels × a 3×3 kernel × a few
+  passes, under a million operations a node (estimated); a few hundred KB
+  a node stored compactly (for example 75² × 6 levels × 8 bytes, 270 KB),
+  no 3D apron.
+
+**What it holds** (a first cut): the horizontal distance to the nearest
+exposure at that depth and which side it is on (a lip below, a foot
+above), for the taper; a propagated normal-like vector (the surface's
+direction blended with the faces'), for orientation and later strata;
+the layer boundaries as adjusted by the taper, so block assignment
+compares depth with them and nothing else. d⊥ itself stays tier 1.
+
+**How it is propagated:** two ways, to be chosen when built:
+- **closed form:** per level, the distances from the neighbours' heights
+  directly (exact within the reach; true z comparisons);
+- **the kernel (M4, in 2.5D):** top down through the depth levels, each
+  step blending over neighbouring columns (the lateral part) and carrying
+  values from the level above (the vertical part), seeded from the
+  surface normals and, per level, the exposures at that depth (column c
+  at depth d is exposed where a neighbour's surface is below h(c) − d).
+  Lateral reach bounded by the 2D apron.
+- **A subtlety for the kernel:** neighbouring columns' values at one depth
+  index are at different z (each column's depth is from its own surface),
+  so lateral blending runs along sheets that follow the surface, not
+  horizontal planes. That suits mantle-like quantities (layer boundaries,
+  orientation); horizontal distances to a cliff want the closed form's
+  true z comparisons. Perhaps both: distances closed form, vectors by the
+  kernel.
+
+**Block assignment** then reads, per cell: its column's tier 1 values,
+its tier 2 values interpolated at its depth, and (for cells near carved
+air) its tier 3 values. In the Brick's order, with no lookaside.
+
+**Open:** the depth levels (units and scale, next); the values' precision;
+closed form, kernel or both; how coarse levels read the field (a level's
+cells span several depth levels: the topmost point's value, as materials
+take now, or a mean); the taper's shape.
+
+### Tier 3: carved air
+
+Per exposed or near-exposed cell, from the density and the caves grid
+with its 3D apron, computed after the caves are sampled and before
+materials ("What the terrain already gives": the caves are known first).
+It serves cave walls' and ceilings' materials, the O2 mouths' walls,
+cave vegetation, and the cave walls' normals already built ("Normals
+from worldgen"). Its reach is the 3D apron's, about 2 cells at full
+detail; a crust on cave ceilings or a mouth's wall thicker than that is a
+decision to widen the 3D apron (about 30% more caves samples, estimated).
+The record of options for it: "Cave ceilings and lower strata" below.
+
+## The options considered for the crust's information (record)
+
+How the plan of record was reached (2026-12-30). Each option is kept with
+its trade-offs.
 
 **What it is for.** Every cell below the surface needs to know, locally:
 
@@ -426,10 +520,13 @@ only its few bits; it stops early into a fill below the thickest soil.
   is a faster M1, or an implementation of M3's distance, not an option of
   its own on the strategy.
 
-### M3. The bounded crust field (the owner's direction, 2026-12-30)
+### M3. The bounded crust field, first form (superseded by the 2.5D field)
 
-A pass over the Brick, layer by layer top down and in its order, that
-**writes a small record per cell** and decides nothing. Materials are
+The first form of M3, superseded the same day by tier 2's depth-indexed
+2.5D field (the plan of record), which computes the same height-field
+information once per column in 2D. A pass over the Brick, layer by layer
+top down and in its order, that **writes a small record per cell** and
+decides nothing. Materials are
 chosen after, from the record alone. A first cut of the record:
 
 - **depth:** d⊥, along the column's normal (the soil's layers and the
@@ -499,8 +596,14 @@ smoothed both horizontally and vertically.
   carved air below. So M3 is adopted, and M4 is kept as the record of the
   intent, and as the form to revisit if a field wants smoothing over more
   than the apron's reach.
+- **Revived in 2.5D (2026-12-30):** run through tier 2's depth levels
+  instead of a chunk's layers, the kernel needs no layers above any box
+  (the field is indexed by depth below each column's own surface, the
+  same under every node) and its lateral reach is the 2D apron's. Its
+  limit, no look-ahead to caves below, belongs to tier 3 by design. So it
+  is one of tier 2's ways to propagate.
 
-### Cave ceilings and lower strata: a second axis
+### Cave ceilings and lower strata: a second axis (now tier 3)
 
 M1 to M4 differ in what they record. Separately, there is the question of
 what seeds the information and which way it flows:
@@ -526,8 +629,9 @@ what seeds the information and which way it flows:
 | M0 column depth | per-column depth | per column | safe | agree | no | least | built (base) |
 | M1 face rule | none (decides) | no | safe, reach 4 | in units, none ≥ 8 | no | level with before | built |
 | M2 bit sweep | none (masks) | no | safe, reach 4 | in units | with z rings, 2 cells | least of the 3D ones | designed |
-| M3 bounded field | per-cell record | yes | safe, closed form | in units | with look-down, 2 cells | moderate (est.) | **direction** |
+| M3 first form | per-cell record | yes | safe, closed form | in units | with look-down, 2 cells | moderate (est.) | superseded |
 | M4 diffusion | per-cell vectors | yes | needs layers above the box; capped | needs kernel in units | no (top down) | moderate, plus layers above | on record |
+| **Tier 2: 2.5D field** | per column, per depth level | yes (closed form or M4's kernel) | safe, 2D apron | depth levels in units | tier 3's job | 2D only (est. under 1 M operations a node) | **plan of record** |
 
 ## The crust's strength and openings (C2 decided; O2 to follow)
 
@@ -552,7 +656,7 @@ thickness against a slope or a face wasn't controlled.
   flat), so the crust is thinner there than it looks. As decided, the
   depth was one for the soil and the crust, the smaller of d⊥ and the
   distance to a steep face; as built, the crust reads d⊥ only. Since the
-  soil model (2026-12-30) the two measures stay separate in M3's record:
+  soil model (2026-12-30) the two measures stay separate (tiers 1 and 2):
   the soil and the crust read the same d⊥, the soil's taper reads r, and
   whether the crust reads r too is open.
 - **C3, the true distance to the surface air** per layer out to the
@@ -609,7 +713,7 @@ their aprons, and the mesher only reads them:
   travel as vectors and the mesher encodes them. A coarse cell's code is
   the mean of its fine cells' (its 2×2 columns' where no cave wall or sea
   is among them).
-- With M3, the record's normal could serve the coarse surface's lighting
+- With tier 2, its propagated normal could serve the coarse surface's lighting
   as well; whether it should (it would light lips by the blend) is open.
 
 `slope::Field` no longer serves natural terrain; it is kept for edits.
@@ -658,13 +762,14 @@ over contiguous rows:
 
 1. `landmass` by octaves, over the request's region;
 2. `surface` (the clamp);
-3. the surface fields: gradients, normals, slopes, the stone line, T, the
-   steep mask, the 2D's top and `beneath`;
+3. the surface fields (tier 1): gradients, normals, slopes, the stone
+   line, the layers' thicknesses, the steep mask, the 2D's top and
+   `beneath`; then tier 2, the 2.5D crust field per column and depth
+   level (closed form or the kernel), over the same 2D grid;
 4. per box, the caves only below each column's safe depth;
-5. per box, the crust's 3D information, layer by layer top down (M3: the
-   record; with carved air, after 4);
-6. per box, materials from the record, in the Brick's order (with 5 in one
-   pass where nothing later needs the record kept);
+5. per box, tier 3: carved air near cells, from the caves grid (after 4);
+6. per box, materials from tiers 1 to 3, in the Brick's order, with no
+   lookaside;
 7. per box, the cave walls' normals; then meshing.
 
 SIMD for 3, 5 and 6 to be explored when built. Measured on the frame
@@ -767,9 +872,10 @@ baseline and the requests' times (walk, standing, jump) before and after.
   meshes 160bfad7ee364a8b`, jump `trees b0accc0c68d96941 meshes
   789a2a43bd6dc963`); ctest 41/41 Release and Debug. The apron serves any
   of M1 to M4.
-- **g. The bounded crust field (M3)**, replacing M1: **to design in
-  detail** once this rewrite is reviewed (its open questions under M3),
-  with the soil model's taper (the lip side; the foot side later). Lettered after
+- **g. The 2.5D crust field (tier 2)**, replacing M1: **to design in
+  detail** after units and scale (its open questions under "Tier 2"),
+  with the soil model's taper (the lip side; the foot side later) and its
+  layers. Lettered after
   f, but it comes first, since O2's materials read it.
 - **f. Openings** ("The crust's strength and openings": O2): the crust
   thinned on steep ground by an openness field; the safe band per column;
@@ -777,6 +883,12 @@ baseline and the requests' times (walk, standing, jump) before and after.
 
 ## Decisions (with the owner)
 
+- **2026-12-30, the plan of record:** three tiers of information by what
+  each needs (the column; the 2D apron; the 3D apron). Height-field cliffs
+  are tier 2, propagated once in 2D into a 2.5D crust field indexed by
+  depth below each column's surface, which block assignment reads
+  locally; carved air is tier 3, bounded by the 3D apron. This replaces
+  M3's per-cell 3D form; the kernel (M4) is one way to propagate tier 2.
 - **2026-12-30, layers and their visibility:** soil, subsoil, gravel
   (regolith) and bedrock, each layer present or absent per column, each
   stripping at its own slope band (soil first, gravel to the angle of
