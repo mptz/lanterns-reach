@@ -8,6 +8,8 @@ rule that was built drifted from the strategy below, so the options are
 laid out side by side in "The crust's 3D information". The owner's
 direction is the bounded crust field (option M3), to be adopted once this
 rewrite is reviewed. The diffusion kernel (M4) is kept on record.
+The soil model is set as a concept (2026-12-30): an approximate catena,
+thickness per column plus an anisotropic near-field taper at lips.
 
 Sections are referred to by name (from code comments too), not number.
 
@@ -77,7 +79,8 @@ together they moved the 3D part from a field to a rule:
 3. **Stage c:** built a per-cell look-up of the steep columns within reach
    (M1) in place of the sweep, at reach 1 because the apron was shared
    with the 3D. The crust's bias was left on d⊥ alone, so the soil and
-   the crust don't share one depth: C2 is half built.
+   the crust don't share one depth: C2 is half built. (Since revised:
+   the soil model keeps d⊥ and the distance to steep ground separate.)
 4. **Stage d′ (the run fill):** got the cache order by gathering each
    column's faces first; the look-aside stayed, moved out of the cell
    loop.
@@ -102,7 +105,9 @@ difficulty.
 - **Levels of detail.** The same rule in units at every level, each at its
   own cell size (decision A). A reach of 4 units is 4 cells at full
   detail, 2 at 2-unit cells, 1 at 4-unit cells, and none at 8 and above,
-  where the field degenerates to the column's own values.
+  where the field degenerates to the column's own values. What the reach
+  bounds is a rate, not a size: the soil's taper at a lip (the soil
+  model), not its thickness.
 - **Carve-outs only.** `surface` is the top of the solid everywhere
   (`terra::kNothingSolidAboveSurface`; "Caves, entrances and overhangs").
   So within a layer the air is the columns whose surface is below it, and
@@ -190,30 +195,92 @@ rule at the surface, so peaks and cliffs are stone in the 2D where the 3D
 will be, each at its own resolution (A). Its vertex normals come from the
 surface fields' gradient.
 
+## The soil model: an approximate catena (concept, 2026-12-30)
+
+The soil approximates a **catena**: its thickness follows the cell's
+position on the hillslope (thin on summits, shoulders and steep
+backslopes, thick on gentle ground and at feet). So horizontal position
+matters on purpose. It is weighted differently from vertical depth, and
+most of it costs no reach at all.
+
+**Thickness per column, from local properties.** Each column's
+thicknesses come from its own 2D values: slope and the stone line (built,
+"The surface fields"), and later curvature (convex shoulders thin,
+concave feet thick). A soil body tens of units wide then follows from the
+columns themselves. Each reads its own gradient, and the thickness
+changes as fast as the slope does: hillslope-scale variation needs no
+hillslope-scale reach. Curvature is local too: a 3×3 stencil, or, smoothed
+over a radius ρ so that it sees the hill's form rather than its risers, an
+apron of ρ. Each layer (soil, subsoil, later a regolith such as gravel)
+has its own thickness function. The thicknesses aren't bounded by any
+apron: 12 units on flat ground and 3 on moderate slopes is a tuning, not
+a cost.
+
+**A near-field taper, where the slope changes faster than its stencil.**
+At a lip, a riser or a step between a flat column and a steep one, the
+column's own slope doesn't describe its neighbourhood. A gentle column at
+a cliff's lip keeps its full soil by its own slope, and the face shows it
+as a stripe of loam under the lip. There the soil tapers with the
+horizontal distance r to the nearest steep ground. The depth allowed at r
+is
+
+T(r) = min(T_column, T_steep + g · r)
+
+where T_steep is the steep ground's own thickness and g the taper rate,
+in units of depth per unit across. Horizontal distance counts more than
+vertical depth (g > 1): a steep wedge, the soil running to the lip and
+thinning over its last few columns, as on real cliff edges. Its reach is
+
+reach = (T_max − T_steep) / g
+
+| T_max | T_steep | g | reach |
+|---|---|---|---|
+| 12 | 3 | 2.25 | 4 |
+| 12 | 0 (bare cliff) | 3 | 4 |
+
+So **the apron bounds the taper rate, not the thickness**: with the 2D
+apron's reach R = 4, g ≥ (T_max − T_steep) / 4. A thicker soil needs a
+steeper taper or a thicker minimum on steep ground; a gentler lip needs a
+wider 2D apron, never a wider 3D one.
+
+**Direction.** Steep ground below the cell (a lip, a shoulder) is erosion
+and thins the soil. Steep ground above it (a foot) is deposition and may
+thicken it (colluvium, scree): the other half of the same model, in the
+concept now and built later (decision E keeps scree out of v0.2.42). So
+the taper reads which side the steep ground is on, not only how far.
+
+**What this replaces.** The first draft, and the built face rule (M1),
+compared d⊥ with the distance to a face directly: an isotropic distance to
+the nearest surface (g = 1, T_steep = 0). That ties the reach to the
+thickness, so a 12-unit soil would need a reach of 12. The anisotropic
+taper separates the two.
+
+**The 2D** needs no taper: its top material is the d ≈ 0 case, and T(r)
+≥ g · r ≥ 1 for every r ≥ 1, so the taper never reaches a top cell. Its
+top stays the per-column rule.
+
+**The crust** reads d⊥ (C2). Whether it also takes r (caves receding from
+cliff faces) is a separate question ("The crust's strength and
+openings").
+
 ## The crust's 3D information: the options
 
 **What it is for.** Every cell below the surface needs to know, locally:
 
 - how deep it is under the surface, and in which direction the surface
   lies: soil layers and the crust's bias read this;
-- whether a surface other than its own column's top is near, such as a
-  cliff face beside it or, at a lip, both: soil thins toward a face;
+- whether steep ground is near horizontally, how far, and on which side
+  (a lip below, a foot above): the soil model's taper;
 - later: whether carved air is near, above, beside or below it (cave walls
   and ceilings, the O2 openings), and an orientation for strata and
   case-hardened faces.
 
 **Why the column's own slope isn't enough.** A column's normal is one
-value, but a column can have several surfaces near it. A gentle column at
-a cliff's lip has its top above it and the face beside it. By its own
-slope it keeps 4 units of soil, which the face then shows as a stripe of
-loam under the lip, and its cells a block or two behind the face are loam
-though the nearest air is the face. What decides a cell's layer is its
-distance to the **nearest** surface, in any direction, and the soil's
-thickness there. Behind a face the nearest is the face (thickness about
-0: stone); deep under a plateau it is the top (the usual soil); at the
-lip, the two about equally near, a thin layer is left, as on real cliff
-edges. The same holds on a steep slope's staircase, where each riser is a
-small face.
+value, but a column can have several surfaces near it: a gentle column at
+a cliff's lip has its top above it and the face beside it. That is the
+soil model's near-field taper. The first draft took it as the distance to
+the nearest surface in any direction (isotropic); the soil model weights
+horizontal distance differently (above).
 
 ### M0. Column-local depth along the normal
 
@@ -226,14 +293,16 @@ read it.
 - **For:** exact and cheap (a constant factor per column); seam-free;
   agrees across levels of detail as the slope does.
 - **Against:** blind to every surface but the column's own top: the lip's
-  stripe of loam above.
+  stripe of loam (the soil model).
 
 ### M1. The face rule (built, stages c and e′)
 
 Per column, a list of the steep columns within reach (4 at full detail)
 lower than its top, nearest first. A soil cell is stone if one of those
-faces, below its top, is nearer than its depth d⊥. The cell loop reads
-only its column's list, in the Brick's order.
+faces, below its top, is nearer than its depth d⊥: the isotropic case of
+the soil model's taper (g = 1, T_steep = 0), with its reach tied to the
+thickness. The cell loop reads only its column's list, in the Brick's
+order.
 
 - **For:** seam-safe (bounded reach, inside the apron); the same rule in
   units at every level; exact and testable per cell; measured at no cost
@@ -274,12 +343,14 @@ A pass over the Brick, layer by layer top down and in its order, that
 **writes a small record per cell** and decides nothing. Materials are
 chosen after, from the record alone. A first cut of the record:
 
-- **depth:** the distance to the nearest surface, the column's top or a
-  steep face within reach R, measured as now (d⊥ to the top, the in-layer
-  distance to the face); one depth for the soil and the crust's bias, so
-  C2 is completed;
-- **normal:** the surface's direction at that distance, blended from the
-  top's normal and the faces' by their distances (smooth at lips);
+- **depth:** d⊥, along the column's normal (the soil's layers and the
+  crust's bias both read it: C2);
+- **steep ground near:** the horizontal distance r to the nearest steep
+  ground within reach R, and which side it is on (below the cell: a lip;
+  above: a foot), for the soil model's taper. Both measures are kept, not
+  combined into one distance, so each consumer weights them as it needs;
+- **normal:** the surface's direction, blended from the top's normal and
+  the steep ground's by r (smooth at lips);
 - **later:** the distance to carved air (above, beside, below: see "Cave
   ceilings and lower strata"), and an orientation for strata.
 
@@ -299,11 +370,11 @@ reach is the apron's, exactly.
   whole Brick for later stages, 262,144 cells × the record (8 bytes: 2 MB
   a chunk, for part of a turn). More code than M1 to replace it, and the
   references move again (a blend changes materials at lips).
-- **Open:** the record's exact contents and precision; the distance's
-  metric (rings of 4- and 8-neighbour steps, or exact within R); whether
-  the crust's bias takes the face distance (caves would recede from cliff
-  faces); whether coarse levels take a degenerate field or the column's
-  own values.
+- **Open:** the record's exact contents and precision; r's metric
+  (rings of 4- and 8-neighbour steps, or exact within R); the taper's
+  shape (linear in r, or smoothed); whether the crust's bias takes r
+  (caves would recede from cliff faces); whether coarse levels take a
+  degenerate field or the column's own values.
 
 ### M4. The diffusion kernel (the owner's first form; on record)
 
@@ -390,9 +461,11 @@ thickness against a slope or a face wasn't controlled.
   vertical depth d_safe / cos θ. At a cliff's lip, under the plateau just
   behind the face, it overstates the distance (the column's own top is
   flat), so the crust is thinner there than it looks. As decided, the
-  depth is one for the soil and the crust, the smaller of d⊥ and the
-  distance to a steep face. As built, the crust reads d⊥ only; M3's depth
-  completes it.
+  depth was one for the soil and the crust, the smaller of d⊥ and the
+  distance to a steep face; as built, the crust reads d⊥ only. Since the
+  soil model (2026-12-30) the two measures stay separate in M3's record:
+  the soil and the crust read the same d⊥, the soil's taper reads r, and
+  whether the crust reads r too is open.
 - **C3, the true distance to the surface air** per layer out to the
   crust's fall (about 40 cells): exact, but 40 rings a layer and an apron
   of 40 at full detail, and slightly different between levels near faces.
@@ -606,8 +679,8 @@ baseline and the requests' times (walk, standing, jump) before and after.
   789a2a43bd6dc963`); ctest 41/41 Release and Debug. The apron serves any
   of M1 to M4.
 - **g. The bounded crust field (M3)**, replacing M1: **to design in
-  detail** once this rewrite is reviewed (its open questions under M3).
-  It completes C2 (one depth for the soil and the crust). Lettered after
+  detail** once this rewrite is reviewed (its open questions under M3),
+  with the soil model's taper (the lip side; the foot side later). Lettered after
   f, but it comes first, since O2's materials read it.
 - **f. Openings** ("The crust's strength and openings": O2): the crust
   thinned on steep ground by an openness field; the safe band per column;
@@ -615,6 +688,12 @@ baseline and the requests' times (walk, standing, jump) before and after.
 
 ## Decisions (with the owner)
 
+- **2026-12-30, the soil model:** an approximate catena. Thickness per
+  column from local 2D properties (slope, the stone line, later
+  curvature), unbounded by any apron; a near-field taper at lips and feet,
+  anisotropic (horizontal distance counting more than depth), whose reach
+  is the thickness contrast over the taper rate, so the apron bounds the
+  rate, not the thickness. Parameters to be set later; the concept first.
 - **2026-12-30, the crust's 3D information reopened:** the face rule (M1)
   drifted from the strategy; the options M0 to M4 and the second axis
   (carved air, both ways) recorded side by side. The owner's direction:
@@ -650,12 +729,13 @@ baseline and the requests' times (walk, standing, jump) before and after.
 
 ## Open, later
 
-- Scree: gravel at the feet of cliffs, on gentle ground below steep ground
-  (the upslope's steepness at a column, cheap from the surface fields); a
-  deposit, not a soil layer.
+- Scree and colluvium: the foot side of the soil model's taper (steep
+  ground above a cell): gravel at the feet of cliffs, thicker soil below
+  steep slopes; a deposit, not a soil layer.
 - Climate: the stone line from temperature, soils from temperature and
   moisture (`geology/soils-and-sediments`), aspect (sunny and shady sides).
-- Curvature: thin soil on convex ridges, thick in hollows (the catena).
+- Curvature in the soil model's per-column thickness: thin on convex
+  shoulders, thick in hollows, over a stencil within the apron.
 - Cave materials by direction: sediment on floors, bare rock or crusts on
   ceilings and overhangs, from the crust field's carved-air distance and
   the density gradient's normal.
