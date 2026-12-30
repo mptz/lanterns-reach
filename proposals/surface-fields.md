@@ -437,9 +437,9 @@ about 0.1 to 0.5 ms a node (estimated from 3 to 6 ns a sample an octave,
 not measured); no 3D cost. The 2D takes its top from the same rule, so
 the bands and patches carry into the far terrain.
 
-**In v0.2.42 or later:** not decided. Decision E kept scree out of
-v0.2.42; scree here is a by-product of the gravel band, so building this
-model would bring it in.
+**In v0.2.42** (decided 2026-12-30): stages g1 and g4. Scree as gravel on
+slopes near the angle of repose comes with the gravel band; scree as a
+deposit at cliff feet stays out (decision E, as revised).
 
 ## The plan of record: three tiers of information (2026-12-30)
 
@@ -1075,17 +1075,27 @@ baseline and the requests' times (walk, standing, jump) before and after.
   meshes 160bfad7ee364a8b`, jump `trees b0accc0c68d96941 meshes
   789a2a43bd6dc963`); ctest 41/41 Release and Debug. The apron serves any
   of M1 to M4.
-- **g. The 2.5D crust field (tier 2)**, replacing M1: **to design in
-  detail** after units and scale (its open questions under "Tier 2"),
-  with the soil model's taper (the lip side; the foot side later) and its
-  layers, and the crust from the crust model in place of the bias, O2
-  within it ("Retiring the bias"). In v0.2.42. Lettered after
-  f, but it comes first, since O2's materials read it.
-- **f. Openings** (O2): folded into g (2026-12-30): the crust model's
+- **f. Openings** (O2): folded into g3 (2026-12-30): the crust model's
   thinning by slope and openness ("Retiring the bias").
+- **g. The rest of v0.2.42** (decided 2026-12-30: everything, in this
+  order, each verified on its own):
+  - **g1. Layers and slope bands, no new noise** ("Layers and their
+    visibility"): a thickness and slope band per layer, the gravel layer
+    on land, "steep" meaning bare by slope, `gravel_grey`. Meshes move,
+    trees don't.
+  - **g2. Tier 2** ("Tier 2: the 2.5D crust field"), replacing the face
+    list (M1): the soil's taper (the lip side; the foot side later) and
+    the crust's cliff term at reach 3. Meshes move, trees don't.
+  - **g3. The crust model replaces the bias** ("Retiring the bias"): the
+    safe band per column, the abundance constant, openness (O2), sea
+    floors sealed. The trees move.
+  - **g4. Presence and edge noise**, once the rationing is decided, tuned
+    against the layers g1 to g3 make visible. Meshes move.
 
 ## Decisions (with the owner)
 
+- **2026-12-30, scope:** v0.2.42 builds everything: the layers and their
+  visibility, tier 2 and the crust model, in stages g1 to g4.
 - **2026-12-30, the crust and the noise:** the crust tapers at cliff faces
   with a reach of 3 units (the 2D apron of 5; 6 only if the walls look too
   thin); no crust thinning below sea level plus a margin (sea floors
@@ -1152,7 +1162,10 @@ baseline and the requests' times (walk, standing, jump) before and after.
 - **D.** Subsoil now: grass, loam, `subsoil_clay`, stone, with
   `subsoil_clay` in the worldgen palette.
 - **E.** No scree in v0.2.42: this release is the grass-to-stone
-  transition. Scree goes to the open items.
+  transition. Scree goes to the open items. **Revised 2026-12-30:** scree
+  as gravel on slopes near the angle of repose comes in with the gravel
+  band (stage g1); scree as a deposit at cliff feet (the taper's foot
+  side) stays out.
 
 ## Open, later
 
