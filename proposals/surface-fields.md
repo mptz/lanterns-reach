@@ -88,6 +88,13 @@ together they moved the 3D part from a field to a rule:
 5. **Stage e′ (the wider 2D apron):** widened M1's reach to 4 and made it
    fast. That was further investment in the rule rather than the field.
 
+6. **Tier 2, as first designed** (2026-12-30, in this rewrite): the
+   normal was collapsed to a scalar again, twice (a distance to air, then
+   a thickness cap), each the cheapest scalar that met the rule in mind;
+   the first failed on a cliff face, the release's defining case,
+   found only when building g2. The owner's form (propagate the normal
+   with a magnitude; decide at the cell) was then adopted as designed.
+
 Hence this rewrite: the options set out with their trade-offs, so the
 choice is made on the strategy and recorded, rather than by the next
 difficulty.
@@ -526,81 +533,76 @@ cell's depth. Indexed by depth, not z:
   a node stored compactly (for example 75² × 6 levels × 8 bytes, 270 KB),
   no 3D apron.
 
-**What it holds** (decided 2026-12-30): at each depth level,
+**What it holds** (decided 2026-12-30, the second time): per column, at
+each depth level, **the surface point nearest the cell under the
+anisotropic metric, and its distance**: which point it is, so its
+**normal** and every other surface value there (its thicknesses, the
+stone line's value, later the presence channels) travel with it. The
+principle (the owner): propagate steepness itself, a normal with a
+magnitude, inward from the surface, and **don't collapse it to a scalar
+before the block choice**. Block choice is then a function of the
+distance and the nearest point's normal and values, at the cell.
 
-- **the anisotropic distance to air,** D, the soil's input. For a cell in
-  column c at height z, the least of its own term and its neighbours':
+- **The surface points carry the height field's normal:** the surface
+  fields' gradient, the normal a full-detail voxel would carry if voxels
+  carried normals; not the voxel sides' geometric normals (every side is
+  vertical, which would make each 1-block riser on gentle ground steep).
+  The blocks' sides are artefacts; the surface they stand for is the
+  smooth height field.
+- **The candidates** for a cell in column c at height z, within reach:
+  its own top (distance d⊥ = (h(c) − z) · cos θ, its column's normal); a
+  neighbour's top above the cell's height (the diagonal √((g·r)² +
+  (h(c′) − z)²), that neighbour's normal); and an exposed side, where a
+  neighbour's surface is below the cell (air beside it at its height,
+  distance about g·(r − ½)), carrying the height field's normal there
+  (the steeper of the two columns either side of it). Cheap
+  approximations are welcome: the metric and the side's normal need not
+  be geometrically exact.
+- **How the cases come out:** a cliff face, 20 down: the nearest point is
+  on the face, its normal steep, so bare rock at any distance. A lip:
+  near the top, the top (normal up) wins, so soil, thinning with
+  distance; toward the face the face wins, so stone: the profile pinches
+  out over the last column. A gentle riser: its side's normal is gentle,
+  so it is mantled. A cliff's foot: the face rises above the cell, far
+  under the metric, so the foot keeps its own profile (scree a separate
+  rule).
+- **The crust** reads the same field in g3: its strength a function of
+  the distance and the nearest point's normal (thinner where it is steep,
+  O2; the same thickness along the normal elsewhere, C2). One field for
+  the soil and the crust.
+- **Later, by eye:** if transitions look hard-edged, the normals of
+  nearby surface points blended by distance, in true geometry (the
+  smoothing the averaging kernel would give, without its sheets).
 
-  D = min( (h(c) − z) · cos θ,  min over c′ within reach of √((g·r)² + max(0, h(c′) − z)²) )
+Superseded, the same day: one "anisotropic distance to air" with the
+layers as thresholds on it (a cell beside a cliff face is near air, so it
+came out subsoil all the way down the face), and the soil's "cap" by the
+weighted distance to bare ground (a scalar again). Both collapsed the
+normal to a scalar before the block choice.
 
-  where r is the horizontal distance to c′ and g the horizontal weight
-  (g > 1: horizontal distance counts more than depth). The own term is
-  d⊥, so the soil stays deeper vertically on slopes. A neighbour whose
-  surface is below the cell (an exposure beside it) gives g·r; one
-  slightly above gives the diagonal, which rounds the corner at a lip;
-  every neighbour counts, gentle or steep. The layers are thresholds on
-  D (soil below T_soil, subsoil below T_subsoil, gravel below T_gravel,
-  from the column's thicknesses, tier 1). Terms with g·r over the
-  thickest threshold can't matter, so the reach is T_max ÷ g (4, the
-  2D apron's), as before;
-- **the crust's distance,** the same with the crust's own weight and its
-  reach of 3 ("Retiring the bias"), through a smooth function, so the
-  cave walls' normals don't tilt;
-- **the foot side,** a separate small value: steep ground rising above
-  the cell within reach (for scree at cliff feet and colluvium), since it
-  isn't a distance to air.
+**How it is computed:** closed form, a nearest-point (min-plus)
+propagation over the neighbours within reach, keeping the winner's
+identity; the same cost as carrying a distance alone. Reach: a neighbour
+matters only nearer than the cell's own top and within the thickest
+profile, so T_max ÷ g, within the 2D apron.
 
-d⊥ itself stays tier 1. A propagated normal-like vector (orientation,
-strata, perhaps coarse lighting) comes with its first consumer, by an
-averaging kernel (below).
-
-**How it is computed** (decided 2026-12-30): **closed form**, the true
-height comparisons per neighbour. Taking the least over neighbours within
-a radius is itself a kernel, a min-plus one (a distance transform) rather
-than an averaging one, applied once at radius R; a small one swept
-repeatedly (a chamfer) would approximate it. So the owner's top-down
-kernel survives for distances in its correct form for distances, and the
-closed form is the cheaper way to apply it. Cost: about 75² columns × 6
-levels × up to 81 neighbours, a few million simple operations a node,
-less with neighbours skipped once g·r passes the least term so far and
-only for columns with soil or crust in the box; to measure in g2.
-
-**The averaging kernel** (M4, in 2.5D) stays the tool for orientation-like
-vectors: top down through the depth levels, each step blending over
-neighbouring columns and carrying values from the level above, seeded
-from the surface normals. Neighbouring columns' values at one depth index
-are at different z (each column's depth is from its own surface), so its
-lateral blending runs along sheets that follow the surface, not
-horizontal planes: right for orientation, which changes smoothly along
-the mantle, and wrong for distances to air, which need true heights.
+**The depth levels:** the soil's at every cell depth (the cell lattice is
+global in z, so a column's cells sit at the same depths below its top in
+every node), down to a cap (16 cells to start; deeper, stone), each a
+distance (8-bit) and the nearest point (which column, and whether a top
+or a side). The 2D's sides and the 3D's cells read the same record, so
+they agree across the handover. The crust's, for g3, every 4 units to
+40, the same record.
 
 **Block assignment** then reads, per cell: its column's tier 1 values,
-its tier 2 values interpolated at its depth, and (for cells near carved
-air) its tier 3 values. In the Brick's order, with no lookaside.
+its tier 2 record at its depth (the nearest point, its distance, through
+that point its normal and values), and (for cells near carved air) its
+tier 3 values. In the Brick's order, with no lookaside.
 
-**The depth levels** (decided 2026-12-30): sampled, and read by
-interpolation at each cell's depth, at a fixed cost per cell. Every unit
-from 0 to 14 (the soil's thresholds: an 11-unit stack, deeper vertically
-on slopes to 40°; boundaries show on faces and risers at 1-unit blocks),
-then every 4 units to 40 (the crust's band: a cliff exposes its side at
-every depth to its foot), 22 levels; each value 8-bit, a quarter-unit
-precision. About 66² columns (the Brick and its ring) × 22 levels × 2
-values, 190 KB a node. Where an exposure ends (a cliff's foot) D jumps,
-smeared by interpolation over a level's spacing: about 1 unit for the
-soil, a few for the crust, which is smooth anyway. Columns on gentle
-ground, where no neighbour lies far enough below to beat the own term,
-take D = d⊥ at every level after one check, so the cost is in the
-columns with relief. The spacing is a placeholder, to check by eye on
-faces. In reserve if g2's measurements say the levels cost too much: the
-profile stored as its few winning neighbour terms per column (each
-neighbour's height and distance), evaluated exactly per cell. At coarse
-levels the soil's levels may follow cells (in cells to start), the
-crust's stay in units.
-
-**The taper's shape** (closed 2026-12-30): the level sets of D, a rounded
-corner at a lip (a quarter-ellipse stretched by g), tuned by g and the
-layers' thresholds; g varying (with the profile field, later the rock) a
-parameter in reserve.
+**The averaging kernel** (M4, in 2.5D) is not used for this: in the
+depth-indexed frame its lateral blending runs along sheets that follow the
+surface, not horizontal planes. Blending normals, if wanted, is done in
+true geometry (above).
 
 ### Tier 3: carved air
 
@@ -1214,6 +1216,13 @@ baseline and the requests' times (walk, standing, jump) before and after.
   materials in cells to start, by eye; the taper's shape is D's level
   sets (closed); bare soil tops rarely, by the profile field's regional
   channel (g4).
+- **2026-12-30, tier 2 (the second time):** the nearest surface point
+  and its distance per column and depth level, the point's height-field
+  normal and values travelling with it; block choice from the distance
+  and normal at the cell; the crust from the same field in g3. Supersedes
+  the distance to air and the thickness cap (both collapsed the normal
+  to a scalar). Cheap approximations welcome; no scalar before the
+  block choice.
 - **2026-12-30, tier 2's depth levels:** sampled, every unit to 14, every
   4 to 40, 8-bit at a quarter unit, read by interpolation; the profile as
   terms in reserve.
