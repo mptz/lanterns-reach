@@ -508,6 +508,10 @@ mobs; multiple dimensions; multiplayer; height-field ray-marching
   `subsoil_clay`, stone, along the normal, with the crust; the 2D by the
   same rule; a face beside a cell within 1 column (the wider apron and
   the sweep to follow). References moved with it and repeat.
+- **d. Whole-node decisions: dropped** (measured: stage a had taken their
+  saving). In their place **the run fill (built):** the cells layer by
+  layer in the Brick's own order, per-column data gathered first (the face
+  rule's neighbours too); identical digests; the content pass halved.
 - Noted: the hotbar's gravel slot takes `gravel_grey` in place of
   `gravel_mixed` (owner, at v0.2.41's close).
 

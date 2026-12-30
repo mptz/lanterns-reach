@@ -175,8 +175,19 @@ void fillSlope(ColumnTop& top) {
 
 namespace {
 
-// Each cell's material in turn (column by column, bottom up), to `f(index,
-// material)`, until `f` returns false.
+// Each cell's material in turn, to `f(index, material)`, until `f` returns
+// false; layer by layer, bottom up, x fastest (v0.2.42: the Brick's and the
+// caves grid's own order, so both are read and written in sequence; column
+// by column, a layer apart each step, nearly every access missed the
+// cache).
+//
+// What crosses columns (the steep faces beside a column) and what is the
+// same through a column (its surface, its soil, its water) is gathered per
+// column first. Within a column the air above the surface, the safe band's
+// solid (no bias or caves to read: the caves can't cut there) and the stone
+// below the soil need no more than a comparison; only cells below the safe
+// band read the caves, and only soil cells the faces. Each cell's decision
+// is the one made cell by cell before.
 template <class F>
 void forEachCell(const TerrainInputs& in, F&& f) {
     const Grid& caves = required(in, kCaves);
@@ -186,6 +197,7 @@ void forEachCell(const TerrainInputs& in, F&& f) {
                  "a Brick from a grid that isn't a node's");
     const double s = static_cast<double>(caves.spacing());
     const terra::BiasProfile& p = terra::biasProfile();
+    const double safe = terra::safeDepth(p);
     // Every column's soil (v0.2.42 c), the apron's too: a cell's nearest face
     // may be a neighbour's.
     std::vector<terra::ColumnSoil> soil(static_cast<std::size_t>(c.n0 * c.n1));
@@ -199,49 +211,80 @@ void forEachCell(const TerrainInputs& in, F&& f) {
     // today's apron of 2 that is the column beside a face, whose side
     // shows; at 8-unit cells and above none. The wider apron is to come.
     const int reach = std::min(kApronSamples - 1, static_cast<int>(terra::soilTuning().depth / s));
+    // Per column of the node: its surface, soil, water, and its steep
+    // neighbours (their surface, their distance: a face to a cell above
+    // that surface), faces[first .. first + count).
+    struct Column {
+        double surface;
+        terra::ColumnSoil soil;
+        bool land;
+        WorldgenMaterial water;
+        std::uint32_t first, count;
+    };
+    struct Face {
+        double surface, distance;
+    };
+    std::vector<Column> cols(static_cast<std::size_t>(kChunkSize * kChunkSize));
+    std::vector<Face> faces;
     for (int j = 0; j < kChunkSize; ++j)
         for (int i = 0; i < kChunkSize; ++i) {
             const int si = i + kApronSamples, sj = j + kApronSamples;
-            const double surface = c.at(si, sj);
-            const terra::ColumnSoil& col = soilOf(si, sj);
-            const bool land = surface > terra::kSeaLevel;
-            // Each cell's material from what is known at the cell and its
-            // column: its solidity and its depth along the normal below the
-            // column's `surface` (v0.2.42 c: one depth for the crust and the
-            // soil), and for soil the nearest steep face beside it. The same
-            // at every cell size, so coarse Bricks follow the same rule; the
-            // cell's topmost point decides (render/terrain: a coarse block's
-            // material is its topmost visible cell's). A coarse Brick's water
-            // shows its depth straight down by band (v0.2.14 step f: drawn
-            // opaque); a chunk's is plain water.
-            const WorldgenMaterial water = in.box.log2Size > kChunkLog2 ? terra::waterBand(terra::kSeaLevel - surface) : terra::kWater;
-            for (int k = 0; k < kChunkSize; ++k) {
-                const int sk = k + kApronSamples;
-                const double zMin = static_cast<double>(caves.position(si, sj, sk)[2]);
-                const double d = surface - zMin;
-                // The caves field is read only where sampled (below the safe
-                // band, compose.cpp); above it the bias alone is solid.
-                const bool solid = d > 0.0 && terra::solidAt(d * col.cos, static_cast<double>(caves.at(si, sj, sk)), p);
-                const double top = zMin + s - 0.5;
-                WorldgenMaterial m;
-                if (!solid) {
-                    m = terra::material(top, false, surface, p.crustDepth);
-                } else {
-                    const double dm = std::max(0.0, surface - top) * col.cos;
-                    double face = std::numeric_limits<double>::infinity();
-                    if (land && dm < col.depth && reach > 0)
-                        for (int dy = -reach; dy <= reach; ++dy)
-                            for (int dx = -reach; dx <= reach; ++dx) {
-                                if (dx == 0 && dy == 0) continue;
-                                // Steep, and air at this cell's height: a face.
-                                if (!soilOf(si + dx, sj + dy).steep || c.at(si + dx, sj + dy) >= top) continue;
-                                face = std::min(face, s * std::sqrt(static_cast<double>(dx * dx + dy * dy)));
-                            }
-                    m = terra::soilLayer(dm, col, land, face);
-                }
-                if (!f(brickCellIndex(i, j, k), m == terra::kWater ? water : m)) return;
-            }
+            Column& col = cols[static_cast<std::size_t>(i + kChunkSize * j)];
+            col.surface = c.at(si, sj);
+            col.soil = soilOf(si, sj);
+            col.land = col.surface > terra::kSeaLevel;
+            // A coarse Brick's water shows its depth straight down by band
+            // (v0.2.14 step f: drawn opaque); a chunk's is plain water.
+            col.water = in.box.log2Size > kChunkLog2 ? terra::waterBand(terra::kSeaLevel - col.surface) : terra::kWater;
+            col.first = static_cast<std::uint32_t>(faces.size());
+            if (col.land && reach > 0)
+                for (int dy = -reach; dy <= reach; ++dy)
+                    for (int dx = -reach; dx <= reach; ++dx)
+                        if ((dx != 0 || dy != 0) && soilOf(si + dx, sj + dy).steep)
+                            faces.push_back({c.at(si + dx, sj + dy), s * std::sqrt(static_cast<double>(dx * dx + dy * dy))});
+            col.count = static_cast<std::uint32_t>(faces.size()) - col.first;
         }
+    // Each cell's material from what is known at the cell and its column:
+    // its solidity and its depth along the normal below the column's
+    // `surface` (v0.2.42 c: one depth for the crust and the soil), and for
+    // soil the nearest steep face beside it. The same at every cell size, so
+    // coarse Bricks follow the same rule; the cell's topmost point decides
+    // (render/terrain: a coarse block's material is its topmost visible
+    // cell's).
+    for (int k = 0; k < kChunkSize; ++k) {
+        const double z = static_cast<double>(caves.position(0, 0, k + kApronSamples)[2]);
+        const double top = z + s - 0.5;
+        for (int j = 0; j < kChunkSize; ++j)
+            for (int i = 0; i < kChunkSize; ++i) {
+                const Column& col = cols[static_cast<std::size_t>(i + kChunkSize * j)];
+                const double d = col.surface - z;
+                WorldgenMaterial m;
+                if (d <= 0.0) {
+                    m = terra::material(top, false, col.surface, p.crustDepth);  // above the surface: air (or water)
+                } else {
+                    const double dn = d * col.soil.cos;
+                    // Within the safe band solid whatever the caves (not
+                    // sampled there, compose.cpp); below it, by the caves.
+                    const bool solid =
+                        dn < safe || terra::solidAt(dn, static_cast<double>(caves.at(i + kApronSamples, j + kApronSamples, k + kApronSamples)), p);
+                    if (!solid) {
+                        m = terra::material(top, false, col.surface, p.crustDepth);
+                    } else {
+                        const double dm = std::max(0.0, col.surface - top) * col.soil.cos;
+                        if (col.land && (col.soil.depth < 0.5 || dm >= col.soil.depth)) {
+                            m = terra::kStone;  // bare, or below the soil
+                        } else {
+                            double face = std::numeric_limits<double>::infinity();
+                            if (col.land)
+                                for (std::uint32_t q = col.first; q < col.first + col.count; ++q)
+                                    if (faces[q].surface < top) face = std::min(face, faces[q].distance);
+                            m = terra::soilLayer(dm, col.soil, col.land, face);
+                        }
+                    }
+                }
+                if (!f(brickCellIndex(i, j, k), m == terra::kWater ? col.water : m)) return;
+            }
+    }
 }
 
 // Which uniform kinds the cells seen so far still allow.

@@ -440,7 +440,22 @@ differ slightly between levels of detail; judged when built.
   Debug. Time: a column request 0.3 to 0.5 ms more, a root about 4 ms
   more (the stone line's field); a chunk across the ground 20.5 → 17.5 ms
   (the safe band deeper under slopes).
-- **d. Whole-node decisions** (section 6, second item), measured.
+- **d. Whole-node decisions** (section 6, second item): **dropped**
+  (2026-12-29). Measured first: stage a already leaves such a node's caves
+  with no samples, so only a zeroed grid would be saved; the time was in
+  the content pass (cells and classification, about 3 of a surface
+  chunk's 12.5 ms).
+- **d′. The run fill** (in its place, built 2026-12-29): the cells layer
+  by layer, x fastest (the Brick's and the caves grid's own order; column
+  by column every access was a layer apart, 4,096 cells, and missed the
+  cache), with what is the same through a column (its surface, soil,
+  water, and its steep neighbours for the face rule) gathered per column
+  first, so filling reads no neighbour; the safe band's solid and the
+  stone below the soil decided by a comparison. Each cell's decision as
+  before: digests and captures identical (baselines, walk, jump on the HD
+  620), ctest 41/41 Release and Debug. The content pass about 3 → 1.5 ms
+  a surface chunk (the order was the cost: the stretches alone, column by
+  column, saved nothing measurable).
 - **e.** Every natural terrain normal from the worldgen pass (section 5):
   the surface's from the height field, cave walls' from the density's
   gradient, handed to the mesher in memory; `slope::Field` no longer used
