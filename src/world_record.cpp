@@ -54,7 +54,7 @@ NodeDataDigest digestOf(const cartographer::NodeData& d) {
         out.hasTop = true;
         std::uint64_t h = digestOf(0x7F4A7C159E3779B9ull, t->top);
         for (const auto& m : t->material) h = mix64(h ^ cartographer::worldgenDigestTerm(m));
-        for (const auto& m : t->beneath) h = mix64(h ^ cartographer::worldgenDigestTerm(m));
+        for (const auto& r : t->beneath) h = mix64(mix64(h ^ cartographer::worldgenDigestTerm(r.material)) ^ r.end);
         for (float v : t->surface) h = mix64(h ^ bitsOf(v));
         out.top = h;
     }

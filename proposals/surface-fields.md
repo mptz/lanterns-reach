@@ -354,9 +354,10 @@ angles (today `steep` is fixed at 40°, where the gravel band would run
 to about 42°).
 
 **Each layer strips at its own slope band,** ordered top down: soil first
-(about 20° to 30°), subsoil next (about 25° to 35°), gravel to about the
-angle of repose (about 32° to 42°), bare rock beyond. The angles are
-placeholders. As a slope steepens it can pass from meadow through exposed
+(25° to 35°), subsoil next (30° to 40°), gravel last (37° to 47°), bare
+rock beyond. Placeholders (first 20° to 30°, 25° to 35° and 32° to 42°;
+shifted 5° steeper with the owner, 2026-12-30, so grass holds on steeper
+ground). As a slope steepens it can pass from meadow through exposed
 subsoil and a gravel slope to rock. Gravel on slopes near the angle of
 repose is scree: talus rests at about 33° to 37°, so most scree comes from
 the band itself, per column, with no reach. The foot side of the
@@ -1161,10 +1162,34 @@ baseline and the requests' times (walk, standing, jump) before and after.
 - **g. The rest of v0.2.42** (decided 2026-12-30: everything, in this
   order, each verified on its own):
   - **g1. Layers and slope bands, no new noise** ("Layers and their
-    visibility"): a thickness and slope band per layer, the gravel layer
-    on land, "steep" meaning bare by slope, `gravel_grey` (on land and
-    under the sea, where 4 units of it stay over stone). Meshes move,
-    trees don't.
+    visibility"): **built** (2026-12-30). `terra::SoilTuning` per layer
+    (soil 1.5 units, 25° to 35°; subsoil 2.5, 30° to 40°; gravel 4.5,
+    37° to 47°; all through the stone line), a layer under half a unit
+    absent; the gravel layer on land; grass on the soil's top cell only
+    (before, a second cell could be grass); "steep" past every layer's
+    band; `gravel_grey` on land, under the sea (4 units) and in the
+    hotbar (the v0.2.41 note). The layers counted in cells at coarse
+    levels (in cells to start). The 2D's block sides as runs down the
+    profile (`ColumnTop::beneath`, `SideRun`, 4 a sample) in place of one
+    material. Scenario key `terrain.layers` in place of `soilDepth` and
+    `soilSlopes`. Found on the way: in cells, the layers reach caves'
+    floors near the surface at coarse levels (64 units of gravel under
+    the sea at 16-unit cells, 136 of the land's stack), so those floors
+    differ by level; not seen in flying through caves, so left until it
+    shows (the owner: option d, over capping the layers at the safe
+    band). Tests rewritten around the layers, not relaxed in substance:
+    the composition test bounds surface tops only (measured 39%, 14%, 3%
+    and 1.4% differing at parents of 128 to 1,024, every pair of
+    neighbouring layers in both directions: decision A over more
+    transitions; bounded at 45%, 18%, 4%, 2%) and reports cave floors;
+    the coarse Bricks' check is grass exactly where the soil is; the
+    root's land tops are the layers' materials. Trees unchanged; meshes
+    and captures moved (subsoil on slope transitions and step edges; the
+    hotbar's gravel) and two runs repeat (walk `trees 73832304eeb7e83e
+    meshes 6bf1b827a2b0288c`, jump `trees b0accc0c68d96941 meshes
+    f7143b413c8424cc`); ctest 41/41 Release and Debug. Time: across the
+    ground 8 chunks 81–86 → 91–92 ms (the face rule over a stack twice
+    as deep; g2 replaces it), the rest unchanged.
   - **g2. Tier 2** ("Tier 2: the 2.5D crust field"), replacing the face
     list (M1): the soil's taper at lips, the foot side (gravel at cliff
     feet and thicker colluvium below steep slopes, a narrow band within

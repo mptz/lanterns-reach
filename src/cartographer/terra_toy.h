@@ -364,19 +364,25 @@ inline constexpr BiasProfile kDefaultBias{1.5, 8.0, 40.0, 0.15};
 // Values to judge by eye, set from a scenario (many
 // combinations to try): once, before anything is generated, and read only
 // after (the tables are built from them once, so no cost per sample).
-// --- soil (v0.2.42 c; proposals/surface-fields.md: surface fields, M0, M1, C2) -
-// A column's soil, perpendicular to its surface: `depth` on flat ground,
-// thinning to nothing as the slope goes from slopeStart to slopeEnd
-// degrees (loose soil stands to about its angle of repose, 35°), and as the
-// surface rises through the stone line (stoneLine ± stoneLineNoise by the
-// `stoneLine` field, blended over stoneLineBlend units): bare stone above.
-// A placeholder line, one height everywhere, until climate.
-struct SoilTuning {
-    double depth;           // units, perpendicular, on flat ground below the line
+// --- soil (v0.2.42 c, g1; proposals/surface-fields.md: the soil model, layers) -
+// A column's layers, top down: soil, subsoil, gravel (regolith), each
+// perpendicular to the surface, `thickness` on flat ground, thinning to
+// nothing as the slope goes from its slopeStart to its slopeEnd degrees
+// (each layer its own band, top down: the soil strips first, gravel lasts
+// to about the angle of repose), and all as the surface rises through the
+// stone line (stoneLine ± stoneLineNoise by the `stoneLine` field,
+// blended over stoneLineBlend units): bare stone above. Placeholders,
+// until the layers' noise (g4) and climate.
+inline constexpr int kSoilLayers = 3;  // soil, subsoil, gravel
+struct LayerTuning {
+    double thickness;             // units, perpendicular, on flat ground below the line
     double slopeStart, slopeEnd;  // degrees
+};
+struct SoilTuning {
+    std::array<LayerTuning, kSoilLayers> layers;
     double stoneLine, stoneLineNoise, stoneLineBlend;  // units
 };
-inline constexpr SoilTuning kDefaultSoil{4.0, 30.0, 40.0, 3000.0, 300.0, 400.0};
+inline constexpr SoilTuning kDefaultSoil{{{{1.5, 25.0, 35.0}, {2.5, 30.0, 40.0}, {4.5, 37.0, 47.0}}}, 3000.0, 300.0, 400.0};
 
 struct Tuning {
     std::array<float, kTierCount> landmassGain;  // each tier's band's gain, in Tier's order
@@ -429,26 +435,30 @@ WorldgenMaterial waterBand(double depth);
 inline constexpr double kSoilDepth = 4.0;  // gravel under water this deep below the top (along the normal)
 inline constexpr WorldgenMaterial kSubsoil{11};  // v0.2.42 c: subsoil_clay, under the topsoil
 
-// A column's soil (v0.2.42 c), from its surface, its slope (∂h/∂x, ∂h/∂y)
-// and the stone line's field there: cos θ (so a depth along the normal is
-// the vertical one times it), the soil's thickness perpendicular (0: bare
-// stone), and whether the column is steep (past slopeEnd: a face, for the
-// soil of the columns beside it).
+// A column's soil (v0.2.42 c, g1), from its surface, its slope (∂h/∂x,
+// ∂h/∂y) and the stone line's field there: cos θ (so a depth along the
+// normal is the vertical one times it), each layer's thickness
+// perpendicular (0 where it is under half a unit: absent), their sum
+// `depth` (0: bare stone), and whether the column is steep (bare by
+// slope: past every layer's band; a face, for the columns beside it).
 struct ColumnSoil {
     double cos = 1.0;
+    std::array<double, kSoilLayers> layers{};
     double depth = 0.0;
     bool steep = false;
 };
 ColumnSoil columnSoil(double surface, double slopeX, double slopeY, double stoneLine);
-// The topsoil's share of the soil: grass in the top unit, loam to this, the
-// subsoil below it to the soil's depth.
-inline constexpr double kTopsoilDepth = 2.0;
 // A solid cell's material at depth d along the normal below its column's
-// surface (d ≥ 0), with `face` the nearest steep face's distance (∞ if none
-// within reach): bare stone where the soil is thinner than half a unit, or
-// where the face is nearer than the top; else grass, loam, subsoil by d,
-// stone below. Gravel under the sea.
-WorldgenMaterial soilLayer(double d, const ColumnSoil& c, bool land, double face);
+// surface (d ≥ 0, units), with `face` the nearest steep face's distance
+// (∞ if none within reach): stone where the column is bare, below its
+// layers, or where the face is nearer than the top; else soil (loam),
+// subsoil, gravel by d, and grass for soil in the column's top cell
+// (`top`: the solid cell the surface is in); gravel to kSoilDepth under
+// the sea. `scale` is the cell size the layers' thicknesses are counted
+// in (1 at full detail; a coarse level's cell size: the same rule in
+// cells, proposals/surface-fields.md "Levels of detail"); `face` and d
+// stay in units.
+WorldgenMaterial soilLayer(double d, const ColumnSoil& c, bool land, double face, double scale, bool top);
 // (Before v0.2.42 c, and still for open air.) A cell's material at height z (its topmost point), from what is known at
 // the cell (generation stays local, no probing of the
 // column): `solid` from the density, `top` the column's `surface` there

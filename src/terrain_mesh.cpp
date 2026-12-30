@@ -41,6 +41,8 @@ std::vector<WorldMesh> meshColumnNode(const NodeBox& box, const ColumnTop& top, 
     const Grid& g = top.top;
     FATAL_UNLESS(g.size()[0] == kCells + 1 + 2 * kApron && g.size()[1] == kCells + 1 + 2 * kApron,
                  "meshing a column node whose grid isn't a node's");
+    FATAL_UNLESS(top.beneath.size() == g.values().size() * static_cast<std::size_t>(cartographer::kBeneathRuns),
+                 "meshing a column node without its side runs");
     const std::int64_t s = g.spacing();
     FATAL_UNLESS(std::has_single_bit(static_cast<std::uint64_t>(s)), "a column node's spacing isn't a power of two");
     const int cellLog2 = std::countr_zero(static_cast<std::uint64_t>(s));
@@ -128,14 +130,24 @@ std::vector<WorldMesh> meshColumnNode(const NodeBox& box, const ColumnTop& top, 
                 const std::int64_t below = cells(si + d.dx, sj + d.dy) - (edge ? kSkirtCells : 0);
                 if (below >= mine) continue;
                 // The top cell's side shows the top material's side; below
-                // it, the material beneath.
+                // it, the side runs down to the neighbour's top (v0.2.42 g1:
+                // the layers' profile; cell k below the top cell is at
+                // mine − 1 − k).
                 const StateId topState = translation.state(at(top.material, si, sj));
-                const StateId under = translation.state(at(top.beneath, si, sj));
                 const std::uint32_t nc = normal[static_cast<std::size_t>(i + kCells * j)];
                 faces.push_back({{i, j, static_cast<int>(mine - 1)}, 1, 1, d.face, states.appearance(topState, d.face), nc});
-                if (mine - 1 > below)
-                    faces.push_back({{i, j, static_cast<int>(below)}, 1, static_cast<int>(mine - 1 - below), d.face,
+                const std::int64_t deepest = mine - 1 - below;  // cells below the top cell to draw
+                std::int64_t from = 1;
+                const auto runs = static_cast<std::size_t>(si + n * sj) * static_cast<std::size_t>(cartographer::kBeneathRuns);
+                for (int r = 0; r < cartographer::kBeneathRuns && from <= deepest; ++r) {
+                    const cartographer::SideRun& run = top.beneath[runs + static_cast<std::size_t>(r)];
+                    const std::int64_t to = std::min<std::int64_t>(run.end, deepest);
+                    if (to < from) continue;
+                    const StateId under = translation.state(run.material);
+                    faces.push_back({{i, j, static_cast<int>(mine - 1 - to)}, 1, static_cast<int>(to - from + 1), d.face,
                                      states.appearance(under, d.face), nc});
+                    from = to + 1;
+                }
             }
         }
     // Cut into slabs of 64 cells.

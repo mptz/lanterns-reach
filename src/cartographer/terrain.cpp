@@ -107,7 +107,16 @@ ColumnTop columnTop(const TerrainInputs& in) {
     const Grid& g = required(in, kLandmass);
     const double s = static_cast<double>(g.spacing());
     std::vector<float> top, unrounded;
-    std::vector<WorldgenMaterial> material, beneath;
+    std::vector<WorldgenMaterial> material;
+    std::vector<SideRun> beneath;
+    // A sample's side runs, padded to kBeneathRuns with the last.
+    auto pushRuns = [&](std::vector<SideRun>& runs) {
+        FATAL_UNLESS(!runs.empty() && runs.size() <= static_cast<std::size_t>(kBeneathRuns), "a column's side in more runs than it holds");
+        runs.back().end = kRunOpen;
+        while (runs.size() < static_cast<std::size_t>(kBeneathRuns)) runs.push_back(runs.back());
+        beneath.insert(beneath.end(), runs.begin(), runs.end());
+    };
+    std::vector<SideRun> runs;
     for (int j = 0; j < g.size()[1]; ++j)
         for (int i = 0; i < g.size()[0]; ++i) {
             // Land or sea by the surface itself, so a plain lower than half a
@@ -120,19 +129,30 @@ ColumnTop columnTop(const TerrainInputs& in) {
                 top.push_back(static_cast<float>(terra::kSeaLevel));
                 unrounded.push_back(static_cast<float>(terra::kSeaLevel));
                 material.push_back(band);
-                beneath.push_back(band);
+                runs.assign(1, {band, kRunOpen});
+                pushRuns(runs);
                 continue;
             }
             const double t = s * std::floor(surface / s + 0.5);
             top.push_back(static_cast<float>(t));
             unrounded.push_back(static_cast<float>(surface));
-            // The 3D's rule at the top (v0.2.42 c): its soil by slope and the
-            // stone line, by depth along the normal; no faces (none beside a
-            // column at the 2D's spacings).
+            // The 3D's rule (v0.2.42 c, g1): the layers by slope and the
+            // stone line, by depth along the normal, in cells (a coarse
+            // level's: proposals/surface-fields.md "Levels of detail"); no
+            // faces (none beside a column at the 2D's spacings). The top
+            // cell, then each cell below it by its top point, in runs to
+            // the stone.
             const terra::ColumnSoil c = soilAt(in, i, j);
             constexpr double kNoFace = std::numeric_limits<double>::infinity();
-            material.push_back(terra::soilLayer(0.5 * c.cos, c, true, kNoFace));
-            beneath.push_back(terra::soilLayer((s + 0.5) * c.cos, c, true, kNoFace));  // the cell under the top cell's top point
+            material.push_back(terra::soilLayer(0.5 * c.cos, c, true, kNoFace, s, true));
+            runs.clear();
+            for (int k = 1;; ++k) {
+                const WorldgenMaterial m = terra::soilLayer((k * s + 0.5) * c.cos, c, true, kNoFace, s, false);
+                if (!runs.empty() && runs.back().material == m) runs.back().end = static_cast<std::uint16_t>(k);
+                else runs.push_back({m, static_cast<std::uint16_t>(k)});
+                if (m == terra::kStone) break;
+            }
+            pushRuns(runs);
         }
     ColumnTop out{Grid(g.origin(), g.spacing(), g.size(), std::move(top)), std::move(material), std::move(beneath),
                   std::move(unrounded), {}, {}};
@@ -212,7 +232,9 @@ void forEachCell(const TerrainInputs& in, F&& f) {
     // neighbouring node (they could disagree on steepness: a seam). With the
     // 2D apron of 5 (v0.2.42) the soil's full depth at 1-unit cells (4
     // columns), 2 at 2-unit cells, 1 at 4-unit ones; at 8 and above none.
-    const int reach = std::min(kApron2D - 1, static_cast<int>(terra::soilTuning().depth / s));
+    double flat = 0.0;  // the layers' thickness on flat ground
+    for (const terra::LayerTuning& l : terra::soilTuning().layers) flat += l.thickness;
+    const int reach = std::min(kApron2D - 1, static_cast<int>(flat / s));
     // Per column of the node: its surface, soil, water, and its steep
     // neighbours (their surface, their distance: a face to a cell above
     // that surface), faces[first .. first + count).
@@ -256,8 +278,8 @@ void forEachCell(const TerrainInputs& in, F&& f) {
             col.first = static_cast<std::uint32_t>(faces.size());
             // Soil cells: d > 0 and (surface − top) · cos < depth, top = z + s − 0.5;
             // with a cell's margin either side.
-            const bool soilInBox = col.land && col.soil.depth >= 0.5 && col.surface > zLow &&
-                                   zHigh + 2.0 * s > col.surface - col.soil.depth / col.soil.cos;
+            const bool soilInBox = col.land && col.soil.depth > 0.0 && col.surface > zLow &&
+                                   zHigh + 2.0 * s > col.surface - col.soil.depth * s / col.soil.cos;
             // A face counts only below a soil cell's top, which is under
             // the column's surface + s.
             if (soilInBox)
@@ -293,7 +315,9 @@ void forEachCell(const TerrainInputs& in, F&& f) {
                         m = terra::material(top, false, col.surface, p.crustDepth);
                     } else {
                         const double dm = std::max(0.0, col.surface - top) * col.soil.cos;
-                        if (col.land && (col.soil.depth < 0.5 || dm >= col.soil.depth)) {
+                        // The layers in cells (scale s: a coarse level's,
+                        // proposals/surface-fields.md "Levels of detail").
+                        if (col.land && (col.soil.depth <= 0.0 || dm >= col.soil.depth * s)) {
                             m = terra::kStone;  // bare, or below the soil
                         } else {
                             double face = std::numeric_limits<double>::infinity();
@@ -302,7 +326,7 @@ void forEachCell(const TerrainInputs& in, F&& f) {
                                     face = faces[q].distance;  // nearest first
                                     break;
                                 }
-                            m = terra::soilLayer(dm, col.soil, col.land, face);
+                            m = terra::soilLayer(dm, col.soil, col.land, face, s, col.surface <= z + s);
                         }
                     }
                 }

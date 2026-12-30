@@ -653,7 +653,7 @@ void testMaterials() {
     // The palette translates against the shipped blocks.
     const WorldgenTranslation t(terra::palette(), testStates());
     CHECK(t.state(terra::kGrass) == stateOf("grass_meadow"));
-    CHECK(t.state(terra::kGravel) == stateOf("gravel_mixed"));
+    CHECK(t.state(terra::kGravel) == stateOf("gravel_grey"));  // v0.2.42 g1
     CHECK(t.state(terra::kWater) == stateOf("static_water"));
     // Coarse water by depth band (v0.2.14 step f): shallowest first.
     CHECK(terra::waterBand(0.5) == terra::kWaterBands[0] && terra::waterBand(2.0) == terra::kWaterBands[1] &&
@@ -1104,13 +1104,18 @@ void testCoarseBricks(TerrainFixture& f) {
 // surface fields' decision A): a finer level sees steeper ground, so more of
 // its tops are bare stone (the pop on approach, accepted: about 13% of tops
 // at parents of 128, falling to 0.1% at 1,024, bounded below at 20%, 6%, 1%
-// and 0.3%), and its crust, measured along the normal (C2), reaches deeper
+// and 0.3%; since g1, with three layers stripping over bands from 25° to
+// 47°, more transitions: about 39%, 14%, 3% and 1.4% of surface tops,
+// bounded at 45%, 18%, 4% and 2%, judged by eye; caves' floors, where the
+// layers counted in cells reach at coarser levels, reported, not bounded),
+// and its crust, measured along the normal (C2), reaches deeper
 // under slopes, so fewer cave cells (60:40 before, about 63:37 at 128).
 void testDownsampleMatchesNative(TerrainFixture& f) {
     const std::int64_t places[][2] = {{4096, 4096}, {-9216, 3072}, {20480, -14336}, {1024, 61440}};
     for (int log2 = 7; log2 <= 10; ++log2) {
         const std::int64_t size = std::int64_t{1} << log2;
         long cells = 0, surfaceCells = 0, kindDiffer = 0, oursSolid = 0, nativeSolid = 0, tops = 0, topMaterialDiffer = 0;
+        long floors = 0, floorMaterialDiffer = 0;  // tops that are caves' floors, not the surface's
         for (const auto& p : places) {
             const auto col = f.get(nodeRequest({NodeKind::Column, {p[0], p[1], 0}, log2}));
             const double h = cartographer::surfaceAt({col.nodes()[0].box(), col.nodes()[0].fields()}, 32 + cartographer::kApron2D, 32 + cartographer::kApron2D);
@@ -1122,6 +1127,8 @@ void testDownsampleMatchesNative(TerrainFixture& f) {
             const auto parent = f.get(parentQ);
             const auto children = f.get(childQ);
             const auto* pb = parent.nodes()[0].brick();
+            const cartographer::TerrainInputs pin{parent.nodes()[0].box(), parent.nodes()[0].fields()};
+            const double cellSize = static_cast<double>(size / 64);
             CHECK(pb != nullptr && children.nodes().size() == 8);
             if (!pb || children.nodes().size() != 8) continue;
             auto kind = [](WorldgenMaterial m) { return m == cartographer::kWorldgenAir ? 0 : terra::isWater(m) ? 1 : 2; };
@@ -1145,21 +1152,34 @@ void testDownsampleMatchesNative(TerrainFixture& f) {
                                 oursSolid += ka == 2 ? 1 : 0, nativeSolid += kind(b) == 2 ? 1 : 0;
                             } else if (cb && ka == 2 && z < 31 && kind(ds[brickCellIndex(x, y, z + 1)]) == 0 &&
                                        kind(pb->at(cell(x + 32 * (o & 1), y + 16 * (o & 2), z + 1 + 8 * (o & 4)))) == 0) {
-                                ++tops;  // a top both ways: its material shows
-                                topMaterialDiffer += ds[brickCellIndex(x, y, z)] != b ? 1 : 0;
+                                // A top both ways: its material shows. The
+                                // surface's own top cell, or a cave's floor
+                                // (the layers, counted in cells, reach deeper
+                                // at coarser levels: their floors differ by
+                                // level, deferred while not seen; v0.2.42 g1).
+                                const int px = x + 32 * (o & 1), py = y + 16 * (o & 2), pz = z + 8 * (o & 4);
+                                const double surface =
+                                    cartographer::surfaceAt(pin, px + cartographer::kApron2D, py + cartographer::kApron2D);
+                                const double zLow = static_cast<double>(box.min.z) + pz * cellSize;
+                                const bool atSurface = surface > zLow && surface <= zLow + cellSize;
+                                const bool differ = ds[brickCellIndex(x, y, z)] != b;
+                                if (atSurface) ++tops, topMaterialDiffer += differ ? 1 : 0;
+                                else ++floors, floorMaterialDiffer += differ ? 1 : 0;
                             }
                         }
             }
         }
         CHECK(surfaceCells > 0 && tops > 0);
-        const long topsPerMille = log2 == 7 ? 200 : log2 == 8 ? 60 : log2 == 9 ? 10 : 3;  // the bound on tops differing, per 1,000
+        // The bound on surface tops differing, per 1,000 (v0.2.42 g1: measured
+        // 394, 138, 29, 14 with the layers' bands from 25° to 47°).
+        const long topsPerMille = log2 == 7 ? 450 : log2 == 8 ? 180 : log2 == 9 ? 40 : 20;
         CHECK(kindDiffer * 100 < surfaceCells * 3 && std::max(oursSolid, nativeSolid) * 100 <= kindDiffer * 65 + 10 &&
               topMaterialDiffer * 1000 < tops * topsPerMille);
         std::printf("  downsample vs native, parents of %lld: %ld cells (%ld not air), %ld differ in kind (%.3f%%; solid in the downsample alone %ld, "
-                    "in the native alone %ld); of %ld tops, %ld differ in material\n",
+                    "in the native alone %ld); of %ld surface tops, %ld differ in material; of %ld cave floors, %ld\n",
                     static_cast<long long>(size), cells, surfaceCells, kindDiffer,
                     100.0 * static_cast<double>(kindDiffer) / static_cast<double>(std::max(surfaceCells, 1L)), oursSolid, nativeSolid, tops,
-                    topMaterialDiffer);
+                    topMaterialDiffer, floors, floorMaterialDiffer);
     }
 }
 
@@ -1254,7 +1274,9 @@ void testTerrain() {
             for (int i = cartographer::kApron2D; i < 128 + cartographer::kApron2D; ++i) {
                 const double s = cartographer::surfaceAt(in, i, j);
                 const cartographer::WorldgenMaterial m = r.top()->material[static_cast<std::size_t>(i + (129 + 2 * cartographer::kApron2D) * j)];
-                const bool g = m == terra::kGrass || m == terra::kStone;
+                // Land: a layer's material or bare stone (v0.2.42 g1).
+                const bool g = m == terra::kGrass || m == terra::kDirt || m == terra::kSubsoil || m == terra::kGravel ||
+                               m == terra::kStone;
                 land += s > terra::kSeaLevel ? 1 : 0;
                 grass += g ? 1 : 0;
                 CHECK(g == (s > terra::kSeaLevel));

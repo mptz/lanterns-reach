@@ -522,8 +522,12 @@ mobs; multiple dimensions; multiplayer; height-field ray-marching
   for the caves; the face rule reaches 4 columns at full detail (from 1);
   its faces gathered nearest first, so no time measured against before.
   Meshes moved and repeat, captures identical.
-- Noted: the hotbar's gravel slot takes `gravel_grey` in place of
-  `gravel_mixed` (owner, at v0.2.41's close).
+- **g1. Layers and slope bands (built):** soil, subsoil and gravel, each
+  its own thickness and slope band (25° to 47° in all), grass on the
+  soil's top cell, bare stone past every band; `gravel_grey` on land,
+  under the sea and in the hotbar (the v0.2.41 note); the 2D's sides
+  show the profile; `terrain.layers`. Trees unchanged, meshes and
+  captures moved and repeat.
 
 ---
 

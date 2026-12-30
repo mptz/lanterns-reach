@@ -626,8 +626,8 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
             for (std::size_t t = 0; t < sc.gains.size(); ++t)
                 if (sc.gains[t]) tuning.landmassGain[t] = static_cast<float>(*sc.gains[t]);
             if (sc.caveFloor) tuning.caveFloor = *sc.caveFloor;
-            if (sc.soilDepth) tuning.soil.depth = *sc.soilDepth;
-            if (sc.soilSlopes) tuning.soil.slopeStart = (*sc.soilSlopes)[0], tuning.soil.slopeEnd = (*sc.soilSlopes)[1];
+            for (std::size_t l = 0; l < sc.layers.size(); ++l)
+                if (sc.layers[l]) tuning.soil.layers[l] = {(*sc.layers[l])[0], (*sc.layers[l])[1], (*sc.layers[l])[2]};
             if (sc.stoneLine)
                 tuning.soil.stoneLine = (*sc.stoneLine)[0], tuning.soil.stoneLineNoise = (*sc.stoneLine)[1],
                 tuning.soil.stoneLineBlend = (*sc.stoneLine)[2];

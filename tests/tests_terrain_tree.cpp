@@ -47,6 +47,20 @@ namespace {
 // A hand-made ColumnTop with its slopes (worldgen's columnTop fills them,
 // v0.2.42 b): from its unrounded surface, or from its rounded top if it has
 // none.
+// Each sample's side one material all the way down.
+std::vector<cartographer::SideRun> sidesOf(const std::vector<cartographer::WorldgenMaterial>& v);
+
+// A hand-made column's side: one material all the way down.
+void pushSide(std::vector<cartographer::SideRun>& beneath, cartographer::WorldgenMaterial m) {
+    for (int r = 0; r < cartographer::kBeneathRuns; ++r) beneath.push_back({m, cartographer::kRunOpen});
+}
+
+std::vector<cartographer::SideRun> sidesOf(const std::vector<cartographer::WorldgenMaterial>& v) {
+    std::vector<cartographer::SideRun> out;
+    for (const auto m : v) pushSide(out, m);
+    return out;
+}
+
 cartographer::ColumnTop sloped(cartographer::ColumnTop t) {
     if (!t.surface.empty()) {
         cartographer::fillSlope(t);
@@ -617,13 +631,14 @@ void testColumnMesh() {
         return 90;                           // a cliff top, more than a slab above the land
     };
     std::vector<float> top;
-    std::vector<cartographer::WorldgenMaterial> mat, beneath;
+    std::vector<cartographer::WorldgenMaterial> mat;
+    std::vector<cartographer::SideRun> beneath;
     for (int j = 0; j < n; ++j)
         for (int i = 0; i < n; ++i) {
             const std::int64_t hc = heightCells(i - a, j - a);
             top.push_back(static_cast<float>(hc * s));
             mat.push_back(i - a < 20 ? terra::kWater : terra::kGrass);
-            beneath.push_back(i - a < 20 ? terra::kWater : terra::kDirt);
+            pushSide(beneath, i - a < 20 ? terra::kWater : terra::kDirt);
         }
     const std::array<std::int64_t, 3> origin{box.min.x - a * s, box.min.y - a * s, 0};
     const cartographer::ColumnTop ct = sloped({Grid(origin, s, {n, n, 1}, top), mat, beneath});
@@ -708,14 +723,15 @@ void testColumnSurface() {
     const NodeBox box{NodeKind::Column, {4096, -2048, 0}, 10};
     auto height = [](int i, int j) { return i < 10 ? 0.0 : -3.3 + 2.5 * i + 0.7 * j + 9.0 * std::sin(0.3 * i + 0.2 * j); };
     std::vector<float> rounded, unrounded;
-    std::vector<cartographer::WorldgenMaterial> mat, beneath;
+    std::vector<cartographer::WorldgenMaterial> mat;
+    std::vector<cartographer::SideRun> beneath;
     for (int j = 0; j < n; ++j)
         for (int i = 0; i < n; ++i) {
             const double h = height(i - a, j - a);
             unrounded.push_back(static_cast<float>(h));
             rounded.push_back(static_cast<float>(s * std::floor(h / s + 0.5)));
             mat.push_back(i - a < 10 ? terra::kWater : terra::kGrass);
-            beneath.push_back(i - a < 10 ? terra::kWater : terra::kDirt);
+            pushSide(beneath, i - a < 10 ? terra::kWater : terra::kDirt);
         }
     const std::array<std::int64_t, 3> origin{box.min.x - a * s, box.min.y - a * s, 0};
     const cartographer::ColumnTop ct = sloped({Grid(origin, s, {n, n, 1}, rounded), mat, beneath, unrounded});
@@ -823,7 +839,7 @@ void testColumnSurface() {
     // A flat tile (open sea): two triangles, four vertices.
     std::vector<float> flat(static_cast<std::size_t>(n * n), 0.0f);
     std::vector<cartographer::WorldgenMaterial> sea(static_cast<std::size_t>(n * n), terra::kWater);
-    const cartographer::ColumnTop open = sloped({Grid(origin, s, {n, n, 1}, flat), sea, sea, flat});
+    const cartographer::ColumnTop open = sloped({Grid(origin, s, {n, n, 1}, flat), sea, sidesOf(sea), flat});
     const WorldMesh f = meshColumnSurface(box, open, tr, testStates(), 0.0);
     CHECK(f.surfaceIndices.size() == 6 && f.surfaceVertices.size() == 4 && f.origin.z == 0.0);
     // A tile spanning more than 16 bits of eighths (the sea at 0 and a peak
@@ -831,7 +847,7 @@ void testColumnSurface() {
     std::vector<float> tall(static_cast<std::size_t>(n * n), 0.0f);
     for (int j = 0; j < n; ++j)
         for (int i = n / 2; i < n; ++i) tall[static_cast<std::size_t>(i + n * j)] = static_cast<float>(terra::kSurfaceCeiling);
-    const cartographer::ColumnTop peak = sloped({Grid(origin, s, {n, n, 1}, tall), sea, sea, tall});
+    const cartographer::ColumnTop peak = sloped({Grid(origin, s, {n, n, 1}, tall), sea, sidesOf(sea), tall});
     const WorldMesh c = meshColumnSurface(box, peak, tr, testStates(), 0.0);
     std::uint32_t top = 0, bottom = surface::kMaxHeight;
     for (const std::uint64_t w : c.surfaceVertices) {
@@ -866,7 +882,7 @@ void testFarSurfaceSkirts() {
             mat.push_back(terra::kGrass);
         }
     const std::array<std::int64_t, 3> origin{box.min.x - a * s, box.min.y - a * s, 0};
-    const cartographer::ColumnTop ct = sloped({Grid(origin, s, {n, n, 1}, rounded), mat, mat, unrounded});
+    const cartographer::ColumnTop ct = sloped({Grid(origin, s, {n, n, 1}, rounded), mat, sidesOf(mat), unrounded});
     const WorldgenTranslation tr(terra::palette(), testStates());
     const double tol = 3.0;
     const WorldMesh plain = meshColumnSurface(box, ct, tr, testStates(), tol);
@@ -917,7 +933,7 @@ void testFarSurfaceSkirts() {
     // A flat tile (open sea): the minimum skirt, four flaps of a segment each.
     std::vector<float> flat(static_cast<std::size_t>(n * n), 0.0f);
     std::vector<cartographer::WorldgenMaterial> sea(static_cast<std::size_t>(n * n), terra::kWater);
-    const cartographer::ColumnTop open = sloped({Grid(origin, s, {n, n, 1}, flat), sea, sea, flat});
+    const cartographer::ColumnTop open = sloped({Grid(origin, s, {n, n, 1}, flat), sea, sidesOf(sea), flat});
     const WorldMesh f = meshColumnSurface(box, open, tr, testStates(), 0.0, true);
     CHECK(f.surfaceIndices.size() == 6 + 4 * 6 && f.surfaceVertices.size() == 4 + 4 * 2);
     // No border left open, at two places.
@@ -1960,7 +1976,7 @@ void testCoarseBricks() {
     const Terrain& t = view.terrain();
     // The materials of each coarse leaf made, through the tree's visitor
     // (the view's is replaced: meshing is checked from the uploads below).
-    int columnsLand = 0, grassTopped = 0, twoGrass = 0, bricks = 0;
+    int columnsLand = 0, grassTopped = 0, grassRight = 0, twoGrass = 0, bricks = 0;
     const auto leaves = coarseLeaves(t, vp, 6, &viewSurveyor);
     bool meshesRight = true;
     int meshes = 0;
@@ -1996,9 +2012,22 @@ void testCoarseBricks() {
                 }
                 if (topK < 0 || topK == 63) continue;  // no top in this leaf
                 const auto top = br->at(static_cast<std::uint32_t>(brickCellIndex(i, j, topK)));
-                if (top == cartographer::terra::kGravel || top == cartographer::terra::kStone) continue;  // under the sea, or a cut
+                // The surface's own top cell on land (not a cave's floor, nor
+                // the sea's): grass exactly where its column has soil (v0.2.42
+                // g1: the layers; on steeper ground subsoil, gravel or stone).
+                namespace terra = cartographer::terra;
+                const int ti = i + cartographer::kApron2D, tj = j + cartographer::kApron2D;
+                const cartographer::TerrainInputs in{d.box(), d.fields()};
+                const double surface = cartographer::surfaceAt(in, ti, tj);
+                const double cellSize = static_cast<double>((std::int64_t{1} << d.box().log2Size) / 64);
+                const double zLow = static_cast<double>(d.box().min.z) + topK * cellSize;
+                if (surface <= terra::kSeaLevel || surface <= zLow || surface > zLow + cellSize) continue;
+                const double sx = d.field(cartographer::kSurfaceSlopeX)->at(ti, tj), sy = d.field(cartographer::kSurfaceSlopeY)->at(ti, tj);
+                const terra::ColumnSoil soil =
+                    terra::columnSoil(surface, sx, sy, d.field(terra::fieldId(terra::Field::StoneLine))->at(ti, tj));
                 ++columnsLand;
-                grassTopped += top == cartographer::terra::kGrass;
+                grassTopped += top == terra::kGrass;
+                grassRight += (top == terra::kGrass) == (soil.layers[0] > 0.0);
                 twoGrass += grass > 1;
             }
     });
@@ -2009,11 +2038,10 @@ void testCoarseBricks() {
     for (const auto& rung : coarseLeaves(direct, vp, 4, &ds))
         for (TerrainNodeId id : rung) (void)ds.makeLeaf(id, bs);
     CHECK(bricks > 0 && columnsLand > 0);
-    CHECK(grassTopped >= columnsLand * 95 / 100);  // grass where the top is land (a little randomness accepted)
-    // Grass depth may vary (decided at the cell, no
-    // search of the column): a column may have two grass cells; reported.
-    std::printf("  coarse bricks: %d meshes at their cell size; %d Bricks, %d of %d land columns grass-topped, %d with two grass cells\n",
-                meshes, bricks, grassTopped, columnsLand, twoGrass);
+    CHECK(grassRight == columnsLand && twoGrass == 0);  // grass exactly where the soil is, on the top cell only
+    std::printf("  coarse bricks: %d meshes at their cell size; %d Bricks, %d of %d land tops grass (grass exactly where the soil is: %s), "
+                "%d with two grass cells\n",
+                meshes, bricks, grassTopped, columnsLand, grassRight == columnsLand ? "yes" : "no", twoGrass);
 }
 
 // Signals across the rungs (versions.md v0.2.14 step c, acceptance 6): the

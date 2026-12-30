@@ -114,9 +114,10 @@ Table build() {
     t.bias = kDefaultBias;
     t.bias.deepFloor = gTuning.caveFloor;
     t.soil = gTuning.soil;
-    FATAL_UNLESS(t.soil.depth >= 0.0 && t.soil.slopeStart >= 0.0 && t.soil.slopeStart < t.soil.slopeEnd && t.soil.slopeEnd <= 90.0 &&
-                     t.soil.stoneLineNoise >= 0.0 && t.soil.stoneLineBlend > 0.0,
-                 "a soil tuning out of range");
+    for (const LayerTuning& l : t.soil.layers)
+        FATAL_UNLESS(l.thickness >= 0.0 && l.slopeStart >= 0.0 && l.slopeStart < l.slopeEnd && l.slopeEnd <= 90.0,
+                     "a soil layer's tuning out of range");
+    FATAL_UNLESS(t.soil.stoneLineNoise >= 0.0 && t.soil.stoneLineBlend > 0.0, "the stone line's tuning out of range");
     const ErosionTuning& e = gTuning.erosion;
     t.erosionTuning = e;
     FATAL_UNLESS(e.decay >= 0.0 && e.decay < 1.0 && e.spread > 0.0, "erosion's decay out of [0, 1), or its spread not positive");
@@ -575,19 +576,27 @@ ColumnSoil columnSoil(double surface, double slopeX, double slopeY, double stone
         return u * u * (3.0 - 2.0 * u);
     };
     const double line = t.stoneLine + t.stoneLineNoise * stoneLine;
+    const double elevation = 1.0 - smooth(line - 0.5 * t.stoneLineBlend, line + 0.5 * t.stoneLineBlend, surface);
     ColumnSoil c;
     c.cos = 1.0 / std::sqrt(1.0 + tan2);
-    c.steep = degrees > t.slopeEnd;
-    c.depth = t.depth * (1.0 - smooth(t.slopeStart, t.slopeEnd, degrees)) *
-              (1.0 - smooth(line - 0.5 * t.stoneLineBlend, line + 0.5 * t.stoneLineBlend, surface));
+    double bare = 0.0;  // the slope past which no layer is left: "steep" is bare by slope
+    for (int l = 0; l < kSoilLayers; ++l) {
+        const LayerTuning& lt = t.layers[static_cast<std::size_t>(l)];
+        const double th = lt.thickness * (1.0 - smooth(lt.slopeStart, lt.slopeEnd, degrees)) * elevation;
+        c.layers[static_cast<std::size_t>(l)] = th < 0.5 ? 0.0 : th;  // under half a unit: absent
+        c.depth += c.layers[static_cast<std::size_t>(l)];
+        if (lt.thickness > 0.0) bare = std::max(bare, lt.slopeEnd);
+    }
+    c.steep = degrees > bare;
     return c;
 }
 
-WorldgenMaterial soilLayer(double d, const ColumnSoil& c, bool land, double face) {
-    if (!land) return d < kSoilDepth ? kGravel : kStone;
-    if (c.depth < 0.5 || d >= c.depth || face < d) return kStone;  // bare, below the soil, or nearer a face than the top
-    if (d < 1.0) return kGrass;
-    return d < std::min(kTopsoilDepth, c.depth) ? kDirt : kSubsoil;
+WorldgenMaterial soilLayer(double d, const ColumnSoil& c, bool land, double face, double scale, bool top) {
+    if (!land) return d < kSoilDepth * scale ? kGravel : kStone;
+    if (c.depth <= 0.0 || d >= c.depth * scale || face < d) return kStone;  // bare, below the layers, or nearer a face than the top
+    const double soil = c.layers[0] * scale, subsoil = soil + c.layers[1] * scale;
+    if (d < soil) return top ? kGrass : kDirt;  // grass on the soil's top cell
+    return d < subsoil ? kSubsoil : kGravel;
 }
 
 WorldgenMaterial material(double z, bool solid, double top, double crustDepth) {
@@ -608,7 +617,7 @@ const WorldgenPalette& palette() {
         {kGrass, "grass", "01M8F3N34M3986D3R50903C7NN"},
         {kDirt, "dirt", "01M8F3N34KP3V5GR6YZN05KRG3"},
         {kStone, "stone", "01M8F3N34NT0J4AT96PQW8A0GH"},
-        {kGravel, "gravel", "01M8F3N34M3986D3R50903C7NP"},
+        {kGravel, "gravel", "01MB1CAC9ZNBRC2BXJDPFEMADW"},  // gravel_grey (v0.2.42 g1; gravel_mixed before)
         {kWater, "water", "01M93FNT8TTJRN7HX5FPV4HERK"},  // static_water (v0.2.14 step f), until fluids
         // Coarse water by depth band (opaque_water_1 to _5), shallowest first.
         {kWaterBands[0], "water, under 2 deep", "01M93KW0Q3GEX4H4PTD87K40Y2"},

@@ -92,13 +92,12 @@ struct Scenario {
     // terrain.caveFloor (v0.2.15): the bias's deep floor, caves cutting
     // where the caves field is under −floor; in [−1, 1].
     std::optional<double> caveFloor;
-    // terrain.soilDepth, terrain.soilSlopes, terrain.stoneLine (v0.2.42 c,
-    // terra::SoilTuning, to judge by eye): the soil's depth on flat ground
-    // (units, [0, 16]); the slopes it thins over ([start, end] degrees, 0 ≤
-    // start < end ≤ 90); the stone line ([height, noise, blend] units, noise
-    // ≥ 0, blend > 0).
-    std::optional<double> soilDepth;
-    std::optional<std::array<double, 2>> soilSlopes;
+    // terrain.layers, terrain.stoneLine (v0.2.42 c, g1; terra::SoilTuning,
+    // to judge by eye): per layer (soil, subsoil, gravel, top down),
+    // [thickness, start, end]: its thickness on flat ground (units, [0, 16])
+    // and the slopes it thins over (degrees, 0 ≤ start < end ≤ 90); the
+    // stone line ([height, noise, blend] units, noise ≥ 0, blend > 0).
+    std::array<std::optional<std::array<double, 3>>, 3> layers;
     std::optional<std::array<double, 3>> stoneLine;
     // terrain.erosion (v0.2.15 step h, terra::ErosionTuning): decay [0,
     // 0.999], at [−8, 8], spread (0, 8]; far, mid and near, each {floor,

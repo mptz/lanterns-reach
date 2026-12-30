@@ -111,12 +111,23 @@ struct Classification {
 // however coarse the block); at sea (surface below sea level) the water's
 // top at sea level, its material water by depth band (v0.2.14 step f: the
 // 2D's sea is opaque water, so the floor under it isn't drawn).
+// A run of one material down a column's side, below its top cell: through
+// the `end`-th cell below it (from the previous run's end; the last run's
+// kRunOpen, to the bottom).
+struct SideRun {
+    WorldgenMaterial material;
+    std::uint16_t end = 0;
+};
+inline constexpr int kBeneathRuns = 4;  // per sample: below the top cell, soil, subsoil, gravel, stone at most
+inline constexpr std::uint16_t kRunOpen = 0xFFFF;
 struct ColumnTop {
     Grid top;
     std::vector<WorldgenMaterial> material;  // per sample, as the grids
-    // The material of the cell under the top one, at the node's spacing (a
-    // block's sides below its top: dirt or stone), per sample.
-    std::vector<WorldgenMaterial> beneath;
+    // The materials down a block's sides below its top cell, at the node's
+    // spacing (v0.2.42 g1: the layers' profile, in cells; before, one
+    // material), kBeneathRuns per sample (sample k's at k · kBeneathRuns;
+    // runs past the last repeat it).
+    std::vector<SideRun> beneath;
     // The surface itself, unrounded, per sample (the sea's: sea level): what
     // a far surface's triangles are made from (versions.md v0.2.15 step c).
     std::vector<float> surface;
