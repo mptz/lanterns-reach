@@ -9,7 +9,8 @@ surface; the 3D neighbourhood, carved air), with the soil model (an
 approximate catena) and its layers on tiers 1 and 2. The built face rule
 drifted from the strategy below and is to be replaced by the 2.5D field;
 the options considered, the diffusion kernel among them, are kept on
-record. Units and scale are next.
+record. The caves' bias is retired into the crust model in v0.2.42
+("Retiring the bias").
 
 Sections are referred to by name (from code comments too), not number.
 
@@ -477,6 +478,67 @@ detail; a crust on cave ceilings or a mouth's wall thicker than that is a
 decision to widen the 3D apron (about 30% more caves samples, estimated).
 The record of options for it: "Cave ceilings and lower strata" below.
 
+## Retiring the bias: the crust from the crust model (plan of record, v0.2.42)
+
+**What the bias does today** (`terra::bias`, `kDefaultBias{1.5, 8, 40,
+0.15}`; solid where bias(d⊥) + caves > 0, the caves within ±1):
+
+| Depth along the normal | Bias | Effect |
+|---|---|---|
+| 0 to 8 | 1.5 | above the caves' bound: nothing cuts |
+| 8 to 40 | falls linearly from 1.5 to 0.15 | from about 20 (the safe band) the strongest of the caves field cuts, more easily the deeper |
+| below 40 | 0.15 | constant: caves cut where the field is under −0.15 |
+
+So it does two jobs, neither a trend with depth:
+1. **Near-surface inhibition with a soft lower edge.** The ramp matters
+   to the look: with a hard limit, caves meeting it would have flat roofs
+   parallel to the terrain about 20 units under it; with the ramp they
+   shrink and pinch out as they rise.
+2. **A global abundance constant:** the floor sets how much of the deep
+   volume is carved (about 21%).
+
+**The plan** (the owner, 2026-12-30): retire the bias as a separate
+profile and give each job its own home.
+
+- **The crust's strength from the crust model** (job 1). Each cell's
+  resistance to the caves comes from tiers 1 and 2, as the soil does: a
+  rock crust under the loose layers whose thickness varies per column,
+  thinner on steep ground and where a low-frequency openness field is
+  high (so **O2 is part of the crust model**, not a factor on a profile),
+  and thinner near cliffs through tier 2. Its lower edge stays soft: the
+  strength tapers into the deep value over a band rather than stopping
+  at a depth. One mechanism for the soil and the crust: the uniform
+  treatment asked for at the start of the release.
+- **Cave abundance, a constant owned by the caves** (job 2), as a
+  placeholder: the deep threshold. Cave density varying over broad x, y
+  and z comes later as its own mechanism and replaces the constant
+  without touching the crust.
+- **The safe band per column:** the depth where the crust's strength
+  falls below the caves' bound, from that column's tier 1 and 2 values.
+  Exact if the strength falls monotonically with depth in each column;
+  the caves are sampled below it, so stage a's saving stays.
+
+**Constraints** (from the sections above):
+- It changes the shape, so it **stays in units** at every level ("Levels
+  of detail").
+- **Continuous** in depth and across columns: the cave walls' normals are
+  the density's gradient ("Normals from worldgen"), so a step in the
+  strength would show as a step in their lighting.
+- **The trees move:** cave shapes change everywhere, the first change in
+  the release to move the trees' digest. The composition test's bias
+  bound (65:35) and the safe band's tests are rewritten around the new
+  model, not relaxed.
+- **What it replaces:** `terra::bias` and `BiasProfile`, `densityAt`'s and
+  the cell fill's formula, the global `terra::safeDepth` (per column),
+  the caves' sampling bound in `sampleField` (per column), and the
+  `terrain.caveFloor` tuning (the abundance constant's key in its place).
+
+**Open:** the crust beside cliff faces. Tier 2's reach is 4 units, and a
+crust of 8 to 20 units measured sideways behind a face would need about
+that reach. Either thin walls behind faces (where O2 wants openings
+anyway), a taper at faces as for the soil (the apron bounding a rate),
+or a wider 2D apron (21 would roughly double the 2D samples).
+
 ## The options considered for the crust's information (record)
 
 How the plan of record was reached (2026-12-30). Each option is kept with
@@ -669,7 +731,7 @@ what seeds the information and which way it flows:
 | M4 diffusion | per-cell vectors | yes | needs layers above the box; capped | units or cells | no (top down) | moderate, plus layers above | on record |
 | **Tier 2: 2.5D field** | per column, per depth level | yes (closed form or M4's kernel) | safe, 2D apron | depth levels in units or cells | tier 3's job | 2D only (est. under 1 M operations a node) | **plan of record** |
 
-## The crust's strength and openings (C2 decided; O2 to follow)
+## The crust's strength and openings (C2 built; O2 within the crust model)
 
 **Before v0.2.42:** no cave reaches the surface anywhere. Since v0.2.15 g
 (caves only carve; the crust 1.5 from the surface down, above the caves'
@@ -911,14 +973,19 @@ baseline and the requests' times (walk, standing, jump) before and after.
 - **g. The 2.5D crust field (tier 2)**, replacing M1: **to design in
   detail** after units and scale (its open questions under "Tier 2"),
   with the soil model's taper (the lip side; the foot side later) and its
-  layers. Lettered after
+  layers, and the crust from the crust model in place of the bias, O2
+  within it ("Retiring the bias"). In v0.2.42. Lettered after
   f, but it comes first, since O2's materials read it.
-- **f. Openings** ("The crust's strength and openings": O2): the crust
-  thinned on steep ground by an openness field; the safe band per column;
-  carved air in the crust's 3D information. In v0.2.42 if it fits.
+- **f. Openings** (O2): folded into g (2026-12-30): the crust model's
+  thinning by slope and openness ("Retiring the bias").
 
 ## Decisions (with the owner)
 
+- **2026-12-30, retiring the bias:** in v0.2.42 the bias as a separate
+  profile goes. Its near-surface inhibition becomes the crust model's
+  strength (variable thickness, O2 within it, a soft lower edge); its
+  deep floor becomes a cave abundance constant owned by the caves, until
+  broad cave density is its own mechanism; the safe band per column.
 - **2026-12-30, levels of detail:** visual continuity, not identical
   rules. World-space patterns and rules that change the shape stay in
   units; rules for the material inside the solid may scale with the cell
