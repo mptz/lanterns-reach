@@ -327,6 +327,11 @@ column's top block is grass. Non-solid vegetation comes later, on top.
 **Open:** whether bare soil tops exist at all (below the vegetation line,
 eroded patches), or soil shows only on sides, under grass.
 
+**"Steep" means bare by slope:** past the last layer's band, so a face
+(for the taper) and bare rock are the same thing whatever the bands'
+angles (today `steep` is fixed at 40°, where the gravel band would run
+to about 42°).
+
 **Each layer strips at its own slope band,** ordered top down: soil first
 (about 20° to 30°), subsoil next (about 25° to 35°), gravel to about the
 angle of repose (about 32° to 42°), bare rock beyond. The angles are
@@ -367,6 +372,56 @@ across levels as the stone line does:
   thresholded shapes flow rather than form blobs;
 - no per-block hash dither: coarse levels couldn't reproduce it, and their
   colour would differ from the fine level's mix.
+
+**Rationing the noise fields** (2026-12-30). A new 2D field costs no keys
+(a `KeyId` is a tier and a region, shared by every field sampled there),
+but its octaves (3 to 6 ns a sample each), a `Field` id and its bands, and
+per node a stored grid (75² floats, about 22 KB) and its share of the
+fingerprint and world records. So, from free to cheap:
+
+1. **From the surface itself (tier 1):** slope and elevation (the bands,
+   the stone line), and **curvature as a capped weight on the noise**,
+   not its only source of raggedness: real soil edges follow small bumps
+   and dips (thinner on bumps, thicker in dips), and it is coupled to the
+   terrain. Its limits: a second derivative is dominated by the finest
+   octave a level resolves, so it changes much from rung to rung (top
+   materials show at every distance: popping), hence **curvature at a
+   fixed scale in units** (smoothed over a few units, or from a coarser
+   lattice; an apron of the smoothing radius, fine for materials); on
+   terraces it concentrates at risers' lips and feet, so alone it would
+   draw edges along the contours in regular bands; on smooth ground it is
+   about 0, where patches matter most; and it follows the slope's changes,
+   so too much of it makes edges predictable. Judged by eye on terraced
+   and plain ground.
+2. **`erosion` for openness (O2):** rugged against smooth ground, over
+   patches hundreds of feet to miles across; more openings and thinner
+   profiles on rugged ground is geologically sensible. Sampled today to
+   build `landmass`, not stored per node, so its grid is kept (about 22 KB
+   a node). Not `terraces`: its fine band follows the terrace pattern.
+3. **One new field, its bands kept as channels:** a field's bands are
+   separate sets of octaves, and octaves are independent noise, so a
+   field whose bands are kept as separate grids (not summed) gives 3 or 4
+   uncorrelated channels at no extra cost. A **profile** field (how
+   developed the soil profile is):
+   - a regional band (thousands to hundreds of feet): presence,
+     thresholded at different levels so the layers nest (low: soil
+     directly on rock; high: the full profile), as real thin soils do;
+   - a mid and a fine band (tens of feet, a few feet): each layer's band
+     edges, each layer combining them (and curvature) in its own weights,
+     so the edges don't run in parallel.
+   Keeping band grids separate is a small change to `sampleField` and
+   `FieldSampler`, which sum the bands into one grid today.
+4. **Warping with what's at hand:** a true coordinate warp samples a field
+   again at shifted coordinates (twice its cost), so instead one channel's
+   thresholds warped by another channel, or by curvature or the slope's
+   direction; a true warp kept for the one channel that needs it most, if
+   any.
+5. **The grass rule needs no field:** soil present, slope, the stone line;
+   a bare soil patch, if wanted, a threshold on the profile field's
+   regional band.
+
+So the minimum is one new field of 3 or 4 bands, curvature, the stone
+line, `erosion` and the slope bands.
 
 **Patches on gentle ground:** a low-frequency disturbance field thins the
 upper layers in patches even on flat ground (gravel patches, a thin rocky
@@ -513,31 +568,81 @@ profile and give each job its own home.
   placeholder: the deep threshold. Cave density varying over broad x, y
   and z comes later as its own mechanism and replaces the constant
   without touching the crust.
-- **The safe band per column:** the depth where the crust's strength
-  falls below the caves' bound, from that column's tier 1 and 2 values.
-  Exact if the strength falls monotonically with depth in each column;
-  the caves are sampled below it, so stage a's saving stays.
+- **The safe band per column:** the shallowest depth where the crust's
+  strength falls below the caves' bound, from that column's tier 1 and 2
+  values; the caves are sampled from there down, so stage a's saving
+  stays. Exact whatever the profile does below that depth: it need not be
+  monotonic, and with the cliff term it won't be (a cell above a cliff's
+  foot sees the face and has a thinner crust, one below it doesn't). The
+  saving shrinks a little near cliffs.
 
 **Constraints** (from the sections above):
 - It changes the shape, so it **stays in units** at every level ("Levels
   of detail").
 - **Continuous** in depth and across columns: the cave walls' normals are
-  the density's gradient ("Normals from worldgen"), so a step in the
-  strength would show as a step in their lighting.
+  the density's central differences between neighbouring columns
+  ("Normals from worldgen"), so a step in the strength would tilt their
+  lighting. So the crust reads a continuous steepness weight (a
+  smoothstep over the slope) and a smooth function of the cliff
+  distance, not the binary steep flag or integer column steps. The soil,
+  which only picks materials, can stay discrete.
+- **Computed over the request's region before the caves:** the
+  per-column safe band depends on tier 1 (slope, openness) and tier 2
+  (the cliff term), so both are computed over the request's region, with
+  the same values each node computes for itself at every column it
+  reads, before the caves are sampled (the gradient's pattern, stage b).
+  Otherwise the region could skip a sample a node then reads.
+- **Water in caves** had its home in the bias: open air below sea level
+  is water only to `crustDepth` (8) under its column's top
+  (`terra::material`). With openings, a mouth on an underwater slope
+  would hold water for its first 8 units and dry air behind (a wall of
+  water), and caves under low coastal land would hold pockets of water.
+  **Decided (2026-12-30):** for now no crust thinning where the surface is
+  below sea level plus a margin: sea floors stay sealed, sea cliffs open
+  above the waterline only. Flooding by connectivity is beyond what a
+  cell can know locally. The water rule takes its own depth constant in
+  place of `crustDepth`.
+- **The cliff term vanishes at coarse levels:** in units with reach 3, it
+  is 1.5 samples at 2-unit cells and under one at 4, so thin walls and
+  openings behind faces seen up close don't appear at a distance (the
+  levels-of-detail rule: shape in units, detail under a cell not drawn).
+  A place to watch for popping as the player approaches.
 - **The trees move:** cave shapes change everywhere, the first change in
   the release to move the trees' digest. The composition test's bias
-  bound (65:35) and the safe band's tests are rewritten around the new
-  model, not relaxed.
+  bound (65:35), the safe band's tests and the shape test's "no hole:
+  nothing overhangs" (`crustWhole`, which O2 breaks on purpose) are
+  rewritten around the new model, not relaxed; `terrain.caveFloor` is
+  only in `scenarios/README.md` and two test files.
 - **What it replaces:** `terra::bias` and `BiasProfile`, `densityAt`'s and
   the cell fill's formula, the global `terra::safeDepth` (per column),
   the caves' sampling bound in `sampleField` (per column), and the
   `terrain.caveFloor` tuning (the abundance constant's key in its place).
 
-**Open:** the crust beside cliff faces. Tier 2's reach is 4 units, and a
-crust of 8 to 20 units measured sideways behind a face would need about
-that reach. Either thin walls behind faces (where O2 wants openings
-anyway), a taper at faces as for the soil (the apron bounding a rate),
-or a wider 2D apron (21 would roughly double the 2D samples).
+**The crust beside cliff faces (decided, 2026-12-30): a taper at faces,
+its reach 3 units to start.** A sideways crust of 8 to 20 units would
+need about that reach (a much wider 2D apron); thin walls behind faces
+are where O2 wants openings anyway; a taper is between. Its reach is
+bounded by the 2D apron:
+
+2D apron needed = 1 (slope stencil) + 1 (density read beyond the Brick)
++ the crust's reach
+
+- **The slope stencil** (intrinsic): "steep" is a central difference, so
+  no value a node uses may rest on its outermost 2D sample, whose slope
+  is one-sided here and central in the neighbour.
+- **The density read beyond the Brick** (intrinsic, given stage e): the
+  cave walls' normals take the density's central differences (±1), and
+  their face test the sample beside the Brick, so the density is read at
+  the caves grid's 1 to 66, 2D 4 to 69. (The caves grid's outermost ring
+  is sampled but not read today.) The soil doesn't pay this: its
+  materials are decided for the Brick's own columns, 2D 5 to 68.
+- **The reach** (a parameter): 3 fits today's apron of 5; 4 would need 6
+  (77² samples a node, about 5% more 2D). Only full detail is affected
+  (in units, 3 is 1.5 samples at 2-unit cells). The high side has a
+  spare sample (the far edge); the grid stays symmetric.
+
+So 3 to start, and an apron of 6 only if the walls behind faces look too
+thin. The soil's taper keeps its reach of 4.
 
 ## The options considered for the crust's information (record)
 
@@ -981,6 +1086,16 @@ baseline and the requests' times (walk, standing, jump) before and after.
 
 ## Decisions (with the owner)
 
+- **2026-12-30, the crust and the noise:** the crust tapers at cliff faces
+  with a reach of 3 units (the 2D apron of 5; 6 only if the walls look too
+  thin); no crust thinning below sea level plus a margin (sea floors
+  sealed, sea cliffs open above the waterline); the safe band from the
+  shallowest depth where the caves can cut (no monotonicity needed); the
+  crust continuous across columns (a steepness weight, not the steep
+  flag); tiers 1 and 2 over the request's region before the caves;
+  "steep" means bare by slope. The noise rationed: curvature (at a fixed
+  scale, a capped weight), `erosion` for openness, one new profile field
+  whose bands are kept as channels.
 - **2026-12-30, retiring the bias:** in v0.2.42 the bias as a separate
   profile goes. Its near-surface inhibition becomes the crust model's
   strength (variable thickness, O2 within it, a soft lower edge); its
