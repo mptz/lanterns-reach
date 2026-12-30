@@ -56,7 +56,7 @@ NodeMeshes meshTerrainNode(const cartographer::NodeData& d, bool atRungSize, con
     const cartographer::Grid* slopeX = d.field(cartographer::kSurfaceSlopeX);
     const cartographer::Grid* slopeY = d.field(cartographer::kSurfaceSlopeY);
     FATAL_UNLESS(slopeX && slopeY, "a cube node meshed without its surface fields");
-    constexpr int a = cartographer::kApronSamples;
+    constexpr int a = cartographer::kApron2D;  // the 2D grids' apron
     auto columnNormal = [&](int i, int j) {
         return glm::dvec3(-static_cast<double>(slopeX->at(i + a, j + a)), -static_cast<double>(slopeY->at(i + a, j + a)), 1.0);
     };

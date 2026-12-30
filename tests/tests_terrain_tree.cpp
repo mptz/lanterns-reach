@@ -254,12 +254,13 @@ WorldPos landViewpoint(Surveyor& s, std::map<TerrainNodeId, RootSamples>* sample
                 // nearest its centre on land at least 100 up, else its
                 // highest land; else the next root.
                 int bi = -1, bj = -1;
-                auto off = [](int i, int j) { return (i - 66) * (i - 66) + (j - 66) * (j - 66); };
-                for (int j = 34; j < 98; ++j)
-                    for (int i = 34; i < 98; ++i)
+                constexpr int a = cartographer::kApron2D, c = 64 + a;  // the root's centre in its grid
+                auto off = [](int i, int j) { return (i - c) * (i - c) + (j - c) * (j - c); };
+                for (int j = 32 + a; j < 96 + a; ++j)
+                    for (int i = 32 + a; i < 96 + a; ++i)
                         if (top.at(i, j) > 100.0f && (bi < 0 || off(i, j) < off(bi, bj))) bi = i, bj = j;
-                for (int j = 34; j < 98 && bi < 0; ++j)
-                    for (int i = 34; i < 98; ++i)
+                for (int j = 32 + a; j < 96 + a && bi < 0; ++j)
+                    for (int i = 32 + a; i < 96 + a; ++i)
                         if (top.at(i, j) > 0.0f && (bi < 0 || top.at(i, j) > top.at(bi, bj))) bi = i, bj = j;
                 if (bi < 0) continue;
                 const auto p = top.position(bi, bj);
@@ -607,7 +608,7 @@ void testQuadtree() {
 void testColumnMesh() {
     using cartographer::Grid;
     namespace terra = cartographer::terra;
-    constexpr int n = 69, a = cartographer::kApronSamples;
+    constexpr int n = cartographer::kNodeGrid2DSamples, a = cartographer::kApron2D;
     constexpr std::int64_t s = 8;
     const NodeBox box{NodeKind::Column, {1024, 2048, 0}, 9};
     auto heightCells = [](int i, int j) -> std::int64_t {
@@ -678,8 +679,9 @@ void testColumnMesh() {
     CHECK(sides.count({63, 10, 90 - 2, static_cast<int>(orient::PosX)}) == 1);
     CHECK(sides.count({63, 10, 90 - 3, static_cast<int>(orient::PosX)}) == 0);
     std::vector<float> lower = top;
-    for (int j = 0; j < n; ++j) lower[static_cast<std::size_t>((n - 1) + n * j)] = lower[static_cast<std::size_t>((n - 2) + n * j)] =
-                                    lower[static_cast<std::size_t>((n - 3) + n * j)] = 80.0f * s;
+    // The far edge (column 64) and the apron beyond it, lower.
+    for (int j = 0; j < n; ++j)
+        for (int i = a + 64; i < n; ++i) lower[static_cast<std::size_t>(i + n * j)] = 80.0f * s;
     const cartographer::ColumnTop stepped = sloped({Grid(origin, s, {n, n, 1}, lower), mat, beneath});
     std::set<std::int64_t> edge;
     for (const WorldMesh& m : meshColumnNode(box, stepped, tr, testStates())) {
@@ -701,7 +703,7 @@ void testColumnMesh() {
 void testColumnSurface() {
     using cartographer::Grid;
     namespace terra = cartographer::terra;
-    constexpr int n = 69, a = cartographer::kApronSamples;
+    constexpr int n = cartographer::kNodeGrid2DSamples, a = cartographer::kApron2D;
     constexpr std::int64_t s = 16;
     const NodeBox box{NodeKind::Column, {4096, -2048, 0}, 10};
     auto height = [](int i, int j) { return i < 10 ? 0.0 : -3.3 + 2.5 * i + 0.7 * j + 9.0 * std::sin(0.3 * i + 0.2 * j); };
@@ -850,7 +852,7 @@ void testColumnSurface() {
 void testFarSurfaceSkirts() {
     using cartographer::Grid;
     namespace terra = cartographer::terra;
-    constexpr int n = 69, a = cartographer::kApronSamples;
+    constexpr int n = cartographer::kNodeGrid2DSamples, a = cartographer::kApron2D;
     constexpr std::int64_t s = 16;
     const NodeBox box{NodeKind::Column, {4096, -2048, 0}, 10};
     auto height = [](int i, int j) { return 50.0 + 6.0 * std::sin(0.4 * i) + 4.0 * std::cos(0.3 * j) + (i == 64 ? 20.0 : 0.0); };
@@ -1167,8 +1169,8 @@ WorldPos groundViewpoint(const std::string& seed) {
             return;
         const std::int64_t step = size / kChunkSize;
         const cartographer::TerrainInputs in{b, d.fields()};
-        ground = cartographer::surfaceAt(in, static_cast<int>((cx - b.min.x) / step) + cartographer::kApronSamples,
-                                         static_cast<int>((cy - b.min.y) / step) + cartographer::kApronSamples);
+        ground = cartographer::surfaceAt(in, static_cast<int>((cx - b.min.x) / step) + cartographer::kApron2D,
+                                         static_cast<int>((cy - b.min.y) / step) + cartographer::kApron2D);
         groundLog2 = b.log2Size;
     });
     ps.setViewpoint(land);
@@ -1795,8 +1797,8 @@ void testProbes() {
     double worst = 0, sum = 0;
     int n = 0;
     const auto t0 = std::chrono::steady_clock::now();
-    for (int j = cartographer::kApronSamples; j < g.size()[1] - cartographer::kApronSamples; j += 4)
-        for (int i = cartographer::kApronSamples; i < g.size()[0] - cartographer::kApronSamples; i += 4) {
+    for (int j = cartographer::kApron2D; j < g.size()[1] - cartographer::kApron2D; j += 4)
+        for (int i = cartographer::kApron2D; i < g.size()[0] - cartographer::kApron2D; i += 4) {
             // Land only: at sea the top is the water's (v0.2.14 step f).
             if (cartographer::terra::isWater(top->material[static_cast<std::size_t>(i + g.size()[0] * j)])) continue;
             const auto p = g.position(i, j, 0);
@@ -5738,7 +5740,7 @@ CrackReport assessCracks(const std::string& seedOrEmpty, const WorldPos& at, boo
 //     sampling on demand could shorten).
 void assessOnDemand() {
     constexpr int kCells = cartographer::kGridSamples, kSide = kCells + 1, kLevels = 13;
-    constexpr int kApron = cartographer::kApronSamples;
+    constexpr int kApron = cartographer::kApron2D;
     const WorldPos vp = kFarFieldCamera;
     SurveyorRules rules;
     rules.threeD = false;

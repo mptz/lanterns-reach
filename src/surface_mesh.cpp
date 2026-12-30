@@ -63,7 +63,7 @@ constexpr Tri kRoots[2] = {{0, 0, kCells, kCells, kCells, 0}, {kCells, kCells, 0
 
 WorldMesh meshColumnSurface(const NodeBox& box, const ColumnTop& top, const WorldgenTranslation& translation,
                             const StateTable& states, double tolerance, bool skirts) {
-    constexpr int kApron = cartographer::kApronSamples;
+    constexpr int kApron = cartographer::kApron2D;  // its grids are 2D
     const int n = top.top.size()[0];
     FATAL_UNLESS(n == kCells + 1 + 2 * kApron && top.top.size()[1] == n && top.surface.size() == static_cast<std::size_t>(n * n) &&
                      top.slopeX.size() == top.surface.size() && top.slopeY.size() == top.surface.size(),

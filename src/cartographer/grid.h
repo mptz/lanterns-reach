@@ -21,8 +21,15 @@
 
 namespace cartographer {
 
-// The apron: samples beyond the box on each side.
+// The apron: samples beyond the box on each side. The 3D grids' (the caves)
+// is kApronSamples; the 2D grids' (landmass, the surface fields, the stone
+// line) wider, kApron2D (v0.2.42), so a cell's search for a steep face beside
+// it reaches the soil's depth (4 units at full detail) and still stops short
+// of the 2D apron's outermost samples, whose slopes are one-sided. A 3D
+// column index i is 2D index i + kApronOffset.
 inline constexpr int kApronSamples = 2;
+inline constexpr int kApron2D = 5;
+inline constexpr int kApronOffset = kApron2D - kApronSamples;
 
 class Grid {
 public:
@@ -55,7 +62,8 @@ private:
 
 // The samples per axis of a node's grid below the roots: N = 64, plus the
 // far edge, plus the apron on both sides.
-inline constexpr int kNodeGridSamples = kGridSamples + 1 + 2 * kApronSamples;
+inline constexpr int kNodeGridSamples = kGridSamples + 1 + 2 * kApronSamples;  // 3D
+inline constexpr int kNodeGrid2DSamples = kGridSamples + 1 + 2 * kApron2D;
 
 struct FieldGrid {
     std::uint32_t field;

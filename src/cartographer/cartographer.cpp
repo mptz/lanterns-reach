@@ -236,16 +236,19 @@ std::vector<NodeData> composeNodes(const Request& request, const KeyView& keys) 
     if (cubes) caves = sampleField(terra::Field::Caves, {lo, {hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]}}, s, keys, &landmass);
 
     std::vector<NodeData> out;
-    const int n = static_cast<int>(outSize / s) + 1 + 2 * kApronSamples;
+    const int n = static_cast<int>(outSize / s) + 1 + 2 * kApronSamples;  // 3D
+    const int n2 = static_cast<int>(outSize / s) + 1 + 2 * kApron2D;      // 2D (v0.2.42: wider)
     for (const NodeBox& b : boxes) {
         std::vector<FieldGrid> grids;
-        const std::array<int, 3> at2{static_cast<int>((b.min.x - kApronSamples * s - landmass.origin()[0]) / s),
-                                     static_cast<int>((b.min.y - kApronSamples * s - landmass.origin()[1]) / s), 0};
-        grids.push_back({kLandmass, landmass.block(at2, {n, n, 1})});
+        const std::array<int, 3> at2{static_cast<int>((b.min.x - kApron2D * s - landmass.origin()[0]) / s),
+                                     static_cast<int>((b.min.y - kApron2D * s - landmass.origin()[1]) / s), 0};
+        grids.push_back({kLandmass, landmass.block(at2, {n2, n2, 1})});
         for (FieldGrid& f : surfaceFields(grids.back().grid)) grids.push_back(std::move(f));  // v0.2.42 b
-        grids.push_back({terra::fieldId(terra::Field::StoneLine), stoneLine.block(at2, {n, n, 1})});
+        grids.push_back({terra::fieldId(terra::Field::StoneLine), stoneLine.block(at2, {n2, n2, 1})});
         if (cubes) {
-            const std::array<int, 3> at3{at2[0], at2[1], static_cast<int>((b.min.z - kApronSamples * s - caves->origin()[2]) / s)};
+            const std::array<int, 3> at3{static_cast<int>((b.min.x - kApronSamples * s - caves->origin()[0]) / s),
+                                         static_cast<int>((b.min.y - kApronSamples * s - caves->origin()[1]) / s),
+                                         static_cast<int>((b.min.z - kApronSamples * s - caves->origin()[2]) / s)};
             grids.push_back({kCaves, caves->block(at3, {n, n, n})});
         }
         bool flagOnly = false;

@@ -38,8 +38,8 @@ line everywhere; climate later).
   (`terra::kNothingSolidAboveSurface`), so the surface's normal at a column
   is a function of the 2D `surface` alone: n = (−∂h/∂x, −∂h/∂y, 1)
   normalised. Every node samples `surface` (from `landmass`) on its 2D grid
-  first, with an apron of 2 samples beyond its box (`kApronSamples`; to
-  widen, section 2), and a
+  first, with an apron of 5 samples beyond its box (`kApron2D`, v0.2.42;
+  the 3D grids' stays 2, `kApronSamples`; section 2), and a
   request samples it once over the region of all the boxes it makes
   (`composeNodes`), before any 3D.
 - **The caves can't reach the near surface.** The caves field is normalised
@@ -170,7 +170,11 @@ is a steep column. Coarse cells take their topmost point's layer as now
 **The apron** grows to R ≥ the thickest soil, about 5 at full detail, for
 the 2D grid (73² or 74² samples a node in place of 69²; cheap in 2D). This
 is one reason the work belongs in worldgen over the sample grids, which
-have aprons, and not in meshing, which sees one Brick.
+have aprons, and not in meshing, which sees one Brick. As built: 5 for the
+2D grids (`kApron2D`, 75² samples a node), the 3D's kept at 2 (widening
+it too would sample about 30% more caves); a 3D column index i is 2D
+index i + 3 (`kApronOffset`). The reach is one short of the apron, 4 at
+full detail.
 
 ### 3. Stoniness: how thick the soil is
 
@@ -424,7 +428,7 @@ differ slightly between levels of detail; judged when built.
     samples' slopes are one-sided here but central in the neighbouring
     node (they could disagree on steepness: a seam), so the reach stops
     one short. That handles the column beside a face, whose side shows.
-    The wider 2D apron, and with it the sweep, are a follow-up.
+    The wider 2D apron followed (below); the sweep not yet.
   - **The crust doesn't take the face distance:** d⊥ alone (a face only
     makes a cell more solid, and within the safe band caves can't cut
     anyway), so `densityAt` stays per column.
@@ -471,6 +475,24 @@ differ slightly between levels of detail; judged when built.
   73832304eeb7e83e meshes 5d4190740ba121b4`, jump `trees b0accc0c68d96941
   meshes c8aeac78bd833c65`); ctest 41/41 Release and Debug. Meshing time
   not measured separately.
+- **e′. The wider 2D apron** (section 2): **built** (2026-12-29). The 2D
+  grids (landmass, the surface fields, the stone line) take an apron of 5
+  (`kApron2D`; 75² samples a node), the caves grid keeps 2
+  (`kApronSamples`), a 3D column index i the 2D's i + 3 (`kApronOffset`);
+  the caves' safe band takes its slopes from the gradient over the whole
+  2D grid, so a column at the 3D apron's edge gets the node's central
+  slope. The face rule's reach is 4 columns at 1-unit cells (from 1), 2 at
+  2-unit, 1 at 4-unit. Its faces are gathered nearest first, only for
+  columns with soil inside the box and only those below a soil cell's top,
+  so the first that counts is the nearest: without that the wider reach
+  cost a chunk across the ground about 35% (8 chunks 80 → 115 ms); with
+  it no difference measured, underground or across the ground
+  (`--time-cartographer`, three runs each). Trees unchanged; meshes moved
+  in two of the five baseline scenarios (standing-far-field,
+  standing-ground-3d) and in walk and jump, captures pixel-identical, and
+  three runs repeat (walk `trees 73832304eeb7e83e meshes
+  160bfad7ee364a8b`, jump `trees b0accc0c68d96941 meshes
+  789a2a43bd6dc963`); ctest 41/41 Release and Debug.
 - **f. Openings** (section 9: O2): the crust thinned on steep ground by
   an openness field; the safe band per column; carved air in the sweep
   (section 8). In v0.2.42 if it fits.

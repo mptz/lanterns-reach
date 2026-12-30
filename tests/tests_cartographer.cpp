@@ -358,13 +358,16 @@ void testRequiredKeys() {
         CHECK(columns[1] > 0 && (columns[0] > 0) == (log2 <= 13));
         CHECK((cells[0] > 0) == cube && cells[1] == 0);
         // Points across the box's grid: the apron below, the far edge and the
-        // apron above.
+        // apron above (in x and y the 2D grids', the wider; in z the 3D's).
         const std::int64_t size = std::int64_t{1} << log2;
         const std::int64_t sp = log2 == cartographer::kRootLog2 ? cartographer::kRoot2DSpacing : size / cartographer::kGridSamples;
-        const double below = static_cast<double>(cartographer::kApronSamples * sp), across = static_cast<double>(size + (1 + 2 * cartographer::kApronSamples) * sp);
-        const auto along = [&](std::int64_t lo) { return static_cast<double>(lo) - below + unit01(rng) * across; };
+        const auto along = [&](std::int64_t lo, int apron) {
+            const double below = static_cast<double>(apron * sp), across = static_cast<double>(size + (1 + 2 * apron) * sp);
+            return static_cast<double>(lo) - below + unit01(rng) * across;
+        };
         for (int s = 0; s < 200; ++s) {
-            const glm::dvec3 p{along(box.min.x), along(box.min.y), cube ? along(box.min.z) : 0.0};
+            const glm::dvec3 p{along(box.min.x, cartographer::kApron2D), along(box.min.y, cartographer::kApron2D),
+                               cube ? along(box.min.z, cartographer::kApronSamples) : 0.0};
             for (const Field f : terra::kFields) {
                 if (terra::is3D(f) && !cube) continue;
                 for (const terra::Band& b : terra::bands(f)) {
@@ -769,9 +772,11 @@ void checkAgainstReference(const NodeData& n, Reference& ref, int samples3, std:
         // Sampled only where the caves can cut (caves only carve, and not
         // within the safe band under the surface, along the normal, v0.2.42
         // a and c); 0 elsewhere.
-        const double top = terra::surface(static_cast<double>(g->at(i, j)));
-        const double cos = terra::columnSoil(top, static_cast<double>(n.field(cartographer::kSurfaceSlopeX)->at(i, j)),
-                                             static_cast<double>(n.field(cartographer::kSurfaceSlopeY)->at(i, j)), 0.0).cos;
+        // The column's 2D samples: the 2D grids' apron the wider (v0.2.42).
+        const int ti = i + cartographer::kApronOffset, tj = j + cartographer::kApronOffset;
+        const double top = terra::surface(static_cast<double>(g->at(ti, tj)));
+        const double cos = terra::columnSoil(top, static_cast<double>(n.field(cartographer::kSurfaceSlopeX)->at(ti, tj)),
+                                             static_cast<double>(n.field(cartographer::kSurfaceSlopeY)->at(ti, tj)), 0.0).cos;
         const bool below = static_cast<double>(p[2]) < top && (top - static_cast<double>(p[2])) * cos >= terra::safeDepth();
         const float want = below ? ref.value(Field::Caves, g3->spacing(), p[0], p[1], p[2]) : 0.0f;
         const float got = g3->at(i, j, k);
@@ -825,7 +830,7 @@ void testComposition() {
     // stone line's (c).
     for (const NodeData* d : {&d0, &dW}) {
         const Grid* g = d->field(kLandmassId);
-        CHECK(g && g->spacing() == cartographer::kRoot2DSpacing && g->size()[0] == 128 + 1 + 4 && d->fields().size() == 4 &&
+        CHECK(g && g->spacing() == cartographer::kRoot2DSpacing && g->size()[0] == 128 + 1 + 2 * cartographer::kApron2D && d->fields().size() == 4 &&
               d->field(cartographer::kSurfaceSlopeX) && d->field(cartographer::kSurfaceSlopeY));
         checkAgainstReference(*d, ref, 0, rng);
     }
@@ -838,8 +843,10 @@ void testComposition() {
         const NodeData& n = singles.back().nodes()[0];
         CHECK(n.box() == requests[i].box);
         checkAgainstReference(n, ref, 300, rng);
-        for (const auto& fg : n.fields())
-            CHECK(fg.grid.size()[0] == cartographer::kNodeGridSamples && fg.grid.size()[1] == cartographer::kNodeGridSamples);
+        for (const auto& fg : n.fields()) {
+            const int want = fg.field == kCavesId ? cartographer::kNodeGridSamples : cartographer::kNodeGrid2DSamples;
+            CHECK(fg.grid.size()[0] == want && fg.grid.size()[1] == want);
+        }
         if (n.box().kind == NodeKind::Column) {
             const Grid& g = *n.field(kLandmassId);
             const auto p = g.position(17, 40);
@@ -967,8 +974,8 @@ void testShapeAndBricks(TerrainFixture& f, std::mt19937_64& rng) {
         double flo = 1e300, fhi = -1e300;
         for (int j = 0; j < 64; ++j)
             for (int i = 0; i < 64; ++i) {
-                flo = std::min(flo, cartographer::surfaceAt(cin, i + cartographer::kApronSamples, j + cartographer::kApronSamples));
-                fhi = std::max(fhi, cartographer::surfaceAt(cin, i + cartographer::kApronSamples, j + cartographer::kApronSamples));
+                flo = std::min(flo, cartographer::surfaceAt(cin, i + cartographer::kApron2D, j + cartographer::kApron2D));
+                fhi = std::max(fhi, cartographer::surfaceAt(cin, i + cartographer::kApron2D, j + cartographer::kApron2D));
             }
         CHECK(cn.surface().exact && cn.surface().low == flo && cn.surface().high == fhi);
         const std::int64_t z0 = static_cast<std::int64_t>(std::floor((lo - 24.0) / 64.0)) * 64;
@@ -986,7 +993,7 @@ void testShapeAndBricks(TerrainFixture& f, std::mt19937_64& rng) {
             for (int k = 0; k < 64; k += 3)
                 for (int j = 0; j < 64; j += 5)
                     for (int i = 0; i < 64; ++i) {
-                        const bool solid = cartographer::densityAt(in, i + 2, j + 2, k + 2) > 0.0;
+                        const bool solid = cartographer::densityAt(in, i + cartographer::kApronSamples, j + cartographer::kApronSamples, k + cartographer::kApronSamples) > 0.0;
                         roundTrip = roundTrip && solid == !isAirOrWater(d.brick()->at(cell(i, j, k)));
                     }
             CHECK(roundTrip);
@@ -995,7 +1002,7 @@ void testShapeAndBricks(TerrainFixture& f, std::mt19937_64& rng) {
         // Columns: top, crust, materials.
         for (int j = 0; j < 64; j += 7)
             for (int i = 0; i < 64; i += 7) {
-                const double h = ground(i + 2, j + 2);
+                const double h = ground(i + cartographer::kApron2D, j + cartographer::kApron2D);
                 const cartographer::TerrainInputs& in = cin;
                 // The full-detail column, top down.
                 std::optional<double> top;
@@ -1031,16 +1038,16 @@ void testShapeAndBricks(TerrainFixture& f, std::mt19937_64& rng) {
                 // Grass or gravel follows the unrounded surface, as in
                 // generation: a surface just above sea level rounds to a top
                 // at sea level and still grows grass.
-                const bool grassy = cartographer::surfaceAt(in, i + 2, j + 2) > terra::kSeaLevel;
+                const bool grassy = cartographer::surfaceAt(in, i + cartographer::kApron2D, j + cartographer::kApron2D) > terra::kSeaLevel;
                 CHECK(topMaterial == (grassy ? terra::kGrass : terra::kGravel));
                 if (!land) CHECK(above == terra::kWater || *top >= terra::kSeaLevel - 1.0);  // a chunk's water is plain
                 // The column node's top follows the surface itself: grass on
                 // land, water at sea level over the sea (v0.2.14 step f).
-                const bool sea = cartographer::surfaceAt(in, i + 2, j + 2) < terra::kSeaLevel;
-                const double depth = terra::kSeaLevel - cartographer::surfaceAt(in, i + 2, j + 2);
-                CHECK(cn.top()->material[static_cast<std::size_t>(i + 2 + heights.size()[0] * (j + 2))] ==
+                const bool sea = cartographer::surfaceAt(in, i + cartographer::kApron2D, j + cartographer::kApron2D) < terra::kSeaLevel;
+                const double depth = terra::kSeaLevel - cartographer::surfaceAt(in, i + cartographer::kApron2D, j + cartographer::kApron2D);
+                CHECK(cn.top()->material[static_cast<std::size_t>(i + cartographer::kApron2D + heights.size()[0] * (j + cartographer::kApron2D))] ==
                       (sea ? terra::waterBand(depth) : terra::kGrass));
-                if (sea) CHECK(heights.at(i + 2, j + 2) == static_cast<float>(terra::kSeaLevel));
+                if (sea) CHECK(heights.at(i + cartographer::kApron2D, j + cartographer::kApron2D) == static_cast<float>(terra::kSeaLevel));
             }
     }
     CHECK(columnsChecked >= 500);
@@ -1053,7 +1060,7 @@ void testCoarseBricks(TerrainFixture& f) {
         const std::int64_t size = std::int64_t{1} << log2;
         const auto col = f.get(nodeRequest({NodeKind::Column, {4096, 4096, 0}, log2}));
         // The surface itself (the top grid holds the water's top at sea).
-        const double h = cartographer::surfaceAt({col.nodes()[0].box(), col.nodes()[0].fields()}, 34, 34);
+        const double h = cartographer::surfaceAt({col.nodes()[0].box(), col.nodes()[0].fields()}, 32 + cartographer::kApron2D, 32 + cartographer::kApron2D);
         const std::int64_t z = static_cast<std::int64_t>(std::floor(h / static_cast<double>(size))) * size;
         Request coarse = nodeRequest({NodeKind::Cube, {4096, 4096, z}, log2});
         coarse.coarseBricks = true;
@@ -1069,7 +1076,7 @@ void testCoarseBricks(TerrainFixture& f) {
             for (int i = 0; i < 64; ++i) {
                 // Columns whose surface is in the box: above it, the box's
                 // topmost solid is a cave's roof.
-                if (cartographer::surfaceAt(in, i + 2, j + 2) >= boxTop) continue;
+                if (cartographer::surfaceAt(in, i + cartographer::kApron2D, j + cartographer::kApron2D) >= boxTop) continue;
                 for (int k = 62; k >= 0; --k) {
                     const WorldgenMaterial m = d.brick()->at(cell(i, j, k));
                     if (isAirOrWater(m)) continue;
@@ -1106,7 +1113,7 @@ void testDownsampleMatchesNative(TerrainFixture& f) {
         long cells = 0, surfaceCells = 0, kindDiffer = 0, oursSolid = 0, nativeSolid = 0, tops = 0, topMaterialDiffer = 0;
         for (const auto& p : places) {
             const auto col = f.get(nodeRequest({NodeKind::Column, {p[0], p[1], 0}, log2}));
-            const double h = cartographer::surfaceAt({col.nodes()[0].box(), col.nodes()[0].fields()}, 34, 34);
+            const double h = cartographer::surfaceAt({col.nodes()[0].box(), col.nodes()[0].fields()}, 32 + cartographer::kApron2D, 32 + cartographer::kApron2D);
             const NodeBox box{NodeKind::Cube, {p[0], p[1], static_cast<std::int64_t>(std::floor(h / static_cast<double>(size))) * size}, log2};
             Request parentQ = nodeRequest(box);
             parentQ.coarseBricks = true;
@@ -1243,10 +1250,10 @@ void testTerrain() {
         const NodeData& r = f.rootData();
         const cartographer::TerrainInputs in{r.box(), r.fields()};
         int land = 0, grass = 0, lowLand = 0;
-        for (int j = 2; j < 130; ++j)
-            for (int i = 2; i < 130; ++i) {
+        for (int j = cartographer::kApron2D; j < 128 + cartographer::kApron2D; ++j)
+            for (int i = cartographer::kApron2D; i < 128 + cartographer::kApron2D; ++i) {
                 const double s = cartographer::surfaceAt(in, i, j);
-                const cartographer::WorldgenMaterial m = r.top()->material[static_cast<std::size_t>(i + 133 * j)];
+                const cartographer::WorldgenMaterial m = r.top()->material[static_cast<std::size_t>(i + (129 + 2 * cartographer::kApron2D) * j)];
                 const bool g = m == terra::kGrass || m == terra::kStone;
                 land += s > terra::kSeaLevel ? 1 : 0;
                 grass += g ? 1 : 0;
@@ -1409,7 +1416,7 @@ void timeCartographer() {
     const auto columnChunk = timed("column chunk 2^6", nodeRequest({NodeKind::Column, {0, 0, 0}, 6}));
     // The ground at the chunk's middle: cubes across it, where most of the
     // 3D is made (the caves sampled only below it, v0.2.15 step g).
-    const double ground = cartographer::surfaceAt({columnChunk.nodes()[0].box(), columnChunk.nodes()[0].fields()}, 34, 34);
+    const double ground = cartographer::surfaceAt({columnChunk.nodes()[0].box(), columnChunk.nodes()[0].fields()}, 32 + cartographer::kApron2D, 32 + cartographer::kApron2D);
     auto across = [&](int log2) {  // the cube of that size holding the ground there
         return static_cast<std::int64_t>(std::floor(ground / static_cast<double>(std::int64_t{1} << log2))) << log2;
     };

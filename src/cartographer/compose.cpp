@@ -48,11 +48,12 @@ std::size_t NodeData::bytes() const {
 Grid emptyGrid(const Region& r, std::int64_t spacing, bool threeD) {
     std::array<std::int64_t, 3> origin{};
     std::array<int, 3> n{1, 1, 1};
+    const int apron = threeD ? kApronSamples : kApron2D;  // v0.2.42: the 2D's wider
     for (int a = 0; a < (threeD ? 3 : 2); ++a) {
         const auto ua = static_cast<std::size_t>(a);
         FATAL_UNLESS(r.min[ua] % spacing == 0 && r.size[ua] % spacing == 0, "a region off its grid's lattice");
-        origin[ua] = r.min[ua] - kApronSamples * spacing;
-        n[ua] = static_cast<int>(r.size[ua] / spacing) + 1 + 2 * kApronSamples;
+        origin[ua] = r.min[ua] - apron * spacing;
+        n[ua] = static_cast<int>(r.size[ua] / spacing) + 1 + 2 * apron;
     }
     return Grid(origin, spacing, n, {});
 }
@@ -79,18 +80,26 @@ Grid sampleField(terra::Field field, const Region& region, std::int64_t spacing,
     // the bias alone) and never sampled.
     std::vector<int> zCount;
     if (field == terra::Field::Caves) {
+        // `landmass` the 2D grid over the same box (its apron the wider,
+        // kApron2D): the gradient over all of it, as the node's surface
+        // fields take it, so a column near the 3D apron's edge gets the same
+        // central slope there, not a one-sided one (v0.2.42).
+        FATAL_UNLESS(landmass && landmass->spacing() == spacing, "caves sampled without the surface over their columns");
+        const auto& m = landmass->size();
+        const auto ox = (g.origin()[0] - landmass->origin()[0]) / spacing, oy = (g.origin()[1] - landmass->origin()[1]) / spacing;
+        FATAL_UNLESS(ox >= 0 && oy >= 0 && (g.origin()[0] - landmass->origin()[0]) % spacing == 0 &&
+                         (g.origin()[1] - landmass->origin()[1]) % spacing == 0 && ox + n[0] <= m[0] && oy + n[1] <= m[1],
+                     "caves sampled without the surface over their columns");
+        const int o0 = static_cast<int>(ox), o1 = static_cast<int>(oy);
         const double safe = terra::safeDepth();
         std::vector<float> heights(landmass->values().size()), dx, dy;
         for (std::size_t k = 0; k < heights.size(); ++k) heights[k] = static_cast<float>(terra::surface(static_cast<double>(landmass->values()[k])));
-        gradient(heights, n[0], n[1], static_cast<double>(spacing), dx, dy);
-        FATAL_UNLESS(landmass && landmass->spacing() == spacing && landmass->origin()[0] == g.origin()[0] &&
-                         landmass->origin()[1] == g.origin()[1] && landmass->size()[0] == n[0] && landmass->size()[1] == n[1],
-                     "caves sampled without the surface over their columns");
+        gradient(heights, m[0], m[1], static_cast<double>(spacing), dx, dy);
         zCount.resize(static_cast<std::size_t>(n[0]) * static_cast<std::size_t>(n[1]));
         for (int j = 0; j < n[1]; ++j)
             for (int i = 0; i < n[0]; ++i) {
-                const double s = terra::surface(static_cast<double>(landmass->at(i, j)));
-                const std::size_t at = static_cast<std::size_t>(i + n[0] * j);
+                const double s = terra::surface(static_cast<double>(landmass->at(i + o0, j + o1)));
+                const std::size_t at = static_cast<std::size_t>(i + o0 + m[0] * (j + o1));
                 const double cos = terra::columnSoil(s, static_cast<double>(dx[at]), static_cast<double>(dy[at]), 0.0).cos;
                 int c = 0;
                 // Sampled to d⊥ == safe inclusive: there the bias is at the

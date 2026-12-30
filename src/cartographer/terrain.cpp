@@ -80,10 +80,11 @@ terra::ColumnSoil soilAt(const TerrainInputs& in, int i, int j) {
 
 double densityAt(const TerrainInputs& in, int i, int j, int k) {
     const Grid& caves = required(in, kCaves);
-    const double d = surfaceAt(in, i, j) - static_cast<double>(caves.position(i, j, k)[2]);
+    // (i, j, k) the caves grid's; its column the 2D grids' (i, j) + kApronOffset.
+    const double d = surfaceAt(in, i + kApronOffset, j + kApronOffset) - static_cast<double>(caves.position(i, j, k)[2]);
     if (d <= 0.0) return -terra::biasProfile().crust;  // above the surface: air, the caves field not sampled
     // The depth along the normal (v0.2.42 c: C2, one depth with the soil).
-    return terra::bias(d * soilAt(in, i, j).cos) + static_cast<double>(caves.at(i, j, k));
+    return terra::bias(d * soilAt(in, i + kApronOffset, j + kApronOffset).cos) + static_cast<double>(caves.at(i, j, k));
 }
 
 SurfaceBounds surfaceBounds(const TerrainInputs& in) {
@@ -95,7 +96,7 @@ SurfaceBounds surfaceBounds(const TerrainInputs& in) {
     double lo = std::numeric_limits<double>::infinity(), hi = -lo;
     for (int j = 0; j < cells; ++j)
         for (int i = 0; i < cells; ++i) {
-            const double s = surfaceAt(in, i + kApronSamples, j + kApronSamples);
+            const double s = surfaceAt(in, i + kApron2D, j + kApron2D);
             lo = std::min(lo, s);
             hi = std::max(hi, s);
         }
@@ -193,7 +194,8 @@ void forEachCell(const TerrainInputs& in, F&& f) {
     const Grid& caves = required(in, kCaves);
     const Columns c = columns(in);
     const auto& n = caves.size();
-    FATAL_UNLESS(n[0] == kNodeGridSamples && n[1] == kNodeGridSamples && n[2] == kNodeGridSamples,
+    FATAL_UNLESS(n[0] == kNodeGridSamples && n[1] == kNodeGridSamples && n[2] == kNodeGridSamples && c.n0 == kNodeGrid2DSamples &&
+                     c.n1 == kNodeGrid2DSamples,
                  "a Brick from a grid that isn't a node's");
     const double s = static_cast<double>(caves.spacing());
     const terra::BiasProfile& p = terra::biasProfile();
@@ -207,10 +209,10 @@ void forEachCell(const TerrainInputs& in, F&& f) {
     // How far a cell looks for a steep face beside it (proposals/surface-fields.md
     // section 2): the soil's depth in cells, short of the apron's outermost
     // samples, whose slopes are one-sided here and central in the
-    // neighbouring node (they could disagree on steepness: a seam). With
-    // today's apron of 2 that is the column beside a face, whose side
-    // shows; at 8-unit cells and above none. The wider apron is to come.
-    const int reach = std::min(kApronSamples - 1, static_cast<int>(terra::soilTuning().depth / s));
+    // neighbouring node (they could disagree on steepness: a seam). With the
+    // 2D apron of 5 (v0.2.42) the soil's full depth at 1-unit cells (4
+    // columns), 2 at 2-unit cells, 1 at 4-unit ones; at 8 and above none.
+    const int reach = std::min(kApron2D - 1, static_cast<int>(terra::soilTuning().depth / s));
     // Per column of the node: its surface, soil, water, and its steep
     // neighbours (their surface, their distance: a face to a cell above
     // that surface), faces[first .. first + count).
@@ -226,9 +228,24 @@ void forEachCell(const TerrainInputs& in, F&& f) {
     };
     std::vector<Column> cols(static_cast<std::size_t>(kChunkSize * kChunkSize));
     std::vector<Face> faces;
+    // The neighbours within reach, nearest first (ties in a fixed order), so
+    // a cell's nearest face is the first that counts.
+    struct Offset {
+        int dx, dy;
+        double distance;
+    };
+    std::vector<Offset> ring;
+    for (int dy = -reach; dy <= reach; ++dy)
+        for (int dx = -reach; dx <= reach; ++dx)
+            if (dx != 0 || dy != 0) ring.push_back({dx, dy, s * std::sqrt(static_cast<double>(dx * dx + dy * dy))});
+    std::stable_sort(ring.begin(), ring.end(), [](const Offset& a, const Offset& b) { return a.distance < b.distance; });
+    // The box's cells' z: a column gathers faces only if some cell of the
+    // box can be its soil (below its surface, above the soil's foot).
+    const double zLow = static_cast<double>(caves.position(0, 0, kApronSamples)[2]);
+    const double zHigh = static_cast<double>(caves.position(0, 0, kChunkSize - 1 + kApronSamples)[2]);
     for (int j = 0; j < kChunkSize; ++j)
         for (int i = 0; i < kChunkSize; ++i) {
-            const int si = i + kApronSamples, sj = j + kApronSamples;
+            const int si = i + kApron2D, sj = j + kApron2D;  // the 2D grids'
             Column& col = cols[static_cast<std::size_t>(i + kChunkSize * j)];
             col.surface = c.at(si, sj);
             col.soil = soilOf(si, sj);
@@ -237,11 +254,16 @@ void forEachCell(const TerrainInputs& in, F&& f) {
             // (v0.2.14 step f: drawn opaque); a chunk's is plain water.
             col.water = in.box.log2Size > kChunkLog2 ? terra::waterBand(terra::kSeaLevel - col.surface) : terra::kWater;
             col.first = static_cast<std::uint32_t>(faces.size());
-            if (col.land && reach > 0)
-                for (int dy = -reach; dy <= reach; ++dy)
-                    for (int dx = -reach; dx <= reach; ++dx)
-                        if ((dx != 0 || dy != 0) && soilOf(si + dx, sj + dy).steep)
-                            faces.push_back({c.at(si + dx, sj + dy), s * std::sqrt(static_cast<double>(dx * dx + dy * dy))});
+            // Soil cells: d > 0 and (surface − top) · cos < depth, top = z + s − 0.5;
+            // with a cell's margin either side.
+            const bool soilInBox = col.land && col.soil.depth >= 0.5 && col.surface > zLow &&
+                                   zHigh + 2.0 * s > col.surface - col.soil.depth / col.soil.cos;
+            // A face counts only below a soil cell's top, which is under
+            // the column's surface + s.
+            if (soilInBox)
+                for (const Offset& o : ring)
+                    if (soilOf(si + o.dx, sj + o.dy).steep && c.at(si + o.dx, sj + o.dy) < col.surface + s)
+                        faces.push_back({c.at(si + o.dx, sj + o.dy), o.distance});
             col.count = static_cast<std::uint32_t>(faces.size()) - col.first;
         }
     // Each cell's material from what is known at the cell and its column:
@@ -275,9 +297,11 @@ void forEachCell(const TerrainInputs& in, F&& f) {
                             m = terra::kStone;  // bare, or below the soil
                         } else {
                             double face = std::numeric_limits<double>::infinity();
-                            if (col.land)
-                                for (std::uint32_t q = col.first; q < col.first + col.count; ++q)
-                                    if (faces[q].surface < top) face = std::min(face, faces[q].distance);
+                            for (std::uint32_t q = col.first; q < col.first + col.count; ++q)
+                                if (faces[q].surface < top) {
+                                    face = faces[q].distance;  // nearest first
+                                    break;
+                                }
                             m = terra::soilLayer(dm, col.soil, col.land, face);
                         }
                     }
@@ -328,10 +352,11 @@ std::vector<NodeContent::CaveNormal> caveNormals(const TerrainInputs& in, const 
         for (int si = 0; si < c.n0; ++si) cos[static_cast<std::size_t>(si + c.n0 * sj)] = soilAt(in, si, sj).cos;
     // The density at a sample, as the cells' solidity reads it (positive:
     // solid; the caves 0 where not sampled, the safe band, solid anyway).
-    auto density = [&](int si, int sj, int sk) {
-        const double d = c.at(si, sj) - static_cast<double>(caves.position(si, sj, sk)[2]);
+    auto density = [&](int si, int sj, int sk) {  // the caves grid's indices
+        const int ti = si + kApronOffset, tj = sj + kApronOffset;  // the 2D grids'
+        const double d = c.at(ti, tj) - static_cast<double>(caves.position(si, sj, sk)[2]);
         if (d <= 0.0) return -p.crust;
-        return terra::bias(d * cos[static_cast<std::size_t>(si + c.n0 * sj)], p) + static_cast<double>(caves.at(si, sj, sk));
+        return terra::bias(d * cos[static_cast<std::size_t>(ti + c.n0 * tj)], p) + static_cast<double>(caves.at(si, sj, sk));
     };
     auto solidCell = [&](int i, int j, int k) {
         if (i < 0 || j < 0 || k < 0 || i >= kChunkSize || j >= kChunkSize || k >= kChunkSize)
@@ -347,7 +372,8 @@ std::vector<NodeContent::CaveNormal> caveNormals(const TerrainInputs& in, const 
                 const int si = i + kApronSamples, sj = j + kApronSamples, sk = k + kApronSamples;
                 // Below the safe band only: above it no cave reaches, so every
                 // face is the height field's.
-                if ((c.at(si, sj) - z) * cos[static_cast<std::size_t>(si + c.n0 * sj)] < safe) continue;
+                const int ti = si + kApronOffset, tj = sj + kApronOffset;
+                if ((c.at(ti, tj) - z) * cos[static_cast<std::size_t>(ti + c.n0 * tj)] < safe) continue;
                 if (!solidCell(i, j, k)) continue;
                 if (solidCell(i - 1, j, k) && solidCell(i + 1, j, k) && solidCell(i, j - 1, k) && solidCell(i, j + 1, k) &&
                     solidCell(i, j, k - 1) && solidCell(i, j, k + 1))

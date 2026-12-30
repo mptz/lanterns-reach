@@ -29,7 +29,8 @@ struct Region {
 Grid emptyGrid(const Region& r, std::int64_t spacing, bool threeD);
 
 // The field's grid over `region` at `spacing` (3D for a 3D field). For the
-// caves, `landmass` is the same region's 2D grid at the same spacing: they
+// caves, `landmass` is the same region's 2D grid at the same spacing (its
+// apron the 2D's, wider, or any larger grid on the same lattice): they
 // only carve, so only the samples below `surface` are taken (v0.2.15 step
 // g), the rest left at 0 and never read.
 Grid sampleField(terra::Field field, const Region& region, std::int64_t spacing, const KeyView& keys,

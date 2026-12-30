@@ -506,8 +506,7 @@ mobs; multiple dimensions; multiplayer; height-field ray-marching
 - **c. Layering and the crust (built):** soil by slope (30° to 40°) and
   the stone line (3,000 ± 300 by a new `stoneLine` field), grass, loam,
   `subsoil_clay`, stone, along the normal, with the crust; the 2D by the
-  same rule; a face beside a cell within 1 column (the wider apron and
-  the sweep to follow). References moved with it and repeat.
+  same rule; a face beside a cell within 1 column (4 from e′). References moved with it and repeat.
 - **d. Whole-node decisions: dropped** (measured: stage a had taken their
   saving). In their place **the run fill (built):** the cells layer by
   layer in the Brick's own order, per-column data gathered first (the face
@@ -516,6 +515,10 @@ mobs; multiple dimensions; multiplayer; height-field ray-marching
   surface from the surface fields, cave walls from the density's gradient
   over the apron, water flat; the mesher no longer computes them
   (`slope::Field` kept for edits). Meshes and captures moved and repeat.
+- **e′. The wider 2D apron (built):** 5 samples for the 2D grids, 2 kept
+  for the caves; the face rule reaches 4 columns at full detail (from 1);
+  its faces gathered nearest first, so no time measured against before.
+  Meshes moved and repeat, captures identical.
 - Noted: the hotbar's gravel slot takes `gravel_grey` in place of
   `gravel_mixed` (owner, at v0.2.41's close).
 

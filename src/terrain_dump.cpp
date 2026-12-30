@@ -147,7 +147,7 @@ HeightMap columnTops(Session& s, std::int64_t x0, std::int64_t y0, int log2, int
             for (int j = 0; j < kGridSamples; ++j)
                 for (int i = 0; i < kGridSamples; ++i) {
                     const auto at = static_cast<std::size_t>(bx * kGridSamples + i + m.n * (by * kGridSamples + j));
-                    m.h[at] = surfaceAt(in, i + kApronSamples, j + kApronSamples);  // not the block top, rounded to the node's spacing
+                    m.h[at] = surfaceAt(in, i + kApron2D, j + kApron2D);  // not the block top, rounded to the node's spacing
                 }
         }
     return m;
@@ -252,7 +252,7 @@ int runTerrainDump(const TerrainDumpOptions& o) {
         std::vector<double> h(static_cast<std::size_t>(n * n));
         const TerrainInputs in{root.box(), root.fields()};
         for (int j = 0; j < n; ++j)
-            for (int i = 0; i < n; ++i) h[static_cast<std::size_t>(i + n * j)] = surfaceAt(in, i + kApronSamples, j + kApronSamples);
+            for (int i = 0; i < n; ++i) h[static_cast<std::size_t>(i + n * j)] = surfaceAt(in, i + kApron2D, j + kApron2D);
         shade(h, n, static_cast<double>(kRoot2DSpacing)).scaled(4).write(o.dir + "/root.png");
         summary << "root.png: the root at (" << root.box().min.x << ", " << root.box().min.y << "), 1024 units a pixel\n";
     }

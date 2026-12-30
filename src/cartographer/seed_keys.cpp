@@ -208,8 +208,9 @@ void addKeys(const NodeBox& box, KeySet& set) {
     const std::int64_t s = box.log2Size == kRootLog2 ? kRoot2DSpacing : size / kGridSamples;
     const double finest = terra::finestSampled(s);
     // The grid's reach past the box: the apron below, the far edge and the
-    // apron above.
-    const double below = static_cast<double>(kApronSamples * s), above = static_cast<double>((1 + kApronSamples) * s);
+    // apron above (in x and y the 2D's, wider, v0.2.42; in z the 3D's).
+    const double below = static_cast<double>(kApron2D * s), above = static_cast<double>((1 + kApron2D) * s);
+    const double belowZ = static_cast<double>(kApronSamples * s), aboveZ = static_cast<double>((1 + kApronSamples) * s);
     for (const terra::Field f : terra::kFields) {
         const bool cell = terra::grid(f) == KeyGrid::Cell;
         if (cell && box.kind != NodeKind::Cube) continue;  // column nodes hold no 3D field
@@ -219,12 +220,12 @@ void addKeys(const NodeBox& box, KeySet& set) {
             // The noise's own margin at the band's coarsest octave (its
             // largest): every region a corner it reads may lie in.
             const double h = noise::regionPad(terra::noiseKind(f), 1.0 / b.top);
-            const auto range = [&](std::int64_t lo) {
-                return regionRange(t, static_cast<double>(lo) - below - h, static_cast<double>(lo + size) + above + h);
+            const auto range = [&](std::int64_t lo, double down, double up) {
+                return regionRange(t, static_cast<double>(lo) - down - h, static_cast<double>(lo + size) + up + h);
             };
-            const auto [ix0, ix1] = range(box.min.x);
-            const auto [iy0, iy1] = range(box.min.y);
-            const auto [iz0, iz1] = cell ? range(box.min.z) : std::pair<std::int64_t, std::int64_t>{0, 0};
+            const auto [ix0, ix1] = range(box.min.x, below, above);
+            const auto [iy0, iy1] = range(box.min.y, below, above);
+            const auto [iz0, iz1] = cell ? range(box.min.z, belowZ, aboveZ) : std::pair<std::int64_t, std::int64_t>{0, 0};
             for (std::int64_t i = ix0; i <= ix1; ++i)
                 for (std::int64_t j = iy0; j <= iy1; ++j)
                     for (std::int64_t k = iz0; k <= iz1; ++k) set.keys.push_back({t, terra::grid(f), i, j, k});

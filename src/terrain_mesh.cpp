@@ -20,7 +20,7 @@ using cartographer::WorldgenMaterial;
 namespace {
 
 constexpr int kCells = 64;     // a tile's columns per axis (its grid's interior)
-constexpr int kApron = cartographer::kApronSamples;
+constexpr int kApron = cartographer::kApron2D;  // its grids are 2D
 constexpr int kSkirtCells = 2;  // how far below a boundary neighbour's top an edge side reaches
 
 // A face before it is cut into slabs: its cell (z absolute, in cells), its
