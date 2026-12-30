@@ -263,6 +263,95 @@ top stays the per-column rule.
 cliff faces) is a separate question ("The crust's strength and
 openings").
 
+### Layers and their visibility (concept, 2026-12-30)
+
+The aim, as with the stone line: more of the terrain's blocks visible in
+transitions, in noisy, organic shapes, not smooth predictable lines.
+
+**The layers,** top down, with placeholder thicknesses until geographic
+fields exist:
+
+| Layer | Block (placeholder) | Thickness |
+|---|---|---|
+| soil | `soil_loam` | 1 to 2 |
+| subsoil | `subsoil_clay` | 2 to 3 |
+| gravel (regolith) | `gravel_grey` | 3 to 6 |
+| bedrock | `stone_grey` | below |
+
+So the stack is 6 to 11 units on gentle ground. One gravel per stone
+superclass once geology chooses the bedrock; `gravel_grey` until then.
+
+**The rule.** Per column, a thickness per layer, any of which may be 0.
+The column's top is the first layer present; its sides show whichever
+layers a step, riser or face cuts through (with these thicknesses,
+terrace risers and small steps show stripes of all three). A layer may be
+missing anywhere in the stack: soil directly on rock is a normal case.
+
+**Grass** is part of the 2D surface: a per-column rule in the surface
+fields (where the vegetation line already lives) decides whether a soil
+column's top block is grass. Non-solid vegetation comes later, on top.
+**Open:** whether bare soil tops exist at all (below the vegetation line,
+eroded patches), or soil shows only on sides, under grass.
+
+**Each layer strips at its own slope band,** ordered top down: soil first
+(about 20° to 30°), subsoil next (about 25° to 35°), gravel to about the
+angle of repose (about 32° to 42°), bare rock beyond. The angles are
+placeholders. As a slope steepens it can pass from meadow through exposed
+subsoil and a gravel slope to rock. Gravel on slopes near the angle of
+repose is scree: talus rests at about 33° to 37°, so most scree comes from
+the band itself, per column, with no reach. The foot side of the
+near-field taper only shapes the very base of a cliff.
+
+**Not every band everywhere.** Direct grass-to-stone transitions are
+common in real terrain and should be here. Two mechanisms, with no
+special cases:
+
+- **Presence per layer:** each layer's thickness is multiplied by its own
+  regional presence field (a thresholded, warped noise), so in places a
+  layer is simply absent, as on thin soils over bedrock. Where subsoil
+  and gravel are both absent, a steepening slope goes from grass straight
+  to stone. Each field's coverage is the dial for how common its band is
+  (say gravel on a minority of transitions, exposed subsoil rarely; to
+  judge by eye). Geology and climate replace the noise later: gravel on
+  frost-shattered high ground and under cliffs, less on massive rock.
+- **Band edges that cross:** each layer's band edges carry decorrelated
+  noise, with amplitudes comparable to the gaps between bands, so the
+  order sometimes inverts locally. Where gravel's band ends before the
+  soil's, the gravel is already gone where the soil ends, and grass meets
+  stone.
+
+**The noise,** all 2D, analytic and per column, so seam-free and agreeing
+across levels as the stone line does:
+
+- a separate field per boundary (or decorrelated channels of one), so the
+  layers' edges don't run in parallel but cross and pinch;
+- two or three scales each: a broad one (tens of units) for shape, a fine
+  one (a few units) for raggedness; fine octaves sampled only at levels
+  that resolve them (the existing per-level octave rule), so coarse levels
+  see the broad shapes;
+- domain warping (the noise's coordinates shifted by another noise), so
+  thresholded shapes flow rather than form blobs;
+- no per-block hash dither: coarse levels couldn't reproduce it, and their
+  colour would differ from the fine level's mix.
+
+**Patches on gentle ground:** a low-frequency disturbance field thins the
+upper layers in patches even on flat ground (gravel patches, a thin rocky
+spot); later curvature puts them on convex knolls, where outcrops sit.
+
+**To try by eye:** scree streaks running downslope (the noise stretched
+along each column's gradient direction, turning patches into chutes and
+fans). Where the slope's direction changes quickly, the rotated frame may
+kink.
+
+**Cost:** a handful of 2D fields at 2 or 3 octaves over a node's 75² grid,
+about 0.1 to 0.5 ms a node (estimated from 3 to 6 ns a sample an octave,
+not measured); no 3D cost. The 2D takes its top from the same rule, so
+the bands and patches carry into the far terrain.
+
+**In v0.2.42 or later:** not decided. Decision E kept scree out of
+v0.2.42; scree here is a by-product of the gravel band, so building this
+model would bring it in.
+
 ## The crust's 3D information: the options
 
 **What it is for.** Every cell below the surface needs to know, locally:
@@ -688,6 +777,12 @@ baseline and the requests' times (walk, standing, jump) before and after.
 
 ## Decisions (with the owner)
 
+- **2026-12-30, layers and their visibility:** soil, subsoil, gravel
+  (regolith) and bedrock, each layer present or absent per column, each
+  stripping at its own slope band (soil first, gravel to the angle of
+  repose), with decorrelated, warped presence and edge noise, so bands
+  show in patches and direct grass-to-stone transitions stay common.
+  Grass part of the 2D surface; `gravel_grey` the placeholder gravel.
 - **2026-12-30, the soil model:** an approximate catena. Thickness per
   column from local 2D properties (slope, the stone line, later
   curvature), unbounded by any apron; a near-field taper at lips and feet,
