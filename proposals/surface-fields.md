@@ -372,8 +372,8 @@ across levels as the stone line does:
 - no per-block hash dither: coarse levels couldn't reproduce it, and their
   colour would differ from the fine level's mix.
 
-**Rationing the noise fields** (proposed 2026-12-30, **not decided**). A
-new 2D field costs no keys
+**Rationing the noise fields** (decided 2026-12-30: below, under
+"Decided"). A new 2D field costs no keys
 (a `KeyId` is a tier and a region, shared by every field sampled there),
 but its octaves (3 to 6 ns a sample each), a `Field` id and its bands, and
 per node a stored grid (75² floats, about 22 KB) and its share of the
@@ -423,6 +423,20 @@ fingerprint and world records. So, from free to cheap:
 So the minimum is one new field of 3 or 4 bands, curvature, the stone
 line, `erosion` and the slope bands.
 
+A correction to item 3: channels from bands cost their octaves as
+separate fields would (a channel needs 2 or 3 octaves to look organic);
+the saving comes from layers **sharing** channels, and bands as channels
+only save bookkeeping.
+
+**Decided:** curvature as an option in g4, kept only if it helps by eye;
+`erosion` for openness (g3), switched for its own noise if openings
+cluster wrongly or the coupling to the terrain's tuning gets in the way;
+three shared channels for g4 (one regional for every layer's presence,
+nesting the layers by threshold; a mid and a fine one for the layers'
+edges, combined in each layer's own weights), a channel added only where
+layers look too alike; **three separate fields**, no sampler change;
+warped thresholds to start, a true warp decided by eye in g4.
+
 **Patches on gentle ground:** a low-frequency disturbance field thins the
 upper layers in patches even on flat ground (gravel patches, a thin rocky
 spot); later curvature puts them on convex knolls, where outcrops sit.
@@ -438,8 +452,10 @@ not measured); no 3D cost. The 2D takes its top from the same rule, so
 the bands and patches carry into the far terrain.
 
 **In v0.2.42** (decided 2026-12-30): stages g1 and g4. Scree as gravel on
-slopes near the angle of repose comes with the gravel band; scree as a
-deposit at cliff feet stays out (decision E, as revised).
+slopes near the angle of repose comes with the gravel band (g1), and as a
+narrow band at cliff feet within tier 2's reach (g2). Wide talus aprons
+(runout over a fraction of a cliff's height) are not modelled: the 2D
+height field doesn't model runout (decision E, as revised).
 
 ## The plan of record: three tiers of information (2026-12-30)
 
@@ -1084,8 +1100,10 @@ baseline and the requests' times (walk, standing, jump) before and after.
     on land, "steep" meaning bare by slope, `gravel_grey`. Meshes move,
     trees don't.
   - **g2. Tier 2** ("Tier 2: the 2.5D crust field"), replacing the face
-    list (M1): the soil's taper (the lip side; the foot side later) and
-    the crust's cliff term at reach 3. Meshes move, trees don't.
+    list (M1): the soil's taper at lips, the foot side (gravel at cliff
+    feet and thicker colluvium below steep slopes, a narrow band within
+    the reach of 4), and the crust's cliff term at reach 3. Meshes move,
+    trees don't.
   - **g3. The crust model replaces the bias** ("Retiring the bias"): the
     safe band per column, the abundance constant, openness (O2), sea
     floors sealed. The trees move.
@@ -1094,6 +1112,10 @@ baseline and the requests' times (walk, standing, jump) before and after.
 
 ## Decisions (with the owner)
 
+- **2026-12-30, the noise and scree:** curvature an option in g4;
+  `erosion` for openness; three shared channels as three separate fields;
+  warped thresholds. Scree at cliff feet as a narrow band within tier 2's
+  reach (g2); wide talus aprons not modelled.
 - **2026-12-30, scope:** v0.2.42 builds everything: the layers and their
   visibility, tier 2 and the crust model, in stages g1 to g4.
 - **2026-12-30, the crust and the noise:** the crust tapers at cliff faces
@@ -1164,14 +1186,16 @@ baseline and the requests' times (walk, standing, jump) before and after.
 - **E.** No scree in v0.2.42: this release is the grass-to-stone
   transition. Scree goes to the open items. **Revised 2026-12-30:** scree
   as gravel on slopes near the angle of repose comes in with the gravel
-  band (stage g1); scree as a deposit at cliff feet (the taper's foot
-  side) stays out.
+  band (stage g1); scree as a deposit at cliff feet stays out. **Revised
+  again 2026-12-30:** a narrow band at cliff feet comes in too (the
+  taper's foot side, within tier 2's reach, stage g2); wide talus aprons
+  stay out, as the 2D height field doesn't model runout.
 
 ## Open, later
 
-- Scree and colluvium: the foot side of the soil model's taper (steep
-  ground above a cell): gravel at the feet of cliffs, thicker soil below
-  steep slopes; a deposit, not a soil layer.
+- Wide talus aprons and runout below tall cliffs: a larger-scale measure
+  of steep ground uphill (a wider 2D apron, or a coarse "height of steep
+  ground above" field). The narrow band at cliff feet is in g2.
 - Climate: the stone line from temperature, soils from temperature and
   moisture (`geology/soils-and-sediments`), aspect (sunny and shady sides).
 - Curvature in the soil model's per-column thickness: thin on convex
