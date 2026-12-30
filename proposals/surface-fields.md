@@ -558,8 +558,26 @@ the mantle, and wrong for distances to air, which need true heights.
 its tier 2 values interpolated at its depth, and (for cells near carved
 air) its tier 3 values. In the Brick's order, with no lookaside.
 
-**Open:** the depth levels; the values' precision; the depth levels in
-units or in cells at
+**The depth levels** (decided 2026-12-30): sampled, and read by
+interpolation at each cell's depth, at a fixed cost per cell. Every unit
+from 0 to 14 (the soil's thresholds: an 11-unit stack, deeper vertically
+on slopes to 40°; boundaries show on faces and risers at 1-unit blocks),
+then every 4 units to 40 (the crust's band: a cliff exposes its side at
+every depth to its foot), 22 levels; each value 8-bit, a quarter-unit
+precision. About 66² columns (the Brick and its ring) × 22 levels × 2
+values, 190 KB a node. Where an exposure ends (a cliff's foot) D jumps,
+smeared by interpolation over a level's spacing: about 1 unit for the
+soil, a few for the crust, which is smooth anyway. Columns on gentle
+ground, where no neighbour lies far enough below to beat the own term,
+take D = d⊥ at every level after one check, so the cost is in the
+columns with relief. The spacing is a placeholder, to check by eye on
+faces. In reserve if g2's measurements say the levels cost too much: the
+profile stored as its few winning neighbour terms per column (each
+neighbour's height and distance), evaluated exactly per cell. At coarse
+levels the soil's levels may follow cells (in cells to start), the
+crust's stay in units.
+
+**Open:** the depth levels in units or in cells at
 coarse levels ("Constraints every option must meet": in cells to start;
 in units a coarse cell spans several levels, read at its topmost point or
 by coverage); the taper's shape.
@@ -1139,6 +1157,9 @@ baseline and the requests' times (walk, standing, jump) before and after.
 
 ## Decisions (with the owner)
 
+- **2026-12-30, tier 2's depth levels:** sampled, every unit to 14, every
+  4 to 40, 8-bit at a quarter unit, read by interpolation; the profile as
+  terms in reserve.
 - **2026-12-30, tier 2's core value:** one anisotropic distance to air per
   depth level (the own column's d⊥, or each neighbour's √((g·r)² +
   max(0, h′ − z)²), the least), the layers thresholds on it; the crust's
