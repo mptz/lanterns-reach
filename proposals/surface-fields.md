@@ -1162,7 +1162,8 @@ baseline and the requests' times (walk, standing, jump) before and after.
   order, each verified on its own):
   - **g1. Layers and slope bands, no new noise** ("Layers and their
     visibility"): a thickness and slope band per layer, the gravel layer
-    on land, "steep" meaning bare by slope, `gravel_grey`. Meshes move,
+    on land, "steep" meaning bare by slope, `gravel_grey` (on land and
+    under the sea, where 4 units of it stay over stone). Meshes move,
     trees don't.
   - **g2. Tier 2** ("Tier 2: the 2.5D crust field"), replacing the face
     list (M1): the soil's taper at lips, the foot side (gravel at cliff
@@ -1177,6 +1178,9 @@ baseline and the requests' times (walk, standing, jump) before and after.
 
 ## Decisions (with the owner)
 
+- **2026-12-30, the sea floor:** its 4 units of gravel become
+  `gravel_grey` (from `gravel_mixed`), one gravel block on land and under
+  the sea; a sea floor profile of its own later.
 - **2026-12-30, the 2D and lighting:** the 2D's block sides show the same
   profile from tiers 1 and 2 (in place of `beneath`), with the 3D's
   coarse-level choice, to try in g1 and g2; lighting stays the height
@@ -1275,6 +1279,8 @@ baseline and the requests' times (walk, standing, jump) before and after.
 
 ## Open, later
 
+- The sea floor's own profile: sand, silt and gravel by depth and
+  exposure (today 4 units of `gravel_grey` over stone).
 - Wide talus aprons and runout below tall cliffs: a larger-scale measure
   of steep ground uphill (a wider 2D apron, or a coarse "height of steep
   ground above" field). The narrow band at cliff feet is in g2.
