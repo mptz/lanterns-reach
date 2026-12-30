@@ -489,14 +489,17 @@ mobs; multiple dimensions; multiplayer; height-field ray-marching
   captures `baseline/captures-3`.
 
 ## v0.2.42 — Stony peaks and cliffs
-- Status: **designed, to build** (from 2026-12-29). Soil thickness by slope and
+- Status: **being built** (from 2026-12-29). Soil thickness by slope and
   elevation, so steep ground and the highest peaks are bare stone, the 2D
   matching the 3D; normals and a depth-along-the-normal field in worldgen
   over the 2D surface; less 3D sampling from it. The design, its decisions
-  and its stages (a to e): `proposals/surface-fields.md` (decided, to
-  build). No scree in this release. The crust measured along the normal,
-  one depth with the soil (C2); natural openings where steep ground thins
-  it (O2) as stage f if it fits.
+  and its stages: `proposals/surface-fields.md`. No scree in this release.
+  The crust measured along the normal, one depth with the soil (C2);
+  natural openings where steep ground thins it (O2) as stage f if it fits.
+  Reopened 2026-12-30: the crust's 3D information, options side by side
+  (the built face rule, the bitmask sweep, a bounded crust field, the
+  diffusion kernel); the owner's direction the bounded crust field (stage
+  g, before f), once the rewritten proposal is reviewed.
 - **a. The caves' safe band (built):** the caves sampled only where they
   can cut (at least `terra::safeDepth`, about 20 units, under the
   surface); digests identical; a chunk across the ground 26% faster.

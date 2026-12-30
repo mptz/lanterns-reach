@@ -364,7 +364,7 @@ inline constexpr BiasProfile kDefaultBias{1.5, 8.0, 40.0, 0.15};
 // Values to judge by eye, set from a scenario (many
 // combinations to try): once, before anything is generated, and read only
 // after (the tables are built from them once, so no cost per sample).
-// --- soil (v0.2.42 c; proposals/surface-fields.md sections 2, 3, 9) ----------
+// --- soil (v0.2.42 c; proposals/surface-fields.md: surface fields, M0, M1, C2) -
 // A column's soil, perpendicular to its surface: `depth` on flat ground,
 // thinning to nothing as the slope goes from slopeStart to slopeEnd
 // degrees (loose soil stands to about its angle of repose, 35°), and as the
@@ -399,7 +399,7 @@ double bias(double d, const BiasProfile& p = biasProfile());
 // The caves field's bound: |caves| ≤ 1 (its octaves' amplitudes are
 // normalised to sum to 1, each octave within ±1).
 inline constexpr double kCavesBound = 1.0;
-// The safe band (v0.2.42 a; proposals/surface-fields.md section 6): the
+// The safe band (v0.2.42 a; proposals/surface-fields.md, less 3D sampling): the
 // depth above which the caves can't cut, whatever they are (bias(d) >
 // kCavesBound for every d under it, so bias + caves > 0: solid). The
 // crust's bias holds to crustDepth and then falls to the floor, so it is

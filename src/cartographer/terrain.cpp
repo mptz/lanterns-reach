@@ -207,7 +207,7 @@ void forEachCell(const TerrainInputs& in, F&& f) {
         for (int si = 0; si < c.n0; ++si) soil[static_cast<std::size_t>(si + c.n0 * sj)] = soilAt(in, si, sj);
     auto soilOf = [&](int si, int sj) -> const terra::ColumnSoil& { return soil[static_cast<std::size_t>(si + c.n0 * sj)]; };
     // How far a cell looks for a steep face beside it (proposals/surface-fields.md
-    // section 2): the soil's depth in cells, short of the apron's outermost
+    // M1, the face rule): the soil's depth in cells, short of the apron's outermost
     // samples, whose slopes are one-sided here and central in the
     // neighbouring node (they could disagree on steepness: a seam). With the
     // 2D apron of 5 (v0.2.42) the soil's full depth at 1-unit cells (4
