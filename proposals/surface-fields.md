@@ -293,9 +293,8 @@ taper separates the two.
 ≥ g · r ≥ 1 for every r ≥ 1, so the taper never reaches a top cell. Its
 top stays the per-column rule.
 
-**The crust** reads d⊥ (C2). Whether it also takes r (caves receding from
-cliff faces) is a separate question ("The crust's strength and
-openings").
+**The crust** reads d⊥ (C2) and, with its own reach of 3, the distance to
+cliff faces ("Retiring the bias": decided 2026-12-30).
 
 ### Layers and their visibility (concept, 2026-12-30)
 
@@ -373,7 +372,8 @@ across levels as the stone line does:
 - no per-block hash dither: coarse levels couldn't reproduce it, and their
   colour would differ from the fine level's mix.
 
-**Rationing the noise fields** (2026-12-30). A new 2D field costs no keys
+**Rationing the noise fields** (proposed 2026-12-30, **not decided**). A
+new 2D field costs no keys
 (a `KeyId` is a tier and a region, shared by every field sampled there),
 but its octaves (3 to 6 ns a sample each), a `Field` id and its bands, and
 per node a stored grid (75² floats, about 22 KB) and its share of the
@@ -861,7 +861,7 @@ thickness against a slope or a face wasn't controlled.
   distance to a steep face; as built, the crust reads d⊥ only. Since the
   soil model (2026-12-30) the two measures stay separate (tiers 1 and 2):
   the soil and the crust read the same d⊥, the soil's taper reads r, and
-  whether the crust reads r too is open.
+  the crust reads r too, at its own reach of 3 ("Retiring the bias").
 - **C3, the true distance to the surface air** per layer out to the
   crust's fall (about 40 cells): exact, but 40 rings a layer and an apron
   of 40 at full detail, and slightly different between levels near faces.
@@ -1093,9 +1093,7 @@ baseline and the requests' times (walk, standing, jump) before and after.
   shallowest depth where the caves can cut (no monotonicity needed); the
   crust continuous across columns (a steepness weight, not the steep
   flag); tiers 1 and 2 over the request's region before the caves;
-  "steep" means bare by slope. The noise rationed: curvature (at a fixed
-  scale, a capped weight), `erosion` for openness, one new profile field
-  whose bands are kept as channels.
+  "steep" means bare by slope.
 - **2026-12-30, retiring the bias:** in v0.2.42 the bias as a separate
   profile goes. Its near-surface inhibition becomes the crust model's
   strength (variable thickness, O2 within it, a soft lower edge); its
