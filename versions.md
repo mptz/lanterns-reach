@@ -565,7 +565,7 @@ mobs; multiple dimensions; multiplayer; height-field ray-marching
 ---
 
 ## v0.2.43 — Rock in play
-- Status: **built** (2026-12-31; to close). The eight stone superclasses
+- Status: **CLOSED 2026-12-31** (tagged `v0.2.43`; notes in `releases.md`). The eight stone superclasses
   and their gravels placed by geology: whole ridges of one rock, sharp
   contacts, the same at every level of detail; the soil and grass layers
   as in v0.2.42.

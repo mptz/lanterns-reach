@@ -299,3 +299,46 @@ are `attic/surface-fields.md`.
   1.5 ms from the run fill; the safe band cut a surface chunk 26% at
   stage a.
 
+## v0.2.43 — Rock in play (closed 2026-12-31)
+Status: closed 2026-12-31, tagged `v0.2.43`. The eight stone superclasses
+and their gravels placed by geology: whole ridges of one rock, sharp
+contacts, layers that cut across the terrain; the soil and grass layers as
+in v0.2.42. The design is `design/geology.md`, `geology/rock-selection`.
+- **Built:**
+  - **The geology fields:** `geoSetting` and `geoComposition` (3D, the far
+    tier, 16,384 and 8,192 units) and `coverBase` (2D, 32,768 and 16,384),
+    with the mountain belts' weight from the trigger.
+  - **A world-aligned lattice** for them: spacing four times the node's,
+    from 64 to 2,048 units, sampled once per request over its boxes (not
+    stored) and interpolated per cell; every drawn 3D rung on the one
+    64-unit lattice; the seed keys reaching its points (column nodes'
+    too).
+  - **The rock:** each cell's the superclass with the highest score over
+    the inputs (the belts, the two fields, the height above the cover's
+    base, an elevation of its own); scores linear in the inputs, so a
+    lattice cell whose corners agree is one rock throughout, decided
+    once. Stone, the gravel layer and scree by rock; the sea floor's
+    gravel `gravel_mixed`; the 2D's tops and sides by the rock at their
+    surface points; all eight stones and gravels in the worldgen palette.
+- **Choices:** rock reads the terrain's shaping fields (the belts), not the
+  reverse (rock-specific landforms later, as shaping styles both read);
+  the cover's contact an elevation of its own, so layers intersect the
+  surface; superclasses as stand-ins for the specific rocks. Shares tuned
+  with the owner: grey above 10% of the land surface, basement about
+  23.5%.
+- **Checked:** ctest 41/41 Release and Debug; a test that rock agrees across
+  nodes and levels (524 points) and that all eight appear; the trees'
+  digests unchanged, the meshes' and captures moved and repeat (walk
+  `trees 73832304eeb7e83e meshes 1fa33a049b002983`, jump `trees
+  b0accc0c68d96941 meshes 9845abdc8d5dca9a`). No headless check (an
+  arc's) and no stored-capture review.
+- **Measured** (the composition test over column nodes of 2^12 across
+  ±2^17; `beacon_tests --time-cartographer`, Release, the reference
+  laptop): shares at the land surface grey 10.7%, white 13.2%, cream
+  24.1%, tan 24.5%, red 14.8%, charcoal 6.2%, olive 3.8%, rose 2.8%; a
+  run of one rock along the surface about 3,400 units; 57 of 78 nodes
+  with over 1,000 units of relief show a contact. Underground 8 chunks
+  365–383 → 410–417 ms (each stone cell's rock); the rest within noise of
+  v0.2.42 (the lattice at the node's own spacing had made coarse nodes
+  3 to 7 times slower; four times it fixed that).
+
