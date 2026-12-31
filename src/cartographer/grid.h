@@ -78,6 +78,9 @@ struct FieldGrid {
 // sample, by central differences over the node's grid (the apron holds its
 // cells' neighbours), one-sided at the grid's own edges.
 inline constexpr std::uint32_t kSurfaceSlopeX = 0x100, kSurfaceSlopeY = 0x101;
+// Openness (v0.2.42 g3): `erosion`'s E/σ per 2D sample as `landmass`'s pass
+// left it (rugged ground high), where the crust may thin (O2).
+inline constexpr std::uint32_t kOpenness = 0x102;
 
 // What bounds say of a cube node's box (terrain.h): nothing, or the same at
 // every cell at full detail.

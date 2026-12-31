@@ -65,6 +65,7 @@ ColumnTop columnTop(const TerrainInputs& in);
 void gradient(const std::vector<float>& heights, int n0, int n1, double spacing, std::vector<float>& dx, std::vector<float>& dy);
 // The surface fields of a node's `landmass` grid (kSurfaceSlopeX, Y).
 std::vector<FieldGrid> surfaceFields(const Grid& landmass);
+
 // A hand-made ColumnTop's slopes from its `surface` (columnTop fills them).
 void fillSlope(ColumnTop& top);
 // The node's Brick from its cells (cellMaterials).

@@ -230,10 +230,12 @@ std::vector<NodeData> composeNodes(const Request& request, const KeyView& keys) 
         lo = {std::min(lo[0], b.min.x), std::min(lo[1], b.min.y), std::min(lo[2], b.min.z)};
         hi = {std::max(hi[0], b.min.x + outSize), std::max(hi[1], b.min.y + outSize), std::max(hi[2], b.min.z + outSize)};
     }
-    const Grid landmass = sampleField(terra::Field::Landmass, {{lo[0], lo[1], 0}, {hi[0] - lo[0], hi[1] - lo[1], 0}}, s, keys);
+    Grid openness({0, 0, 0}, 1, {1, 1, 1}, {0.0f});  // v0.2.42 g3: erosion's E/σ, from the landmass pass (filled by it)
+    const Grid landmass =
+        sampleField(terra::Field::Landmass, {{lo[0], lo[1], 0}, {hi[0] - lo[0], hi[1] - lo[1], 0}}, s, keys, nullptr, nullptr, &openness);
     const Grid stoneLine = sampleField(terra::Field::StoneLine, {{lo[0], lo[1], 0}, {hi[0] - lo[0], hi[1] - lo[1], 0}}, s, keys);  // v0.2.42 c
     std::optional<Grid> caves;
-    if (cubes) caves = sampleField(terra::Field::Caves, {lo, {hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]}}, s, keys, &landmass);
+    if (cubes) caves = sampleField(terra::Field::Caves, {lo, {hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]}}, s, keys, &landmass, &openness);
 
     std::vector<NodeData> out;
     const int n = static_cast<int>(outSize / s) + 1 + 2 * kApronSamples;  // 3D
@@ -245,6 +247,7 @@ std::vector<NodeData> composeNodes(const Request& request, const KeyView& keys) 
         grids.push_back({kLandmass, landmass.block(at2, {n2, n2, 1})});
         for (FieldGrid& f : surfaceFields(grids.back().grid)) grids.push_back(std::move(f));  // v0.2.42 b
         grids.push_back({terra::fieldId(terra::Field::StoneLine), stoneLine.block(at2, {n2, n2, 1})});
+        grids.push_back({kOpenness, openness.block(at2, {n2, n2, 1})});  // v0.2.42 g3
         if (cubes) {
             const std::array<int, 3> at3{static_cast<int>((b.min.x - kApronSamples * s - caves->origin()[0]) / s),
                                          static_cast<int>((b.min.y - kApronSamples * s - caves->origin()[1]) / s),

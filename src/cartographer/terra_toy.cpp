@@ -82,6 +82,7 @@ struct Table {
     std::array<Band, std::size(kLandmass)> landmass;      // kLandmass with the tuned gains
     BiasProfile bias;
     SoilTuning soil;
+    CrustTuning crust;
     ErosionTuning erosionTuning;  // its far, mid and near curve points by wavelength, not tiers
     MountainTuning mountains;
     TerraceTuning terraces;
@@ -112,7 +113,11 @@ Table build() {
         t.landmass[i].gain = gTuning.landmassGain[static_cast<std::size_t>(kLandmass[i].tier)];
     }
     t.bias = kDefaultBias;
-    t.bias.deepFloor = gTuning.caveFloor;
+    t.bias.deepFloor = gTuning.caveAbundance;
+    t.crust = gTuning.crust;
+    FATAL_UNLESS(t.crust.k >= 0.0 && t.crust.k < 1.0 && t.crust.steepStart < t.crust.steepEnd && t.crust.openStart < t.crust.openEnd &&
+                     t.crust.seaMargin >= 0.0,
+                 "the crust's tuning out of range");
     t.soil = gTuning.soil;
     for (const LayerTuning& l : t.soil.layers)
         FATAL_UNLESS(l.thickness >= 0.0 && l.slopeStart >= 0.0 && l.slopeStart < l.slopeEnd && l.slopeEnd <= 90.0,
@@ -236,7 +241,8 @@ const char* fieldName(Field f) {
 Tuning defaultTuning() {
     Tuning t{};
     for (const Band& b : kLandmass) t.landmassGain[static_cast<std::size_t>(b.tier)] = b.gain;
-    t.caveFloor = kDefaultBias.deepFloor;
+    t.caveAbundance = kDefaultBias.deepFloor;
+    t.crust = kDefaultCrust;
     t.erosion = kDefaultErosion;
     t.mountains = kDefaultMountains;
     t.terraces = kDefaultTerraces;
@@ -252,6 +258,21 @@ void tune(const Tuning& t) {
 const BiasProfile& biasProfile() { return table().bias; }
 
 const SoilTuning& soilTuning() { return table().soil; }
+const CrustTuning& crustTuning() { return table().crust; }
+
+namespace {
+double smooth01(double a, double b, double x) {
+    const double u = std::clamp((x - a) / (b - a), 0.0, 1.0);
+    return u * u * (3.0 - 2.0 * u);
+}
+}  // namespace
+
+double crustOpening(double openness, double surface, const CrustTuning& t) {
+    const double land = smooth01(kSeaLevel + t.seaMargin, kSeaLevel + t.seaMargin + 8.0, surface);
+    return t.k * smooth01(t.openStart, t.openEnd, openness) * land;
+}
+
+double crustSteepness(double degrees, const CrustTuning& t) { return smooth01(t.steepStart, t.steepEnd, degrees); }
 
 std::span<const Band> bands(Field f) { return bandsOf(table(), f); }
 

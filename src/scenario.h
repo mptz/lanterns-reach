@@ -89,9 +89,9 @@ struct Scenario {
     // {"near", "far"}, each in (0, 1]; unset: the defaults (terra::Tuning,
     // in Tier's order).
     std::array<std::optional<double>, 2> gains;
-    // terrain.caveFloor (v0.2.15): the bias's deep floor, caves cutting
-    // where the caves field is under −floor; in [−1, 1].
-    std::optional<double> caveFloor;
+    // terrain.caveAbundance (v0.2.15 as caveFloor; v0.2.42 g3): the crust's
+    // deep floor, caves cutting where the caves field is under −it; in [−1, 1].
+    std::optional<double> caveAbundance;
     // terrain.layers, terrain.stoneLine (v0.2.42 c, g1; terra::SoilTuning,
     // to judge by eye): per layer (soil, subsoil, gravel, top down),
     // [thickness, start, end]: its thickness on flat ground (units, [0, 16])

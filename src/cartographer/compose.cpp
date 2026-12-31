@@ -3,6 +3,8 @@
 #include "cartographer/compose.h"
 #include "cartographer/key_cache.h"
 
+#include <cmath>
+#include <numbers>
 #include <utility>
 
 #include "cartographer/terra_toy.h"
@@ -58,7 +60,8 @@ Grid emptyGrid(const Region& r, std::int64_t spacing, bool threeD) {
     return Grid(origin, spacing, n, {});
 }
 
-Grid sampleField(terra::Field field, const Region& region, std::int64_t spacing, const KeyView& keys, const Grid* landmass) {
+Grid sampleField(terra::Field field, const Region& region, std::int64_t spacing, const KeyView& keys, const Grid* landmass,
+                 const Grid* openness, Grid* opennessOut) {
     ZoneScopedN("cartographer.sampleField");
     const bool threeD = terra::is3D(field);
     const Grid g = emptyGrid(region, spacing, threeD);
@@ -85,6 +88,8 @@ Grid sampleField(terra::Field field, const Region& region, std::int64_t spacing,
         // fields take it, so a column near the 3D apron's edge gets the same
         // central slope there, not a one-sided one (v0.2.42).
         FATAL_UNLESS(landmass && landmass->spacing() == spacing, "caves sampled without the surface over their columns");
+        FATAL_UNLESS(openness && openness->spacing() == spacing && openness->origin() == landmass->origin() && openness->size() == landmass->size(),
+                     "caves sampled without the openness over their columns");
         const auto& m = landmass->size();
         const auto ox = (g.origin()[0] - landmass->origin()[0]) / spacing, oy = (g.origin()[1] - landmass->origin()[1]) / spacing;
         FATAL_UNLESS(ox >= 0 && oy >= 0 && (g.origin()[0] - landmass->origin()[0]) % spacing == 0 &&
@@ -101,10 +106,15 @@ Grid sampleField(terra::Field field, const Region& region, std::int64_t spacing,
                 const double s = terra::surface(static_cast<double>(landmass->at(i + o0, j + o1)));
                 const std::size_t at = static_cast<std::size_t>(i + o0 + m[0] * (j + o1));
                 const double cos = terra::columnSoil(s, static_cast<double>(dx[at]), static_cast<double>(dy[at]), 0.0).cos;
+                // v0.2.42 g3: the crust's profile is read at e ÷ f, with e ≤
+                // d⊥ and f no less than the column's least factor, so the
+                // caves can cut only where d⊥ ≥ least · safe (the safe band
+                // per column).
+                const double band = safe * (1.0 - terra::crustOpening(static_cast<double>(openness->at(i + o0, j + o1)), s));
                 int c = 0;
-                // Sampled to d⊥ == safe inclusive: there the bias is at the
+                // Sampled to d⊥ == band inclusive: there the strength is at the
                 // bound and the caves at −bound would cut, so it can't be skipped.
-                while (c < n[2] && axes[2][static_cast<std::size_t>(c)] < s && (s - axes[2][static_cast<std::size_t>(c)]) * cos >= safe) ++c;
+                while (c < n[2] && axes[2][static_cast<std::size_t>(c)] < s && (s - axes[2][static_cast<std::size_t>(c)]) * cos >= band) ++c;
                 zCount[static_cast<std::size_t>(i + n[0] * j)] = c;
             }
     }
@@ -121,11 +131,13 @@ Grid sampleField(terra::Field field, const Region& region, std::int64_t spacing,
         // per-octave engine (terra::schedule, terra::shape), each octave
         // blended over key regions first, as estimateSurface.
         terra::ShapeGrid state(count);
+        double sigmaE = 0.0;  // E's spread as far as this grid samples it
         std::vector<double> noise(count);
         FieldSampler mountains(keys, terra::Field::Mountains), control(keys, terra::Field::Terraces), erosion(keys, terra::Field::Erosion);
         FieldSampler landStyle(keys, terra::Field::LandStyle), ridgeStyle(keys, terra::Field::RidgeStyle);
         for (const terra::Step& step : terra::schedule()) {
             if (!terra::sampled(step, finest)) continue;
+            if (step.field == terra::Field::Erosion) sigmaE = step.sigmaE;
             FieldSampler& from = step.field == terra::Field::Landmass    ? sampler
                                  : step.field == terra::Field::Mountains ? mountains
                                  : step.field == terra::Field::Erosion   ? erosion
@@ -142,6 +154,11 @@ Grid sampleField(terra::Field field, const Region& region, std::int64_t spacing,
         }
         terra::finish(state);
         for (std::size_t s = 0; s < count; ++s) v[s] = state.f[s];
+        if (opennessOut) {
+            std::vector<float> e(count);
+            for (std::size_t s = 0; s < count; ++s) e[s] = static_cast<float>(sigmaE > 0.0 ? state.e[s] / sigmaE : 0.0);
+            *opennessOut = Grid(g.origin(), spacing, n, std::move(e));
+        }
         // The mountains over the base (terra::withMountains), from `trigger`
         // (in full), M and L, as estimateSurface.
         if (terra::mountainsOn()) {

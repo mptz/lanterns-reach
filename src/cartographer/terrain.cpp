@@ -6,6 +6,10 @@
 #include <array>
 #include <cmath>
 #include <limits>
+#include <numbers>
+
+#include <glm/geometric.hpp>
+#include <glm/vec3.hpp>
 
 #include "cartographer/terra_toy.h"
 #include "digest.h"
@@ -93,8 +97,8 @@ terra::ColumnSoil soilAt(const TerrainInputs& in, int i, int j) {
 class SurfaceSearch {
 public:
     struct Nearest {
-        double distance;  // cells
-        int sample;       // the 2D sample the point's normal and values are
+        double distance;    // cells: to the nearest point
+        glm::dvec3 normal;  // the nearby points' normals blended (v0.2.42 g3), unnormalised
     };
     SurfaceSearch(const TerrainInputs& in, const Columns& c, double spacing) : c_(c), s_(spacing) {
         const terra::SoilTuning& t = terra::soilTuning();
@@ -111,47 +115,75 @@ public:
                     ring_.push_back({dx, dy, std::sqrt(static_cast<double>(dx * dx + dy * dy))});
         std::stable_sort(ring_.begin(), ring_.end(), [](const Offset& a, const Offset& b) { return a.r < b.r; });
         soil_.resize(static_cast<std::size_t>(c.n0 * c.n1));
+        normal_.resize(soil_.size());
+        stoneLine_.resize(soil_.size());
+        const Grid &sx = required(in, kSurfaceSlopeX), &sy = required(in, kSurfaceSlopeY), &line = required(in, kStoneLine);
         for (int sj = 0; sj < c.n1; ++sj)
-            for (int si = 0; si < c.n0; ++si) soil_[index(si, sj)] = soilAt(in, si, sj);
+            for (int si = 0; si < c.n0; ++si) {
+                soil_[index(si, sj)] = soilAt(in, si, sj);
+                normal_[index(si, sj)] =
+                    glm::normalize(glm::dvec3(-static_cast<double>(sx.at(si, sj)), -static_cast<double>(sy.at(si, sj)), 1.0));
+                stoneLine_[index(si, sj)] = static_cast<double>(line.at(si, sj));
+            }
         scree_.assign(soil_.size(), -1.0);
         low_.assign(soil_.size(), std::numeric_limits<double>::quiet_NaN());
     }
     std::size_t index(int si, int sj) const { return static_cast<std::size_t>(si + c_.n0 * sj); }
     const terra::ColumnSoil& soil(int si, int sj) const { return soil_[index(si, sj)]; }
 
+    // The nearest point's distance, and the normals of the points within
+    // kBlend·2 of it blended, each weighted by how much farther it is
+    // (v0.2.42 g3: continuous through the solid, where the nearest point's
+    // normal would jump wherever the nearest point changes).
     Nearest nearest(int si, int sj, double z) {
         const double h = c_.at(si, sj);
         const std::size_t self = index(si, sj);
-        Nearest best{std::max(0.0, (h - z) / s_) * soil_[self].cos, static_cast<int>(self)};
+        const double own = std::max(0.0, (h - z) / s_) * soil_[self].cos;
         // Past the thickest profile no point can give anything but stone.
-        double bound = std::min(best.distance, thickest_);
-        // No neighbour can win when none is below the cell (no side) and
-        // none of their tops is nearer than the bound: a top's diagonal is
-        // at least g (one column out) and at least its height above the cell.
+        const double cut = std::min(own, thickest_);
+        // No neighbour can come within the blend of the nearest when none is
+        // below the cell (no side) and none of their tops is near enough: a
+        // top's diagonal is at least g (one column out) and at least its
+        // height above the cell.
+        const double reachable = cut + 2.0 * kBlend;
         const double low = lowest(si, sj);
-        if (low >= z && (bound <= g_ || low >= z + bound * s_)) return best;
+        if (low >= z && (reachable <= g_ || low >= z + reachable * s_)) return {own, normal_[self]};
+        struct Candidate {
+            double e;
+            std::size_t sample;
+        };
+        std::array<Candidate, 96> found;
+        std::size_t count = 0;
+        found[count++] = {own, self};
+        double best = own;
         for (const Offset& o : ring_) {
             const double side = g_ * (o.r - 0.5);
-            if (side >= bound) break;  // nearest first: none further can win
+            if (side >= std::min(best, thickest_) + 2.0 * kBlend) break;  // nearest first: none further counts
             const int ti = si + o.dx, tj = sj + o.dy;
             if (ti < 0 || tj < 0 || ti >= c_.n0 || tj >= c_.n1) continue;  // past the grid (its outermost samples only)
             const double h2 = c_.at(ti, tj);
+            Candidate cand;
             if (h2 < z) {
                 // Air beside the cell: the side between this column and the
-                // one before it, toward the cell.
+                // one before it, toward the cell; the steeper of the two.
                 const int bi = si + static_cast<int>(std::lround(o.dx * (o.r - 1.0) / o.r));
                 const int bj = sj + static_cast<int>(std::lround(o.dy * (o.r - 1.0) / o.r));
                 const std::size_t a = index(ti, tj), b = index(bi, bj);
-                best = {side, static_cast<int>(soil_[a].cos <= soil_[b].cos ? a : b)};
+                cand = {side, soil_[a].cos <= soil_[b].cos ? a : b};
             } else {
                 const double up = (h2 - z) / s_;
-                const double diagonal = std::sqrt(g_ * g_ * o.r * o.r + up * up);
-                if (diagonal >= best.distance) continue;
-                best = {diagonal, static_cast<int>(index(ti, tj))};
+                cand = {std::sqrt(g_ * g_ * o.r * o.r + up * up), index(ti, tj)};
             }
-            bound = std::min(best.distance, thickest_);
+            if (cand.e >= std::min(best, thickest_) + 2.0 * kBlend) continue;
+            best = std::min(best, cand.e);
+            if (count < found.size()) found[count++] = cand;
         }
-        return best;
+        glm::dvec3 sum(0.0);
+        for (std::size_t q = 0; q < count; ++q) {
+            const double x = (found[q].e - best) / kBlend;
+            sum += std::exp(-x * x) * normal_[found[q].sample];
+        }
+        return {best, sum};
     }
 
     // A land cell's material: its reference point at z, `top` the column's
@@ -159,8 +191,13 @@ public:
     WorldgenMaterial land(int si, int sj, double z, bool top) {
         if (const double cover = scree(si, sj); cover > 0.0 && c_.at(si, sj) - z < cover) return terra::kGravel;
         const Nearest n = nearest(si, sj, z);
+        // The soil the blended normal's steepness gives, at this column's
+        // elevation and stone line.
+        const double nz = std::max(n.normal.z, 1e-6);
+        const terra::ColumnSoil soil =
+            terra::columnSoil(c_.at(si, sj), -n.normal.x / nz, -n.normal.y / nz, stoneLine_[index(si, sj)]);
         constexpr double kNoFace = std::numeric_limits<double>::infinity();
-        return terra::soilLayer(n.distance * s_, soil_[static_cast<std::size_t>(n.sample)], true, kNoFace, s_, top);
+        return terra::soilLayer(n.distance * s_, soil, true, kNoFace, s_, top);
     }
 
 private:
@@ -210,16 +247,185 @@ private:
     std::vector<terra::ColumnSoil> soil_;
     std::vector<double> scree_;
     std::vector<double> low_;
+    std::vector<glm::dvec3> normal_;
+    std::vector<double> stoneLine_;
+    static constexpr double kBlend = 1.0;  // cells: a point's weight falls with how much farther it is than the nearest
+};
+
+// The crust (v0.2.42 g3; proposals/surface-fields.md "Retiring the bias"):
+// its strength at height z over 2D sample (si, sj) is the profile
+// (terra::bias, its strength curve) read at e ÷ f. e is the distance to the
+// nearest surface point, isotropic, in units: the column's own top along
+// its normal (d⊥, C2), a neighbour's top, or an exposed side within
+// terra::kCrustReach (so walls behind faces keep a crust unless they open);
+// f the depth factor from the steepness of the blended normal there (the
+// nearby surface points' height-field normals weighted by how much farther
+// each is than the nearest: continuous through the solid, where the
+// nearest point's would jump) and the column's openness. In units at every
+// level (it changes the shape).
+class Crust {
+public:
+    // `cached`: per-node caches (the surface, normals, lowest neighbours),
+    // for a node's many cells; without, each value computed when asked (one
+    // sample, densityAt).
+    explicit Crust(const TerrainInputs& in, bool cached = true)
+        : cached_(cached),
+          land_(required(in, kLandmass)),
+          sx_(required(in, kSurfaceSlopeX)),
+          sy_(required(in, kSurfaceSlopeY)),
+          open_(required(in, kOpenness)),
+          s_(static_cast<double>(land_.spacing())),
+          p_(terra::biasProfile()),
+          t_(terra::crustTuning()),
+          safe_(terra::safeDepth(p_)) {
+        // Faces whose side lies within the reach: (r − ½) · s < kCrustReach.
+        for (int dy = -3; dy <= 3; ++dy)
+            for (int dx = -3; dx <= 3; ++dx) {
+                const double r = std::sqrt(static_cast<double>(dx * dx + dy * dy));
+                if ((dx != 0 || dy != 0) && (r - 0.5) * s_ < terra::kCrustReach) ring_.push_back({dx, dy, r});
+            }
+        std::stable_sort(ring_.begin(), ring_.end(), [](const Offset& a, const Offset& b) { return a.r < b.r; });
+        if (!cached_) return;
+        const std::size_t count = static_cast<std::size_t>(land_.size()[0]) * static_cast<std::size_t>(land_.size()[1]);
+        low_.assign(count, std::numeric_limits<double>::quiet_NaN());
+        surface_.resize(count);
+        normal_.resize(count);
+        opening_.resize(count);
+        for (int sj = 0; sj < land_.size()[1]; ++sj)
+            for (int si = 0; si < land_.size()[0]; ++si) {
+                const std::size_t k = static_cast<std::size_t>(si + land_.size()[0] * sj);
+                surface_[k] = terra::surface(static_cast<double>(land_.at(si, sj)));
+                opening_[k] = terra::crustOpening(static_cast<double>(open_.at(si, sj)), surface_[k], t_);
+                normal_[k] = glm::normalize(glm::dvec3(-static_cast<double>(sx_.at(si, sj)), -static_cast<double>(sy_.at(si, sj)), 1.0));
+            }
+    }
+    double surface(int si, int sj) const {
+        return cached_ ? surface_[static_cast<std::size_t>(si + land_.size()[0] * sj)] : terra::surface(static_cast<double>(land_.at(si, sj)));
+    }
+    // The depth along the normal above which the caves can't cut in this
+    // column whatever the slope near it (the profile's safe depth times the
+    // column's least factor): the safe band per column.
+    // The depth along the normal above which the caves can't cut in this
+    // column whatever the slope near it (the profile's safe depth times the
+    // column's least factor): the safe band per column.
+    double band(int si, int sj) const { return safe_ * (1.0 - opening(si, sj)); }
+    double opening(int si, int sj) const {
+        if (cached_) return opening_[static_cast<std::size_t>(si + land_.size()[0] * sj)];
+        return terra::crustOpening(static_cast<double>(open_.at(si, sj)), surface(si, sj), t_);
+    }
+    double cos(int si, int sj) const { return normal(si, sj).z; }
+    // The strength at height z (below the surface) over (si, sj).
+    double strength(int si, int sj, double z) {
+        const double h = surface(si, sj);
+        const glm::dvec3 own = normal(si, sj);
+        const double e0 = (h - z) * own.z;  // d⊥
+        // Deep: the own top at least the profile's fall below, and every
+        // neighbour's top at least as far above (no side, no nearer top):
+        // e ≥ fall, so e ÷ f is too, whatever f. The deep floor (most of an
+        // underground node's cells).
+        if (e0 >= p_.fallDepth && lowest(si, sj) >= z + p_.fallDepth) return p_.deepFloor;
+        double e = e0;
+        glm::dvec3 n = own;
+        // Where the crust can't thin here (no opening: most land) f is 1
+        // whatever the normal, so only the distance counts.
+        const double opening = this->opening(si, sj);
+        if (opening <= 0.0) {
+            if (lowest(si, sj) < z + e0)
+                for (const Offset& o : ring_) {
+                    if ((o.r - 0.5) * s_ >= e) break;  // nearest first: none further can be nearer
+                    const int ti = si + o.dx, tj = sj + o.dy;
+                    if (ti < 0 || tj < 0 || ti >= land_.size()[0] || tj >= land_.size()[1]) continue;
+                    const double h2 = surface(ti, tj);
+                    e = std::min(e, h2 < z ? (o.r - 0.5) * s_ : std::sqrt(o.r * s_ * o.r * s_ + (h2 - z) * (h2 - z)));
+                }
+            return terra::bias(e, p_);
+        }
+        // No neighbour can come near when none is below the cell and their
+        // tops are all farther than the own top (plus the blend's width).
+        if (lowest(si, sj) < z + e0 + 2.0 * kBlend) {
+            struct Candidate {
+                double e;
+                glm::dvec3 n;
+            };
+            std::array<Candidate, 64> found;
+            std::size_t count = 0;
+            found[count++] = {e0, own};
+            for (const Offset& o : ring_) {
+                const int ti = si + o.dx, tj = sj + o.dy;
+                if (ti < 0 || tj < 0 || ti >= land_.size()[0] || tj >= land_.size()[1]) continue;
+                const double h2 = surface(ti, tj);
+                Candidate c;
+                if (h2 < z) {
+                    // An exposed side: the steeper of the columns either side.
+                    const int bi = si + static_cast<int>(std::lround(o.dx * (o.r - 1.0) / o.r));
+                    const int bj = sj + static_cast<int>(std::lround(o.dy * (o.r - 1.0) / o.r));
+                    const glm::dvec3 a = normal(ti, tj), b = normal(bi, bj);
+                    c = {(o.r - 0.5) * s_, a.z <= b.z ? a : b};
+                } else {
+                    c = {std::sqrt(o.r * s_ * o.r * s_ + (h2 - z) * (h2 - z)), normal(ti, tj)};
+                }
+                if (c.e < e0 + 2.0 * kBlend && count < found.size()) found[count++] = c;
+                e = std::min(e, c.e);
+            }
+            glm::dvec3 sum(0.0);
+            for (std::size_t q = 0; q < count; ++q) {
+                const double x = (found[q].e - e) / kBlend;
+                sum += std::exp(-x * x) * found[q].n;
+            }
+            n = sum;
+        }
+        const double f = 1.0 - terra::crustSteepness(degreesOf(n), t_) * opening;
+        return terra::bias(e / f, p_);
+    }
+    // The density at height z over (si, sj) with the caves' value there
+    // (positive: solid); air above the surface.
+    double density(int si, int sj, double z, double caves) {
+        if (surface(si, sj) - z <= 0.0) return -p_.crust;
+        return strength(si, sj, z) + caves;
+    }
+
+private:
+    struct Offset {
+        int dx, dy;
+        double r;
+    };
+    static constexpr double kBlend = 1.0;  // units: a point's weight falls with how much farther it is than the nearest
+    static double degreesOf(const glm::dvec3& n) {
+        const double xy = std::sqrt(n.x * n.x + n.y * n.y);
+        return n.z > 0.0 ? std::atan2(xy, n.z) * (180.0 / std::numbers::pi) : 90.0;
+    }
+    glm::dvec3 normal(int si, int sj) const {
+        if (cached_) return normal_[static_cast<std::size_t>(si + land_.size()[0] * sj)];
+        return glm::normalize(glm::dvec3(-static_cast<double>(sx_.at(si, sj)), -static_cast<double>(sy_.at(si, sj)), 1.0));
+    }
+    double lowest(int si, int sj) {
+        double scratch = std::numeric_limits<double>::quiet_NaN();
+        double& v = cached_ ? low_[static_cast<std::size_t>(si + land_.size()[0] * sj)] : scratch;
+        if (!std::isnan(v)) return v;
+        v = std::numeric_limits<double>::infinity();
+        for (const Offset& o : ring_) {
+            const int ti = si + o.dx, tj = sj + o.dy;
+            if (ti >= 0 && tj >= 0 && ti < land_.size()[0] && tj < land_.size()[1]) v = std::min(v, surface(ti, tj));
+        }
+        return v;
+    }
+    bool cached_;
+    const Grid &land_, &sx_, &sy_, &open_;
+    double s_;
+    const terra::BiasProfile& p_;
+    const terra::CrustTuning& t_;
+    double safe_;
+    std::vector<Offset> ring_;
+    std::vector<double> low_, surface_, opening_;
+    std::vector<glm::dvec3> normal_;
 };
 }  // namespace
 
 double densityAt(const TerrainInputs& in, int i, int j, int k) {
     const Grid& caves = required(in, kCaves);
     // (i, j, k) the caves grid's; its column the 2D grids' (i, j) + kApronOffset.
-    const double d = surfaceAt(in, i + kApronOffset, j + kApronOffset) - static_cast<double>(caves.position(i, j, k)[2]);
-    if (d <= 0.0) return -terra::biasProfile().crust;  // above the surface: air, the caves field not sampled
-    // The depth along the normal (v0.2.42 c: C2, one depth with the soil).
-    return terra::bias(d * soilAt(in, i + kApronOffset, j + kApronOffset).cos) + static_cast<double>(caves.at(i, j, k));
+    Crust crust(in, false);
+    return crust.density(i + kApronOffset, j + kApronOffset, static_cast<double>(caves.position(i, j, k)[2]), static_cast<double>(caves.at(i, j, k)));
 }
 
 SurfaceBounds surfaceBounds(const TerrainInputs& in) {
@@ -254,38 +460,63 @@ ColumnTop columnTop(const TerrainInputs& in) {
     std::vector<SideRun> runs;
     const Columns cols = columns(in);
     SurfaceSearch search(in, cols, s);
-    for (int j = 0; j < g.size()[1]; ++j)
-        for (int i = 0; i < g.size()[0]; ++i) {
-            // Land or sea by the surface itself, so a plain lower than half a
-            // coarse block is still land and a shallow sea still sea. Land:
-            // the top face at the node's block size. Sea: the water's top at
-            // sea level (opaque in the 2D, so no floor under it).
+    const int n0 = g.size()[0], n1 = g.size()[1];
+    // Land or sea by the surface itself, so a plain lower than half a coarse
+    // block is still land and a shallow sea still sea. Land: the top face at
+    // the node's block size. Sea: the water's top at sea level (opaque in the
+    // 2D, so no floor under it).
+    for (int j = 0; j < n1; ++j)
+        for (int i = 0; i < n0; ++i) {
+            const double surface = surfaceAt(in, i, j);
+            const bool sea = surface < terra::kSeaLevel;
+            top.push_back(static_cast<float>(sea ? terra::kSeaLevel : s * std::floor(surface / s + 0.5)));
+            unrounded.push_back(static_cast<float>(sea ? terra::kSeaLevel : surface));
+        }
+    auto topAt = [&](int i, int j) { return static_cast<double>(top[static_cast<std::size_t>(i + n0 * j)]); };
+    // The samples the meshers read: the node's own and its far edge for the
+    // tops (a far surface's vertices, one beyond for its skirts), the node's
+    // own for the sides.
+    auto drawnTop = [&](int i, int j) {
+        return i >= kApron2D - 1 && j >= kApron2D - 1 && i <= kApron2D + kChunkSize + 1 && j <= kApron2D + kChunkSize + 1;
+    };
+    auto drawnSide = [&](int i, int j) { return i >= kApron2D && j >= kApron2D && i < kApron2D + kChunkSize && j < kApron2D + kChunkSize; };
+    constexpr double kNoFace = std::numeric_limits<double>::infinity();
+    constexpr int kSkirt = 2;  // a tile edge's side reaches this far below its neighbour's top (terrain_mesh.cpp)
+    for (int j = 0; j < n1; ++j)
+        for (int i = 0; i < n0; ++i) {
             const double surface = surfaceAt(in, i, j);
             if (surface < terra::kSeaLevel) {
                 const WorldgenMaterial band = terra::waterBand(terra::kSeaLevel - surface);
-                top.push_back(static_cast<float>(terra::kSeaLevel));
-                unrounded.push_back(static_cast<float>(terra::kSeaLevel));
                 material.push_back(band);
                 runs.assign(1, {band, kRunOpen});
                 pushRuns(runs);
                 continue;
             }
-            const double t = s * std::floor(surface / s + 0.5);
-            top.push_back(static_cast<float>(t));
-            unrounded.push_back(static_cast<float>(surface));
-            // The 3D's rule (v0.2.42 c, g1, g2): each cell's material from
-            // the surface point nearest it and that point's soil (tier 2),
-            // the layers in cells (a coarse level's: proposals/surface-fields.md
-            // "Levels of detail"). The top cell, then each cell below it by
-            // its top point, in runs to the stone (at most 64 cells down).
-            material.push_back(search.land(i, j, surface - 0.5, true));
+            // The 3D's rule (v0.2.42 c, g1, g2, g3): each cell's material from
+            // the surface points nearest it (tier 2), the layers in cells (a
+            // coarse level's: proposals/surface-fields.md "Levels of
+            // detail"). Samples no mesher reads take their own column's soil.
+            if (drawnTop(i, j)) material.push_back(search.land(i, j, surface - 0.5, true));
+            else material.push_back(terra::soilLayer(0.5 * search.soil(i, j).cos, search.soil(i, j), true, kNoFace, s, true));
+            // Its sides: each cell below the top cell by its top point, in
+            // runs, as deep as a side can be drawn (to the lowest of its four
+            // neighbours' tops, and a skirt's cells below); stone past that,
+            // never drawn.
             runs.clear();
-            for (int k = 1;; ++k) {
-                const WorldgenMaterial m = k > 64 ? terra::kStone : search.land(i, j, surface - (k * s + 0.5), false);
+            int deepest = 0;
+            if (drawnSide(i, j)) {
+                const double t = topAt(i, j);
+                for (const auto [di, dj] : {std::pair{1, 0}, std::pair{-1, 0}, std::pair{0, 1}, std::pair{0, -1}})
+                    deepest = std::max(deepest, static_cast<int>(std::llround((t - topAt(i + di, j + dj)) / s)) - 1 + kSkirt);
+            }
+            for (int k = 1; k <= std::min(deepest, 64); ++k) {
+                const WorldgenMaterial m = search.land(i, j, surface - (k * s + 0.5), false);
                 if (!runs.empty() && runs.back().material == m) runs.back().end = static_cast<std::uint16_t>(k);
+                else if (runs.size() == static_cast<std::size_t>(kBeneathRuns)) break;  // full: the last run goes on down (the blend can alternate materials)
                 else runs.push_back({m, static_cast<std::uint16_t>(k)});
                 if (m == terra::kStone) break;
             }
+            if (runs.empty()) runs.push_back({terra::kStone, kRunOpen});
             pushRuns(runs);
         }
     ColumnTop out{Grid(g.origin(), g.spacing(), g.size(), std::move(top)), std::move(material), std::move(beneath),
@@ -351,9 +582,8 @@ void forEachCell(const TerrainInputs& in, F&& f) {
                      c.n1 == kNodeGrid2DSamples,
                  "a Brick from a grid that isn't a node's");
     const double s = static_cast<double>(caves.spacing());
-    const terra::BiasProfile& p = terra::biasProfile();
-    const double safe = terra::safeDepth(p);
-    // Per column of the node: its surface, soil, water, and (on land) its
+    Crust crust(in);
+    // Per column of the node: its surface, soil, water, its safe band, and (on land) its
     // cells' materials from the top cell down, by tier 2 (v0.2.42 g2: the
     // surface point nearest each cell and that point's soil; the cell
     // lattice is global, so a column's cells sit at the same depths below
@@ -363,6 +593,7 @@ void forEachCell(const TerrainInputs& in, F&& f) {
     constexpr int kLevels = 16;
     struct Column {
         double surface, zTop;  // zTop: the top cell's (the surface in it)
+        double band;           // the safe band, along the normal (v0.2.42 g3: per column)
         terra::ColumnSoil soil;
         bool land;
         WorldgenMaterial water;
@@ -378,6 +609,7 @@ void forEachCell(const TerrainInputs& in, F&& f) {
             col.surface = c.at(si, sj);
             col.zTop = s * std::ceil(col.surface / s) - s;
             col.soil = search.soil(si, sj);
+            col.band = crust.band(si, sj);
             col.land = col.surface > terra::kSeaLevel;
             // A coarse Brick's water shows its depth straight down by band
             // (v0.2.14 step f: drawn opaque); a chunk's is plain water.
@@ -407,15 +639,17 @@ void forEachCell(const TerrainInputs& in, F&& f) {
                 const double d = col.surface - z;
                 WorldgenMaterial m;
                 if (d <= 0.0) {
-                    m = terra::material(top, false, col.surface, p.crustDepth);  // above the surface: air (or water)
+                    m = terra::material(top, false, col.surface, terra::kCaveWaterDepth);  // above the surface: air (or water)
                 } else {
                     const double dn = d * col.soil.cos;
                     // Within the safe band solid whatever the caves (not
                     // sampled there, compose.cpp); below it, by the caves.
                     const bool solid =
-                        dn < safe || terra::solidAt(dn, static_cast<double>(caves.at(i + kApronSamples, j + kApronSamples, k + kApronSamples)), p);
+                        dn < col.band || crust.strength(i + kApron2D, j + kApron2D, z) +
+                                                 static_cast<double>(caves.at(i + kApronSamples, j + kApronSamples, k + kApronSamples)) >
+                                             0.0;
                     if (!solid) {
-                        m = terra::material(top, false, col.surface, p.crustDepth);
+                        m = terra::material(top, false, col.surface, terra::kCaveWaterDepth);
                     } else if (col.land) {
                         const auto level = static_cast<std::int64_t>(std::llround((col.zTop - z) / s));
                         m = level < kLevels ? col.level[static_cast<std::size_t>(level)] : terra::kStone;
@@ -465,18 +699,13 @@ std::vector<NodeContent::CaveNormal> caveNormals(const TerrainInputs& in, const 
     const Grid& caves = required(in, kCaves);
     const Columns c = columns(in);
     const double s = static_cast<double>(caves.spacing());
-    const terra::BiasProfile& p = terra::biasProfile();
-    const double safe = terra::safeDepth(p);
-    std::vector<double> cos(static_cast<std::size_t>(c.n0 * c.n1));
-    for (int sj = 0; sj < c.n1; ++sj)
-        for (int si = 0; si < c.n0; ++si) cos[static_cast<std::size_t>(si + c.n0 * sj)] = soilAt(in, si, sj).cos;
     // The density at a sample, as the cells' solidity reads it (positive:
-    // solid; the caves 0 where not sampled, the safe band, solid anyway).
+    // solid; the caves 0 where not sampled, the safe band, solid anyway;
+    // v0.2.42 g3: the crust's).
+    Crust crust(in);
     auto density = [&](int si, int sj, int sk) {  // the caves grid's indices
         const int ti = si + kApronOffset, tj = sj + kApronOffset;  // the 2D grids'
-        const double d = c.at(ti, tj) - static_cast<double>(caves.position(si, sj, sk)[2]);
-        if (d <= 0.0) return -p.crust;
-        return terra::bias(d * cos[static_cast<std::size_t>(ti + c.n0 * tj)], p) + static_cast<double>(caves.at(si, sj, sk));
+        return crust.density(ti, tj, static_cast<double>(caves.position(si, sj, sk)[2]), static_cast<double>(caves.at(si, sj, sk)));
     };
     auto solidCell = [&](int i, int j, int k) {
         if (i < 0 || j < 0 || k < 0 || i >= kChunkSize || j >= kChunkSize || k >= kChunkSize)
@@ -493,7 +722,7 @@ std::vector<NodeContent::CaveNormal> caveNormals(const TerrainInputs& in, const 
                 // Below the safe band only: above it no cave reaches, so every
                 // face is the height field's.
                 const int ti = si + kApronOffset, tj = sj + kApronOffset;
-                if ((c.at(ti, tj) - z) * cos[static_cast<std::size_t>(ti + c.n0 * tj)] < safe) continue;
+                if ((c.at(ti, tj) - z) * crust.cos(ti, tj) < crust.band(ti, tj)) continue;
                 if (!solidCell(i, j, k)) continue;
                 if (solidCell(i - 1, j, k) && solidCell(i + 1, j, k) && solidCell(i, j - 1, k) && solidCell(i, j + 1, k) &&
                     solidCell(i, j, k - 1) && solidCell(i, j, k + 1))

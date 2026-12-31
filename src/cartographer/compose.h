@@ -33,7 +33,12 @@ Grid emptyGrid(const Region& r, std::int64_t spacing, bool threeD);
 // apron the 2D's, wider, or any larger grid on the same lattice): they
 // only carve, so only the samples below `surface` are taken (v0.2.15 step
 // g), the rest left at 0 and never read.
+//
+// v0.2.42 g3: for `landmass`, `opennessOut` (if given) takes `erosion`'s
+// E/σ as its pass leaves it, on the same grid (kOpenness); for the caves,
+// `openness` is that grid over the same region (with `landmass`), which
+// sets where the crust may thin and so the safe band per column.
 Grid sampleField(terra::Field field, const Region& region, std::int64_t spacing, const KeyView& keys,
-                 const Grid* landmass = nullptr);
+                 const Grid* landmass = nullptr, const Grid* openness = nullptr, Grid* opennessOut = nullptr);
 
 }  // namespace cartographer

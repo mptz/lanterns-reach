@@ -777,7 +777,9 @@ void checkAgainstReference(const NodeData& n, Reference& ref, int samples3, std:
         const double top = terra::surface(static_cast<double>(g->at(ti, tj)));
         const double cos = terra::columnSoil(top, static_cast<double>(n.field(cartographer::kSurfaceSlopeX)->at(ti, tj)),
                                              static_cast<double>(n.field(cartographer::kSurfaceSlopeY)->at(ti, tj)), 0.0).cos;
-        const bool below = static_cast<double>(p[2]) < top && (top - static_cast<double>(p[2])) * cos >= terra::safeDepth();
+        // v0.2.42 g3: the safe band per column (the crust's least factor there).
+        const double band = terra::safeDepth() * (1.0 - terra::crustOpening(static_cast<double>(n.field(cartographer::kOpenness)->at(ti, tj)), top));
+        const bool below = static_cast<double>(p[2]) < top && (top - static_cast<double>(p[2])) * cos >= band;
         const float want = below ? ref.value(Field::Caves, g3->spacing(), p[0], p[1], p[2]) : 0.0f;
         const float got = g3->at(i, j, k);
         same3 = same3 && std::memcmp(&want, &got, sizeof(float)) == 0;
@@ -830,7 +832,7 @@ void testComposition() {
     // stone line's (c).
     for (const NodeData* d : {&d0, &dW}) {
         const Grid* g = d->field(kLandmassId);
-        CHECK(g && g->spacing() == cartographer::kRoot2DSpacing && g->size()[0] == 128 + 1 + 2 * cartographer::kApron2D && d->fields().size() == 4 &&
+        CHECK(g && g->spacing() == cartographer::kRoot2DSpacing && g->size()[0] == 128 + 1 + 2 * cartographer::kApron2D && d->fields().size() == 5 &&
               d->field(cartographer::kSurfaceSlopeX) && d->field(cartographer::kSurfaceSlopeY));
         checkAgainstReference(*d, ref, 0, rng);
     }
@@ -1391,7 +1393,7 @@ void runClassificationTuned(std::uint64_t seed) {
     const auto u = [&](double a, double b) { return std::uniform_real_distribution<double>(a, b)(rng); };
     terra::Tuning t = terra::defaultTuning();
     for (float& g : t.landmassGain) g = static_cast<float>(u(0.35, 0.65));
-    t.caveFloor = u(-0.2, 0.5);
+    t.caveAbundance = u(-0.2, 0.5);
     t.mountains.height = u(0.0, 9000.0);  // past the declared ceiling at times: the clamp holds
     t.mountains.strength = u(0.0, 1.0);
     t.mountains.triggerHeight = u(0.0, 6000.0);

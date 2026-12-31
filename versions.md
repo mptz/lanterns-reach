@@ -533,6 +533,13 @@ mobs; multiple dimensions; multiplayer; height-field ray-marching
   soil, so cliff faces are bare and lips pinch out, in place of the face
   rule; scree at the feet of steep ground (`terrain.scree`). Trees
   unchanged, meshes and captures moved and repeat.
+- **g3. The crust replaces the bias (built):** the crust's strength from
+  the distance to the nearest surface and the blended normal's steepness
+  with openness (`erosion`), so steep, rugged ground opens to the caves
+  (O2); the safe band per column; sea floors sealed; the caves'
+  abundance (`terrain.caveAbundance`). Block selection takes the blended
+  normal too. Trees unchanged, meshes and captures moved and repeat;
+  about a third slower across the ground, accepted.
 
 ---
 

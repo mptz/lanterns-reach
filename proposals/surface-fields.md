@@ -1231,9 +1231,43 @@ baseline and the requests' times (walk, standing, jump) before and after.
     3%, 1.4% (within g1's bounds); ctest 41/41 Release and Debug. Time:
     across the ground 8 chunks 91–92 → 94–103 ms; column nodes about 0.5
     to 1.5 ms more (the 2D's side profiles).
-  - **g3. The crust model replaces the bias** ("Retiring the bias"): the
-    safe band per column, the abundance constant, openness (O2), sea
-    floors sealed. The trees move.
+  - **g3. The crust model replaces the bias** ("Retiring the bias"):
+    **built** (2026-12-31). The crust's strength is the old profile's
+    curve (`BiasProfile`) read at e ÷ f: e the distance to the nearest
+    surface point (isotropic, in units, its own top's d⊥ or a face within
+    `terra::kCrustReach`, 3 units), f = 1 − steepness · opening, the
+    steepness the blended normal's (nearby points' height-field normals
+    weighted by how much farther each is than the nearest, λ 1 unit) and
+    the opening from openness (`erosion`'s E/σ, a new field `kOpenness`
+    from the landmass pass at no sampling cost) and the sea (none below sea
+    level + 8, `terra::CrustTuning`, placeholders: k 0.9, steepness over
+    40° to 60°, openness over 0.5 to 1.5). The safe band per column (the
+    safe depth × the column's least f), in the caves' sampling as in every
+    node. Block selection takes the blended normal too (the soil's, λ 1
+    cell), so layer boundaries ease at lips. The deep floor is the caves'
+    abundance (`terrain.caveAbundance`, from `caveFloor`); water in caves
+    by its own constant (`kCaveWaterDepth`). The trees did not move (as
+    predicted they would): openings fall in nodes the surface already
+    makes mixed. In the mountains scenario about 3,200 cells carved within
+    the old 20-unit band (z 5,600 to 6,200); rare at the tests' places.
+    Found on the way: the blend can alternate materials down a 2D side
+    (runs capped, the last going on down); Debug's `terrain_tree_1` past
+    its 600 s limit under load, from 2D side profiles computed to stone
+    though drawn only to a neighbour's top (now only as deep as drawn: 123
+    s alone, from about 185 before g3); `densityAt` builds a light crust
+    (no per-node caches). Shortcuts: exact ones kept (the deep floor below
+    40 units with no neighbour near; distance alone where the crust can't
+    thin); a tighter safe band (the steepest normal within reach) dropped
+    with the owner (it is exact for solidity but not for cave-wall lighting
+    beside the band, and caves are far from final: the wrong optimisation
+    now); a gentle-ground shortcut for the blend tried and removed (slower
+    at the tests' mountain place). Debug and Release digests identical
+    (underground, walk). Trees unchanged; meshes and captures moved and
+    repeat (walk `trees 73832304eeb7e83e meshes 3f4905fed3cbbf42`, jump
+    `trees b0accc0c68d96941 meshes 6c8e4a344a42ad69`); ctest 41/41
+    Release and Debug. Time, accepted with the owner: across the ground 8
+    chunks 97–103 → 130–155 ms, underground 326–340 → 365–383 ms (the
+    blend's search), column nodes 0.5 to 2 ms more.
   - **g4. Presence and edge noise**, once the rationing is decided, tuned
     against the layers g1 to g3 make visible. Meshes move.
 

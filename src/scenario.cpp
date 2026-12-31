@@ -240,7 +240,7 @@ void parseInto(const json& j, Scenario& s, const std::string& directory, int dep
         }
     }
     if (j.contains("terrain")) {
-        onlyFields(j["terrain"], "terrain", {"rungRadius", "handover", "reach3D", "farPixels", "fineReach", "splitLead", "levelKFar", "sweepRays", "blockSpacingMax", "gains", "caveFloor", "layers", "taper", "scree", "stoneLine", "erosion", "mountains", "terraces"});
+        onlyFields(j["terrain"], "terrain", {"rungRadius", "handover", "reach3D", "farPixels", "fineReach", "splitLead", "levelKFar", "sweepRays", "blockSpacingMax", "gains", "caveAbundance", "layers", "taper", "scree", "stoneLine", "erosion", "mountains", "terraces"});
         if (j["terrain"].contains("terraces")) {
             const auto& m = j["terrain"]["terraces"];
             if (!m.is_object()) fail("terrain.terraces", "must be an object of terrace tunings");
@@ -355,10 +355,10 @@ void parseInto(const json& j, Scenario& s, const std::string& directory, int dep
                 s.gains[t] = v.get<double>();
             }
         }
-        if (j["terrain"].contains("caveFloor")) {
-            const auto& f = j["terrain"]["caveFloor"];
-            if (!f.is_number() || f.get<double>() < -1.0 || f.get<double>() > 1.0) fail("terrain.caveFloor", "must be a number in [-1, 1]");
-            s.caveFloor = f.get<double>();
+        if (j["terrain"].contains("caveAbundance")) {
+            const auto& f = j["terrain"]["caveAbundance"];
+            if (!f.is_number() || f.get<double>() < -1.0 || f.get<double>() > 1.0) fail("terrain.caveAbundance", "must be a number in [-1, 1]");
+            s.caveAbundance = f.get<double>();
         }
         if (j["terrain"].contains("layers")) {
             const auto& o = j["terrain"]["layers"];

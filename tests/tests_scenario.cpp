@@ -80,14 +80,14 @@ void testScenarioParse() {
     const auto bs = parseScenario(R"({"terrain": {"blockSpacingMax": 4}})", ".", err);
     CHECK(bs && bs->blockSpacingMax == 4 && !def->blockSpacingMax);
     CHECK(!parseScenario(R"({"terrain": {"blockSpacingMax": 2}})", ".", err) && err.find("terrain.blockSpacingMax") != std::string::npos);
-    // terrain.gains and terrain.caveFloor (v0.2.15, tuning by eye): gains per
+    // terrain.gains and terrain.caveAbundance (v0.2.15, tuning by eye): gains per
     // tier in (0, 1], in Tier's order; the floor in [−1, 1].
-    const auto tg = parseScenario(R"({"terrain": {"gains": {"far": 0.7}, "caveFloor": 0.05}})", ".", err);
-    CHECK(tg && !tg->gains[0] && tg->gains[1] == 0.7 && tg->caveFloor == 0.05);
-    CHECK(!def->gains[1] && !def->caveFloor);
+    const auto tg = parseScenario(R"({"terrain": {"gains": {"far": 0.7}, "caveAbundance": 0.05}})", ".", err);
+    CHECK(tg && !tg->gains[0] && tg->gains[1] == 0.7 && tg->caveAbundance == 0.05);
+    CHECK(!def->gains[1] && !def->caveAbundance);
     CHECK(!parseScenario(R"({"terrain": {"gains": {"far": 0}}})", ".", err) && err.find("terrain.gains.far") != std::string::npos);
     CHECK(!parseScenario(R"({"terrain": {"gains": {"mid": 0.5}}})", ".", err) && err.find("terrain.gains") != std::string::npos);
-    CHECK(!parseScenario(R"({"terrain": {"caveFloor": 2}})", ".", err) && err.find("terrain.caveFloor") != std::string::npos);
+    CHECK(!parseScenario(R"({"terrain": {"caveAbundance": 2}})", ".", err) && err.find("terrain.caveAbundance") != std::string::npos);
     struct Bad { const char* text; const char* where; };
     // terrain.erosion (v0.2.15 step h): decay, at and spread, and each
     // landmass octave's contrast by wavelength; each optional.

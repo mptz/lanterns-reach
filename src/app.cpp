@@ -625,7 +625,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
             cartographer::terra::Tuning tuning = cartographer::terra::defaultTuning();
             for (std::size_t t = 0; t < sc.gains.size(); ++t)
                 if (sc.gains[t]) tuning.landmassGain[t] = static_cast<float>(*sc.gains[t]);
-            if (sc.caveFloor) tuning.caveFloor = *sc.caveFloor;
+            if (sc.caveAbundance) tuning.caveAbundance = *sc.caveAbundance;
             for (std::size_t l = 0; l < sc.layers.size(); ++l)
                 if (sc.layers[l]) tuning.soil.layers[l] = {(*sc.layers[l])[0], (*sc.layers[l])[1], (*sc.layers[l])[2]};
             if (sc.taper) tuning.soil.taper = *sc.taper;

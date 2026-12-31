@@ -390,9 +390,39 @@ struct SoilTuning {
 };
 inline constexpr SoilTuning kDefaultSoil{{{{1.5, 25.0, 35.0}, {2.5, 30.0, 40.0}, {4.5, 37.0, 47.0}}}, 3000.0, 300.0, 400.0, 3.0, 2.0};
 
+// --- the crust (v0.2.42 g3; proposals/surface-fields.md "Retiring the bias") ---
+// The crust's strength at a cell is the profile (BiasProfile: its strength
+// curve, solid where strength + caves > 0) read at e ÷ f: e the cell's
+// distance to the nearest surface point (isotropic, faces within
+// kCrustReach units counted), f its depth factor in (0, 1]. f falls from 1
+// with the steepness of the surface near the cell (the blended normal's,
+// over steepStart to steepEnd degrees) times the openness there (`erosion`'s
+// E/σ over openStart to openEnd), by up to k, so on steep, rugged ground the
+// whole profile shrinks toward the surface and the caves open through it
+// (O2); none below sea level plus seaMargin (sea floors sealed), fading in
+// over the next 8 units. Placeholders, to judge by eye.
+struct CrustTuning {
+    double k;                     // [0, 1)
+    double steepStart, steepEnd;  // degrees
+    double openStart, openEnd;    // E/σ
+    double seaMargin;             // units above sea level
+};
+inline constexpr CrustTuning kDefaultCrust{0.9, 40.0, 60.0, 0.5, 1.5, 8.0};
+inline constexpr double kCrustReach = 3.0;     // units: faces within this count toward a cell's distance
+inline constexpr double kCaveWaterDepth = 8.0;  // open air below sea level this far under its column's top is water
+const CrustTuning& crustTuning();
+// How much the crust may thin at a column, from its openness E/σ and its
+// surface (none at sea): f = 1 − crustSteepness(degrees) · opening, so the
+// least f there, at the steepest, is 1 − opening (what bounds where the
+// caves can cut in a column: the safe band per column).
+double crustOpening(double openness, double surface, const CrustTuning& t = crustTuning());
+// The steepness weight for the nearby surface's slope, in degrees.
+double crustSteepness(double degrees, const CrustTuning& t = crustTuning());
+
 struct Tuning {
     std::array<float, kTierCount> landmassGain;  // each tier's band's gain, in Tier's order
-    double caveFloor;                            // the bias's deep floor (caves cut under −floor)
+    double caveAbundance;                        // the profile's deep floor (caves cut under −it): how much is carved
+    CrustTuning crust;                           // the crust's thinning (O2)
     ErosionTuning erosion;                       // `landmass`'s weathering by `erosion`
     MountainTuning mountains;                    // the ranges
     TerraceTuning terraces;                      // the per-octave terracing

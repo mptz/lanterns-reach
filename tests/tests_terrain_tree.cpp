@@ -1976,7 +1976,7 @@ void testCoarseBricks() {
     const Terrain& t = view.terrain();
     // The materials of each coarse leaf made, through the tree's visitor
     // (the view's is replaced: meshing is checked from the uploads below).
-    int columnsLand = 0, grassTopped = 0, grassRight = 0, twoGrass = 0, bricks = 0;
+    int columnsLand = 0, grassTopped = 0, grassNoSoil = 0, soilNoGrass = 0, twoGrass = 0, bricks = 0;
     const auto leaves = coarseLeaves(t, vp, 6, &viewSurveyor);
     bool meshesRight = true;
     int meshes = 0;
@@ -2027,7 +2027,11 @@ void testCoarseBricks() {
                     terra::columnSoil(surface, sx, sy, d.field(terra::fieldId(terra::Field::StoneLine))->at(ti, tj));
                 ++columnsLand;
                 grassTopped += top == terra::kGrass;
-                grassRight += (top == terra::kGrass) == (soil.layers[0] > 0.0);
+                // v0.2.42 g3: the block from the blended normal, so near a lip
+                // the face's steepness thins the soil a little: grass and the
+                // column's own soil agree but for those few.
+                grassNoSoil += top == terra::kGrass && soil.layers[0] <= 0.0;
+                soilNoGrass += top != terra::kGrass && soil.layers[0] > 0.0;
                 twoGrass += grass > 1;
             }
     });
@@ -2038,10 +2042,10 @@ void testCoarseBricks() {
     for (const auto& rung : coarseLeaves(direct, vp, 4, &ds))
         for (TerrainNodeId id : rung) (void)ds.makeLeaf(id, bs);
     CHECK(bricks > 0 && columnsLand > 0);
-    CHECK(grassRight == columnsLand && twoGrass == 0);  // grass exactly where the soil is, on the top cell only
-    std::printf("  coarse bricks: %d meshes at their cell size; %d Bricks, %d of %d land tops grass (grass exactly where the soil is: %s), "
-                "%d with two grass cells\n",
-                meshes, bricks, grassTopped, columnsLand, grassRight == columnsLand ? "yes" : "no", twoGrass);
+    CHECK((grassNoSoil + soilNoGrass) * 50 < columnsLand && twoGrass == 0);  // grass where the soil is (to 2%), on the top cell only
+    std::printf("  coarse bricks: %d meshes at their cell size; %d Bricks, %d of %d land tops grass (grass without its column's soil %d, "
+                "its soil without grass %d), %d with two grass cells\n",
+                meshes, bricks, grassTopped, columnsLand, grassNoSoil, soilNoGrass, twoGrass);
 }
 
 // Signals across the rungs (versions.md v0.2.14 step c, acceptance 6): the
