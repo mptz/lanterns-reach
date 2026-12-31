@@ -492,9 +492,17 @@ re-checked; numbers are approximate and only meant to set relative weights.
   - **composition:** a slow geology field of its own (in the cover,
     carbonate against clastic; in the basement, felsic against mafic): the
     variety independent of shape, and its dial;
-  - **depth below the cover's base:** a slow 2D cover thickness (thicker on
-    plains, thin or none in mountain belts) puts sedimentary cover over
-    crystalline basement, a contact tall ridges and caves can cross.
+  - **height above the cover's base:** the contact between sedimentary
+    cover and crystalline basement is an elevation of its own (a slow 2D
+    height, gently warped, higher in mountain belts), not a depth below the
+    terrain's surface. Rock is a 3D field of (x, y, z) through geology's
+    own slow fields, which the terrain cuts through: the layers intersect
+    the surface rather than follow it, so cliffs and canyon walls show
+    bands, mountain cores rise into the basement where the base is high,
+    and caves cross the contact at a constant depth whatever the surface
+    above them does. Realistic layering constraints (cover over basement;
+    later strata, folds and dips within the cover) shape where each rock
+    can be.
 - **The scores, as stand-ins** (their shapes and offsets tuned when built):
   cream and white in carbonate cover (limestone, chalk), white also in
   orogenic basement (marble); tan and red in clastic cover (sandstone, red
@@ -515,8 +523,9 @@ re-checked; numbers are approximate and only meant to set relative weights.
   request samples the lattice points its boxes need, shared among them,
   and drops them with the request.
 - **Where rock shows:** stone cells below the layers
-  (`worldgen/soil-layers`); the gravel layer and the sea floor's gravel
-  take the superclass's gravel of the rock beneath their column; the 2D's
+  (`worldgen/soil-layers`); the gravel layer and scree take the
+  superclass's gravel of the rock beneath their column; the sea floor's
+  gravel is `gravel_mixed` (transported gravel, a mix of rocks); the 2D's
   tops and sides take the rock at their column's surface point, so ranges
   read by colour at a distance.
 - **Coupling direction:** rock reads the shaping fields; shape does not

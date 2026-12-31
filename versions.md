@@ -582,12 +582,15 @@ mobs; multiple dimensions; multiplayer; height-field ray-marching
     seed keys covering a box's lattice points; shared among a request's
     boxes, not stored;
   - the geology fields: one or two slow 3D fields (8,192 units and longer
-    to start, the far tier) and a slow 2D cover thickness;
+    to start, the far tier) and the cover's base, a slow 2D elevation of
+    its own (warped, higher in mountain belts), independent of the
+    terrain's surface, so the layers intersect the surface;
   - the scores and the selection (`geology/rock-selection`), offsets as
     named placeholders;
-  - stone cells by rock; the gravel layer and the sea floor's gravel by
-    the rock beneath; the 2D's tops and sides by the rock at the surface
-    point; all eight `stone_*` and `gravel_*` in the worldgen palette.
+  - stone cells by rock; the gravel layer and scree by the rock beneath,
+    the sea floor's gravel `gravel_mixed`; the 2D's tops and sides by the
+    rock at the surface point; all eight `stone_*` and `gravel_*` (and
+    `gravel_mixed`) in the worldgen palette.
 - **Stand-ins:** the superclasses stand in for specific rocks (until the
   rock list, `geology/rock-blocks`).
 - **Out of scope:** rock-specific landforms; strata, folds, intrusions,
