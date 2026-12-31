@@ -141,8 +141,10 @@ in `coords/typed-positions`, and the testing conventions above).
    design change doesn't silently make the spec wrong.
 5. **Stand-ins are explicit and expire:** an interim shortcut is named with
    the release that removes it.
-6. **Every release ends healthy:** playable, the headless suite green, prior
-   captures identical.
+6. **Every release ends healthy:** playable, the automated suite (ctest,
+   Release and Debug) green, and the terrain references accounted for:
+   what moved and why, or nothing (see "Closing a release" below; the
+   lavapipe headless check is an arc's, not every release's).
 7. **Measurements are deliverables:** a release that can first measure an
    open number records it in `releases.md`, naming the machine it was
    measured on (`engine/reference-hardware`).
@@ -152,6 +154,21 @@ in `coords/typed-positions`, and the testing conventions above).
    docs: each arc's preparation reviews the entries the arc builds against
    the code, and decides only what the arc builds; detail for later arcs
    stays direction, and may change or go when its time comes.
+
+**Closing a release.** A point release and an arc close differently:
+- **A point release:** ctest in Release and Debug; the terrain baselines
+  and walk and jump on the GPU (`tools/terrain_baseline.sh`, on the
+  reference laptop's own GPU), with what moved and why, or nothing; the
+  release notes, the version's status here and `project(... VERSION)` in
+  `CMakeLists.txt`; the tag, with the owner's say-so. The stored captures
+  only if the release changes what the test scene shows (textures, the
+  meshers, lighting), and then by agreement: a capture run to see whether
+  they moved, and if they did, the owner's review and a new
+  `baseline/captures-N`.
+- **An arc:** the same, plus the headless check on lavapipe in Release and
+  in Debug (`tools/headless_check.sh`, one at a time: they share an Xvfb
+  display), and the stored captures reviewed by the owner and re-tagged
+  (`BUILD.md`, "Headless checks").
 
 **Template for a detailed release:** Claim (and the falsifying test) ·
 Builds on (prior release, design slugs) · Scope (build choices only) ·

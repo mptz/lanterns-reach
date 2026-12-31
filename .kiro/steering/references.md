@@ -9,7 +9,9 @@
   shouldn't have touched, or the new values don't repeat. That is a
   surprise to raise, with what was found.
 - **Stored captures (`baseline/captures-N`) are reviewed by the owner** at
-  a release's close, as `BUILD.md` describes: give the before-and-after
+  an arc's close, or when a release changes what the test scene shows
+  (by agreement), as `BUILD.md` and `versions.md` ("Closing a release")
+  describe; a point release doesn't run the lavapipe headless check: give the before-and-after
   files to open and what to look for, and ask whether they look right.
   That is the one reference question to put to the owner, framed as a look
   at images, not as "accepting references".

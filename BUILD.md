@@ -128,7 +128,8 @@ every scenario uses it. A run takes about 7 minutes in Release and in
 Debug on the reference laptop (v0.2.36).
 
 **When to run it**: at the end of an arc, or when the
-owner and the agent agree to. For every step, ctest and captures of the
+owner and the agent agree to; not at every point release (`versions.md`,
+"Closing a release"). For every step, ctest and captures of the
 scenarios the step concerns (for terrain, `scenarios/terrain/far-field.json`
 with `--capture`), compared with `tools/imgdiff.py`, are enough.
 
