@@ -1249,7 +1249,15 @@ baseline and the requests' times (walk, standing, jump) before and after.
     by its own constant (`kCaveWaterDepth`). The trees did not move (as
     predicted they would): openings fall in nodes the surface already
     makes mixed. In the mountains scenario about 3,200 cells carved within
-    the old 20-unit band (z 5,600 to 6,200); rare at the tests' places.
+    the old 20-unit band (z 5,600 to 6,200), still under rock: at k 0.9 f
+    is at least 0.1, so a crust of about 2 units (the safe depth × 0.1)
+    always remains, and no cave reaches the outside. Tried after: k 1 (f
+    to 0 on the steepest, most open ground) made real mouths (tens to
+    hundreds of cells carved at the surface in the land baselines, none at
+    sea), but on distant steep faces rows of coarse notches; reverted to
+    0.9 with the owner (2026-12-31): thinning the crust won't make
+    entrances as good as carving them deliberately (O3). k 1 is also the
+    profile's degenerate end (the crust's depth scaled to nothing).
     Found on the way: the blend can alternate materials down a 2D side
     (runs capped, the last going on down); Debug's `terrain_tree_1` past
     its 600 s limit under load, from 2D side profiles computed to stone
@@ -1276,6 +1284,10 @@ baseline and the requests' times (walk, standing, jump) before and after.
 - **2026-12-30, the sea floor:** its 4 units of gravel become
   `gravel_grey` (from `gravel_mixed`), one gravel block on land and under
   the sea; a sea floor profile of its own later.
+- **2026-12-31, cave entrances:** not from the crust's thinning (O2 thins
+  it to about 2 units at the steepest, most open ground, k 0.9, and makes
+  no mouths); entrances carved deliberately later (O3), with feature
+  placement.
 - **2026-12-30, the 2D and lighting:** the 2D's block sides show the same
   profile from tiers 1 and 2 (in place of `beneath`), with the 3D's
   coarse-level choice, to try in g1 and g2; lighting stays the height
