@@ -975,7 +975,16 @@ thickness against a slope or a face wasn't controlled.
 - **O3, deliberate entrances** (later): features placed by hash over
   region cells (as ore sites will be), each a passage carved from the
   surface to the caves, preferring slopes and cliffs. It needs a feature
-  placement system, which doesn't exist yet. Complements O2.
+  placement system, which doesn't exist yet. Complements O2. Two requirements,
+  from trying entrances by thinning the crust (k 1, 2026-12-31): the
+  thinning left the outermost cells solid where f was just above 0 (the
+  profile's full-strength zone still covering them) while the caves cut
+  the cells behind, so the front broke into veils of floating blocks
+  (solidity is decided per cell, with no connectivity). So a carved
+  entrance must **clear the skin itself**, not rely on the crust thinning
+  to nothing; and it needs a pass that **removes or reattaches fragments**
+  left disconnected next to carved air wherever a carve's edge crosses
+  thin rock.
 - Karst (sinkholes on limestone in the rain) is the flat ground's own kind
   of opening, for when rocks and climate exist.
 
