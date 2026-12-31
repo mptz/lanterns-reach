@@ -493,7 +493,7 @@ mobs; multiple dimensions; multiplayer; height-field ray-marching
   elevation, so steep ground and the highest peaks are bare stone, the 2D
   matching the 3D; normals and a depth-along-the-normal field in worldgen
   over the 2D surface; less 3D sampling from it. The design, its decisions
-  and its stages: `proposals/surface-fields.md`. No scree in this release.
+  and its stages: `attic/surface-fields.md` (its design in `design/crust.md`). No scree in this release.
   The crust measured along the normal, one depth with the soil (C2);
   natural openings where steep ground thins it (O2) as stage f if it fits.
   Reopened 2026-12-30: the crust's 3D information, options side by side

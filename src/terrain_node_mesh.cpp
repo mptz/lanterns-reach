@@ -47,7 +47,7 @@ NodeMeshes meshTerrainNode(const cartographer::NodeData& d, bool atRungSize, con
     if (d.box().log2Size != cartographer::kChunkLog2 && !atRungSize) return out;  // a draw node, or a downgrade's replacement
     const auto t0 = std::chrono::steady_clock::now();
     const MeshContext context{in.registry, in.states};
-    // The slope normals, all from worldgen (v0.2.42 e, proposals/surface-fields.md
+    // The slope normals, all from worldgen (v0.2.42 e, design/crust.md
     // "Normals from worldgen"): per fine cell its column's height-field normal (the surface
     // fields' gradient), or for a cave wall the density's gradient
     // (NodeData::caveNormals); per coarse cell the mean of its 2×2×2 fine

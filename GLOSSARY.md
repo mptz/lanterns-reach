@@ -70,6 +70,11 @@ resolves it. `sim/concurrency-model`
 halted are quiet; a parent observes its children only this way.
 `engine/dispenser`
 
+**crust** — Terra's near-surface rock, and its strength against the caves:
+the profile read at a cell's distance to the nearest surface point over a
+thinning factor from the nearby surface's steepness and openness, so it
+thins on steep, rugged ground and holds elsewhere. `worldgen/crust-strength`
+
 **dependency** — A goal actor whose completed data another goal actor's turn
 reads; that turn runs only once all its dependencies have completed.
 `engine/goal-source`
@@ -173,6 +178,20 @@ perhaps nearby movers) on resident state in multiplayer, merged with the
 authority's, which wins: the direction for client latency, leaning on
 physics rather than prediction; the model is still open. Single-player has
 none. `engine/frame-thread`
+
+**nearest surface point** — For a cell below the surface, the point of the
+height field nearest it under an anisotropic metric (its own top, a
+neighbour's top or an exposed side), with the nearby points' normals
+blended: what a cell's block and crust are decided from.
+`worldgen/nearest-surface`
+
+**safe band** — The depth below each column's surface, along the normal,
+above which the caves can't cut whatever they are, so the caves field isn't
+sampled there. `worldgen/crust-strength`
+
+**surface fields** — The derived 2D grids every node carries:
+`surface`'s gradient and openness, computed from its sampled fields.
+`worldgen/surface-fields`
 
 **urgent worker** — The Dispenser's worker for the urgent lane: it pulls
 only sources registered there (the Surveyor's mail actor), on an eventcount

@@ -354,7 +354,7 @@ struct BiasProfile {
 };
 // Terra's one profile by default. The crust (1.5, above the caves' bound of
 // 1) keeps caves buried for now (v0.2.15 g: "briefly"; openings are a
-// question for v0.2.42, proposals/surface-fields.md), to about 20 units
+// question for v0.2.42, design/crust.md), to about 20 units
 // down (safeDepth), where the caves are not sampled; the floor 0.15
 // (bigger, more common caves than 0.25's; about 21% of the deep volume
 // carved).
@@ -364,7 +364,7 @@ inline constexpr BiasProfile kDefaultBias{1.5, 8.0, 40.0, 0.15};
 // Values to judge by eye, set from a scenario (many
 // combinations to try): once, before anything is generated, and read only
 // after (the tables are built from them once, so no cost per sample).
-// --- soil (v0.2.42 c, g1; proposals/surface-fields.md: the soil model, layers) -
+// --- soil (v0.2.42 c, g1; design/crust.md, worldgen/soil-layers) ---------------
 // A column's layers, top down: soil, subsoil, gravel (regolith), each
 // perpendicular to the surface, `thickness` on flat ground, thinning to
 // nothing as the slope goes from its slopeStart to its slopeEnd degrees
@@ -390,7 +390,7 @@ struct SoilTuning {
 };
 inline constexpr SoilTuning kDefaultSoil{{{{1.5, 25.0, 35.0}, {2.5, 30.0, 40.0}, {4.5, 37.0, 47.0}}}, 3000.0, 300.0, 400.0, 3.0, 2.0};
 
-// --- the crust (v0.2.42 g3; proposals/surface-fields.md "Retiring the bias") ---
+// --- the crust (v0.2.42 g3; design/crust.md, worldgen/crust-strength) --------
 // The crust's strength at a cell is the profile (BiasProfile: its strength
 // curve, solid where strength + caves > 0) read at e ÷ f: e the cell's
 // distance to the nearest surface point (isotropic, faces within
@@ -441,7 +441,7 @@ double bias(double d, const BiasProfile& p = biasProfile());
 // The caves field's bound: |caves| ≤ 1 (its octaves' amplitudes are
 // normalised to sum to 1, each octave within ±1).
 inline constexpr double kCavesBound = 1.0;
-// The safe band (v0.2.42 a; proposals/surface-fields.md, less 3D sampling): the
+// The safe band (v0.2.42 a; design/crust.md, worldgen/crust-strength): the
 // depth above which the caves can't cut, whatever they are (bias(d) >
 // kCavesBound for every d under it, so bias + caves > 0: solid). The
 // crust's bias holds to crustDepth and then falls to the floor, so it is
@@ -492,11 +492,11 @@ ColumnSoil columnSoil(double surface, double slopeX, double slopeY, double stone
 // (`top`: the solid cell the surface is in); gravel to kSoilDepth under
 // the sea. `scale` is the cell size the layers' thicknesses are counted
 // in (1 at full detail; a coarse level's cell size: the same rule in
-// cells, proposals/surface-fields.md "Levels of detail"); `face` and d
+// cells, design/crust.md, worldgen/crust-levels-of-detail); `face` and d
 // stay in units.
 WorldgenMaterial soilLayer(double d, const ColumnSoil& c, bool land, double face, double scale, bool top);
 // (v0.2.42 g2: d is the distance to the nearest surface point and c that
-// point's soil, proposals/surface-fields.md "Tier 2"; `face` ∞.)
+// point's soil, design/crust.md, worldgen/nearest-surface; `face` ∞.)
 // (Before v0.2.42 c, and still for open air.) A cell's material at height z (its topmost point), from what is known at
 // the cell (generation stays local, no probing of the
 // column): `solid` from the density, `top` the column's `surface` there

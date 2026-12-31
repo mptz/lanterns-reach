@@ -1,6 +1,8 @@
 # Surface fields and the crust: soil, stony peaks and cliffs, normals in worldgen
 
-Status: **being built** (v0.2.42; drafted and reviewed with the owner
+Status: **settled; in the attic** (its design folded into
+`design/crust.md` at v0.2.42's close, 2026-12-31; kept for the options
+weighed and each stage's record). Was: **being built** (v0.2.42; drafted and reviewed with the owner
 2026-12-29). The 2D surface fields, the crust's depth along the normal, the
 normals, the safe band and the wider 2D apron are built (stages a to e′).
 **Plan of record (2026-12-30):** three tiers of information (column-local;

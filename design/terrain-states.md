@@ -121,8 +121,9 @@ rather than standing probes over it.
   caps that fill the cracks beside the other kind, buried in solid beside its
   own. Node boundaries need none: outside a node reads as air, so their faces
   are drawn.
-- **Seam lighting:** slope normals for both meshes and the caps come from the
-  fine Brick, so both sides of a seam light a slope alike.
+- **Seam lighting:** slope normals for both meshes and the caps come from
+  worldgen's per-cell normals (`worldgen/terrain-normals`), a coarse cell's
+  the mean of its fine cells', so both sides of a seam light a slope alike.
 
 | Sub-cube state | Shows | Drawn |
 |---|---|---|

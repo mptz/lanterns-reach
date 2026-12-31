@@ -70,7 +70,7 @@ struct FieldGrid {
     Grid grid;
 };
 
-// Derived fields (v0.2.42 b; proposals/surface-fields.md): computed from the
+// Derived fields (v0.2.42 b; design/crust.md, worldgen/surface-fields): computed from the
 // sampled fields, not noise, carried in a node's fields with them (so the
 // fingerprint and sampled regeneration cover them). Ids past every noise
 // field's (terra::kFieldIdCount).
@@ -148,7 +148,7 @@ struct NodeContent {
     std::optional<ColumnTop> top;                     // column nodes and roots
     std::unique_ptr<Brick<WorldgenMaterial>> brick;   // cube nodes: 64³ cells at their spacing
     std::optional<std::uint64_t> digest;              // chunk-sized leaves: the Brick's content digest
-    // Cave walls' normals (v0.2.42 e, proposals/surface-fields.md, normals):
+    // Cave walls' normals (v0.2.42 e, design/crust.md, worldgen/terrain-normals):
     // per solid cell below the safe band beside a cell that isn't (caves
     // carve only there), the density's gradient turned outward, −∇(bias +
     // caves) by central differences over the samples and their apron. Every

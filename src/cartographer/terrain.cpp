@@ -81,7 +81,7 @@ terra::ColumnSoil soilAt(const TerrainInputs& in, int i, int j) {
                              static_cast<double>(required(in, kSurfaceSlopeY).at(i, j)), static_cast<double>(required(in, kStoneLine).at(i, j)));
 }
 
-// Tier 2 (v0.2.42 g2; proposals/surface-fields.md "Tier 2"): for a cell
+// Tier 2 (v0.2.42 g2; design/crust.md, worldgen/nearest-surface): for a cell
 // whose reference point (its top point less half a unit) is at height z in
 // column (si, sj) of the node's 2D grids, the surface point nearest it under
 // the anisotropic metric (horizontal distance weighted by the taper g, in
@@ -103,7 +103,7 @@ public:
     SurfaceSearch(const TerrainInputs& in, const Columns& c, double spacing) : c_(c), s_(spacing) {
         const terra::SoilTuning& t = terra::soilTuning();
         g_ = t.taper;
-        scree_units_ = t.scree;  // in units: it shows on tops, a world-space pattern (proposals/surface-fields.md "Levels of detail")
+        scree_units_ = t.scree;  // in units: it shows on tops, a world-space pattern (design/crust.md, worldgen/crust-levels-of-detail)
         for (const terra::LayerTuning& l : t.layers) thickest_ += l.thickness;
         // A neighbour matters only nearer than the thickest profile (and the
         // cell's own top): g·(r − ½) < thickest; short of the apron's
@@ -252,7 +252,7 @@ private:
     static constexpr double kBlend = 1.0;  // cells: a point's weight falls with how much farther it is than the nearest
 };
 
-// The crust (v0.2.42 g3; proposals/surface-fields.md "Retiring the bias"):
+// The crust (v0.2.42 g3; design/crust.md, worldgen/crust-strength):
 // its strength at height z over 2D sample (si, sj) is the profile
 // (terra::bias, its strength curve) read at e ÷ f. e is the distance to the
 // nearest surface point, isotropic, in units: the column's own top along
@@ -494,8 +494,8 @@ ColumnTop columnTop(const TerrainInputs& in) {
             }
             // The 3D's rule (v0.2.42 c, g1, g2, g3): each cell's material from
             // the surface points nearest it (tier 2), the layers in cells (a
-            // coarse level's: proposals/surface-fields.md "Levels of
-            // detail"). Samples no mesher reads take their own column's soil.
+            // coarse level's: design/crust.md,
+            // worldgen/crust-levels-of-detail). Samples no mesher reads take their own column's soil.
             if (drawnTop(i, j)) material.push_back(search.land(i, j, surface - 0.5, true));
             else material.push_back(terra::soilLayer(0.5 * search.soil(i, j).cos, search.soil(i, j), true, kNoFace, s, true));
             // Its sides: each cell below the top cell by its top point, in
@@ -655,7 +655,7 @@ void forEachCell(const TerrainInputs& in, F&& f) {
                         m = level < kLevels ? col.level[static_cast<std::size_t>(level)] : terra::kStone;
                     } else {
                         // Under the sea: gravel by depth (the layers in
-                        // cells, proposals/surface-fields.md "Levels of detail").
+                        // cells, design/crust.md, worldgen/crust-levels-of-detail).
                         const double dm = std::max(0.0, col.surface - top) * col.soil.cos;
                         m = terra::soilLayer(dm, col.soil, false, std::numeric_limits<double>::infinity(), s, col.surface <= z + s);
                     }

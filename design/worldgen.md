@@ -15,7 +15,8 @@ different worldgen objectives. Within a dimension the noise carries no built-in
 notion of up or "ground"; the **bias** is a smooth low-frequency term supplying
 large-scale structure. An **Earth-like** world is simply a **2D parameterization
 of the bias** — a function of depth below `surface(x,y)`, a 2D height field
-(air above, a solid crust just below, falling back towards zero deeper) —
+(air above, a solid crust just below, falling back towards zero deeper;
+`design/crust.md`) —
 combined with that dimension's 3D noise: the bias supplies the large-scale
 "there is ground around here," the noise supplies the caves, the shelves and
 mouths at the surface, and the overhangs where the bias lets it. Zero the bias and you get caves everywhere; make it a function of a
@@ -461,41 +462,23 @@ structures) are `design/worldgen-features.md`; the seed key hierarchy is
   must be **analytic or coarse-sampled low-frequency** — never another fine noise
   — so the composition stays in the established per-field sample-grid cost model.
 - **The gradient/bias is the dimension parameter.** Example profiles:
-  - **Earth-like (Terra): a profile in depth below `surface`**. Signs: a
-    positive bias pushes towards solid, a negative one
-    towards air, and zero leaves the 3D noise alone to decide. With
-    `d = surface(x,y) − z` the depth below the 2D height field, the bias is
-    a function of `d` and of slow regional 2D fields, in Terra the 2D
-    terrain field **`overhang`**: how strongly the
-    surface tends to cliffs, shelves, arches and cave mouths, as in karst,
-    sea cliffs and canyons. It varies in patches of a few to tens of
-    kilometres, and is deliberately not `weirdness`, the gameplay field of
-    strangeness (`regions.md`), so natural overhangs can appear anywhere.
-    Whether `weirdness` should raise `overhang` is to revisit later, for
-    instance once provinces bias both:
-    1. **Above the surface** (`d < 0`): strongly negative, so air, reached
-       over a **ramp** of width `w(x,y)` above `surface`. Inside the ramp
-       the noise can still reach above the cap: shelves, arches and, where
-       the ramp is wide, floating islands. Narrow in most of Terra, wide
-       where `overhang` is high.
-    2. **Just below it, a kink to positive:** a solid **crust**, strongly
-       positive, so the surface is intact rather than riddled with holes.
-       Cave mouths break through only where the noise beats the crust;
-       weaker crusts where `overhang` is high give more of them.
-    3. **Deeper, falling back towards zero,** so the 3D noise dominates and
-       the deep world is caves and masses, possibly about half solid far
-       down; how the profile varies with depth is open and doesn't affect
-       the surface.
-    The profile needn't be a smooth sigmoid: piecewise linear is fine, and
-    cheaper. Relief bigger than the ramp comes from `surface`, so `surface`
-    carries octaves down to a few units (`worldgen/noise-fields`); the 3D
-    noise adds shelves, mouths and texture at the surface, and the caves
-    below it. The realized surface is still the threshold crossing of
-    `bias + noise`, NOT `surface(x,y)` read back: the 2D field sets where
-    the ground is, the combined field is the truth. (A linear
-    `bias = z − surface` would make the deep world solid and leave all
-    relief below about 64–256 units to the 3D noise, with overhangs
-    possible almost anywhere.)
+  - **Earth-like (Terra): a crust below `surface`, nothing solid above
+    it.** With `surface(x,y)` the 2D height field, Terra is air above it
+    (`terra::kNothingSolidAboveSurface`; overhangs and entrances come as
+    carve-outs from the surface, never as solid above it), and below it
+    the bias is the **crust's strength** (`design/crust.md`,
+    `worldgen/crust-strength`): a profile strongly positive near the
+    surface, so the ground is intact, falling to a small deep value
+    (`terrain.caveAbundance`) by about 40 units, so the deep world is the
+    3D noise's caves and masses. The profile is read at the cell's
+    distance to the nearest surface point (faces included) divided by a
+    thinning factor from the nearby surface's steepness and an openness
+    field, so the crust thins on steep, rugged ground and holds elsewhere;
+    the caves are sampled only below each column's safe band. Relief comes
+    from `surface`, which carries octaves down to a few units
+    (`worldgen/noise-fields`). (A linear `bias = z − surface` would make
+    the deep world solid and leave all relief below about 64–256 units to
+    the 3D noise, with overhangs possible almost anywhere.)
   - **Floating / sky-island ("upside-down") dimension:** a **one-sided downward
     dissolve** — terrain up top that frays into islands and then into nothing as
     z descends (biased towards open air at low z, solid band up high, with
@@ -552,37 +535,40 @@ structures) are `design/worldgen-features.md`; the seed key hierarchy is
   edge is reachable/meaningful. Not a bug to design around — a property of the
   chosen bias.
 
-## worldgen/local-generation — Decide each cell from what is computed at the cell; avoid probing neighbouring samples or columns
+## worldgen/local-generation — Decide each cell from what is known at the cell; neighbourhood information is computed once, before
 
-- Decision: keep world generation as local as we
-  reasonably can and keep local probing to a minimum. A cell's content is
-  decided from the fields evaluated at that cell (its density, its depth
-  below `surface`, its hashes), not by searching its column or its
-  neighbours for a result to react to. Where the probe would have made a
-  decision exact, take the field's bias into account in a test at the cell
-  and accept some randomness in the outcome.
-- Example: grass. Searching each column for its topmost solid cell gave
-  grass exactly one cell thick on every exposed top. The rule now is
-  grass where a solid cell is within a unit of `surface` (or above it, on a
-  shelf), dirt to `kSoilDepth`, stone below (`terra::material`). Grass under
-  a cave cut just below the surface is lost, and grass depth varies a
-  little. Both are accepted.
+- Decision: keep the decision for each terrain cell local. A cell's
+  content is decided from the values known at that cell (its density, its
+  depth below `surface`, its hashes, and what preprocessing propagated to
+  it), not by searching its column or its neighbours for a result to react
+  to. Where a decision needs the neighbourhood (how near a cliff face is,
+  which way the surface turns), that information is computed once, in a
+  preprocessing pass over the samples and their aprons, and handed to the
+  cell as its own values (`design/crust.md`, `worldgen/crust-fields-first`:
+  the nearest surface point and its normal per column and depth). Where a
+  probe would only have made a decision exact, take the field's bias into
+  account in a test at the cell and accept some randomness in the outcome.
+- Example: grass. Searching each column for its topmost solid cell would
+  give grass exactly on every exposed top; instead the soil's top cell is
+  grass where the soil is present, decided from the column's own values
+  (`worldgen/soil-layers`). A cell beside a cliff face takes the face's
+  bare profile from the nearest surface point propagated to it, with no
+  search at the cell.
 - Why:
-  - **Every level of detail can run the same rule.** A coarse block has no
-    column of fine cells to search; a test at the cell works the same at
-    any cell size, so coarse and full-detail terrain agree on materials
-    without a separate approximation.
-  - **Cost and parallelism.** A cell that reads only its own inputs needs no
-    apron of extra samples and nothing from other cells
-    (`worldgen/dimension-profiles`: every term is a pure function of the
-    voxel's own coordinates).
+  - **Every level of detail can run the same rule** (or the rule scaled to
+    its cell size, `worldgen/crust-levels-of-detail`): a coarse block has
+    no column of fine cells to search, and a test at the cell works the
+    same at any cell size.
+  - **Cost, order and parallelism.** A cell that reads only its own values
+    is filled in the Brick's own order, nothing from other cells; the
+    neighbourhood's cost is paid once per column, in 2D where it can be,
+    bounded by the apron.
 - **Kin:** `core/closed-form-first` prefers evaluating a value directly to
-  stepping towards it; this is the same preference applied to space, and
-  more specific: direct evaluation at the cell over searching around it.
+  stepping towards it; this is the same preference applied to space.
 - **Scope:** terrain cells. Feature placement that genuinely needs an
-  interface (a structure's anchor, above) may still query locally, but such
-  queries should be rare and bounded, and a decision a cell can make by
-  itself should never need one.
+  interface (a structure's anchor, `worldgen/dimension-profiles`) may still
+  query locally, but such queries should be rare and bounded, and a
+  decision a cell can make from its own values should never need one.
 
 ## worldgen/terrain-shaping — A few fields with many octaves, shaped per octave in our own code; novelty within an overall-realistic landscape
 

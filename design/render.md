@@ -278,9 +278,12 @@ bandwidth where it buys material richness and image quality.
     blends the lighting normal from the face's axis toward it over a
     distance ramp (runtime settings, 256 to 1,024 units by default);
     textures keep the face's axes. Normals never split a merge. Fine meshes and
-    the seam caps carry them too, computed from the fine Brick's occupancy
-    (`slope::Field`), so that a step from fine to coarse doesn't show in the
-    lighting (`design/terrain-states.md`, "Seam lighting"). Chosen over
+    the seam caps carry them too, so that a step from fine to coarse doesn't
+    show in the lighting (`design/terrain-states.md`, "Seam lighting"). Since
+    v0.2.42 they are computed in worldgen, not from the Brick's occupancy:
+    the surface's from the height field's gradient, cave walls' from the
+    density's (`design/crust.md`, `worldgen/terrain-normals`); a coarse
+    cell's is the mean of its fine cells'. Chosen over
     rebuilding the slope from the depth buffer, since shadows and more
     lights are coming and every lighting term should see one stable
     normal. Full-detail blocks keep their own.

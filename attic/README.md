@@ -32,7 +32,11 @@ worldwide noise field, decided and built in v0.2.16 d (`global-noise-field.md`),
 and v0.2.20's plan of arcs 3 and 4 against arc 2's terrain code
 (`goals-for-worldgen.md`), and the Surveyor overhaul, stage by stage with
 its measurements and decisions (`surveyor-overhaul.md`; its design is in
-`design/surveyor.md`, "Terrain: the trees, the turn and the draw").
+`design/surveyor.md`, "Terrain: the trees, the turn and the draw"), and
+v0.2.42's surface fields and crust, the strategy, the options weighed
+(the face rule, the bitmask sweep, the bounded field, the diffusion
+kernel, the nearest surface point) and each stage's measurements
+(`surface-fields.md`; its design is in `design/crust.md`).
 
 **Not authoritative.** Current design decisions live in `DESIGN.md` and
 `design/`; the roadmap in `versions.md`; current behaviour in the code and
