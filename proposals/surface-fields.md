@@ -1285,14 +1285,21 @@ baseline and the requests' times (walk, standing, jump) before and after.
     Release and Debug. Time, accepted with the owner: across the ground 8
     chunks 97–103 → 130–155 ms, underground 326–340 → 365–383 ms (the
     blend's search), column nodes 0.5 to 2 ms more.
-  - **g4. Presence and edge noise**, once the rationing is decided, tuned
-    against the layers g1 to g3 make visible. Meshes move.
+  - **g4. Presence and edge noise:** **skipped** (2026-12-31, the owner):
+    the slope-based layers look good without it, and the noise fields are
+    better saved for choosing stone types later (geology). Its design
+    stays in "Layers and their visibility" and "Rationing the noise
+    fields", for if the layers want variety later; bare soil tops (its
+    regional channel) go with it.
 
 ## Decisions (with the owner)
 
 - **2026-12-30, the sea floor:** its 4 units of gravel become
   `gravel_grey` (from `gravel_mixed`), one gravel block on land and under
   the sea; a sea floor profile of its own later.
+- **2026-12-31, g4 skipped:** no presence or edge noise in v0.2.42; the
+  slope-based layers stand alone, and new noise fields are saved for
+  stone types (geology).
 - **2026-12-31, cave entrances:** not from the crust's thinning (O2 thins
   it to about 2 units at the steepest, most open ground, k 0.9, and makes
   no mouths); entrances carved deliberately later (O3), with feature

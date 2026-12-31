@@ -541,6 +541,8 @@ mobs; multiple dimensions; multiplayer; height-field ray-marching
   abundance (`terrain.caveAbundance`). Block selection takes the blended
   normal too. Trees unchanged, meshes and captures moved and repeat;
   about a third slower across the ground, accepted.
+- **g4. Presence and edge noise: skipped** (owner): the slope-based
+  layers look good without it; noise fields saved for stone types.
 
 ---
 
