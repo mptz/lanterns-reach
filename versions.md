@@ -564,6 +564,44 @@ mobs; multiple dimensions; multiplayer; height-field ray-marching
 
 ---
 
+## v0.2.43 — Rock in play
+- Status: **to build** (planned 2026-12-31). The eight stone superclasses
+  and their gravels placed by geology: whole ridges of one rock, sharp
+  contacts, the same at every level of detail; the soil and grass layers
+  as in v0.2.42.
+- **Claim:** rock chosen per cell from slow fields on a coarse lattice
+  agrees across nodes and levels while showing all eight superclasses at
+  measurable shares. Falsified by rock differing between a node and its
+  neighbour or its children at the same place, or a superclass absent.
+- **Builds on:** v0.2.42; `geology/rock-selection`,
+  `geology/generation-sketch`, `worldgen/noise-fields` (sample spacing and
+  interpolation), `worldgen/soil-layers`, `worldgen/crust-levels-of-detail`.
+- **Scope (build choices):**
+  - a lattice sampler: a field sampled at world-aligned points of its own
+    spacing (64 units to start) and interpolated trilinearly per cell; the
+    seed keys covering a box's lattice points; shared among a request's
+    boxes, not stored;
+  - the geology fields: one or two slow 3D fields (8,192 units and longer
+    to start, the far tier) and a slow 2D cover thickness;
+  - the scores and the selection (`geology/rock-selection`), offsets as
+    named placeholders;
+  - stone cells by rock; the gravel layer and the sea floor's gravel by
+    the rock beneath; the 2D's tops and sides by the rock at the surface
+    point; all eight `stone_*` and `gravel_*` in the worldgen palette.
+- **Stand-ins:** the superclasses stand in for specific rocks (until the
+  rock list, `geology/rock-blocks`).
+- **Out of scope:** rock-specific landforms; strata, folds, intrusions,
+  veins and ores; soils by parent rock (soil and subsoil unchanged).
+- **Acceptance:** ctest Release and Debug; a test that rock agrees across
+  neighbouring nodes and between levels at the same place; the terrain
+  baselines' trees unchanged, meshes moved and repeating; the owner's
+  look for variety.
+- **Measurements:** each superclass's share of the surface and of cave
+  walls; the typical size of a one-rock region; how often a tall ridge
+  shows a contact; the cost per chunk and per column node.
+
+---
+
 ## Roadmap beyond v0.2 (direction, 2026-10-30)
 - **Note (2026-11-10):** the v0.4 and v0.5 bullets predate
   `sim/concurrency-model` (outboxes and reserve-then-commit are superseded by

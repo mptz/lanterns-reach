@@ -438,7 +438,7 @@ re-checked; numbers are approximate and only meant to set relative weights.
 - **Rock from field combinations** (`geology/rock-suites`): likely needs a
   few geology-specific slow fields (e.g. a crustal-setting or crustal-age
   field) besides `surface` and depth. Contacts mostly sharp, so steep
-  conditions.
+  conditions. The first form, for the superclasses: `geology/rock-selection`.
 - **Rock is independent of present climate (the baseline, v0.2.41).** On
   Earth bedrock records the environments it formed in, not today's (red
   desert sandstone under rainy Britain, swamp coal in Svalbard, warm-sea
@@ -473,3 +473,65 @@ re-checked; numbers are approximate and only meant to set relative weights.
 - Open: the suite list per dimension (Enigma and Aether want
   non-Earth geology); how many rock types to ship (block-type budget vs
   variety); whether suites interact with `yield`.
+
+## geology/rock-selection (trial) — Each cell's rock is the superclass with the highest score; slow fields on a coarse lattice
+
+- Decision: a cell's rock is chosen among candidates (for now the eight
+  appearance superclasses, `geology/no-generic-stone`'s coarse stand-ins:
+  grey, white, cream, tan, red, charcoal, olive, rose) as the one with the
+  **highest score**, each score a smooth function of shared inputs. A
+  contact is sharp where two scores cross; its shape is as smooth as the
+  scores. This is `geology/rock-suites`' "soft conditions on the fields,
+  coherence from shared inputs" made concrete: each rock brings its own
+  condition, and the real rocks later bring theirs without a redesign.
+- **Inputs, per cell:**
+  - **setting:** how orogenic the place is, from the terrain's own shaping
+    fields (the mountains' trigger, `ridgeStyle`) mixed with a slow
+    geology field, so rock follows landform without every range being the
+    same rock;
+  - **composition:** a slow geology field of its own (in the cover,
+    carbonate against clastic; in the basement, felsic against mafic): the
+    variety independent of shape, and its dial;
+  - **depth below the cover's base:** a slow 2D cover thickness (thicker on
+    plains, thin or none in mountain belts) puts sedimentary cover over
+    crystalline basement, a contact tall ridges and caves can cross.
+- **The scores, as stand-ins** (their shapes and offsets tuned when built):
+  cream and white in carbonate cover (limestone, chalk), white also in
+  orogenic basement (marble); tan and red in clastic cover (sandstone, red
+  beds, independent of present climate, `geology/generation-sketch`); grey
+  and rose in felsic basement (granite, gneiss); charcoal and olive in
+  mafic basement (basalt and gabbro; serpentinite and greenstone, olive in
+  orogenic settings). Pairs within a group are split by the setting or the
+  other geology field. Each superclass's share is set by an offset on its
+  score and measured by histogram (`worldgen/field-driven-features`).
+- **Sampling** (`worldgen/noise-fields`: a field's sample spacing and
+  interpolation are part of its definition): the geology fields are
+  sampled on a **coarse lattice aligned to world coordinates** (64 units
+  to start, possibly coarser horizontally), roughly once a chunk, and
+  interpolated trilinearly at each cell; long wavelengths only (8,192
+  units and longer to start), so whole ridges are one rock. Every node and
+  every level of detail interpolates the same points, so rock agrees
+  across seams and levels (coarse never contradicts fine). Not stored: a
+  request samples the lattice points its boxes need, shared among them,
+  and drops them with the request.
+- **Where rock shows:** stone cells below the layers
+  (`worldgen/soil-layers`); the gravel layer and the sea floor's gravel
+  take the superclass's gravel of the rock beneath their column; the 2D's
+  tops and sides take the rock at their column's surface point, so ranges
+  read by colour at a distance.
+- **Coupling direction:** rock reads the shaping fields; shape does not
+  read rock. That gives coherent landforms with no ordering problem (shape
+  is built before the surface, and rock depends on depth below it) and
+  without retuning shape moving rock independently. Rock-specific
+  landforms (granite domes, limestone towers, sandstone mesas) can come
+  later as shaping styles, selected by a field both shape and rock read.
+- **Considered:** a lookup table over the inputs (doesn't grow into the
+  real rocks; shares harder to tune); cellular (Voronoi) provinces (no
+  cellular kernel with corner ownership yet, `worldgen/seed-keys`'s open
+  item); geology driving shape directly (above).
+- **Open:** the lattice's spacing and the fields' wavelengths; a second
+  geology field if the variety reads too predictable; strata within the
+  cover (folds, dip), intrusions and veins; soils by parent rock
+  (`geology/soils-and-sediments`); the specific rocks under the
+  superclasses.
+
