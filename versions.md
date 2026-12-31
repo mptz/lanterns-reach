@@ -506,7 +506,8 @@ mobs; multiple dimensions; multiplayer; height-field ray-marching
   captures `baseline/captures-3`.
 
 ## v0.2.42 — Stony peaks and cliffs
-- Status: **being built** (from 2026-12-29). Soil thickness by slope and
+- Status: **CLOSED 2026-12-31** (tagged `v0.2.42`; notes in `releases.md`;
+  design in `design/crust.md`). Built from 2026-12-29. Soil thickness by slope and
   elevation, so steep ground and the highest peaks are bare stone, the 2D
   matching the 3D; normals and a depth-along-the-normal field in worldgen
   over the 2D surface; less 3D sampling from it. The design, its decisions

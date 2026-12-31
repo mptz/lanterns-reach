@@ -237,3 +237,65 @@ only the defaults (meadow grass, loam, grey stone, mixed gravel).
   `trees b0accc0c68d96941 meshes ecba8315c1fdc461`, accepted); the
   headless check on lavapipe 51/51 Release and 52/52 Debug, the stored
   captures reviewed and tagged `baseline/captures-3`.
+
+## v0.2.42 — Stony peaks and cliffs (closed 2026-12-31)
+Status: closed 2026-12-31, tagged `v0.2.42`. Soil, subsoil and gravel by
+slope and elevation, so steep ground and the highest peaks are bare stone,
+the 2D matching the 3D; every natural terrain normal from worldgen; the
+caves' bias replaced by a crust that thins on steep, rugged ground. The
+design is `design/crust.md`; the options weighed and each stage's record
+are `attic/surface-fields.md`.
+- **Built:**
+  - **Surface fields** (`worldgen/surface-fields`): `surface`'s gradient
+    and openness (`erosion`'s E/σ from the landmass pass) in every node's
+    fields; the 2D's normals from them.
+  - **The caves' safe band** (`worldgen/crust-strength`): the caves
+    sampled only where they can cut, per column.
+  - **Layers** (`worldgen/soil-layers`): soil (1.5 units, 25° to 35°),
+    subsoil (2.5, 30° to 40°) and gravel (4.5, 37° to 47°) over stone,
+    each thinning over its own slope band and through the stone line
+    (3,000 ± 300 by the new `stoneLine` field); grass on the soil's top
+    cell; steep means bare by slope; scree at the feet of steep ground;
+    `gravel_grey` on land, under the sea and in the hotbar (the v0.2.41
+    note). Scenario keys `terrain.layers`, `taper`, `scree`,
+    `stoneLine`.
+  - **The nearest surface point** (`worldgen/nearest-surface`): each
+    cell's block from the surface point nearest it under an anisotropic
+    metric (its own top, a neighbour's top, or an exposed side carrying
+    the height field's normal) and the nearby normals blended; computed
+    per column before the fill, which reads no neighbour; the 2D's sides
+    from the same search. Replaces the face rule built first.
+  - **The crust** (`worldgen/crust-strength`): solid where crust strength
+    + caves > 0, the strength the old profile read at the distance to the
+    nearest surface over a thinning factor from the blended normal's
+    steepness and openness; about 2 units always remain (no mouths:
+    entrances are to be carved, `worldgen/cave-entrances`); sea floors
+    sealed; the deep floor the caves' abundance (`terrain.caveAbundance`,
+    from `caveFloor`).
+  - **Terrain normals** (`worldgen/terrain-normals`): the surface's from
+    the height field, cave walls' from the density's gradient, water
+    flat; `slope::Field` kept for edits.
+  - **The wider 2D apron** (`kApron2D` 5; the 3D's 2), the run fill (the
+    cells in the Brick's own order), and the 2D's block sides as runs of
+    materials down the profile.
+- **Choices:** levels of detail need visual continuity, not identical
+  rules: world-space patterns and the shape in units, the materials inside
+  the solid in cells (`worldgen/crust-levels-of-detail`). Not built: noise
+  in the layers (set aside: the noise fields saved for stone types),
+  whole-node decisions (measured: no saving left), colluvium, natural cave
+  mouths (k 1 tried: veils of loose blocks). Shortcuts kept only where
+  exact; a tighter safe band dropped (exact for solidity, not for
+  cave-wall lighting, and caves are far from final).
+- **Checked:** ctest 41/41 Release and Debug; the trees' digests unchanged
+  throughout, the meshes' and the terrain baselines' moved with each stage
+  and repeat (walk `trees 73832304eeb7e83e meshes 3f4905fed3cbbf42`, jump
+  `trees b0accc0c68d96941 meshes 6c8e4a344a42ad69`); Debug and Release
+  terrain digests equal (underground baseline, walk). No headless check
+  (an arc's) and no stored-capture review: the next changes move them.
+- **Measured** (`beacon_tests --time-cartographer`, Release, the reference
+  laptop): 8 chunks across the ground about 100 → 130–155 ms (the
+  nearest-surface search's blend; accepted), underground 326–340 →
+  365–383 ms, column nodes 0.5 to 2 ms more; a chunk's content pass 3 →
+  1.5 ms from the run fill; the safe band cut a surface chunk 26% at
+  stage a.
+
