@@ -260,6 +260,18 @@ backslopes, thick on gentle ground and at feet). So horizontal position
 matters on purpose. It is weighted differently from vertical depth, and
 most of it costs no reach at all.
 
+**In brief** (for the design docs, agreed with the owner 2026-12-30):
+"Block choice is a function of a cell's distance from the nearest surface
+and of that surface's steepness and elevation. On near-flat ground the
+soil, subsoil and gravel layers are at their thickest before giving way
+to stone, with grass on the soil's top. As slopes steepen the layers
+thin, each over its own range of angles and in order: soil first, then
+subsoil, then gravel. So at the same distance from the surface, a steeper
+slope reaches deeper layers, or stone, sooner. Past the last of those
+ranges the layers are gone, and steep slopes are bare stone with no soil
+or gravel behind them. Above the stone line the layers thin away
+regardless of slope, and gravel collects at the foot of steep ground."
+
 **Thickness per column, from local properties.** Each column's
 thicknesses come from its own 2D values: slope and the stone line (built,
 "The surface fields"), and later curvature (convex shoulders thin,
