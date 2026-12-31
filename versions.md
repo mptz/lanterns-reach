@@ -612,8 +612,10 @@ mobs; multiple dimensions; multiplayer; height-field ray-marching
   rock, the sea floor's gravel `gravel_mixed`; the 2D's tops and sides by
   the rock at their surface points; all eight stones and gravels and
   `gravel_mixed` in the worldgen palette; `rockAt` for tests. Placeholders
-  set by the shares measured: the cover's base −200 ± 2,500 (its noise)
-  + 4,000 in the belts; charcoal's offset −0.2. Found on the way: the 2D
+  set by the shares measured: the cover's base 150 ± 2,500 (its noise)
+  + 4,000 in the belts; charcoal's offset −0.2, grey's +0.2, rose's −0.25
+  (tuned with the owner: grey above 10% at the surface, the other basement
+  rocks held, the cover's carbonates and sandstone a little less). Found on the way: the 2D
   lattice grids' apron is the 2D's (5), so their blocks are cut from their
   own origin (a fatal check now that a node's geology grids share one
   lattice); the lattice at the node's own spacing above 64 made coarse
@@ -621,17 +623,17 @@ mobs; multiple dimensions; multiplayer; height-field ray-marching
   it.
 - **Measured** (the composition test, over column nodes of 2^12 across
   ±2^17): rock agrees at 524 points across nodes and levels; shares at the
-  surface (land) and in the deep: grey 6.2%/20.0%, white 14.2%/8.0%,
-  cream 26.0%/12.0%, tan 25.8%/12.9%, red 16.1%/7.7%, charcoal
-  5.6%/24.7%, olive 3.5%/3.6%, rose 2.6%/11.1% (basement about 18% of the
-  land surface; Earth's about a quarter); a run of one rock along the
+  surface (land) and in the deep: grey 10.7%/28.6%, white 13.2%/6.8%,
+  cream 24.1%/10.9%, tan 24.5%/11.6%, red 14.8%/6.8%, charcoal
+  6.2%/23.3%, olive 3.8%/3.4%, rose 2.8%/8.6% (basement about 23.5% of
+  the land surface; Earth's about a quarter); a run of one rock along the
   surface 3,382 units on average; 57 of 78 nodes with over 1,000 units of
   relief show a contact. Time: underground 8 chunks 365–383 → 410–417 ms
   (each stone cell's rock), the rest within noise of v0.2.42.
 - **Checked:** ctest 41/41 Release and Debug; trees unchanged; meshes and
   captures moved (each view's rock: the mountains and underground red, the
   far field tan, whole views one rock) and repeat (walk `trees
-  73832304eeb7e83e meshes 5be578b96559648e`, jump `trees b0accc0c68d96941 meshes cdf03498429ed56f`).
+  73832304eeb7e83e meshes 1fa33a049b002983`, jump `trees b0accc0c68d96941 meshes 9845abdc8d5dca9a`).
 
 ---
 

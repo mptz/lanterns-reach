@@ -309,8 +309,8 @@ constexpr Score kCoverScores[] = {
     {Rock::Red, 0.0, -1.0, -1.0, -0.3},
 };
 constexpr Score kBasementScores[] = {
-    {Rock::Grey, 0.0, 0.0, 1.0, 0.0},
-    {Rock::Rose, 0.0, 1.0, 1.0, -0.3},
+    {Rock::Grey, 0.0, 0.0, 1.0, 0.2},
+    {Rock::Rose, 0.0, 1.0, 1.0, -0.25},
     {Rock::Charcoal, 0.0, 0.0, -1.0, -0.2},
     {Rock::Olive, 2.0, 0.0, -1.0, -1.0},
     {Rock::White, 2.0, 0.0, 1.0, -1.5},
@@ -319,7 +319,7 @@ constexpr Score kBasementScores[] = {
 // belts (units; placeholders: on the plains the base lies below the
 // surface, so the cover shows; in the belts it rises into the mountains,
 // so their cores are basement and their peaks may wear a cap of cover).
-constexpr double kCoverBaseMean = -200.0, kCoverBaseAmplitude = 2500.0, kCoverBaseUplift = 4000.0;
+constexpr double kCoverBaseMean = 150.0, kCoverBaseAmplitude = 2500.0, kCoverBaseUplift = 4000.0;
 }  // namespace
 
 Rock rockOf(const RockInputs& in) {
