@@ -528,6 +528,11 @@ mobs; multiple dimensions; multiplayer; height-field ray-marching
   under the sea and in the hotbar (the v0.2.41 note); the 2D's sides
   show the profile; `terrain.layers`. Trees unchanged, meshes and
   captures moved and repeat.
+- **g2. Tier 2 (built):** each cell's block from the surface point
+  nearest it (anisotropic, `terrain.taper`) and that point's normal and
+  soil, so cliff faces are bare and lips pinch out, in place of the face
+  rule; scree at the feet of steep ground (`terrain.scree`). Trees
+  unchanged, meshes and captures moved and repeat.
 
 ---
 

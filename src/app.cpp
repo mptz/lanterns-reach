@@ -628,6 +628,8 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
             if (sc.caveFloor) tuning.caveFloor = *sc.caveFloor;
             for (std::size_t l = 0; l < sc.layers.size(); ++l)
                 if (sc.layers[l]) tuning.soil.layers[l] = {(*sc.layers[l])[0], (*sc.layers[l])[1], (*sc.layers[l])[2]};
+            if (sc.taper) tuning.soil.taper = *sc.taper;
+            if (sc.scree) tuning.soil.scree = *sc.scree;
             if (sc.stoneLine)
                 tuning.soil.stoneLine = (*sc.stoneLine)[0], tuning.soil.stoneLineNoise = (*sc.stoneLine)[1],
                 tuning.soil.stoneLineBlend = (*sc.stoneLine)[2];

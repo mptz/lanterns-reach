@@ -378,11 +378,17 @@ struct LayerTuning {
     double thickness;             // units, perpendicular, on flat ground below the line
     double slopeStart, slopeEnd;  // degrees
 };
+// `taper` (v0.2.42 g2) is g, the weight of horizontal distance against
+// depth in the distance to the nearest surface point (above 1: a cell's
+// nearest surface is its own top within its top cell); `scree` the gravel
+// laid at the foot of steep ground rising beside a column (units, thinning
+// with distance to nothing past the reach).
 struct SoilTuning {
     std::array<LayerTuning, kSoilLayers> layers;
     double stoneLine, stoneLineNoise, stoneLineBlend;  // units
+    double taper, scree;
 };
-inline constexpr SoilTuning kDefaultSoil{{{{1.5, 25.0, 35.0}, {2.5, 30.0, 40.0}, {4.5, 37.0, 47.0}}}, 3000.0, 300.0, 400.0};
+inline constexpr SoilTuning kDefaultSoil{{{{1.5, 25.0, 35.0}, {2.5, 30.0, 40.0}, {4.5, 37.0, 47.0}}}, 3000.0, 300.0, 400.0, 3.0, 2.0};
 
 struct Tuning {
     std::array<float, kTierCount> landmassGain;  // each tier's band's gain, in Tier's order
@@ -459,6 +465,8 @@ ColumnSoil columnSoil(double surface, double slopeX, double slopeY, double stone
 // cells, proposals/surface-fields.md "Levels of detail"); `face` and d
 // stay in units.
 WorldgenMaterial soilLayer(double d, const ColumnSoil& c, bool land, double face, double scale, bool top);
+// (v0.2.42 g2: d is the distance to the nearest surface point and c that
+// point's soil, proposals/surface-fields.md "Tier 2"; `face` ∞.)
 // (Before v0.2.42 c, and still for open air.) A cell's material at height z (its topmost point), from what is known at
 // the cell (generation stays local, no probing of the
 // column): `solid` from the density, `top` the column's `surface` there

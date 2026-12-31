@@ -98,6 +98,10 @@ struct Scenario {
     // and the slopes it thins over (degrees, 0 ≤ start < end ≤ 90); the
     // stone line ([height, noise, blend] units, noise ≥ 0, blend > 0).
     std::array<std::optional<std::array<double, 3>>, 3> layers;
+    // terrain.taper, terrain.scree (v0.2.42 g2): the weight of horizontal
+    // distance in the distance to the nearest surface point (above 1, to 16)
+    // and the gravel at the foot of steep ground (units, [0, 16]).
+    std::optional<double> taper, scree;
     std::optional<std::array<double, 3>> stoneLine;
     // terrain.erosion (v0.2.15 step h, terra::ErosionTuning): decay [0,
     // 0.999], at [−8, 8], spread (0, 8]; far, mid and near, each {floor,

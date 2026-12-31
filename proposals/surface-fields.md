@@ -1193,10 +1193,32 @@ baseline and the requests' times (walk, standing, jump) before and after.
     ground 8 chunks 81–86 → 91–92 ms (the face rule over a stack twice
     as deep; g2 replaces it), the rest unchanged.
   - **g2. Tier 2** ("Tier 2: the 2.5D crust field"), replacing the face
-    list (M1): the soil's taper at lips, the foot side (gravel at cliff
-    feet and thicker colluvium below steep slopes, a narrow band within
-    the reach of 4), and the crust's cliff term at reach 3. Meshes move,
-    trees don't.
+    list (M1): **built** (2026-12-30). `SurfaceSearch` (terrain.cpp): per
+    cell, the surface point nearest it under the anisotropic metric (its
+    own top's d⊥, a neighbour's top's diagonal, or an exposed side's
+    g·(r − ½) carrying the steeper of the columns either side), keeping
+    which sample's normal and values it carries; the block from that
+    distance and that point's soil, so faces are bare and lips pinch out;
+    per column for the levels the box holds (16 cells down, then stone),
+    read by the fill with no lookaside; the 2D's sides from the same
+    search. g (`terrain.taper`, 3) and the reach (T_max ÷ g + ½, 4).
+    Scree at the foot of steep ground rising beside a gentle column
+    (`terrain.scree`, 2 units, thinning over 4 units; in units, since it
+    shows on tops: in cells it made 2D and coarse tops differ by level,
+    found by the composition test). Colluvium not built (buried). The
+    crust's term moved to g3 (it moves the trees). Found and fixed on the
+    way: a 2D side can need 5 runs (scree first), so `kBeneathRuns` 6; a
+    top cell's reference point above the surface had passed the scree
+    test with no scree (grass gone from coarse tops). Exact early-outs
+    (no neighbour below the cell and none near enough) and `sqrt` for
+    `hypot`. Trees unchanged; meshes moved in 3 of 5 baselines and in walk
+    and jump, captures moved (gravel on treads at the feet of steep
+    steps), three runs repeat (walk `trees 73832304eeb7e83e meshes
+    b1698791a9cd5efa`, jump `trees b0accc0c68d96941 meshes
+    d7765c8bb7646e31`); surface tops differing between levels 34%, 14%,
+    3%, 1.4% (within g1's bounds); ctest 41/41 Release and Debug. Time:
+    across the ground 8 chunks 91–92 → 94–103 ms; column nodes about 0.5
+    to 1.5 ms more (the 2D's side profiles).
   - **g3. The crust model replaces the bias** ("Retiring the bias"): the
     safe band per column, the abundance constant, openness (O2), sea
     floors sealed. The trees move.

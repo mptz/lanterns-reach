@@ -76,6 +76,141 @@ terra::ColumnSoil soilAt(const TerrainInputs& in, int i, int j) {
     return terra::columnSoil(surfaceAt(in, i, j), static_cast<double>(required(in, kSurfaceSlopeX).at(i, j)),
                              static_cast<double>(required(in, kSurfaceSlopeY).at(i, j)), static_cast<double>(required(in, kStoneLine).at(i, j)));
 }
+
+// Tier 2 (v0.2.42 g2; proposals/surface-fields.md "Tier 2"): for a cell
+// whose reference point (its top point less half a unit) is at height z in
+// column (si, sj) of the node's 2D grids, the surface point nearest it under
+// the anisotropic metric (horizontal distance weighted by the taper g, in
+// cells), and which sample's normal and values that point carries: its own
+// top (d⊥), a neighbour's top above z (the diagonal), or an exposed side
+// where a neighbour's surface is below z (about g·(r − ½), carrying the
+// steeper of the columns either side of it: the height field's normal
+// there, not the voxel side's). The block is chosen from that distance and
+// that point's soil (its normal's steepness, the stone line there), so a
+// cell beside a cliff face takes the face's (bare), and one under a gentle
+// riser the riser's (mantled). Gentle ground's scree: gravel laid at the
+// foot of steep ground rising beside a column.
+class SurfaceSearch {
+public:
+    struct Nearest {
+        double distance;  // cells
+        int sample;       // the 2D sample the point's normal and values are
+    };
+    SurfaceSearch(const TerrainInputs& in, const Columns& c, double spacing) : c_(c), s_(spacing) {
+        const terra::SoilTuning& t = terra::soilTuning();
+        g_ = t.taper;
+        scree_units_ = t.scree;  // in units: it shows on tops, a world-space pattern (proposals/surface-fields.md "Levels of detail")
+        for (const terra::LayerTuning& l : t.layers) thickest_ += l.thickness;
+        // A neighbour matters only nearer than the thickest profile (and the
+        // cell's own top): g·(r − ½) < thickest; short of the apron's
+        // outermost samples, whose slopes are one-sided.
+        const int reach = std::clamp(static_cast<int>(std::ceil(thickest_ / g_ + 0.5)), 1, kApron2D - 1);
+        for (int dy = -reach; dy <= reach; ++dy)
+            for (int dx = -reach; dx <= reach; ++dx)
+                if ((dx != 0 || dy != 0) && dx * dx + dy * dy <= reach * reach)
+                    ring_.push_back({dx, dy, std::sqrt(static_cast<double>(dx * dx + dy * dy))});
+        std::stable_sort(ring_.begin(), ring_.end(), [](const Offset& a, const Offset& b) { return a.r < b.r; });
+        soil_.resize(static_cast<std::size_t>(c.n0 * c.n1));
+        for (int sj = 0; sj < c.n1; ++sj)
+            for (int si = 0; si < c.n0; ++si) soil_[index(si, sj)] = soilAt(in, si, sj);
+        scree_.assign(soil_.size(), -1.0);
+        low_.assign(soil_.size(), std::numeric_limits<double>::quiet_NaN());
+    }
+    std::size_t index(int si, int sj) const { return static_cast<std::size_t>(si + c_.n0 * sj); }
+    const terra::ColumnSoil& soil(int si, int sj) const { return soil_[index(si, sj)]; }
+
+    Nearest nearest(int si, int sj, double z) {
+        const double h = c_.at(si, sj);
+        const std::size_t self = index(si, sj);
+        Nearest best{std::max(0.0, (h - z) / s_) * soil_[self].cos, static_cast<int>(self)};
+        // Past the thickest profile no point can give anything but stone.
+        double bound = std::min(best.distance, thickest_);
+        // No neighbour can win when none is below the cell (no side) and
+        // none of their tops is nearer than the bound: a top's diagonal is
+        // at least g (one column out) and at least its height above the cell.
+        const double low = lowest(si, sj);
+        if (low >= z && (bound <= g_ || low >= z + bound * s_)) return best;
+        for (const Offset& o : ring_) {
+            const double side = g_ * (o.r - 0.5);
+            if (side >= bound) break;  // nearest first: none further can win
+            const int ti = si + o.dx, tj = sj + o.dy;
+            if (ti < 0 || tj < 0 || ti >= c_.n0 || tj >= c_.n1) continue;  // past the grid (its outermost samples only)
+            const double h2 = c_.at(ti, tj);
+            if (h2 < z) {
+                // Air beside the cell: the side between this column and the
+                // one before it, toward the cell.
+                const int bi = si + static_cast<int>(std::lround(o.dx * (o.r - 1.0) / o.r));
+                const int bj = sj + static_cast<int>(std::lround(o.dy * (o.r - 1.0) / o.r));
+                const std::size_t a = index(ti, tj), b = index(bi, bj);
+                best = {side, static_cast<int>(soil_[a].cos <= soil_[b].cos ? a : b)};
+            } else {
+                const double up = (h2 - z) / s_;
+                const double diagonal = std::sqrt(g_ * g_ * o.r * o.r + up * up);
+                if (diagonal >= best.distance) continue;
+                best = {diagonal, static_cast<int>(index(ti, tj))};
+            }
+            bound = std::min(best.distance, thickest_);
+        }
+        return best;
+    }
+
+    // A land cell's material: its reference point at z, `top` the column's
+    // top cell (the surface in it).
+    WorldgenMaterial land(int si, int sj, double z, bool top) {
+        if (const double cover = scree(si, sj); cover > 0.0 && c_.at(si, sj) - z < cover) return terra::kGravel;
+        const Nearest n = nearest(si, sj, z);
+        constexpr double kNoFace = std::numeric_limits<double>::infinity();
+        return terra::soilLayer(n.distance * s_, soil_[static_cast<std::size_t>(n.sample)], true, kNoFace, s_, top);
+    }
+
+private:
+    struct Offset {
+        int dx, dy;
+        double r;  // columns
+    };
+    // The scree on a gentle column at the foot of steep ground rising beside
+    // it (a neighbour bare by slope and more than a cell higher), units:
+    // full beside it, thinning to nothing kScreeReach units out, so it
+    // fades with the cell size like any detail under a cell.
+    static constexpr double kScreeReach = 4.0;
+    // A sample's lowest neighbour within reach (what lets a search stop
+    // before its ring), when first needed.
+    double lowest(int si, int sj) {
+        double& v = low_[index(si, sj)];
+        if (!std::isnan(v)) return v;
+        v = std::numeric_limits<double>::infinity();
+        for (const Offset& o : ring_) {
+            const int ti = si + o.dx, tj = sj + o.dy;
+            if (ti >= 0 && tj >= 0 && ti < c_.n0 && tj < c_.n1) v = std::min(v, c_.at(ti, tj));
+        }
+        return v;
+    }
+    double scree(int si, int sj) {
+        double& v = scree_[index(si, sj)];
+        if (v >= 0.0) return v;
+        v = 0.0;
+        if (soil_[index(si, sj)].steep || scree_units_ <= 0.0) return v;
+        const double h = c_.at(si, sj);
+        for (const Offset& o : ring_) {
+            const double units = o.r * s_;
+            if (units > kScreeReach) break;
+            const int ti = si + o.dx, tj = sj + o.dy;
+            if (ti < 0 || tj < 0 || ti >= c_.n0 || tj >= c_.n1) continue;
+            if (soil_[index(ti, tj)].steep && c_.at(ti, tj) > h + s_) {
+                v = scree_units_ * (1.0 - (units - 1.0) / kScreeReach);
+                break;  // nearest first
+            }
+        }
+        return v;
+    }
+
+    const Columns& c_;
+    double s_, g_ = 3.0, scree_units_ = 0.0, thickest_ = 0.0;
+    std::vector<Offset> ring_;
+    std::vector<terra::ColumnSoil> soil_;
+    std::vector<double> scree_;
+    std::vector<double> low_;
+};
 }  // namespace
 
 double densityAt(const TerrainInputs& in, int i, int j, int k) {
@@ -117,6 +252,8 @@ ColumnTop columnTop(const TerrainInputs& in) {
         beneath.insert(beneath.end(), runs.begin(), runs.end());
     };
     std::vector<SideRun> runs;
+    const Columns cols = columns(in);
+    SurfaceSearch search(in, cols, s);
     for (int j = 0; j < g.size()[1]; ++j)
         for (int i = 0; i < g.size()[0]; ++i) {
             // Land or sea by the surface itself, so a plain lower than half a
@@ -136,18 +273,15 @@ ColumnTop columnTop(const TerrainInputs& in) {
             const double t = s * std::floor(surface / s + 0.5);
             top.push_back(static_cast<float>(t));
             unrounded.push_back(static_cast<float>(surface));
-            // The 3D's rule (v0.2.42 c, g1): the layers by slope and the
-            // stone line, by depth along the normal, in cells (a coarse
-            // level's: proposals/surface-fields.md "Levels of detail"); no
-            // faces (none beside a column at the 2D's spacings). The top
-            // cell, then each cell below it by its top point, in runs to
-            // the stone.
-            const terra::ColumnSoil c = soilAt(in, i, j);
-            constexpr double kNoFace = std::numeric_limits<double>::infinity();
-            material.push_back(terra::soilLayer(0.5 * c.cos, c, true, kNoFace, s, true));
+            // The 3D's rule (v0.2.42 c, g1, g2): each cell's material from
+            // the surface point nearest it and that point's soil (tier 2),
+            // the layers in cells (a coarse level's: proposals/surface-fields.md
+            // "Levels of detail"). The top cell, then each cell below it by
+            // its top point, in runs to the stone (at most 64 cells down).
+            material.push_back(search.land(i, j, surface - 0.5, true));
             runs.clear();
             for (int k = 1;; ++k) {
-                const WorldgenMaterial m = terra::soilLayer((k * s + 0.5) * c.cos, c, true, kNoFace, s, false);
+                const WorldgenMaterial m = k > 64 ? terra::kStone : search.land(i, j, surface - (k * s + 0.5), false);
                 if (!runs.empty() && runs.back().material == m) runs.back().end = static_cast<std::uint16_t>(k);
                 else runs.push_back({m, static_cast<std::uint16_t>(k)});
                 if (m == terra::kStone) break;
@@ -202,13 +336,12 @@ namespace {
 // by column, a layer apart each step, nearly every access missed the
 // cache).
 //
-// What crosses columns (the steep faces beside a column) and what is the
-// same through a column (its surface, its soil, its water) is gathered per
-// column first. Within a column the air above the surface, the safe band's
-// solid (no bias or caves to read: the caves can't cut there) and the stone
-// below the soil need no more than a comparison; only cells below the safe
-// band read the caves, and only soil cells the faces. Each cell's decision
-// is the one made cell by cell before.
+// What crosses columns (tier 2: the surface point nearest each cell, v0.2.42
+// g2) and what is the same through a column (its surface, its soil, its
+// water) is gathered per column first, so filling reads no neighbour.
+// Within a column the air above the surface and the safe band's solid (no
+// bias or caves to read: the caves can't cut there) need no more than a
+// comparison; only cells below the safe band read the caves.
 template <class F>
 void forEachCell(const TerrainInputs& in, F&& f) {
     const Grid& caves = required(in, kCaves);
@@ -220,49 +353,22 @@ void forEachCell(const TerrainInputs& in, F&& f) {
     const double s = static_cast<double>(caves.spacing());
     const terra::BiasProfile& p = terra::biasProfile();
     const double safe = terra::safeDepth(p);
-    // Every column's soil (v0.2.42 c), the apron's too: a cell's nearest face
-    // may be a neighbour's.
-    std::vector<terra::ColumnSoil> soil(static_cast<std::size_t>(c.n0 * c.n1));
-    for (int sj = 0; sj < c.n1; ++sj)
-        for (int si = 0; si < c.n0; ++si) soil[static_cast<std::size_t>(si + c.n0 * sj)] = soilAt(in, si, sj);
-    auto soilOf = [&](int si, int sj) -> const terra::ColumnSoil& { return soil[static_cast<std::size_t>(si + c.n0 * sj)]; };
-    // How far a cell looks for a steep face beside it (proposals/surface-fields.md
-    // M1, the face rule): the soil's depth in cells, short of the apron's outermost
-    // samples, whose slopes are one-sided here and central in the
-    // neighbouring node (they could disagree on steepness: a seam). With the
-    // 2D apron of 5 (v0.2.42) the soil's full depth at 1-unit cells (4
-    // columns), 2 at 2-unit cells, 1 at 4-unit ones; at 8 and above none.
-    double flat = 0.0;  // the layers' thickness on flat ground
-    for (const terra::LayerTuning& l : terra::soilTuning().layers) flat += l.thickness;
-    const int reach = std::min(kApron2D - 1, static_cast<int>(flat / s));
-    // Per column of the node: its surface, soil, water, and its steep
-    // neighbours (their surface, their distance: a face to a cell above
-    // that surface), faces[first .. first + count).
+    // Per column of the node: its surface, soil, water, and (on land) its
+    // cells' materials from the top cell down, by tier 2 (v0.2.42 g2: the
+    // surface point nearest each cell and that point's soil; the cell
+    // lattice is global, so a column's cells sit at the same depths below
+    // its top in every node), for the levels the box holds; deeper than
+    // kLevels below the top, stone.
+    SurfaceSearch search(in, c, s);
+    constexpr int kLevels = 16;
     struct Column {
-        double surface;
+        double surface, zTop;  // zTop: the top cell's (the surface in it)
         terra::ColumnSoil soil;
         bool land;
         WorldgenMaterial water;
-        std::uint32_t first, count;
-    };
-    struct Face {
-        double surface, distance;
+        std::array<WorldgenMaterial, kLevels> level;
     };
     std::vector<Column> cols(static_cast<std::size_t>(kChunkSize * kChunkSize));
-    std::vector<Face> faces;
-    // The neighbours within reach, nearest first (ties in a fixed order), so
-    // a cell's nearest face is the first that counts.
-    struct Offset {
-        int dx, dy;
-        double distance;
-    };
-    std::vector<Offset> ring;
-    for (int dy = -reach; dy <= reach; ++dy)
-        for (int dx = -reach; dx <= reach; ++dx)
-            if (dx != 0 || dy != 0) ring.push_back({dx, dy, s * std::sqrt(static_cast<double>(dx * dx + dy * dy))});
-    std::stable_sort(ring.begin(), ring.end(), [](const Offset& a, const Offset& b) { return a.distance < b.distance; });
-    // The box's cells' z: a column gathers faces only if some cell of the
-    // box can be its soil (below its surface, above the soil's foot).
     const double zLow = static_cast<double>(caves.position(0, 0, kApronSamples)[2]);
     const double zHigh = static_cast<double>(caves.position(0, 0, kChunkSize - 1 + kApronSamples)[2]);
     for (int j = 0; j < kChunkSize; ++j)
@@ -270,28 +376,25 @@ void forEachCell(const TerrainInputs& in, F&& f) {
             const int si = i + kApron2D, sj = j + kApron2D;  // the 2D grids'
             Column& col = cols[static_cast<std::size_t>(i + kChunkSize * j)];
             col.surface = c.at(si, sj);
-            col.soil = soilOf(si, sj);
+            col.zTop = s * std::ceil(col.surface / s) - s;
+            col.soil = search.soil(si, sj);
             col.land = col.surface > terra::kSeaLevel;
             // A coarse Brick's water shows its depth straight down by band
             // (v0.2.14 step f: drawn opaque); a chunk's is plain water.
             col.water = in.box.log2Size > kChunkLog2 ? terra::waterBand(terra::kSeaLevel - col.surface) : terra::kWater;
-            col.first = static_cast<std::uint32_t>(faces.size());
-            // Soil cells: d > 0 and (surface − top) · cos < depth, top = z + s − 0.5;
-            // with a cell's margin either side.
-            const bool soilInBox = col.land && col.soil.depth > 0.0 && col.surface > zLow &&
-                                   zHigh + 2.0 * s > col.surface - col.soil.depth * s / col.soil.cos;
-            // A face counts only below a soil cell's top, which is under
-            // the column's surface + s.
-            if (soilInBox)
-                for (const Offset& o : ring)
-                    if (soilOf(si + o.dx, sj + o.dy).steep && c.at(si + o.dx, sj + o.dy) < col.surface + s)
-                        faces.push_back({c.at(si + o.dx, sj + o.dy), o.distance});
-            col.count = static_cast<std::uint32_t>(faces.size()) - col.first;
+            col.level.fill(terra::kStone);
+            if (!col.land) continue;
+            for (int k = 0; k < kLevels; ++k) {
+                const double z = col.zTop - k * s;
+                if (z > zHigh) continue;
+                if (z < zLow) break;
+                col.level[static_cast<std::size_t>(k)] = search.land(si, sj, z + s - 0.5, k == 0);
+            }
         }
     // Each cell's material from what is known at the cell and its column:
-    // its solidity and its depth along the normal below the column's
-    // `surface` (v0.2.42 c: one depth for the crust and the soil), and for
-    // soil the nearest steep face beside it. The same at every cell size, so
+    // its solidity (its depth along the normal below the column's
+    // `surface`, v0.2.42 c) and, on land, its column's level (tier 2). The
+    // same at every cell size, so
     // coarse Bricks follow the same rule; the cell's topmost point decides
     // (render/terrain: a coarse block's material is its topmost visible
     // cell's).
@@ -313,21 +416,14 @@ void forEachCell(const TerrainInputs& in, F&& f) {
                         dn < safe || terra::solidAt(dn, static_cast<double>(caves.at(i + kApronSamples, j + kApronSamples, k + kApronSamples)), p);
                     if (!solid) {
                         m = terra::material(top, false, col.surface, p.crustDepth);
+                    } else if (col.land) {
+                        const auto level = static_cast<std::int64_t>(std::llround((col.zTop - z) / s));
+                        m = level < kLevels ? col.level[static_cast<std::size_t>(level)] : terra::kStone;
                     } else {
+                        // Under the sea: gravel by depth (the layers in
+                        // cells, proposals/surface-fields.md "Levels of detail").
                         const double dm = std::max(0.0, col.surface - top) * col.soil.cos;
-                        // The layers in cells (scale s: a coarse level's,
-                        // proposals/surface-fields.md "Levels of detail").
-                        if (col.land && (col.soil.depth <= 0.0 || dm >= col.soil.depth * s)) {
-                            m = terra::kStone;  // bare, or below the soil
-                        } else {
-                            double face = std::numeric_limits<double>::infinity();
-                            for (std::uint32_t q = col.first; q < col.first + col.count; ++q)
-                                if (faces[q].surface < top) {
-                                    face = faces[q].distance;  // nearest first
-                                    break;
-                                }
-                            m = terra::soilLayer(dm, col.soil, col.land, face, s, col.surface <= z + s);
-                        }
+                        m = terra::soilLayer(dm, col.soil, false, std::numeric_limits<double>::infinity(), s, col.surface <= z + s);
                     }
                 }
                 if (!f(brickCellIndex(i, j, k), m == terra::kWater ? col.water : m)) return;

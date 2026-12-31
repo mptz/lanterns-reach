@@ -118,7 +118,7 @@ struct SideRun {
     WorldgenMaterial material;
     std::uint16_t end = 0;
 };
-inline constexpr int kBeneathRuns = 4;  // per sample: below the top cell, soil, subsoil, gravel, stone at most
+inline constexpr int kBeneathRuns = 6;  // per sample: below the top cell (scree, soil, subsoil, gravel, stone, and one spare)
 inline constexpr std::uint16_t kRunOpen = 0xFFFF;
 struct ColumnTop {
     Grid top;

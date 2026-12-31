@@ -118,6 +118,7 @@ Table build() {
         FATAL_UNLESS(l.thickness >= 0.0 && l.slopeStart >= 0.0 && l.slopeStart < l.slopeEnd && l.slopeEnd <= 90.0,
                      "a soil layer's tuning out of range");
     FATAL_UNLESS(t.soil.stoneLineNoise >= 0.0 && t.soil.stoneLineBlend > 0.0, "the stone line's tuning out of range");
+    FATAL_UNLESS(t.soil.taper > 1.0 && t.soil.scree >= 0.0, "the soil's taper (above 1) or scree (0 or more) out of range");
     const ErosionTuning& e = gTuning.erosion;
     t.erosionTuning = e;
     FATAL_UNLESS(e.decay >= 0.0 && e.decay < 1.0 && e.spread > 0.0, "erosion's decay out of [0, 1), or its spread not positive");
