@@ -206,16 +206,21 @@ namespace {
 void addKeys(const NodeBox& box, KeySet& set) {
     const std::int64_t size = std::int64_t{1} << box.log2Size;
     const std::int64_t s = box.log2Size == kRootLog2 ? kRoot2DSpacing : size / kGridSamples;
-    const double finest = terra::finestSampled(s);
     // The grid's reach past the box: the apron below, the far edge and the
     // apron above (in x and y the 2D's, wider, v0.2.42; in z the 3D's).
     const double below = static_cast<double>(kApron2D * s), above = static_cast<double>((1 + kApron2D) * s);
     const double belowZ = static_cast<double>(kApronSamples * s), aboveZ = static_cast<double>((1 + kApronSamples) * s);
     for (const terra::Field f : terra::kFields) {
         const bool cell = terra::grid(f) == KeyGrid::Cell;
-        if (cell && box.kind != NodeKind::Cube) continue;  // column nodes hold no 3D field
+        const bool lattice = terra::onLattice(f);
+        if (cell && !lattice && box.kind != NodeKind::Cube) continue;  // column nodes hold no 3D field but the lattice's
+        // A lattice field's points (v0.2.43): the box aligned outward to the
+        // lattice and its apron, within three lattice spacings of the box; in
+        // a column node every height a surface may have.
+        const std::int64_t l = terra::latticeSpacing(s);
+        const double reach = static_cast<double>(3 * l);
         for (const terra::Band& b : terra::bands(f)) {
-            if (terra::octavesSampled(b, terra::sampledInFull(f) ? 0.0 : finest) == 0) continue;
+            if (terra::octavesSampled(b, terra::sampledInFull(f) ? 0.0 : terra::finestSampled(lattice ? l : s)) == 0) continue;
             const Tier t = b.tier;
             // The noise's own margin at the band's coarsest octave (its
             // largest): every region a corner it reads may lie in.
@@ -223,9 +228,13 @@ void addKeys(const NodeBox& box, KeySet& set) {
             const auto range = [&](std::int64_t lo, double down, double up) {
                 return regionRange(t, static_cast<double>(lo) - down - h, static_cast<double>(lo + size) + up + h);
             };
-            const auto [ix0, ix1] = range(box.min.x, below, above);
-            const auto [iy0, iy1] = range(box.min.y, below, above);
-            const auto [iz0, iz1] = cell ? range(box.min.z, belowZ, aboveZ) : std::pair<std::int64_t, std::int64_t>{0, 0};
+            const auto [ix0, ix1] = lattice ? range(box.min.x, reach, reach) : range(box.min.x, below, above);
+            const auto [iy0, iy1] = lattice ? range(box.min.y, reach, reach) : range(box.min.y, below, above);
+            const auto [iz0, iz1] = !cell     ? std::pair<std::int64_t, std::int64_t>{0, 0}
+                                    : !lattice ? range(box.min.z, belowZ, aboveZ)
+                                    : box.kind == NodeKind::Cube
+                                        ? range(box.min.z, reach, reach)
+                                        : regionRange(t, terra::kSurfaceFloor - reach - h, terra::kSurfaceCeiling + reach + h);
             for (std::int64_t i = ix0; i <= ix1; ++i)
                 for (std::int64_t j = iy0; j <= iy1; ++j)
                     for (std::int64_t k = iz0; k <= iz1; ++k) set.keys.push_back({t, terra::grid(f), i, j, k});

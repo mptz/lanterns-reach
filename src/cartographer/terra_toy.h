@@ -42,14 +42,29 @@ enum class Field : std::uint8_t {
     // 6: `ranges`, the belts' and coasts' (gone, step j)
     Mountains = 7,
     RidgeStyle = 8,
-    StoneLine = 9  // the stone line's noise (v0.2.42 c), 2D, low frequency
+    StoneLine = 9,  // the stone line's noise (v0.2.42 c), 2D, low frequency
+    // Geology (v0.2.43; design/geology.md, geology/rock-selection): slow
+    // fields, the 3D ones sampled on a coarse lattice of their own.
+    GeoSetting = 10,      // 3D: the setting's own part (with the mountain belts)
+    GeoComposition = 11,  // 3D: carbonate against clastic in the cover, felsic against mafic below
+    CoverBase = 12        // 2D: the cover's base, an elevation of its own
 };
-inline constexpr Field kFields[] = {Field::Landmass, Field::Trigger,   Field::Erosion,    Field::LandStyle, Field::Terraces,
-                                    Field::Caves,    Field::Mountains, Field::RidgeStyle, Field::StoneLine};
-inline constexpr int kFieldIdCount = 10;  // ids are below this
+inline constexpr Field kFields[] = {Field::Landmass,  Field::Trigger,    Field::Erosion,        Field::LandStyle, Field::Terraces,
+                                    Field::Caves,     Field::Mountains,  Field::RidgeStyle,     Field::StoneLine, Field::GeoSetting,
+                                    Field::GeoComposition, Field::CoverBase};
+inline constexpr int kFieldIdCount = 13;  // ids are below this
 const char* fieldName(Field f);
 constexpr std::uint32_t fieldId(Field f) { return static_cast<std::uint32_t>(f); }
-constexpr bool is3D(Field f) { return f == Field::Caves; }
+constexpr bool is3D(Field f) { return f == Field::Caves || f == Field::GeoSetting || f == Field::GeoComposition; }
+// Fields sampled on a world-aligned lattice of their own spacing
+// (latticeSpacing) and interpolated per cell, not on a node's grid
+// (v0.2.43: the slow 3D geology fields). Column nodes need them too (the
+// rock at their surface points).
+constexpr bool onLattice(Field f) { return f == Field::GeoSetting || f == Field::GeoComposition; }
+// The lattice's spacing for a node of grid spacing s: 64 units (placeholder:
+// a few samples a chunk), or the node's own spacing where coarser.
+inline constexpr std::int64_t kGeologyLattice = 64;
+constexpr std::int64_t latticeSpacing(std::int64_t nodeSpacing) { return nodeSpacing > kGeologyLattice ? nodeSpacing : kGeologyLattice; }
 constexpr KeyGrid grid(Field f) { return is3D(f) ? KeyGrid::Cell : KeyGrid::Column; }
 // Each field's kind of noise (v0.2.16 step d):
 // SuperSimplex 2D where its look matters, `landmass` and the ridged
@@ -57,7 +72,7 @@ constexpr KeyGrid grid(Field f) { return is3D(f) ? KeyGrid::Cell : KeyGrid::Colu
 // (erosion, the terrace control, the trigger, the land and ridge styles);
 // Simplex 3D for the caves.
 constexpr noise::Kind noiseKind(Field f) {
-    if (f == Field::Caves) return noise::Kind::Simplex3;
+    if (is3D(f)) return noise::Kind::Simplex3;
     return f == Field::Landmass || f == Field::Mountains ? noise::Kind::SuperSimplex2 : noise::Kind::Simplex2;
 }
 

@@ -353,10 +353,11 @@ void testRequiredKeys() {
         }
         // landmass: far always; near once 512 is sampled (spacing 128: 2¹³).
         // caves: near cells for every cube node (512 is sampled at the
-        // ceiling's spacing, 128); no far cells.
+        // ceiling's spacing, 128); far cells for every node (v0.2.43: the
+        // geology's lattice, column nodes' too).
         const bool cube = kind == NodeKind::Cube;
         CHECK(columns[1] > 0 && (columns[0] > 0) == (log2 <= 13));
-        CHECK((cells[0] > 0) == cube && cells[1] == 0);
+        CHECK((cells[0] > 0) == cube && cells[1] > 0);
         // Points across the box's grid: the apron below, the far edge and the
         // apron above (in x and y the 2D grids', the wider; in z the 3D's).
         const std::int64_t size = std::int64_t{1} << log2;
@@ -370,6 +371,7 @@ void testRequiredKeys() {
                                cube ? along(box.min.z, cartographer::kApronSamples) : 0.0};
             for (const Field f : terra::kFields) {
                 if (terra::is3D(f) && !cube) continue;
+                if (terra::onLattice(f)) continue;  // below
                 for (const terra::Band& b : terra::bands(f)) {
                     if (terra::octavesSampled(b, terra::finestSampled(sp)) == 0) continue;
                     const double pad = noise::regionPad(terra::noiseKind(f), 1.0 / b.top);
@@ -381,6 +383,39 @@ void testRequiredKeys() {
                                                                                            p + glm::dvec3(dx, dy, cube ? dz : 0.0)));
                     CHECK(declared);
                 }
+            }
+        }
+    }
+    // The geology's lattice (v0.2.43): every point within three lattice
+    // spacings of a box (in a column node, at any height a surface may
+    // have) has its keys declared.
+    {
+        std::mt19937_64 rngL(2026123101);
+        for (int i = 0; i < 200; ++i) {
+            const NodeKind kind = i % 2 ? NodeKind::Cube : NodeKind::Column;
+            const int log2 = kind == NodeKind::Cube ? 6 + i % 8 : 6 + i % 12;
+            const std::int64_t mask = ~((std::int64_t{1} << log2) - 1);
+            const NodeBox box{kind, {where(rngL) & mask, where(rngL) & mask, kind == NodeKind::Cube ? where(rngL) / 8 & mask : 0}, log2};
+            const auto set = requiredKeys(Request{cartographer::Dimension::Terra, box});
+            const std::int64_t size = std::int64_t{1} << log2;
+            const std::int64_t sp = log2 == cartographer::kRootLog2 ? cartographer::kRoot2DSpacing : size / cartographer::kGridSamples;
+            const double l = static_cast<double>(terra::latticeSpacing(sp));
+            auto across = [&](double lo, double hi) { return lo + unit01(rngL) * (hi - lo); };
+            for (int s = 0; s < 100; ++s) {
+                const double z = kind == NodeKind::Cube ? across(static_cast<double>(box.min.z) - 2 * l, static_cast<double>(box.min.z + size) + 2 * l)
+                                                        : across(terra::kSurfaceFloor - 2 * l, terra::kSurfaceCeiling + 2 * l);
+                const glm::dvec3 p{across(static_cast<double>(box.min.x) - 2 * l, static_cast<double>(box.min.x + size) + 2 * l),
+                                   across(static_cast<double>(box.min.y) - 2 * l, static_cast<double>(box.min.y + size) + 2 * l), z};
+                for (const Field f : {Field::GeoSetting, Field::GeoComposition})
+                    for (const terra::Band& b : terra::bands(f)) {
+                        const double pad = noise::regionPad(terra::noiseKind(f), 1.0 / b.top);
+                        bool declared = true;
+                        for (const double dx : {-pad, pad})
+                            for (const double dy : {-pad, pad})
+                                for (const double dz : {-pad, pad})
+                                    declared = declared && set.contains(cartographer::regionAt(b.tier, terra::grid(f), p + glm::dvec3(dx, dy, dz)));
+                        CHECK(declared);
+                    }
             }
         }
     }
@@ -746,6 +781,9 @@ constexpr std::uint32_t kCavesId = terra::fieldId(Field::Caves);
 
 // Every 2D sample of a node, and `samples3` of its 3D ones, against the
 // reference.
+// A node's grid spacing (its landmass grid's).
+std::int64_t g3spacing(const NodeData& n) { return n.field(kLandmassId)->spacing(); }
+
 void checkAgainstReference(const NodeData& n, Reference& ref, int samples3, std::mt19937_64& rng) {
     const Grid* g = n.field(kLandmassId);
     CHECK(g != nullptr);
@@ -832,7 +870,7 @@ void testComposition() {
     // stone line's (c).
     for (const NodeData* d : {&d0, &dW}) {
         const Grid* g = d->field(kLandmassId);
-        CHECK(g && g->spacing() == cartographer::kRoot2DSpacing && g->size()[0] == 128 + 1 + 2 * cartographer::kApron2D && d->fields().size() == 5 &&
+        CHECK(g && g->spacing() == cartographer::kRoot2DSpacing && g->size()[0] == 128 + 1 + 2 * cartographer::kApron2D && d->fields().size() == 9 &&
               d->field(cartographer::kSurfaceSlopeX) && d->field(cartographer::kSurfaceSlopeY));
         checkAgainstReference(*d, ref, 0, rng);
     }
@@ -846,6 +884,16 @@ void testComposition() {
         CHECK(n.box() == requests[i].box);
         checkAgainstReference(n, ref, 300, rng);
         for (const auto& fg : n.fields()) {
+            if (terra::onLattice(static_cast<Field>(fg.field < terra::kFieldIdCount ? fg.field : 0)) && fg.field < terra::kFieldIdCount) {
+                // A lattice field (v0.2.43): its own spacing, aligned to the
+                // world, covering the box and its apron.
+                const std::int64_t l = terra::latticeSpacing(g3spacing(n));
+                bool aligned = fg.grid.spacing() == l;
+                for (int a = 0; a < 3; ++a) aligned = aligned && fg.grid.origin()[static_cast<std::size_t>(a)] % l == 0;
+                CHECK(aligned && fg.grid.position(0, 0, 0)[0] <= n.box().min.x - 2 * l &&
+                      fg.grid.position(fg.grid.size()[0] - 1, 0, 0)[0] >= n.box().min.x + (std::int64_t{1} << n.box().log2Size) + 2 * l);
+                continue;
+            }
             const int want = fg.field == kCavesId ? cartographer::kNodeGridSamples : cartographer::kNodeGrid2DSamples;
             CHECK(fg.grid.size()[0] == want && fg.grid.size()[1] == want);
         }

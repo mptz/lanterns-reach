@@ -234,6 +234,38 @@ std::vector<NodeData> composeNodes(const Request& request, const KeyView& keys) 
     const Grid landmass =
         sampleField(terra::Field::Landmass, {{lo[0], lo[1], 0}, {hi[0] - lo[0], hi[1] - lo[1], 0}}, s, keys, nullptr, nullptr, &openness);
     const Grid stoneLine = sampleField(terra::Field::StoneLine, {{lo[0], lo[1], 0}, {hi[0] - lo[0], hi[1] - lo[1], 0}}, s, keys);  // v0.2.42 c
+    // Geology (v0.2.43; design/geology.md, geology/rock-selection): the
+    // trigger (the mountain belts) and the cover's base on the 2D grids; the
+    // slow 3D fields on their own world-aligned lattice, over the boxes (in
+    // z, a cube's box, or every height the columns' surfaces reach), each
+    // node taking its part.
+    const Grid trigger = sampleField(terra::Field::Trigger, {{lo[0], lo[1], 0}, {hi[0] - lo[0], hi[1] - lo[1], 0}}, s, keys);
+    const Grid coverBase = sampleField(terra::Field::CoverBase, {{lo[0], lo[1], 0}, {hi[0] - lo[0], hi[1] - lo[1], 0}}, s, keys);
+    const std::int64_t l = terra::latticeSpacing(s);
+    auto floorTo = [l](double v) { return static_cast<std::int64_t>(std::floor(v / static_cast<double>(l))) * l; };
+    auto ceilTo = [l](double v) { return static_cast<std::int64_t>(std::ceil(v / static_cast<double>(l))) * l; };
+    // A 2D grid's surface range over the samples [i0, i0 + n) × [j0, j0 + n).
+    auto surfaceRange = [&](int i0, int j0, int ni, int nj) {
+        double zlo = std::numeric_limits<double>::infinity(), zhi = -zlo;
+        for (int j = j0; j < j0 + nj; ++j)
+            for (int i = i0; i < i0 + ni; ++i) {
+                const double h = terra::surface(static_cast<double>(landmass.at(i, j)));
+                zlo = std::min(zlo, h);
+                zhi = std::max(zhi, h);
+            }
+        return std::pair{zlo, zhi};
+    };
+    std::int64_t zLo = lo[2], zHi = hi[2];
+    if (!cubes) {
+        const auto [a, b] = surfaceRange(0, 0, landmass.size()[0], landmass.size()[1]);
+        zLo = floorTo(a);
+        zHi = ceilTo(b);
+    }
+    const Region latticeRegion{{floorTo(static_cast<double>(lo[0])), floorTo(static_cast<double>(lo[1])), zLo},
+                               {ceilTo(static_cast<double>(hi[0])) - floorTo(static_cast<double>(lo[0])),
+                                ceilTo(static_cast<double>(hi[1])) - floorTo(static_cast<double>(lo[1])), zHi - zLo}};
+    const Grid geoSetting = sampleField(terra::Field::GeoSetting, latticeRegion, l, keys);
+    const Grid geoComposition = sampleField(terra::Field::GeoComposition, latticeRegion, l, keys);
     std::optional<Grid> caves;
     if (cubes) caves = sampleField(terra::Field::Caves, {lo, {hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]}}, s, keys, &landmass, &openness);
 
@@ -248,6 +280,28 @@ std::vector<NodeData> composeNodes(const Request& request, const KeyView& keys) 
         for (FieldGrid& f : surfaceFields(grids.back().grid)) grids.push_back(std::move(f));  // v0.2.42 b
         grids.push_back({terra::fieldId(terra::Field::StoneLine), stoneLine.block(at2, {n2, n2, 1})});
         grids.push_back({kOpenness, openness.block(at2, {n2, n2, 1})});  // v0.2.42 g3
+        grids.push_back({terra::fieldId(terra::Field::Trigger), trigger.block(at2, {n2, n2, 1})});      // v0.2.43
+        grids.push_back({terra::fieldId(terra::Field::CoverBase), coverBase.block(at2, {n2, n2, 1})});  // v0.2.43
+        {
+            // The node's part of the lattice: its box aligned outward (in z
+            // for a column node, its own surfaces' range) and the apron.
+            std::int64_t z0 = b.min.z, z1 = b.min.z + outSize;
+            if (!cubes) {
+                const auto [a, c] = surfaceRange(at2[0], at2[1], n2, n2);
+                z0 = floorTo(a);
+                z1 = ceilTo(c);
+            }
+            const std::int64_t x0 = floorTo(static_cast<double>(b.min.x)), y0 = floorTo(static_cast<double>(b.min.y));
+            const std::int64_t x1 = ceilTo(static_cast<double>(b.min.x + outSize)), y1 = ceilTo(static_cast<double>(b.min.y + outSize));
+            const auto& g = geoSetting;
+            const std::array<int, 3> atL{static_cast<int>((x0 - kApronSamples * l - g.origin()[0]) / l),
+                                         static_cast<int>((y0 - kApronSamples * l - g.origin()[1]) / l),
+                                         static_cast<int>((z0 - kApronSamples * l - g.origin()[2]) / l)};
+            const std::array<int, 3> nL{static_cast<int>((x1 - x0) / l) + 1 + 2 * kApronSamples, static_cast<int>((y1 - y0) / l) + 1 + 2 * kApronSamples,
+                                        static_cast<int>((z1 - z0) / l) + 1 + 2 * kApronSamples};
+            grids.push_back({terra::fieldId(terra::Field::GeoSetting), geoSetting.block(atL, nL)});
+            grids.push_back({terra::fieldId(terra::Field::GeoComposition), geoComposition.block(atL, nL)});
+        }
         if (cubes) {
             const std::array<int, 3> at3{static_cast<int>((b.min.x - kApronSamples * s - caves->origin()[0]) / s),
                                          static_cast<int>((b.min.y - kApronSamples * s - caves->origin()[1]) / s),

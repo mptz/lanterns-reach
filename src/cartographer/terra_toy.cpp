@@ -70,6 +70,15 @@ constexpr Band kMountains[] = {
 constexpr Band kStoneLine[] = {
     {Tier::Far, 0, 2, 8192.0, 1.0 / 1.5, 0.5f},
 };
+// Geology (v0.2.43): long wavelengths only, so whole ridges are one rock;
+// the 3D fields 16,384 and 8,192, the cover's base 32,768 and 16,384
+// (amplitude 1: shaped where read). Placeholders.
+constexpr Band kGeology[] = {
+    {Tier::Far, 0, 2, 16384.0, 1.0, 0.5f},
+};
+constexpr Band kCoverBase[] = {
+    {Tier::Far, 0, 2, 32768.0, 1.0, 0.5f},
+};
 constexpr Band kCaves[] = {
     {Tier::Near, 0, 8, 512.0, 1.0 / kCavesSum, 0.6f},
 };
@@ -102,6 +111,9 @@ std::span<const Band> bandsOf(const Table& t, Field f) {
         case Field::Mountains: return kMountains;
         case Field::Caves: return kCaves;
         case Field::StoneLine: return kStoneLine;
+        case Field::GeoSetting:
+        case Field::GeoComposition: return kGeology;
+        case Field::CoverBase: return kCoverBase;
     }
     return {};
 }
@@ -234,6 +246,9 @@ const char* fieldName(Field f) {
         case Field::Mountains: return "mountains";
         case Field::Caves: return "caves";
         case Field::StoneLine: return "stoneLine";
+        case Field::GeoSetting: return "geoSetting";
+        case Field::GeoComposition: return "geoComposition";
+        case Field::CoverBase: return "coverBase";
     }
     return "?";
 }
