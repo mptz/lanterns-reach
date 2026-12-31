@@ -81,6 +81,76 @@ terra::ColumnSoil soilAt(const TerrainInputs& in, int i, int j) {
                              static_cast<double>(required(in, kSurfaceSlopeY).at(i, j)), static_cast<double>(required(in, kStoneLine).at(i, j)));
 }
 
+// The rock at a point (v0.2.43; design/geology.md, geology/rock-selection):
+// the geology's inputs interpolated from its lattice (trilinearly, the 2D
+// ones bilinearly), the superclass with the highest score. The scores are
+// linear in the inputs, so a lattice cell whose eight corners all choose one
+// rock is that rock throughout (each score difference is a weighted average
+// of its corners'): such cells are decided once, and only cells a contact
+// crosses are decided point by point.
+class Geology {
+public:
+    explicit Geology(const TerrainInputs& in)
+        : setting_(required(in, terra::fieldId(terra::Field::GeoSetting))),
+          composition_(required(in, terra::fieldId(terra::Field::GeoComposition))),
+          belt_(required(in, kGeoBelt)),
+          base_(required(in, kGeoBase)),
+          l_(static_cast<double>(setting_.spacing())) {
+        const auto& n = setting_.size();
+        FATAL_UNLESS(n[0] >= 2 && n[1] >= 2 && n[2] >= 2 && composition_.size() == n && belt_.size()[0] == n[0] && belt_.size()[1] == n[1] &&
+                         base_.size() == belt_.size(),
+                     "a node's geology lattice malformed");
+        FATAL_UNLESS(belt_.origin()[0] == setting_.origin()[0] && belt_.origin()[1] == setting_.origin()[1] && base_.origin() == belt_.origin() &&
+                         belt_.spacing() == setting_.spacing() && base_.spacing() == belt_.spacing() &&
+                         composition_.origin() == setting_.origin() && composition_.spacing() == setting_.spacing(),
+                     "a node's geology grids not on one lattice");
+        cells_.assign(static_cast<std::size_t>(n[0] - 1) * static_cast<std::size_t>(n[1] - 1) * static_cast<std::size_t>(n[2] - 1), kUnknown);
+    }
+    terra::Rock at(double x, double y, double z) {
+        const auto& n = setting_.size();
+        const double fx = (x - static_cast<double>(setting_.origin()[0])) / l_, fy = (y - static_cast<double>(setting_.origin()[1])) / l_,
+                     fz = (z - static_cast<double>(setting_.origin()[2])) / l_;
+        const int i = std::clamp(static_cast<int>(std::floor(fx)), 0, n[0] - 2), j = std::clamp(static_cast<int>(std::floor(fy)), 0, n[1] - 2),
+                  k = std::clamp(static_cast<int>(std::floor(fz)), 0, n[2] - 2);
+        std::uint8_t& cell = cells_[static_cast<std::size_t>(i) + static_cast<std::size_t>(n[0] - 1) *
+                                                                    (static_cast<std::size_t>(j) + static_cast<std::size_t>(n[1] - 1) * static_cast<std::size_t>(k))];
+        if (cell == kUnknown) {
+            const terra::Rock first = corner(i, j, k);
+            cell = static_cast<std::uint8_t>(first);
+            for (int c = 1; c < 8 && cell != kMixed; ++c)
+                if (corner(i + (c & 1), j + ((c >> 1) & 1), k + ((c >> 2) & 1)) != first) cell = kMixed;
+        }
+        if (cell != kMixed) return static_cast<terra::Rock>(cell);
+        const double u = std::clamp(fx - i, 0.0, 1.0), v = std::clamp(fy - j, 0.0, 1.0), w = std::clamp(fz - k, 0.0, 1.0);
+        const double belt = bilinear(belt_, i, j, u, v), base = bilinear(base_, i, j, u, v);
+        return terra::rockOf({belt, trilinear(setting_, i, j, k, u, v, w), trilinear(composition_, i, j, k, u, v, w), z - base});
+    }
+
+private:
+    static constexpr std::uint8_t kUnknown = 0xFE, kMixed = 0xFF;
+    terra::Rock corner(int i, int j, int k) const {
+        const double z = static_cast<double>(setting_.position(i, j, k)[2]);
+        return terra::rockOf({static_cast<double>(belt_.at(i, j)), static_cast<double>(setting_.at(i, j, k)),
+                              static_cast<double>(composition_.at(i, j, k)), z - static_cast<double>(base_.at(i, j))});
+    }
+    static double bilinear(const Grid& g, int i, int j, double u, double v) {
+        const double a = std::lerp(static_cast<double>(g.at(i, j)), static_cast<double>(g.at(i + 1, j)), u);
+        const double b = std::lerp(static_cast<double>(g.at(i, j + 1)), static_cast<double>(g.at(i + 1, j + 1)), u);
+        return std::lerp(a, b, v);
+    }
+    static double trilinear(const Grid& g, int i, int j, int k, double u, double v, double w) {
+        auto plane = [&](int kk) {
+            const double a = std::lerp(static_cast<double>(g.at(i, j, kk)), static_cast<double>(g.at(i + 1, j, kk)), u);
+            const double b = std::lerp(static_cast<double>(g.at(i, j + 1, kk)), static_cast<double>(g.at(i + 1, j + 1, kk)), u);
+            return std::lerp(a, b, v);
+        };
+        return std::lerp(plane(k), plane(k + 1), w);
+    }
+    const Grid &setting_, &composition_, &belt_, &base_;
+    double l_;
+    std::vector<std::uint8_t> cells_;
+};
+
 // Tier 2 (v0.2.42 g2; design/crust.md, worldgen/nearest-surface): for a cell
 // whose reference point (its top point less half a unit) is at height z in
 // column (si, sj) of the node's 2D grids, the surface point nearest it under
@@ -421,6 +491,8 @@ private:
 };
 }  // namespace
 
+terra::Rock rockAt(const TerrainInputs& in, double x, double y, double z) { return Geology(in).at(x, y, z); }
+
 double densityAt(const TerrainInputs& in, int i, int j, int k) {
     const Grid& caves = required(in, kCaves);
     // (i, j, k) the caves grid's; its column the 2D grids' (i, j) + kApronOffset.
@@ -460,6 +532,7 @@ ColumnTop columnTop(const TerrainInputs& in) {
     std::vector<SideRun> runs;
     const Columns cols = columns(in);
     SurfaceSearch search(in, cols, s);
+    Geology geology(in);  // v0.2.43: the rock under each column
     const int n0 = g.size()[0], n1 = g.size()[1];
     // Land or sea by the surface itself, so a plain lower than half a coarse
     // block is still land and a shallow sea still sea. Land: the top face at
@@ -496,8 +569,11 @@ ColumnTop columnTop(const TerrainInputs& in) {
             // the surface points nearest it (tier 2), the layers in cells (a
             // coarse level's: design/crust.md,
             // worldgen/crust-levels-of-detail). Samples no mesher reads take their own column's soil.
-            if (drawnTop(i, j)) material.push_back(search.land(i, j, surface - 0.5, true));
-            else material.push_back(terra::soilLayer(0.5 * search.soil(i, j).cos, search.soil(i, j), true, kNoFace, s, true));
+            const auto pos = g.position(i, j);
+            const double x = static_cast<double>(pos[0]), y = static_cast<double>(pos[1]);
+            auto rocky = [&](WorldgenMaterial m, double z) { return terra::withRock(m, geology.at(x, y, z)); };
+            if (drawnTop(i, j)) material.push_back(rocky(search.land(i, j, surface - 0.5, true), surface - 0.5));
+            else material.push_back(rocky(terra::soilLayer(0.5 * search.soil(i, j).cos, search.soil(i, j), true, kNoFace, s, true), surface - 0.5));
             // Its sides: each cell below the top cell by its top point, in
             // runs, as deep as a side can be drawn (to the lowest of its four
             // neighbours' tops, and a skirt's cells below); stone past that,
@@ -510,13 +586,14 @@ ColumnTop columnTop(const TerrainInputs& in) {
                     deepest = std::max(deepest, static_cast<int>(std::llround((t - topAt(i + di, j + dj)) / s)) - 1 + kSkirt);
             }
             for (int k = 1; k <= std::min(deepest, 64); ++k) {
-                const WorldgenMaterial m = search.land(i, j, surface - (k * s + 0.5), false);
+                const double z = surface - (k * s + 0.5);
+                const WorldgenMaterial m = rocky(search.land(i, j, z, false), z);
                 if (!runs.empty() && runs.back().material == m) runs.back().end = static_cast<std::uint16_t>(k);
                 else if (runs.size() == static_cast<std::size_t>(kBeneathRuns)) break;  // full: the last run goes on down (the blend can alternate materials)
                 else runs.push_back({m, static_cast<std::uint16_t>(k)});
-                if (m == terra::kStone) break;
+                if (terra::isStone(m)) break;
             }
-            if (runs.empty()) runs.push_back({terra::kStone, kRunOpen});
+            if (runs.empty()) runs.push_back({rocky(terra::kStone, surface - 0.5), kRunOpen});
             pushRuns(runs);
         }
     ColumnTop out{Grid(g.origin(), g.spacing(), g.size(), std::move(top)), std::move(material), std::move(beneath),
@@ -590,6 +667,12 @@ void forEachCell(const TerrainInputs& in, F&& f) {
     // its top in every node), for the levels the box holds; deeper than
     // kLevels below the top, stone.
     SurfaceSearch search(in, c, s);
+    Geology geology(in);  // v0.2.43: each stone and gravel cell's rock
+    std::array<double, kChunkSize> xs{}, ys{};
+    for (int t = 0; t < kChunkSize; ++t) {
+        xs[static_cast<std::size_t>(t)] = static_cast<double>(caves.position(t + kApronSamples, 0, 0)[0]);
+        ys[static_cast<std::size_t>(t)] = static_cast<double>(caves.position(0, t + kApronSamples, 0)[1]);
+    }
     constexpr int kLevels = 16;
     struct Column {
         double surface, zTop;  // zTop: the top cell's (the surface in it)
@@ -653,11 +736,16 @@ void forEachCell(const TerrainInputs& in, F&& f) {
                     } else if (col.land) {
                         const auto level = static_cast<std::int64_t>(std::llround((col.zTop - z) / s));
                         m = level < kLevels ? col.level[static_cast<std::size_t>(level)] : terra::kStone;
+                        if (m == terra::kStone || m == terra::kGravel)
+                            m = terra::withRock(m, geology.at(xs[static_cast<std::size_t>(i)], ys[static_cast<std::size_t>(j)], top));
                     } else {
                         // Under the sea: gravel by depth (the layers in
-                        // cells, design/crust.md, worldgen/crust-levels-of-detail).
+                        // cells, design/crust.md, worldgen/crust-levels-of-detail),
+                        // the sea's mixed gravel (v0.2.43); the rock below it.
                         const double dm = std::max(0.0, col.surface - top) * col.soil.cos;
                         m = terra::soilLayer(dm, col.soil, false, std::numeric_limits<double>::infinity(), s, col.surface <= z + s);
+                        m = m == terra::kGravel ? terra::kGravelMixed
+                                                : terra::withRock(m, geology.at(xs[static_cast<std::size_t>(i)], ys[static_cast<std::size_t>(j)], top));
                     }
                 }
                 if (!f(brickCellIndex(i, j, k), m == terra::kWater ? col.water : m)) return;

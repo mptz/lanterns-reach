@@ -51,8 +51,15 @@ Rgb heightColour(double h) {
 Rgb materialColour(WorldgenMaterial m) {
     if (m == terra::kGrass) return {90, 160, 60};
     if (m == terra::kDirt) return {130, 95, 60};
-    if (m == terra::kStone) return {125, 125, 128};
-    if (m == terra::kGravel) return {160, 150, 135};
+    // The rock superclasses' stones and gravels (v0.2.43): grey, white,
+    // cream, tan, red, charcoal, olive, rose.
+    static constexpr Rgb kRock[terra::kRockCount] = {{125, 125, 128}, {225, 222, 214}, {214, 200, 165}, {190, 160, 115},
+                                                    {170, 85, 65},    {60, 60, 64},    {110, 120, 80},  {200, 140, 135}};
+    for (int r = 0; r < terra::kRockCount; ++r) {
+        if (m == terra::kStones[r]) return kRock[r];
+        if (m == terra::kGravels[r]) return mix(kRock[r], {160, 150, 135}, 0.4);
+    }
+    if (m == terra::kGravelMixed) return {160, 150, 135};
     if (terra::isWater(m)) return {55, 100, 200};
     return {205, 225, 250};  // air
 }

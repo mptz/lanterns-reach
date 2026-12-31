@@ -11,6 +11,7 @@
 #include <cmath>
 #include <cstring>
 #include <map>
+#include <numeric>
 #include <tuple>
 #include <cstdio>
 #include <numbers>
@@ -884,7 +885,9 @@ void testComposition() {
         CHECK(n.box() == requests[i].box);
         checkAgainstReference(n, ref, 300, rng);
         for (const auto& fg : n.fields()) {
-            if (terra::onLattice(static_cast<Field>(fg.field < terra::kFieldIdCount ? fg.field : 0)) && fg.field < terra::kFieldIdCount) {
+            const bool latticeField = (fg.field < terra::kFieldIdCount && terra::onLattice(static_cast<Field>(fg.field))) ||
+                                      fg.field == cartographer::kGeoBelt || fg.field == cartographer::kGeoBase;
+            if (latticeField) {
                 // A lattice field (v0.2.43): its own spacing, aligned to the
                 // world, covering the box and its apron.
                 const std::int64_t l = terra::latticeSpacing(g3spacing(n));
@@ -1089,7 +1092,7 @@ void testShapeAndBricks(TerrainFixture& f, std::mt19937_64& rng) {
                 // generation: a surface just above sea level rounds to a top
                 // at sea level and still grows grass.
                 const bool grassy = cartographer::surfaceAt(in, i + cartographer::kApron2D, j + cartographer::kApron2D) > terra::kSeaLevel;
-                CHECK(topMaterial == (grassy ? terra::kGrass : terra::kGravel));
+                CHECK(topMaterial == (grassy ? terra::kGrass : terra::kGravelMixed));  // v0.2.43: the sea's gravel mixed
                 if (!land) CHECK(above == terra::kWater || *top >= terra::kSeaLevel - 1.0);  // a chunk's water is plain
                 // The column node's top follows the surface itself: grass on
                 // land, water at sea level over the sea (v0.2.14 step f).
@@ -1132,7 +1135,7 @@ void testCoarseBricks(TerrainFixture& f) {
                     if (isAirOrWater(m)) continue;
                     if (isAirOrWater(d.brick()->at(cell(i, j, k + 1)))) {
                         const double topZ = static_cast<double>(d.box().min.z) + static_cast<double>((k + 1) * (size / 64));
-                        ok = ok && m == (topZ > terra::kSeaLevel ? terra::kGrass : terra::kGravel);
+                        ok = ok && m == (topZ > terra::kSeaLevel ? terra::kGrass : terra::kGravelMixed);
                         ++tops;
                     }
                     break;
@@ -1325,8 +1328,7 @@ void testTerrain() {
                 const double s = cartographer::surfaceAt(in, i, j);
                 const cartographer::WorldgenMaterial m = r.top()->material[static_cast<std::size_t>(i + (129 + 2 * cartographer::kApron2D) * j)];
                 // Land: a layer's material or bare stone (v0.2.42 g1).
-                const bool g = m == terra::kGrass || m == terra::kDirt || m == terra::kSubsoil || m == terra::kGravel ||
-                               m == terra::kStone;
+                const bool g = m == terra::kGrass || m == terra::kDirt || m == terra::kSubsoil || terra::isGravel(m) || terra::isStone(m);
                 land += s > terra::kSeaLevel ? 1 : 0;
                 grass += g ? 1 : 0;
                 CHECK(g == (s > terra::kSeaLevel));
@@ -1424,10 +1426,107 @@ void testSampledRegeneration() {
     CHECK(cartographer::CartographerTestAccess::pending(c) == 0 && c.checkPending() == 0);
 }
 
+// The rock (v0.2.43; design/geology.md, geology/rock-selection): nodes
+// sharing a lattice agree on it at every point they share (a column node of
+// 2^10 and the chunks in it, both on the 64-unit lattice), a coarser node at
+// its own lattice's points; all eight superclasses appear. Reported: their
+// shares at the surface (land) and in the deep, the mean run of one rock
+// along the surface, and how often a node with over 1,000 units of relief
+// has its highest and lowest points in different rocks.
+void testRock() {
+    const EntryScope turn;
+    TerrainFixture f;
+    initFixture(f);
+    namespace terra = cartographer::terra;
+    using cartographer::rockAt;
+    // Agreement.
+    bool agree = true;
+    int compared = 0;
+    for (const auto& at : {std::array<std::int64_t, 2>{8192, 4096}, std::array<std::int64_t, 2>{-20480, 61440}}) {
+        const auto big = f.get(nodeRequest({NodeKind::Column, {at[0], at[1], 0}, 10}));
+        const cartographer::TerrainInputs bin{big.nodes()[0].box(), big.nodes()[0].fields()};
+        const auto coarse = f.get(nodeRequest({NodeKind::Column, {at[0] & ~((std::int64_t{1} << 14) - 1), at[1] & ~((std::int64_t{1} << 14) - 1), 0}, 14}));
+        const cartographer::TerrainInputs cin{coarse.nodes()[0].box(), coarse.nodes()[0].fields()};
+        for (const auto& off : {std::array<std::int64_t, 2>{0, 0}, std::array<std::int64_t, 2>{896, 640}}) {
+            const auto chunk = f.get(nodeRequest({NodeKind::Column, {at[0] + off[0], at[1] + off[1], 0}, 6}));
+            const cartographer::TerrainInputs in{chunk.nodes()[0].box(), chunk.nodes()[0].fields()};
+            for (int j = 0; j < 64; j += 7)
+                for (int i = 0; i < 64; i += 5) {
+                    const double x = static_cast<double>(at[0] + off[0] + i), y = static_cast<double>(at[1] + off[1] + j);
+                    const double z = cartographer::surfaceAt(in, i + cartographer::kApron2D, j + cartographer::kApron2D) - 0.5;
+                    agree = agree && rockAt(in, x, y, z) == rockAt(bin, x, y, z);
+                    ++compared;
+                }
+        }
+        // The coarse node (spacing 256, a lattice of 1,024) at its lattice's
+        // points, against the 64-unit lattice there.
+        const cartographer::Grid& lat = *big.nodes()[0].field(terra::fieldId(terra::Field::GeoSetting));
+        for (int k = 2; k < lat.size()[2] - 2; ++k)
+            for (int j = 2; j < lat.size()[1] - 2; j += 4)
+                for (int i = 2; i < lat.size()[0] - 2; i += 4) {
+                    const auto p = lat.position(i, j, k);
+                    if (p[0] % 1024 || p[1] % 1024 || p[2] % 1024) continue;
+                    const cartographer::Grid& clat = *coarse.nodes()[0].field(terra::fieldId(terra::Field::GeoSetting));
+                    if (p[2] < clat.origin()[2] || p[2] > clat.position(0, 0, clat.size()[2] - 1)[2]) continue;
+                    agree = agree && rockAt(cin, static_cast<double>(p[0]), static_cast<double>(p[1]), static_cast<double>(p[2])) ==
+                                         rockAt(bin, static_cast<double>(p[0]), static_cast<double>(p[1]), static_cast<double>(p[2]));
+                    ++compared;
+                }
+    }
+    CHECK(agree && compared > 500);
+    // Shares and sizes, over column nodes of 2^12 across ±2^17.
+    std::array<long, terra::kRockCount> surface{}, deep{};
+    long runs = 0, steps = 0, tall = 0, tallContact = 0;
+    for (std::int64_t y = -(std::int64_t{1} << 17); y <= (std::int64_t{1} << 17); y += std::int64_t{1} << 14)
+        for (std::int64_t x = -(std::int64_t{1} << 17); x <= (std::int64_t{1} << 17); x += std::int64_t{1} << 14) {
+            const auto r = f.get(nodeRequest({NodeKind::Column, {x, y, 0}, 12}));
+            const cartographer::TerrainInputs in{r.nodes()[0].box(), r.nodes()[0].fields()};
+            const cartographer::Grid& g = *r.nodes()[0].field(terra::fieldId(terra::Field::Landmass));
+            double lo = 1e300, hi = -1e300;
+            std::array<double, 3> low{}, high{};
+            for (int j = 0; j < 64; j += 4) {
+                int previous = -1;
+                for (int i = 0; i < 64; i += 2) {
+                    const int si = i + cartographer::kApron2D, sj = j + cartographer::kApron2D;
+                    const double h = cartographer::surfaceAt(in, si, sj);
+                    const auto p = g.position(si, sj);
+                    const double px = static_cast<double>(p[0]), py = static_cast<double>(p[1]);
+                    for (const double d : {200.0, 1000.0, 3000.0}) ++deep[static_cast<std::size_t>(rockAt(in, px, py, h - d))];
+                    if (h <= terra::kSeaLevel) {
+                        previous = -1;
+                        continue;
+                    }
+                    const int rock = static_cast<int>(rockAt(in, px, py, h - 0.5));
+                    ++surface[static_cast<std::size_t>(rock)];
+                    if (previous >= 0) ++steps, runs += rock != previous;
+                    previous = rock;
+                    if (h < lo) lo = h, low = {px, py, h - 0.5};
+                    if (h > hi) hi = h, high = {px, py, h - 0.5};
+                }
+            }
+            if (hi - lo > 1000.0) {
+                ++tall;
+                tallContact += rockAt(in, low[0], low[1], low[2]) != rockAt(in, high[0], high[1], high[2]);
+            }
+        }
+    const long sTotal = std::accumulate(surface.begin(), surface.end(), 0L), dTotal = std::accumulate(deep.begin(), deep.end(), 0L);
+    bool all = true;
+    for (int k = 0; k < terra::kRockCount; ++k) all = all && surface[static_cast<std::size_t>(k)] + deep[static_cast<std::size_t>(k)] > 0;
+    CHECK(all && sTotal > 0);
+    static constexpr const char* kNames[] = {"grey", "white", "cream", "tan", "red", "charcoal", "olive", "rose"};
+    std::printf("  rock: %d points agree across nodes and levels: %s; shares at the surface (land) and in the deep:", compared, agree ? "yes" : "no");
+    for (int k = 0; k < terra::kRockCount; ++k)
+        std::printf(" %s %.1f%%/%.1f%%", kNames[k], 100.0 * static_cast<double>(surface[static_cast<std::size_t>(k)]) / static_cast<double>(std::max(sTotal, 1L)),
+                    100.0 * static_cast<double>(deep[static_cast<std::size_t>(k)]) / static_cast<double>(std::max(dTotal, 1L)));
+    std::printf("; a run of one rock along the surface %.0f units on average; %ld of %ld nodes with over 1,000 of relief have a contact\n",
+                128.0 * static_cast<double>(steps) / static_cast<double>(std::max(runs, 1L)), tallContact, tall);
+}
+
 }  // namespace
 
 void runCartographerCompositionTests() {
     testComposition();
+    testRock();
     testTerrain();
     testSampledRegeneration();
 }

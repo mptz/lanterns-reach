@@ -81,6 +81,11 @@ inline constexpr std::uint32_t kSurfaceSlopeX = 0x100, kSurfaceSlopeY = 0x101;
 // Openness (v0.2.42 g3): `erosion`'s E/σ per 2D sample as `landmass`'s pass
 // left it (rugged ground high), where the crust may thin (O2).
 inline constexpr std::uint32_t kOpenness = 0x102;
+// The geology's 2D inputs on its lattice (v0.2.43; design/geology.md,
+// geology/rock-selection): the mountain belts' weight (from the trigger) and
+// the cover's base elevation (units), at the lattice's columns, spacing and
+// origin as the 3D geology fields'.
+inline constexpr std::uint32_t kGeoBelt = 0x103, kGeoBase = 0x104;
 
 // What bounds say of a cube node's box (terrain.h): nothing, or the same at
 // every cell at full detail.

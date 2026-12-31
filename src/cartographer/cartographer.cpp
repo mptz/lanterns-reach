@@ -239,8 +239,6 @@ std::vector<NodeData> composeNodes(const Request& request, const KeyView& keys) 
     // slow 3D fields on their own world-aligned lattice, over the boxes (in
     // z, a cube's box, or every height the columns' surfaces reach), each
     // node taking its part.
-    const Grid trigger = sampleField(terra::Field::Trigger, {{lo[0], lo[1], 0}, {hi[0] - lo[0], hi[1] - lo[1], 0}}, s, keys);
-    const Grid coverBase = sampleField(terra::Field::CoverBase, {{lo[0], lo[1], 0}, {hi[0] - lo[0], hi[1] - lo[1], 0}}, s, keys);
     const std::int64_t l = terra::latticeSpacing(s);
     auto floorTo = [l](double v) { return static_cast<std::int64_t>(std::floor(v / static_cast<double>(l))) * l; };
     auto ceilTo = [l](double v) { return static_cast<std::int64_t>(std::ceil(v / static_cast<double>(l))) * l; };
@@ -266,6 +264,19 @@ std::vector<NodeData> composeNodes(const Request& request, const KeyView& keys) 
                                 ceilTo(static_cast<double>(hi[1])) - floorTo(static_cast<double>(lo[1])), zHi - zLo}};
     const Grid geoSetting = sampleField(terra::Field::GeoSetting, latticeRegion, l, keys);
     const Grid geoComposition = sampleField(terra::Field::GeoComposition, latticeRegion, l, keys);
+    // The 2D inputs at the lattice's columns: the belts' weight and the
+    // cover's base, from the trigger and the base's noise.
+    const Region latticeColumns{latticeRegion.min, {latticeRegion.size[0], latticeRegion.size[1], 0}};
+    const Grid trigger = sampleField(terra::Field::Trigger, latticeColumns, l, keys);
+    const Grid baseNoise = sampleField(terra::Field::CoverBase, latticeColumns, l, keys);
+    std::vector<float> beltValues(trigger.values().size()), baseValues(trigger.values().size());
+    for (std::size_t k = 0; k < beltValues.size(); ++k) {
+        const double belt = terra::beltWeight(static_cast<double>(trigger.values()[k]));
+        beltValues[k] = static_cast<float>(belt);
+        baseValues[k] = static_cast<float>(terra::coverBaseAt(static_cast<double>(baseNoise.values()[k]), belt));
+    }
+    const Grid geoBelt(trigger.origin(), l, trigger.size(), std::move(beltValues));
+    const Grid geoBase(trigger.origin(), l, trigger.size(), std::move(baseValues));
     std::optional<Grid> caves;
     if (cubes) caves = sampleField(terra::Field::Caves, {lo, {hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]}}, s, keys, &landmass, &openness);
 
@@ -280,8 +291,6 @@ std::vector<NodeData> composeNodes(const Request& request, const KeyView& keys) 
         for (FieldGrid& f : surfaceFields(grids.back().grid)) grids.push_back(std::move(f));  // v0.2.42 b
         grids.push_back({terra::fieldId(terra::Field::StoneLine), stoneLine.block(at2, {n2, n2, 1})});
         grids.push_back({kOpenness, openness.block(at2, {n2, n2, 1})});  // v0.2.42 g3
-        grids.push_back({terra::fieldId(terra::Field::Trigger), trigger.block(at2, {n2, n2, 1})});      // v0.2.43
-        grids.push_back({terra::fieldId(terra::Field::CoverBase), coverBase.block(at2, {n2, n2, 1})});  // v0.2.43
         {
             // The node's part of the lattice: its box aligned outward (in z
             // for a column node, its own surfaces' range) and the apron.
@@ -301,6 +310,12 @@ std::vector<NodeData> composeNodes(const Request& request, const KeyView& keys) 
                                         static_cast<int>((z1 - z0) / l) + 1 + 2 * kApronSamples};
             grids.push_back({terra::fieldId(terra::Field::GeoSetting), geoSetting.block(atL, nL)});
             grids.push_back({terra::fieldId(terra::Field::GeoComposition), geoComposition.block(atL, nL)});
+            // The 2D grids' own origin (their apron the 2D's, wider): the
+            // same columns as the 3D lattice's block.
+            const std::array<int, 3> at2L{static_cast<int>((x0 - kApronSamples * l - geoBelt.origin()[0]) / l),
+                                          static_cast<int>((y0 - kApronSamples * l - geoBelt.origin()[1]) / l), 0};
+            grids.push_back({kGeoBelt, geoBelt.block(at2L, {nL[0], nL[1], 1})});
+            grids.push_back({kGeoBase, geoBase.block(at2L, {nL[0], nL[1], 1})});
         }
         if (cubes) {
             const std::array<int, 3> at3{static_cast<int>((b.min.x - kApronSamples * s - caves->origin()[0]) / s),

@@ -565,7 +565,7 @@ mobs; multiple dimensions; multiplayer; height-field ray-marching
 ---
 
 ## v0.2.43 — Rock in play
-- Status: **to build** (planned 2026-12-31). The eight stone superclasses
+- Status: **built** (2026-12-31; to close). The eight stone superclasses
   and their gravels placed by geology: whole ridges of one rock, sharp
   contacts, the same at every level of detail; the soil and grass layers
   as in v0.2.42.
@@ -602,6 +602,36 @@ mobs; multiple dimensions; multiplayer; height-field ray-marching
 - **Measurements:** each superclass's share of the surface and of cave
   walls; the typical size of a one-rock region; how often a tall ridge
   shows a contact; the cost per chunk and per column node.
+
+### Built
+- **a.** The geology fields sampled and carried, not read: digests
+  identical to v0.2.42.
+- **b.** The rock: all four inputs on the lattice (spacing four times the
+  node's, 64 to 2,048), `Geology` (terrain.cpp) deciding each lattice
+  cell once where its corners agree; stone, the gravel layer and scree by
+  rock, the sea floor's gravel `gravel_mixed`; the 2D's tops and sides by
+  the rock at their surface points; all eight stones and gravels and
+  `gravel_mixed` in the worldgen palette; `rockAt` for tests. Placeholders
+  set by the shares measured: the cover's base −200 ± 2,500 (its noise)
+  + 4,000 in the belts; charcoal's offset −0.2. Found on the way: the 2D
+  lattice grids' apron is the 2D's (5), so their blocks are cut from their
+  own origin (a fatal check now that a node's geology grids share one
+  lattice); the lattice at the node's own spacing above 64 made coarse
+  nodes slow (roots 17 → 36–51 ms, 2^13 cubes 10 → 35–71), so four times
+  it.
+- **Measured** (the composition test, over column nodes of 2^12 across
+  ±2^17): rock agrees at 524 points across nodes and levels; shares at the
+  surface (land) and in the deep: grey 6.2%/20.0%, white 14.2%/8.0%,
+  cream 26.0%/12.0%, tan 25.8%/12.9%, red 16.1%/7.7%, charcoal
+  5.6%/24.7%, olive 3.5%/3.6%, rose 2.6%/11.1% (basement about 18% of the
+  land surface; Earth's about a quarter); a run of one rock along the
+  surface 3,382 units on average; 57 of 78 nodes with over 1,000 units of
+  relief show a contact. Time: underground 8 chunks 365–383 → 410–417 ms
+  (each stone cell's rock), the rest within noise of v0.2.42.
+- **Checked:** ctest 41/41 Release and Debug; trees unchanged; meshes and
+  captures moved (each view's rock: the mountains and underground red, the
+  far field tan, whole views one rock) and repeat (walk `trees
+  73832304eeb7e83e meshes 5be578b96559648e`, jump `trees b0accc0c68d96941 meshes cdf03498429ed56f`).
 
 ---
 

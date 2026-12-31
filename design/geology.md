@@ -513,15 +513,24 @@ re-checked; numbers are approximate and only meant to set relative weights.
   other geology field. Each superclass's share is set by an offset on its
   score and measured by histogram (`worldgen/field-driven-features`).
 - **Sampling** (`worldgen/noise-fields`: a field's sample spacing and
-  interpolation are part of its definition): the geology fields are
-  sampled on a **coarse lattice aligned to world coordinates** (64 units
-  to start, possibly coarser horizontally), roughly once a chunk, and
-  interpolated trilinearly at each cell; long wavelengths only (8,192
-  units and longer to start), so whole ridges are one rock. Every node and
-  every level of detail interpolates the same points, so rock agrees
-  across seams and levels (coarse never contradicts fine). Not stored: a
+  interpolation are part of its definition): all four inputs (the two 3D
+  geology fields, and at the lattice's columns the belts' weight and the
+  cover's base) are sampled on a **coarse lattice aligned to world
+  coordinates** and interpolated at each cell (trilinearly, the 2D ones
+  bilinearly); long wavelengths only (8,192 units and longer to start), so
+  whole ridges are one rock. The lattice's spacing is four times the
+  node's, from 64 units (roughly once a chunk; every drawn 3D rung, cells
+  to 16 units, on the one lattice, so the 3D agrees exactly across seams
+  and levels) to 2,048 (four samples a wavelength); coarser levels
+  interpolate coarser lattices whose points are the finer ones', so at a
+  distance a contact may shift a little (visual continuity). Not stored: a
   request samples the lattice points its boxes need, shared among them,
   and drops them with the request.
+- **Exact and cheap:** the scores are linear in the interpolated inputs,
+  so a score difference inside a lattice cell is a weighted average of its
+  corners'; a cell whose eight corners choose one rock is that rock
+  throughout, decided once, and only cells a contact crosses are decided
+  point by point.
 - **Where rock shows:** stone cells below the layers
   (`worldgen/soil-layers`); the gravel layer and scree take the
   superclass's gravel of the rock beneath their column; the sea floor's

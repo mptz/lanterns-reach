@@ -228,8 +228,10 @@ void addKeys(const NodeBox& box, KeySet& set) {
             const auto range = [&](std::int64_t lo, double down, double up) {
                 return regionRange(t, static_cast<double>(lo) - down - h, static_cast<double>(lo + size) + up + h);
             };
-            const auto [ix0, ix1] = lattice ? range(box.min.x, reach, reach) : range(box.min.x, below, above);
-            const auto [iy0, iy1] = lattice ? range(box.min.y, reach, reach) : range(box.min.y, below, above);
+            const bool wide = lattice || terra::readOnLattice2D(f);
+            const double down = wide ? std::max(below, reach) : below, up = wide ? std::max(above, reach) : above;
+            const auto [ix0, ix1] = range(box.min.x, down, up);
+            const auto [iy0, iy1] = range(box.min.y, down, up);
             const auto [iz0, iz1] = !cell     ? std::pair<std::int64_t, std::int64_t>{0, 0}
                                     : !lattice ? range(box.min.z, belowZ, aboveZ)
                                     : box.kind == NodeKind::Cube

@@ -289,6 +289,57 @@ double crustOpening(double openness, double surface, const CrustTuning& t) {
 
 double crustSteepness(double degrees, const CrustTuning& t) { return smooth01(t.steepStart, t.steepEnd, degrees); }
 
+namespace {
+// The scores (v0.2.43, geology/rock-selection; placeholders to tune by the
+// shares measured): in the cover, cream and white (limestone, chalk) where
+// the composition is carbonate (positive), tan and red (sandstone, red beds)
+// where it is clastic, red where the setting field is low; in the basement,
+// grey and rose (granite, gneiss) where felsic (positive), rose where the
+// setting field is high, charcoal and olive (basalt and gabbro;
+// serpentinite, greenstone) where mafic, olive in the belts, and white
+// (marble) where felsic in the belts.
+struct Score {
+    Rock rock;
+    double belt, setting, composition, offset;
+};
+constexpr Score kCoverScores[] = {
+    {Rock::Cream, 0.0, 0.0, 1.0, 0.0},
+    {Rock::White, 0.0, 0.0, 2.0, -0.6},
+    {Rock::Tan, 0.0, 0.0, -1.0, 0.0},
+    {Rock::Red, 0.0, -1.0, -1.0, -0.3},
+};
+constexpr Score kBasementScores[] = {
+    {Rock::Grey, 0.0, 0.0, 1.0, 0.0},
+    {Rock::Rose, 0.0, 1.0, 1.0, -0.3},
+    {Rock::Charcoal, 0.0, 0.0, -1.0, -0.2},
+    {Rock::Olive, 2.0, 0.0, -1.0, -1.0},
+    {Rock::White, 2.0, 0.0, 1.0, -1.5},
+};
+// The cover's base: its mean, its noise's amplitude and its rise in the
+// belts (units; placeholders: on the plains the base lies below the
+// surface, so the cover shows; in the belts it rises into the mountains,
+// so their cores are basement and their peaks may wear a cap of cover).
+constexpr double kCoverBaseMean = -200.0, kCoverBaseAmplitude = 2500.0, kCoverBaseUplift = 4000.0;
+}  // namespace
+
+Rock rockOf(const RockInputs& in) {
+    const std::span<const Score> scores = in.above > 0.0 ? std::span<const Score>(kCoverScores) : std::span<const Score>(kBasementScores);
+    Rock best = scores.front().rock;
+    double top = -std::numeric_limits<double>::infinity();
+    for (const Score& s : scores) {
+        const double v = s.belt * in.belt + s.setting * in.setting + s.composition * in.composition + s.offset;
+        if (v > top) top = v, best = s.rock;
+    }
+    return best;
+}
+
+double beltWeight(double trigger) {
+    const double d = (1.0 - 2.0 * std::abs(trigger)) - table().mountains.triggerLevel;
+    return smooth01(-0.15, 0.1, d);
+}
+
+double coverBaseAt(double coverNoise, double belt) { return kCoverBaseMean + kCoverBaseAmplitude * coverNoise + kCoverBaseUplift * belt; }
+
 std::span<const Band> bands(Field f) { return bandsOf(table(), f); }
 
 int octavesSampled(const Band& b, double finest) {
@@ -663,6 +714,22 @@ const WorldgenPalette& palette() {
         {kWaterBands[3], "water, 14 to 30 deep", "01M93KW0Q4H5JA8VPFN70Y213N"},
         {kWaterBands[4], "water, 30 or more deep", "01M93KW0Q4H5JA8VPFN70Y213P"},
         {kSubsoil, "subsoil", "01MB17P04CDNCHWQ02EMAM0ZP5"},  // subsoil_clay (v0.2.42 c)
+        // v0.2.43: the rock superclasses' stones and gravels, and the sea's gravel.
+        {kStones[1], "stone, white", "01MB1BGRM8FSVA59T5WDGEG4WM"},
+        {kStones[2], "stone, cream", "01MB1BGRMX020M0P698MB4K5KZ"},
+        {kStones[3], "stone, tan", "01MB1BGRNG5QE26T2VQP4KEZAD"},
+        {kStones[4], "stone, red", "01MB1BGRP6NVJBTW1GBCZSV2GB"},
+        {kStones[5], "stone, charcoal", "01MB1BGRPXAXPE5EJGW43MWVZH"},
+        {kStones[6], "stone, olive", "01MB1BGRQJMS5SPB5XSVRY4YNR"},
+        {kStones[7], "stone, rose", "01MB1BGRR4R0XM4TZKQFD4HNZG"},
+        {kGravels[1], "gravel, white", "01MB1CAC7E409G4BQJYB985NCJ"},
+        {kGravels[2], "gravel, cream", "01MB1CAC82V62ESR2AYXM50SMV"},
+        {kGravels[3], "gravel, tan", "01MB1CAC8QSW9AHA5YR3FGWFXY"},
+        {kGravels[4], "gravel, red", "01MB1CAC98GAAR7DN5Z6BSS6N4"},
+        {kGravels[5], "gravel, charcoal", "01MB1CACAMZ05HYFD43ZPRJYTA"},
+        {kGravels[6], "gravel, olive", "01MB1CACBA2MEXBFR8TSHQ4B2D"},
+        {kGravels[7], "gravel, rose", "01MB1CCRT50AK8QJCYZ3WFVK67"},
+        {kGravelMixed, "gravel, mixed", "01M8F3N34M3986D3R50903C7NP"},
     };
     static constexpr WorldgenPalette kPalette{kEntries};
     return kPalette;

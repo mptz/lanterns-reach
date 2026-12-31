@@ -61,10 +61,21 @@ constexpr bool is3D(Field f) { return f == Field::Caves || f == Field::GeoSettin
 // (v0.2.43: the slow 3D geology fields). Column nodes need them too (the
 // rock at their surface points).
 constexpr bool onLattice(Field f) { return f == Field::GeoSetting || f == Field::GeoComposition; }
-// The lattice's spacing for a node of grid spacing s: 64 units (placeholder:
-// a few samples a chunk), or the node's own spacing where coarser.
-inline constexpr std::int64_t kGeologyLattice = 64;
-constexpr std::int64_t latticeSpacing(std::int64_t nodeSpacing) { return nodeSpacing > kGeologyLattice ? nodeSpacing : kGeologyLattice; }
+// 2D fields the geology also reads at the lattice's columns (the mountain
+// belts' trigger, the cover's base), so their keys reach as far.
+constexpr bool readOnLattice2D(Field f) { return f == Field::Trigger || f == Field::CoverBase; }
+// The lattice's spacing for a node of grid spacing s: four times it, from 64
+// units (a few samples a chunk; every drawn 3D rung, cells to 16 units, on
+// the one lattice, so the 3D agrees exactly across its levels) to 2,048 (four
+// samples a wavelength at the shortest, 8,192). Coarser levels interpolate
+// coarser lattices whose points are the finer ones', so a contact may shift
+// a little at a distance (visual continuity, design/crust.md,
+// worldgen/crust-levels-of-detail).
+inline constexpr std::int64_t kGeologyLattice = 64, kGeologyLatticeMax = 2048;
+constexpr std::int64_t latticeSpacing(std::int64_t nodeSpacing) {
+    const std::int64_t l = 4 * nodeSpacing;
+    return l < kGeologyLattice ? kGeologyLattice : l > kGeologyLatticeMax ? kGeologyLatticeMax : l;
+}
 constexpr KeyGrid grid(Field f) { return is3D(f) ? KeyGrid::Cell : KeyGrid::Column; }
 // Each field's kind of noise (v0.2.16 step d):
 // SuperSimplex 2D where its look matters, `landmass` and the ridged
@@ -485,6 +496,40 @@ constexpr bool isWater(WorldgenMaterial m) { return m == kWater || (m.value >= k
 WorldgenMaterial waterBand(double depth);
 inline constexpr double kSoilDepth = 4.0;  // gravel under water this deep below the top (along the normal)
 inline constexpr WorldgenMaterial kSubsoil{11};  // v0.2.42 c: subsoil_clay, under the topsoil
+
+// --- rock (v0.2.43; design/geology.md, geology/rock-selection) ---------------
+// The eight appearance superclasses, stand-ins for the specific rocks to
+// come; each a stone and a gravel. Grey is kStone and kGravel, the generic
+// markers the soil's rule returns, mapped to the rock at the cell.
+enum class Rock : std::uint8_t { Grey, White, Cream, Tan, Red, Charcoal, Olive, Rose };
+inline constexpr int kRockCount = 8;
+inline constexpr WorldgenMaterial kStones[kRockCount] = {kStone, {12}, {13}, {14}, {15}, {16}, {17}, {18}};
+inline constexpr WorldgenMaterial kGravels[kRockCount] = {kGravel, {19}, {20}, {21}, {22}, {23}, {24}, {25}};
+inline constexpr WorldgenMaterial kGravelMixed{26};  // the sea floor's: transported gravel, a mix of rocks
+constexpr bool isStone(WorldgenMaterial m) { return m == kStone || (m.value >= 12 && m.value <= 18); }
+constexpr bool isGravel(WorldgenMaterial m) { return m == kGravel || (m.value >= 19 && m.value <= 26); }
+// A generic stone or gravel (kStone, kGravel) as the rock's; others as they are.
+constexpr WorldgenMaterial withRock(WorldgenMaterial m, Rock r) {
+    return m == kStone ? kStones[static_cast<int>(r)] : m == kGravel ? kGravels[static_cast<int>(r)] : m;
+}
+// The inputs at a point: `belt` how much a mountain belt it is (0 to 1, from
+// the trigger), `setting` and `composition` the geology fields' values,
+// `above` its height above the cover's base (units; positive: in the cover).
+struct RockInputs {
+    double belt, setting, composition, above;
+};
+// Each superclass's score is linear in the inputs, the highest wins (within
+// the cover or the basement, by `above`'s sign): so where one rock wins at
+// all eight corners of a lattice cell (the inputs interpolated
+// trilinearly), it wins throughout it.
+Rock rockOf(const RockInputs& in);
+// The mountain belts' weight from the trigger T: the ranges lie where D =
+// (1 − 2|T|) − triggerLevel is positive (withMountains); a smoothstep over
+// D from −0.15 to 0.1, so the belts and their margins.
+double beltWeight(double trigger);
+// The cover's base (units): an elevation of its own, from its noise and
+// higher in the belts (placeholders).
+double coverBaseAt(double coverNoise, double belt);
 
 // A column's soil (v0.2.42 c, g1), from its surface, its slope (∂h/∂x,
 // ∂h/∂y) and the stone line's field there: cos θ (so a depth along the

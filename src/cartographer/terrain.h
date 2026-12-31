@@ -40,6 +40,12 @@ double surfaceAt(const TerrainInputs& in, int i, int j);
 // The density at a sample of a cube node's 3D grid: bias + caves below
 // `surface`, and −crust above it (air; the caves field isn't read there).
 double densityAt(const TerrainInputs& in, int i, int j, int k);
+namespace terra {
+enum class Rock : std::uint8_t;  // terra_toy.h
+}
+// The rock at a world point within a node's geology lattice (v0.2.43;
+// design/geology.md, geology/rock-selection), as its cells read it.
+terra::Rock rockAt(const TerrainInputs& in, double x, double y, double z);
 // The surface's range over the node's footprint as sampled (its own cells'
 // columns), exact at spacing 1 (world/octave-pyramid's decision: no bounds
 // from the generator's formulas).
