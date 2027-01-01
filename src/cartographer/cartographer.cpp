@@ -269,14 +269,21 @@ std::vector<NodeData> composeNodes(const Request& request, const KeyView& keys) 
     const Region latticeColumns{latticeRegion.min, {latticeRegion.size[0], latticeRegion.size[1], 0}};
     const Grid trigger = sampleField(terra::Field::Trigger, latticeColumns, l, keys);
     const Grid baseNoise = sampleField(terra::Field::CoverBase, latticeColumns, l, keys);
-    std::vector<float> beltValues(trigger.values().size()), baseValues(trigger.values().size());
+    const Grid volcanicNoise = sampleField(terra::Field::Volcanic, latticeColumns, l, keys);  // v0.2.44 a
+    std::vector<float> beltValues(trigger.values().size()), baseValues(trigger.values().size()), volcanicValues(trigger.values().size()),
+        riftValues(trigger.values().size());
     for (std::size_t k = 0; k < beltValues.size(); ++k) {
         const double belt = terra::beltWeight(static_cast<double>(trigger.values()[k]));
         beltValues[k] = static_cast<float>(belt);
         baseValues[k] = static_cast<float>(terra::coverBaseAt(static_cast<double>(baseNoise.values()[k]), belt));
+        const terra::VolcanicProvince v = terra::volcanicAt(static_cast<double>(volcanicNoise.values()[k]), belt);
+        volcanicValues[k] = static_cast<float>(v.base);
+        riftValues[k] = static_cast<float>(v.rift);
     }
     const Grid geoBelt(trigger.origin(), l, trigger.size(), std::move(beltValues));
     const Grid geoBase(trigger.origin(), l, trigger.size(), std::move(baseValues));
+    const Grid geoVolcanic(trigger.origin(), l, trigger.size(), std::move(volcanicValues));
+    const Grid geoRift(trigger.origin(), l, trigger.size(), std::move(riftValues));
     std::optional<Grid> caves;
     if (cubes) caves = sampleField(terra::Field::Caves, {lo, {hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]}}, s, keys, &landmass, &openness);
 
@@ -316,6 +323,8 @@ std::vector<NodeData> composeNodes(const Request& request, const KeyView& keys) 
                                           static_cast<int>((y0 - kApronSamples * l - geoBelt.origin()[1]) / l), 0};
             grids.push_back({kGeoBelt, geoBelt.block(at2L, {nL[0], nL[1], 1})});
             grids.push_back({kGeoBase, geoBase.block(at2L, {nL[0], nL[1], 1})});
+            grids.push_back({kGeoVolcanic, geoVolcanic.block(at2L, {nL[0], nL[1], 1})});
+            grids.push_back({kGeoRift, geoRift.block(at2L, {nL[0], nL[1], 1})});
         }
         if (cubes) {
             const std::array<int, 3> at3{static_cast<int>((b.min.x - kApronSamples * s - caves->origin()[0]) / s),

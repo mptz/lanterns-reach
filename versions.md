@@ -693,6 +693,29 @@ mobs; multiple dimensions; multiplayer; height-field ray-marching
   chunk's set; the terrain baselines' trees unchanged, meshes moved and
   repeating; the owner's look.
 
+### Built
+- **Before a:** the 38 rocks' block definitions (unplaced) moved the meshes'
+  digests only, by renumbering (trees and captures identical; repeat):
+  walk `meshes a4c62dfa02c560f9`, jump `adc72c714f06c1df`.
+- **a. The volcanic tier (built):** `volcanic`, a 2D field on the
+  lattice's columns (16,384 and 8,192); each column's province
+  (`terra::volcanicAt`): rifts and hotspots where the field rises from 0.75
+  to 1.05, arcs on the belts' flanks (4b(1 − b)) where it falls from 0.1 to
+  −0.15; the tier's base −400 + 1,200 (1 − p)/p, capped above any terrain;
+  a third score table (basalt charcoal, andesite grey, rhyolite red, tuff
+  cream, pumice white, trachyte rose) with a `rift` input. A lattice cell
+  is decided once only where its corners agree on tier and rock (one
+  colour can come from two tiers). Measured: the land surface basement
+  21.0%, cover 66.5%, volcanic 12.5% (within it charcoal 60.6%, grey
+  19.4%, cream 6.5%, rose 6.5%, red 5.0%, white 2.0%); superclass shares
+  at the surface grey 10.4%, white 11.9%, cream 20.1%, tan 20.8%, red
+  13.5%, charcoal 17.1% (volcanic basalt), olive 2.7%, rose 3.6%; cost
+  within noise (underground 8 chunks 421–423 ms, 417 before). Trees
+  unchanged, meshes moved and repeat (walk `trees 73832304eeb7e83e meshes
+  edde00274d889c60`, jump `trees b0accc0c68d96941 meshes
+  426c10e4cc6229ba`); captures: small patches in ocean-horizon and
+  standing-mountains only.
+
 ---
 
 ## Roadmap beyond v0.2 (direction, 2026-10-30)

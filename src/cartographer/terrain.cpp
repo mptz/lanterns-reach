@@ -87,7 +87,9 @@ terra::ColumnSoil soilAt(const TerrainInputs& in, int i, int j) {
 // linear in the inputs, so a lattice cell whose eight corners all choose one
 // rock is that rock throughout (each score difference is a weighted average
 // of its corners'): such cells are decided once, and only cells a contact
-// crosses are decided point by point.
+// crosses are decided point by point. Corners agree when their tier and
+// rock both do (v0.2.44 a): the tiers are by the signs of two linear
+// inputs, and one colour may come from different tiers' tables.
 class Geology {
 public:
     explicit Geology(const TerrainInputs& in)
@@ -95,18 +97,22 @@ public:
           composition_(required(in, terra::fieldId(terra::Field::GeoComposition))),
           belt_(required(in, kGeoBelt)),
           base_(required(in, kGeoBase)),
+          volcanic_(required(in, kGeoVolcanic)),
+          rift_(required(in, kGeoRift)),
           l_(static_cast<double>(setting_.spacing())) {
         const auto& n = setting_.size();
         FATAL_UNLESS(n[0] >= 2 && n[1] >= 2 && n[2] >= 2 && composition_.size() == n && belt_.size()[0] == n[0] && belt_.size()[1] == n[1] &&
-                         base_.size() == belt_.size(),
+                         base_.size() == belt_.size() && volcanic_.size() == belt_.size() && rift_.size() == belt_.size(),
                      "a node's geology lattice malformed");
         FATAL_UNLESS(belt_.origin()[0] == setting_.origin()[0] && belt_.origin()[1] == setting_.origin()[1] && base_.origin() == belt_.origin() &&
-                         belt_.spacing() == setting_.spacing() && base_.spacing() == belt_.spacing() &&
+                         belt_.spacing() == setting_.spacing() && base_.spacing() == belt_.spacing() && volcanic_.origin() == belt_.origin() &&
+                         volcanic_.spacing() == belt_.spacing() && rift_.origin() == belt_.origin() && rift_.spacing() == belt_.spacing() &&
                          composition_.origin() == setting_.origin() && composition_.spacing() == setting_.spacing(),
                      "a node's geology grids not on one lattice");
         cells_.assign(static_cast<std::size_t>(n[0] - 1) * static_cast<std::size_t>(n[1] - 1) * static_cast<std::size_t>(n[2] - 1), kUnknown);
     }
-    terra::Rock at(double x, double y, double z) {
+    terra::Rock at(double x, double y, double z) { return tiered(x, y, z).rock; }
+    terra::TieredRock tiered(double x, double y, double z) {
         const auto& n = setting_.size();
         const double fx = (x - static_cast<double>(setting_.origin()[0])) / l_, fy = (y - static_cast<double>(setting_.origin()[1])) / l_,
                      fz = (z - static_cast<double>(setting_.origin()[2])) / l_;
@@ -115,23 +121,26 @@ public:
         std::uint8_t& cell = cells_[static_cast<std::size_t>(i) + static_cast<std::size_t>(n[0] - 1) *
                                                                     (static_cast<std::size_t>(j) + static_cast<std::size_t>(n[1] - 1) * static_cast<std::size_t>(k))];
         if (cell == kUnknown) {
-            const terra::Rock first = corner(i, j, k);
-            cell = static_cast<std::uint8_t>(first);
+            const terra::TieredRock first = corner(i, j, k);
+            cell = code(first);
             for (int c = 1; c < 8 && cell != kMixed; ++c)
                 if (corner(i + (c & 1), j + ((c >> 1) & 1), k + ((c >> 2) & 1)) != first) cell = kMixed;
         }
-        if (cell != kMixed) return static_cast<terra::Rock>(cell);
+        if (cell != kMixed) return {static_cast<terra::RockTier>(cell / terra::kRockCount), static_cast<terra::Rock>(cell % terra::kRockCount)};
         const double u = std::clamp(fx - i, 0.0, 1.0), v = std::clamp(fy - j, 0.0, 1.0), w = std::clamp(fz - k, 0.0, 1.0);
         const double belt = bilinear(belt_, i, j, u, v), base = bilinear(base_, i, j, u, v);
-        return terra::rockOf({belt, trilinear(setting_, i, j, k, u, v, w), trilinear(composition_, i, j, k, u, v, w), z - base});
+        return terra::tieredRockOf({belt, trilinear(setting_, i, j, k, u, v, w), trilinear(composition_, i, j, k, u, v, w), z - base,
+                                    z - bilinear(volcanic_, i, j, u, v), bilinear(rift_, i, j, u, v)});
     }
 
 private:
     static constexpr std::uint8_t kUnknown = 0xFE, kMixed = 0xFF;
-    terra::Rock corner(int i, int j, int k) const {
+    static std::uint8_t code(terra::TieredRock r) { return static_cast<std::uint8_t>(static_cast<int>(r.tier) * terra::kRockCount + static_cast<int>(r.rock)); }
+    terra::TieredRock corner(int i, int j, int k) const {
         const double z = static_cast<double>(setting_.position(i, j, k)[2]);
-        return terra::rockOf({static_cast<double>(belt_.at(i, j)), static_cast<double>(setting_.at(i, j, k)),
-                              static_cast<double>(composition_.at(i, j, k)), z - static_cast<double>(base_.at(i, j))});
+        return terra::tieredRockOf({static_cast<double>(belt_.at(i, j)), static_cast<double>(setting_.at(i, j, k)),
+                                    static_cast<double>(composition_.at(i, j, k)), z - static_cast<double>(base_.at(i, j)),
+                                    z - static_cast<double>(volcanic_.at(i, j)), static_cast<double>(rift_.at(i, j))});
     }
     static double bilinear(const Grid& g, int i, int j, double u, double v) {
         const double a = std::lerp(static_cast<double>(g.at(i, j)), static_cast<double>(g.at(i + 1, j)), u);
@@ -146,7 +155,7 @@ private:
         };
         return std::lerp(plane(k), plane(k + 1), w);
     }
-    const Grid &setting_, &composition_, &belt_, &base_;
+    const Grid &setting_, &composition_, &belt_, &base_, &volcanic_, &rift_;
     double l_;
     std::vector<std::uint8_t> cells_;
 };
@@ -492,6 +501,7 @@ private:
 }  // namespace
 
 terra::Rock rockAt(const TerrainInputs& in, double x, double y, double z) { return Geology(in).at(x, y, z); }
+terra::TieredRock tieredRockAt(const TerrainInputs& in, double x, double y, double z) { return Geology(in).tiered(x, y, z); }
 
 double densityAt(const TerrainInputs& in, int i, int j, int k) {
     const Grid& caves = required(in, kCaves);

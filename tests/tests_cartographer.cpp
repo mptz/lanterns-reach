@@ -868,10 +868,11 @@ void testComposition() {
 
     // The roots: every sample, on a 128² grid at 1,024 (plus the far edge and
     // the apron); one sampled field, the surface fields (v0.2.42 b) and the
-    // stone line's (c).
+    // stone line's (c), and the geology's (v0.2.43, the volcanic tier's two
+    // from v0.2.44 a).
     for (const NodeData* d : {&d0, &dW}) {
         const Grid* g = d->field(kLandmassId);
-        CHECK(g && g->spacing() == cartographer::kRoot2DSpacing && g->size()[0] == 128 + 1 + 2 * cartographer::kApron2D && d->fields().size() == 9 &&
+        CHECK(g && g->spacing() == cartographer::kRoot2DSpacing && g->size()[0] == 128 + 1 + 2 * cartographer::kApron2D && d->fields().size() == 11 &&
               d->field(cartographer::kSurfaceSlopeX) && d->field(cartographer::kSurfaceSlopeY));
         checkAgainstReference(*d, ref, 0, rng);
     }
@@ -886,7 +887,8 @@ void testComposition() {
         checkAgainstReference(n, ref, 300, rng);
         for (const auto& fg : n.fields()) {
             const bool latticeField = (fg.field < terra::kFieldIdCount && terra::onLattice(static_cast<Field>(fg.field))) ||
-                                      fg.field == cartographer::kGeoBelt || fg.field == cartographer::kGeoBase;
+                                      fg.field == cartographer::kGeoBelt || fg.field == cartographer::kGeoBase ||
+                                      fg.field == cartographer::kGeoVolcanic || fg.field == cartographer::kGeoRift;
             if (latticeField) {
                 // A lattice field (v0.2.43): its own spacing, aligned to the
                 // world, covering the box and its apron.
@@ -1475,7 +1477,8 @@ void testRock() {
     }
     CHECK(agree && compared > 500);
     // Shares and sizes, over column nodes of 2^12 across ±2^17.
-    std::array<long, terra::kRockCount> surface{}, deep{};
+    std::array<long, terra::kRockCount> surface{}, deep{}, volcanic{};
+    std::array<long, 3> tiers{};  // at the surface (land): basement, cover, volcanic
     long runs = 0, steps = 0, tall = 0, tallContact = 0;
     for (std::int64_t y = -(std::int64_t{1} << 17); y <= (std::int64_t{1} << 17); y += std::int64_t{1} << 14)
         for (std::int64_t x = -(std::int64_t{1} << 17); x <= (std::int64_t{1} << 17); x += std::int64_t{1} << 14) {
@@ -1496,8 +1499,11 @@ void testRock() {
                         previous = -1;
                         continue;
                     }
-                    const int rock = static_cast<int>(rockAt(in, px, py, h - 0.5));
+                    const terra::TieredRock tr = cartographer::tieredRockAt(in, px, py, h - 0.5);
+                    const int rock = static_cast<int>(tr.rock);
                     ++surface[static_cast<std::size_t>(rock)];
+                    ++tiers[static_cast<std::size_t>(tr.tier)];
+                    if (tr.tier == terra::RockTier::Volcanic) ++volcanic[static_cast<std::size_t>(rock)];
                     if (previous >= 0) ++steps, runs += rock != previous;
                     previous = rock;
                     if (h < lo) lo = h, low = {px, py, h - 0.5};
@@ -1518,6 +1524,14 @@ void testRock() {
     for (int k = 0; k < terra::kRockCount; ++k)
         std::printf(" %s %.1f%%/%.1f%%", kNames[k], 100.0 * static_cast<double>(surface[static_cast<std::size_t>(k)]) / static_cast<double>(std::max(sTotal, 1L)),
                     100.0 * static_cast<double>(deep[static_cast<std::size_t>(k)]) / static_cast<double>(std::max(dTotal, 1L)));
+    std::printf("; the land surface's tiers: basement %.1f%%, cover %.1f%%, volcanic %.1f%% (",
+                100.0 * static_cast<double>(tiers[0]) / static_cast<double>(std::max(sTotal, 1L)),
+                100.0 * static_cast<double>(tiers[1]) / static_cast<double>(std::max(sTotal, 1L)),
+                100.0 * static_cast<double>(tiers[2]) / static_cast<double>(std::max(sTotal, 1L)));
+    for (int k = 0; k < terra::kRockCount; ++k)
+        if (volcanic[static_cast<std::size_t>(k)] > 0)
+            std::printf(" %s %.1f%%", kNames[k], 100.0 * static_cast<double>(volcanic[static_cast<std::size_t>(k)]) / static_cast<double>(std::max(tiers[2], 1L)));
+    std::printf(" )");
     std::printf("; a run of one rock along the surface %.0f units on average; %ld of %ld nodes with over 1,000 of relief have a contact\n",
                 128.0 * static_cast<double>(steps) / static_cast<double>(std::max(runs, 1L)), tallContact, tall);
 }

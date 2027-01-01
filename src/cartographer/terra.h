@@ -48,12 +48,13 @@ enum class Field : std::uint8_t {
     // fields, the 3D ones sampled on a coarse lattice of their own.
     GeoSetting = 10,      // 3D: the setting's own part (with the mountain belts)
     GeoComposition = 11,  // 3D: carbonate against clastic in the cover, felsic against mafic below
-    CoverBase = 12        // 2D: the cover's base, an elevation of its own
+    CoverBase = 12,       // 2D: the cover's base, an elevation of its own
+    Volcanic = 13         // 2D (v0.2.44 a): the volcanic provinces (arcs where low, rifts and hotspots where high)
 };
 inline constexpr Field kFields[] = {Field::Landmass,  Field::Trigger,    Field::Erosion,        Field::LandStyle, Field::Terraces,
                                     Field::Caves,     Field::Mountains,  Field::RidgeStyle,     Field::StoneLine, Field::GeoSetting,
-                                    Field::GeoComposition, Field::CoverBase};
-inline constexpr int kFieldIdCount = 13;  // ids are below this
+                                    Field::GeoComposition, Field::CoverBase, Field::Volcanic};
+inline constexpr int kFieldIdCount = 14;  // ids are below this
 const char* fieldName(Field f);
 constexpr std::uint32_t fieldId(Field f) { return static_cast<std::uint32_t>(f); }
 constexpr bool is3D(Field f) { return f == Field::Caves || f == Field::GeoSetting || f == Field::GeoComposition; }
@@ -63,8 +64,9 @@ constexpr bool is3D(Field f) { return f == Field::Caves || f == Field::GeoSettin
 // rock at their surface points).
 constexpr bool onLattice(Field f) { return f == Field::GeoSetting || f == Field::GeoComposition; }
 // 2D fields the geology also reads at the lattice's columns (the mountain
-// belts' trigger, the cover's base), so their keys reach as far.
-constexpr bool readOnLattice2D(Field f) { return f == Field::Trigger || f == Field::CoverBase; }
+// belts' trigger, the cover's base, the volcanic provinces), so their keys
+// reach as far.
+constexpr bool readOnLattice2D(Field f) { return f == Field::Trigger || f == Field::CoverBase || f == Field::Volcanic; }
 // The lattice's spacing for a node of grid spacing s: four times it, from 64
 // units (a few samples a chunk; every drawn 3D rung, cells to 16 units, on
 // the one lattice, so the 3D agrees exactly across its levels) to 2,048 (four
@@ -515,15 +517,31 @@ constexpr WorldgenMaterial withRock(WorldgenMaterial m, Rock r) {
 }
 // The inputs at a point: `belt` how much a mountain belt it is (0 to 1, from
 // the trigger), `setting` and `composition` the geology fields' values,
-// `above` its height above the cover's base (units; positive: in the cover).
+// `above` its height above the cover's base (units; positive: in the
+// cover), `volcanic` its height above the volcanic tier's base (positive:
+// in it; v0.2.44 a), `rift` how much of the province there is rift or
+// hotspot rather than arc (0 to 1).
 struct RockInputs {
-    double belt, setting, composition, above;
+    double belt, setting, composition, above, volcanic = -1.0, rift = 0.0;
 };
-// Each superclass's score is linear in the inputs, the highest wins (within
-// the cover or the basement, by `above`'s sign): so where one rock wins at
-// all eight corners of a lattice cell (the inputs interpolated
-// trilinearly), it wins throughout it.
-Rock rockOf(const RockInputs& in);
+// The tiers, top down: the volcanic tier lies on what it erupted through,
+// the cover on the basement (design/geology.md, geology/rock-selection).
+enum class RockTier : std::uint8_t { Basement, Cover, Volcanic };
+constexpr RockTier tierOf(const RockInputs& in) {
+    return in.volcanic > 0.0 ? RockTier::Volcanic : in.above > 0.0 ? RockTier::Cover : RockTier::Basement;
+}
+// A point's tier and superclass: each superclass's score within the tier
+// is linear in the inputs, the highest wins; the tier is by the signs of
+// `volcanic` and `above`, each linear too. So where the eight corners of a
+// lattice cell (the inputs interpolated trilinearly) agree on tier and
+// rock, the whole cell does.
+struct TieredRock {
+    RockTier tier;
+    Rock rock;
+    constexpr bool operator==(const TieredRock&) const = default;
+};
+TieredRock tieredRockOf(const RockInputs& in);
+inline Rock rockOf(const RockInputs& in) { return tieredRockOf(in).rock; }
 // The mountain belts' weight from the trigger T: the ranges lie where D =
 // (1 − 2|T|) − triggerLevel is positive (withMountains); a smoothstep over
 // D from −0.15 to 0.1, so the belts and their margins.
@@ -531,6 +549,15 @@ double beltWeight(double trigger);
 // The cover's base (units): an elevation of its own, from its noise and
 // higher in the belts (placeholders).
 double coverBaseAt(double coverNoise, double belt);
+// The volcanic provinces (v0.2.44 a) from their field's value and the belts'
+// weight: arcs along the belts' flanks where the field is low, rifts and
+// hotspots where it is high; the tier's base (units) an elevation of its
+// own, far above any terrain outside the provinces and below the surface
+// inside them, and how much of the province is rift.
+struct VolcanicProvince {
+    double base, rift;
+};
+VolcanicProvince volcanicAt(double volcanicNoise, double belt);
 
 // A column's soil (v0.2.42 c, g1), from its surface, its slope (∂h/∂x,
 // ∂h/∂y) and the stone line's field there: cos θ (so a depth along the

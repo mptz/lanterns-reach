@@ -84,8 +84,9 @@ inline constexpr std::uint32_t kOpenness = 0x102;
 // The geology's 2D inputs on its lattice (v0.2.43; design/geology.md,
 // geology/rock-selection): the mountain belts' weight (from the trigger) and
 // the cover's base elevation (units), at the lattice's columns, spacing and
-// origin as the 3D geology fields'.
-inline constexpr std::uint32_t kGeoBelt = 0x103, kGeoBase = 0x104;
+// origin as the 3D geology fields'. v0.2.44 a: the volcanic tier's base
+// elevation (units) and how much of its province is rift (0 to 1).
+inline constexpr std::uint32_t kGeoBelt = 0x103, kGeoBase = 0x104, kGeoVolcanic = 0x105, kGeoRift = 0x106;
 
 // What bounds say of a cube node's box (terrain.h): nothing, or the same at
 // every cell at full detail.

@@ -79,6 +79,11 @@ constexpr Band kGeology[] = {
 constexpr Band kCoverBase[] = {
     {Tier::Far, 0, 2, 32768.0, 1.0, 0.5f},
 };
+// The volcanic provinces (v0.2.44 a): 16,384 and 8,192, so a province is a
+// few miles across. Placeholder.
+constexpr Band kVolcanic[] = {
+    {Tier::Far, 0, 2, 16384.0, 1.0, 0.5f},
+};
 constexpr Band kCaves[] = {
     {Tier::Near, 0, 8, 512.0, 1.0 / kCavesSum, 0.6f},
 };
@@ -114,6 +119,7 @@ std::span<const Band> bandsOf(const Table& t, Field f) {
         case Field::GeoSetting:
         case Field::GeoComposition: return kGeology;
         case Field::CoverBase: return kCoverBase;
+        case Field::Volcanic: return kVolcanic;
     }
     return {};
 }
@@ -249,6 +255,7 @@ const char* fieldName(Field f) {
         case Field::GeoSetting: return "geoSetting";
         case Field::GeoComposition: return "geoComposition";
         case Field::CoverBase: return "coverBase";
+        case Field::Volcanic: return "volcanic";
     }
     return "?";
 }
@@ -297,40 +304,64 @@ namespace {
 // grey and rose (granite, gneiss) where felsic (positive), rose where the
 // setting field is high, charcoal and olive (basalt and gabbro;
 // serpentinite, greenstone) where mafic, olive in the belts, and white
-// (marble) where felsic in the belts.
+// (marble) where felsic in the belts. In the volcanic tier (v0.2.44 a),
+// by composition from basalt (charcoal, mafic, more in rifts) through
+// andesite (grey, in arcs) to rhyolite (red, felsic); tuff (cream) and
+// pumice (white) where the setting field is high (explosive, felsic);
+// trachyte (rose) in rifts where it is low.
 struct Score {
     Rock rock;
-    double belt, setting, composition, offset;
+    double belt, setting, composition, rift, offset;
 };
 constexpr Score kCoverScores[] = {
-    {Rock::Cream, 0.0, 0.0, 1.0, 0.0},
-    {Rock::White, 0.0, 0.0, 2.0, -0.6},
-    {Rock::Tan, 0.0, 0.0, -1.0, 0.0},
-    {Rock::Red, 0.0, -1.0, -1.0, -0.3},
+    {Rock::Cream, 0.0, 0.0, 1.0, 0.0, 0.0},
+    {Rock::White, 0.0, 0.0, 2.0, 0.0, -0.6},
+    {Rock::Tan, 0.0, 0.0, -1.0, 0.0, 0.0},
+    {Rock::Red, 0.0, -1.0, -1.0, 0.0, -0.3},
 };
 constexpr Score kBasementScores[] = {
-    {Rock::Grey, 0.0, 0.0, 1.0, 0.2},
-    {Rock::Rose, 0.0, 1.0, 1.0, -0.25},
-    {Rock::Charcoal, 0.0, 0.0, -1.0, -0.2},
-    {Rock::Olive, 2.0, 0.0, -1.0, -1.0},
-    {Rock::White, 2.0, 0.0, 1.0, -1.5},
+    {Rock::Grey, 0.0, 0.0, 1.0, 0.0, 0.2},
+    {Rock::Rose, 0.0, 1.0, 1.0, 0.0, -0.25},
+    {Rock::Charcoal, 0.0, 0.0, -1.0, 0.0, -0.2},
+    {Rock::Olive, 2.0, 0.0, -1.0, 0.0, -1.0},
+    {Rock::White, 2.0, 0.0, 1.0, 0.0, -1.5},
+};
+constexpr Score kVolcanicScores[] = {
+    {Rock::Charcoal, 0.0, 0.0, -1.0, 1.0, 0.0},
+    {Rock::Grey, 0.0, 0.0, 0.0, -1.0, 0.3},
+    {Rock::Red, 0.0, 0.0, 1.0, 0.0, -0.3},
+    {Rock::Cream, 0.0, 1.0, 0.5, -0.5, -0.4},
+    {Rock::White, 0.0, 1.5, 1.0, 0.0, -1.2},
+    {Rock::Rose, 0.0, -1.0, 0.5, 1.5, -1.5},
 };
 // The cover's base: its mean, its noise's amplitude and its rise in the
 // belts (units; placeholders: on the plains the base lies below the
 // surface, so the cover shows; in the belts it rises into the mountains,
 // so their cores are basement and their peaks may wear a cap of cover).
 constexpr double kCoverBaseMean = 150.0, kCoverBaseAmplitude = 2500.0, kCoverBaseUplift = 4000.0;
+// The volcanic provinces (v0.2.44 a; placeholders): rifts and hotspots
+// where the field rises from 0.75 to 1.05, arcs where it falls from 0.1
+// to −0.15 and only on the belts' flanks (4b(1 − b), highest halfway up
+// the belts' weight); the province's strength p the larger. The tier's
+// base lies `low` below sea level where p is 1 and rises as `lift` ×
+// (1 − p)/p, capped above any terrain, so it meets the surface inside the
+// province's margin and a valley deep enough cuts through it.
+constexpr double kRiftFrom = 0.75, kRiftTo = 1.05, kArcFrom = -0.1, kArcTo = 0.15;
+constexpr double kVolcanicLow = -400.0, kVolcanicLift = 1200.0, kVolcanicCap = kSurfaceCeiling + 1024.0;
 }  // namespace
 
-Rock rockOf(const RockInputs& in) {
-    const std::span<const Score> scores = in.above > 0.0 ? std::span<const Score>(kCoverScores) : std::span<const Score>(kBasementScores);
+TieredRock tieredRockOf(const RockInputs& in) {
+    const RockTier tier = tierOf(in);
+    const std::span<const Score> scores = tier == RockTier::Volcanic ? std::span<const Score>(kVolcanicScores)
+                                          : tier == RockTier::Cover  ? std::span<const Score>(kCoverScores)
+                                                                     : std::span<const Score>(kBasementScores);
     Rock best = scores.front().rock;
     double top = -std::numeric_limits<double>::infinity();
     for (const Score& s : scores) {
-        const double v = s.belt * in.belt + s.setting * in.setting + s.composition * in.composition + s.offset;
+        const double v = s.belt * in.belt + s.setting * in.setting + s.composition * in.composition + s.rift * in.rift + s.offset;
         if (v > top) top = v, best = s.rock;
     }
-    return best;
+    return {tier, best};
 }
 
 double beltWeight(double trigger) {
@@ -339,6 +370,14 @@ double beltWeight(double trigger) {
 }
 
 double coverBaseAt(double coverNoise, double belt) { return kCoverBaseMean + kCoverBaseAmplitude * coverNoise + kCoverBaseUplift * belt; }
+
+VolcanicProvince volcanicAt(double volcanicNoise, double belt) {
+    const double rift = smooth01(kRiftFrom, kRiftTo, volcanicNoise);
+    const double arc = 4.0 * belt * (1.0 - belt) * smooth01(kArcFrom, kArcTo, -volcanicNoise);
+    const double p = std::max(rift, arc);
+    const double base = p <= 0.0 ? kVolcanicCap : std::min(kVolcanicCap, kVolcanicLow + kVolcanicLift * (1.0 - p) / p);
+    return {base, rift + arc > 0.0 ? rift / (rift + arc) : 0.0};
+}
 
 std::span<const Band> bands(Field f) { return bandsOf(table(), f); }
 
