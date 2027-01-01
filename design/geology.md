@@ -227,14 +227,16 @@ re-checked; numbers are approximate and only meant to set relative weights.
 | Metamorphic | slate, phyllite, schist, gneiss, marble, quartzite, serpentinite |
 
   Optional setting signatures: syenite, trachyte, kimberlite, carbonatite,
-  amphibolite, granodiorite.
+  amphibolite, granodiorite. Added with the superclass mapping
+  (`geology/rock-superclasses`): red mudstone, and pink and orange granite
+  as colour varieties of granite.
 - **Which variants each rock gets (draft):**
   - **All four** (sound building stones): granite, diorite, gabbro, basalt,
     andesite, rhyolite, sandstone, limestone, dolostone, slate, gneiss,
     marble, quartzite, serpentinite, and peridotite as a deep reward.
   - **Raw and cracked only** (weak or crumbly): shale, siltstone, chalk, tuff,
-    pumice, conglomerate, phyllite, schist. Usable, but poor building
-    material, so the choice of rock matters.
+    pumice, conglomerate, phyllite, schist, red mudstone. Usable, but poor
+    building material, so the choice of rock matters.
   - **No cracked variant** (glass-like): obsidian (raw, polished, brick),
     chert (raw; mostly a tool material).
   - Roughly 15 × 4 + 8 × 2 + 4 ≈ **80 rock blocks**.
@@ -578,10 +580,10 @@ re-checked; numbers are approximate and only meant to set relative weights.
 | white | chalk, marble, quartzite, pumice | pure carbonate and quartz rock; pale froth lava |
 | cream | limestone, dolostone, tuff, carbonatite | carbonate cover; pale ash |
 | tan | sandstone, conglomerate | clastic cover, coarse grains |
-| red | red sandstone and mudstone (red beds), red rhyolite | oxidised clastic cover; felsic lava |
+| red | red sandstone, red mudstone (the red beds), red rhyolite | oxidised clastic cover, coarse and fine beds alternating; felsic lava |
 | charcoal | gabbro, amphibolite, basalt, obsidian, kimberlite; chert for now | mafic rock and its metamorphosed form; volcanic glass; pipes |
 | olive | serpentinite, peridotite | ultramafic rock (mantle, ophiolites) |
-| rose | pink granite, syenite, trachyte | potassium-feldspar-rich felsic and alkaline rock |
+| rose | pink granite, orange granite, syenite, trachyte | potassium-feldspar-rich felsic and alkaline rock |
 
 - **Rocks listed by colour rather than geology:** chert sits in charcoal by
   colour only. It is really an inclusion (nodules and beds in limestone and
@@ -601,8 +603,15 @@ re-checked; numbers are approximate and only meant to set relative weights.
   5. **Choosing a member within a superclass:** for example the metamorphic
      grade along the grey series, from the setting and depth; and where
      the specific rock takes over from the superclass colour.
-- **Open:** whether granite is one rock in two superclasses (grey and pink
-  granite) or two blocks; whether the red beds are one block or two
-  (sandstone and mudstone); grey's share of members (ten, against two in
-  tan and olive), which member choice divides.
+- **Colour varieties are separate blocks:** grey, pink and orange granite
+  are three rocks with their own blocks. Pink and orange granite share
+  rose: the same potassium feldspar colours both, in the same felsic
+  basement.
+- **The red beds are two blocks:** red sandstone (gritty, brick-red to
+  orange-red, often cross-bedded; a sound building stone, all four
+  variants) and red mudstone (fine and smooth, maroon to red-brown with
+  pale green-grey spots; weak, raw and cracked only). They alternate in the
+  same cliffs, and differ in play as sandstone and shale do.
+- **Open:** grey's share of members (ten, against two in tan and olive),
+  which member choice divides.
 
