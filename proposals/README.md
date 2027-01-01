@@ -34,4 +34,4 @@ Today:
   and brush species) so most chunks fit 8-bit palettes, with no cutoffs at
   faces: each chunk picks its set, lattice corners list what all their
   chunks agree on, features cross faces only with species every reached
-  chunk has (drafted in arc 5 after v0.2.43; placed for rocks in v0.2.44).
+  chunk has (drafted in arc 5 after v0.2.43; built for rocks in v0.2.44).

@@ -1,6 +1,6 @@
 # Chunk variety: a budget of members per chunk, with no cutoffs at chunk faces
 
-Status: **placed for rocks** (drafted with the owner during arc 5, after
+Status: **built for rocks** (v0.2.44; drafted with the owner during arc 5, after
 v0.2.43, while planning the specific rocks, `geology/rock-superclasses`;
 the rocks' plan below agreed with the owner). Rocks in v0.2.44
 (`versions.md`, stage c); trees and brush when they come.

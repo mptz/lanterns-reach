@@ -342,3 +342,52 @@ in v0.2.42. The design is `design/geology.md`, `geology/rock-selection`.
   v0.2.42 (the lattice at the node's own spacing had made coarse nodes
   3 to 7 times slower; four times it fixed that).
 
+## v0.2.44 — Specific rocks (closed 2026-12-31)
+Status: closed 2026-12-31, tagged `v0.2.44`. Up close, the eight
+superclasses resolve into 35 specific rocks, each chunk using a few of
+them, with no cutoffs at chunk faces; a volcanic tier; shale in the
+cover. The design is `design/geology.md` (`geology/rock-selection`,
+`geology/rock-superclasses`) and `proposals/chunk-variety.md` ("Rocks").
+- **Built:**
+  - **The rocks' blocks** (38 raw rocks, `tools/textures/rock.py`;
+    kimberlite, carbonatite and chert not placed yet): bedded and foliated
+    rocks are `column` blocks whose sides match east–west, the new
+    `matched` `ew` set (4 tiles), so laminae and bands continue along a
+    bed; `tools/texture_sheet.py` draws contact sheets of each superclass
+    beside its rocks.
+  - **The volcanic tier:** on top of the cover and the basement, its base
+    an elevation of its own; provinces as arcs on the mountain belts'
+    flanks and rifts and hotspots from a new slow field (`volcanic`);
+    basalt, andesite, rhyolite, tuff, pumice and trachyte.
+  - **Shale in the cover:** grey competes in the clastic branch.
+  - **The specific rocks at 1× and 2×:** each chunk's set (the top 2 of
+    each tier's and superclass's rocks at its centre; a 1× chunk's within
+    its 2× parent's), the corners' lists what all 8 chunks around them
+    have, presence trilinear over the chunk, each rock's preference linear
+    in the geology's inputs, the metamorphic grade and a new variety field
+    (1,024 and 512 units); (tier, superclass, rock) decided once per
+    lattice cell where its corners agree. Coarser levels keep the
+    superclasses.
+- **Choices:** the superclass fields' wavelengths doubled (32,768 and
+  16,384; the mountains read as a patchwork); the rarest superclasses
+  lifted; tuff and pumice lifted; in the belts' cores white and olive
+  read the setting field, so grey's and charcoal's metamorphic rocks
+  show. `terra_toy` became `terra` and `world.generator` "toy" became
+  "terra" (owner: Terra's generator is the real one, evolving).
+- **Checked:** ctest 41/41 Release and Debug; tests that rocks agree on
+  chunk faces (5,202 points), that a 1× chunk's set lies within its
+  parent's and each corner's within its set, and that rocks outside a
+  set are only their group's base; the trees' digests unchanged, the
+  meshes' and captures moved and repeat (walk `trees 73832304eeb7e83e
+  meshes dfde175ac17962c0`, jump `trees b0accc0c68d96941 meshes
+  26a0f6ba31e4d39f`); the owner's look (no staircases along the chunk
+  grid). The test scene shows no rock, so no stored-capture run; no
+  headless check (an arc's).
+- **Measured** (the composition test; `beacon_tests --time-cartographer`,
+  Release, the reference laptop): the land surface basement 21.0%, cover
+  66.5%, volcanic 12.5%; superclasses grey 24.2%, white 9.6%, cream
+  17.1%, tan 19.3%, red 12.3%, charcoal 10.3%, olive 3.1%, rose 3.9%; a
+  run of one rock along the surface about 3,700 units; 1.24 rocks a 1×
+  chunk (450 of 578 one), 2 falling back, none wider than 8 bits; the
+  rocks' shares within their superclasses in `versions.md`. Underground 8
+  chunks 417 → 402–430 ms, within noise.

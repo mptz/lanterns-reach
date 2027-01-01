@@ -640,7 +640,7 @@ mobs; multiple dimensions; multiplayer; height-field ray-marching
 ---
 
 ## v0.2.44 — Specific rocks
-- Status: **planned** (2026-12-31, with the owner). The superclasses
+- Status: **CLOSED 2026-12-31** (tagged `v0.2.44`; notes in `releases.md`). The superclasses
   resolve into the specific rocks up close: a volcanic tier, shale in the
   cover, and each chunk's few rocks chosen with no cutoffs at chunk faces.
   The rocks' blocks and textures are built (`tools/textures/rock.py`,
@@ -778,6 +778,27 @@ mobs; multiple dimensions; multiplayer; height-field ray-marching
   ef6c56a0ce432319`, jump `trees b0accc0c68d96941 meshes
   d701cb3d005d9fe3`); captures: near rock in its textures (standing-
   mountains' foreground arkose and sandstone; underground).
+- **d. Measured and looked at (built):** the owner's look on the GPU: no
+  staircases along the chunk grid. A targeted sample in the belts' cores
+  (the highest belt weight in each column node of 2^12 over ±2^17, where
+  at least 0.9: 28 sites, 1× chunks 40 to 2,000 below the surface) found
+  the belts' basement all white and olive: their scores' belt terms beat
+  grey and charcoal everywhere there. White and olive now also read the
+  setting field in the belts (white belt 1.5, setting +1; olive belt 1.0,
+  setting −1, offset −0.7), and gneiss the belt too (belt 0.5, grade 2,
+  offset −1.1; schist −0.7): the cores show slate 459, phyllite 3,584,
+  schist 3,375, gneiss 6,354, marble 9,319, quartzite 1,433, amphibolite
+  2,048, peridotite 16,318, greenstone 5,925, serpentinite 3,260 points.
+  Shares at the land surface grey 24.2%, white 9.6%, cream 17.1%, tan
+  19.3%, red 12.3%, charcoal 10.3%, olive 3.1%, rose 3.9%. 1.24 rocks a
+  chunk, 2 of 578 fall back, none wider than 8 bits. Cost within noise
+  (underground 8 chunks 429–430 ms). Trees unchanged, meshes moved and
+  repeat (walk `trees 73832304eeb7e83e meshes dfde175ac17962c0`, jump
+  `trees b0accc0c68d96941 meshes 26a0f6ba31e4d39f`); captures: a few
+  pixels in ocean-horizon. `world.generator` "toy" became "terra"
+  (owner). Seen once: `seen_check` failed in Release while the Debug
+  build compiled beside it, then passed four times alone and in a full
+  run; noted, not chased.
 
 ---
 

@@ -551,7 +551,7 @@ re-checked; numbers are approximate and only meant to set relative weights.
   real rocks; shares harder to tune); cellular (Voronoi) provinces (no
   cellular kernel with corner ownership yet, `worldgen/seed-keys`'s open
   item); geology driving shape directly (above).
-- **A volcanic tier** (planned for v0.2.44; `geology/rock-superclasses`
+- **A volcanic tier** (built in v0.2.44; `geology/rock-superclasses`
   gap 2): lavas and ash lie on what they erupted through, so the volcanic
   tier sits on top of the cover and the basement, its base an elevation
   of its own, like the cover's: far above any terrain outside volcanic
@@ -614,12 +614,11 @@ re-checked; numbers are approximate and only meant to set relative weights.
   1. **Shale has no home in the cover.** Grey wins only in the basement
      today, while shale is the commonest sedimentary rock.
      Grey should also compete in the cover's clastic branch, taking share
-     from tan and red; the shares are then re-measured. Decided (owner),
-     planned for v0.2.44.
+     from tan and red; the shares are then re-measured. Built in v0.2.44
+     (from tan: red and grey sit at opposite ends of the setting field).
   2. **Volcanic surface rocks** (basalt flows, andesite, rhyolite, tuff,
      pumice, obsidian) need a volcanic setting to occur where they belong.
-     Decided (owner), planned for v0.2.44: a volcanic tier
-     (`geology/rock-selection`).
+     Built in v0.2.44: a volcanic tier (`geology/rock-selection`).
   3. **Evaporites** (rock salt, gypsum): with the minerals work
      (`geology/rock-blocks`' open item on bulk-bodied minerals).
   4. **Coal seams:** with the minerals work, as beds in the clastic cover.
@@ -627,7 +626,8 @@ re-checked; numbers are approximate and only meant to set relative weights.
      grade along the grey series, from the setting and depth; and where
      the specific rock takes over from the superclass colour. Bounded per
      chunk for memory and character: `proposals/chunk-variety.md`, whose
-     "Rocks" section has the plan (v0.2.44).
+     "Rocks" section has the design, built in v0.2.44 (its preferences
+     placeholders).
 - **Colour varieties are separate blocks:** grey, pink and orange granite
   are three rocks with their own blocks. Pink and orange granite share
   rose: the same potassium feldspar colours both, in the same felsic

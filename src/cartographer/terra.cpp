@@ -313,7 +313,10 @@ namespace {
 // grey and rose (granite, gneiss) where felsic (positive), rose where the
 // setting field is high, charcoal and olive (basalt and gabbro;
 // serpentinite, greenstone) where mafic, olive in the belts, and white
-// (marble) where felsic in the belts. In the volcanic tier (v0.2.44 a),
+// (marble) where felsic in the belts; in the belts' cores olive where the
+// setting field is low and white where it is high, so grey and charcoal
+// keep the rest (their metamorphic rocks; v0.2.44 d: both had taken all
+// of the belts' basement). In the volcanic tier (v0.2.44 a),
 // by composition from basalt (charcoal, mafic, more in rifts) through
 // andesite (grey, in arcs) to rhyolite (red, felsic); tuff (cream) where
 // the setting field is high (explosive; ash sheets, most in arcs, any
@@ -335,8 +338,8 @@ constexpr Score kBasementScores[] = {
     {Rock::Grey, 0.0, 0.0, 1.0, 0.0, 0.2},
     {Rock::Rose, 0.0, 1.0, 1.0, 0.0, -0.1},
     {Rock::Charcoal, 0.0, 0.0, -1.0, 0.0, -0.2},
-    {Rock::Olive, 2.0, 0.0, -1.0, 0.0, -0.6},
-    {Rock::White, 2.0, 0.0, 1.0, 0.0, -1.5},
+    {Rock::Olive, 1.0, -1.0, -1.0, 0.0, -0.7},
+    {Rock::White, 1.5, 1.0, 1.0, 0.0, -1.5},
 };
 constexpr Score kVolcanicScores[] = {
     {Rock::Charcoal, 0.0, 0.0, -1.0, 1.0, 0.0},
@@ -445,8 +448,8 @@ constexpr Preference kPreferences[kMemberCount] = {
     {0, 0, -1.0, 0, 0, -1.0, -0.2},  // diorite
     {2.0, 0, 0, 0, -1.5, 0, -0.5},   // slate
     {2.0, 0, 0, 0, -0.5, 0, -0.6},   // phyllite
-    {1.5, 0, 0, 0, 0.5, 0, -0.5},    // schist
-    {0, 0, 0, 0, 1.5, 0, -0.75},     // gneiss
+    {1.5, 0, 0, 0, 0.5, 0, -0.7},    // schist
+    {0.5, 0, 0, 0, 2.0, 0, -1.1},    // gneiss
     {0, 0, 0, 0, 0, 0, 0},           // marble
     {0, 0, 0, 0, 0, 1.0, -0.4},      // quartzite
     {0, 0, 0, 0, 0, 0, 0},           // gabbro

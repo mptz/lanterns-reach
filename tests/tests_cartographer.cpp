@@ -484,7 +484,7 @@ void testKeyCacheAndAudit() {
     }
 }
 
-// --- step c: the toy generator ----------------------------------------------
+// --- step c: Terra's generator (the toy generator until 2026-12-31) ----------------------------------------------
 
 
 // Across key regions a sampled band stays continuous and bounded (one
@@ -1641,6 +1641,44 @@ void testMembers() {
                 if (r.nodes()[0].brick() && r.nodes()[0].brick()->width() > 8) ++wide;
             }
         }
+    // In the belts' cores (v0.2.44 d): where the belts' weight is highest in
+    // each column node of 2^12 over ±2^17, if at least 0.9, 1× chunks 40,
+    // 300, 1,000 and 2,000 units below the surface; the basement's rocks there.
+    std::array<long, terra::kMemberCount> inBelts{};
+    int beltSites = 0;
+    for (std::int64_t gy = -(std::int64_t{1} << 17); gy <= (std::int64_t{1} << 17); gy += std::int64_t{1} << 14)
+        for (std::int64_t gx = -(std::int64_t{1} << 17); gx <= (std::int64_t{1} << 17); gx += std::int64_t{1} << 14) {
+            const auto big = f.get(nodeRequest({NodeKind::Column, {gx, gy, 0}, 12}));
+            const cartographer::Grid& belt = *big.nodes()[0].field(cartographer::kGeoBelt);
+            double best = -1.0;
+            std::array<std::int64_t, 2> site{};
+            for (int j = 0; j < belt.size()[1]; ++j)
+                for (int i = 0; i < belt.size()[0]; ++i) {
+                    const auto p = belt.position(i, j);
+                    if (p[0] < gx || p[1] < gy || p[0] >= gx + 4096 || p[1] >= gy + 4096) continue;
+                    if (static_cast<double>(belt.at(i, j)) > best) best = static_cast<double>(belt.at(i, j)), site = {p[0], p[1]};
+                }
+            if (best < 0.9) continue;
+            ++beltSites;
+            const auto col = f.get(nodeRequest({NodeKind::Column, {site[0], site[1], 0}, 6}));
+            const double h = cartographer::surfaceAt(inputs(col), cartographer::kApron2D, cartographer::kApron2D);
+            for (const double depth : {40.0, 300.0, 1000.0, 2000.0}) {
+                const std::int64_t z = static_cast<std::int64_t>(std::floor((h - depth) / 64.0)) * 64;
+                const auto r = f.get(nodeRequest({NodeKind::Cube, {site[0], site[1], z}, 6}));
+                const auto in = inputs(r);
+                for (int k = 0; k < 64; k += 8)
+                    for (int j = 0; j < 64; j += 8)
+                        for (int i = 0; i < 64; i += 8) {
+                            const double px = static_cast<double>(site[0] + i), py = static_cast<double>(site[1] + j), pz = static_cast<double>(z + k) + 0.5;
+                            const int m = memberAt(in, px, py, pz);
+                            if (m >= 0 && cartographer::tieredRockAt(in, px, py, pz).tier == terra::RockTier::Basement) ++inBelts[static_cast<std::size_t>(m)];
+                        }
+            }
+        }
+    std::printf("  rocks: in the belts' cores (%d sites), the basement's:", beltSites);
+    for (int k = 0; k < terra::kMemberCount; ++k)
+        if (inBelts[static_cast<std::size_t>(k)] > 0) std::printf(" %s %ld", terra::memberName(static_cast<terra::Member>(k)), inBelts[static_cast<std::size_t>(k)]);
+    std::printf("\n");
     std::printf("  rocks: %d face points agree: %s; sets within parents: %s; corners within sets: %s\n", facePoints, faces ? "yes" : "no",
                 within ? "yes" : "no", corners ? "yes" : "no");
     std::printf("  rocks: %ld chunks, %.2f rocks each on average (", chunks, static_cast<double>(rocks) / static_cast<double>(std::max(chunks, 1L)));
