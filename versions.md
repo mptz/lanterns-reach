@@ -741,6 +741,15 @@ mobs; multiple dimensions; multiplayer; height-field ray-marching
   moved and repeat (walk `trees 73832304eeb7e83e meshes
   e3fe7aba8c3ab554`, jump `trees b0accc0c68d96941 meshes
   5cc114eccd6ba129`).
+- **b″. Tuff and pumice lifted (built; owner):** within the volcanic tier
+  tuff (ash sheets, most in arcs) 1.7% → 7.9%, its composition term
+  dropped and its offset −0.4 → 0.3; pumice 0.2% → 0.7% (offset −1.2 →
+  −0.95); rhyolite held (7.1% → 7.8%, offset −0.3 → −0.25); andesite
+  18.7% → 14.4%, basalt 63.7% → 60.9%, trachyte 8.6% → 8.3%. Superclass
+  shares at the surface within 0.5 points of b′. Trees unchanged, meshes
+  moved and repeat (walk `trees 73832304eeb7e83e meshes
+  f4cc1eaa86bceecd`, jump `trees b0accc0c68d96941 meshes
+  55d8552c00548f52`).
 
 ---
 

@@ -307,9 +307,11 @@ namespace {
 // serpentinite, greenstone) where mafic, olive in the belts, and white
 // (marble) where felsic in the belts. In the volcanic tier (v0.2.44 a),
 // by composition from basalt (charcoal, mafic, more in rifts) through
-// andesite (grey, in arcs) to rhyolite (red, felsic); tuff (cream) and
-// pumice (white) where the setting field is high (explosive, felsic);
-// trachyte (rose) in rifts where it is low.
+// andesite (grey, in arcs) to rhyolite (red, felsic); tuff (cream) where
+// the setting field is high (explosive; ash sheets, most in arcs, any
+// composition), pumice (white) where it is high and felsic; trachyte
+// (rose) in rifts where it is low. Tuff and pumice lifted with the owner
+// (v0.2.44 b'; tuff 1.7% of the tier, pumice 0.2%, before).
 struct Score {
     Rock rock;
     double belt, setting, composition, rift, offset;
@@ -331,9 +333,9 @@ constexpr Score kBasementScores[] = {
 constexpr Score kVolcanicScores[] = {
     {Rock::Charcoal, 0.0, 0.0, -1.0, 1.0, 0.0},
     {Rock::Grey, 0.0, 0.0, 0.0, -1.0, 0.3},
-    {Rock::Red, 0.0, 0.0, 1.0, 0.0, -0.3},
-    {Rock::Cream, 0.0, 1.0, 0.5, -0.5, -0.4},
-    {Rock::White, 0.0, 1.5, 1.0, 0.0, -1.2},
+    {Rock::Red, 0.0, 0.0, 1.0, 0.0, -0.25},
+    {Rock::Cream, 0.0, 1.0, 0.0, -0.5, 0.3},
+    {Rock::White, 0.0, 1.5, 1.0, 0.0, -0.95},
     {Rock::Rose, 0.0, -1.0, 0.5, 1.5, -1.5},
 };
 // The cover's base: its mean, its noise's amplitude and its rise in the
