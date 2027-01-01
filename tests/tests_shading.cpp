@@ -51,8 +51,11 @@ void testVariantSelection() {
     for (int n : used) CHECK(n > 0);
     CHECK(faceDiffers > 1000);
     CHECK(randomTile(glm::ivec3(4, 5, 6), up, 1u) == 0u);
+    CHECK(variantPositional(kSetRandom) && variantPositional(kSetMatchedNS) && variantPositional(kSetMatchedEW) &&
+          variantPositional(kSetMatchedNSEW) && !variantPositional(kSetNone) && !variantPositional(kSetConnected));
     CHECK(variantTile(kSetRandom, 8u, glm::ivec3(4, 5, 6), up, 1u) == randomTile(glm::ivec3(4, 5, 6), up, 8u) &&
           variantTile(kSetMatchedNS, 1u, glm::ivec3(4, 5, 6), up, 1u) == matchedTile(glm::ivec3(4, 5, 6), up, 1u, false) &&
+          variantTile(kSetMatchedEW, 1u, glm::ivec3(4, 5, 6), up, 1u) == matchedTileEW(glm::ivec3(4, 5, 6), up, 1u) &&
           variantTile(kSetConnected, 1u, glm::ivec3(4, 5, 6), up, 1u) == 0u);
     // Matched: neighbours agree on the shared declared edge, on every normal.
     for (const glm::ivec3 n : {glm::ivec3(0, 0, 1), glm::ivec3(0, 0, -1), glm::ivec3(1, 0, 0), glm::ivec3(-1, 0, 0),
@@ -75,8 +78,12 @@ void testVariantSelection() {
                     const std::uint32_t f = matchedTile(c, n, turn, true);
                     CHECK(((f & kEdgeN) != 0) == ((matchedTile(across(0u), n, turn, true) & kEdgeS) != 0));
                     CHECK(((f & kEdgeE) != 0) == ((matchedTile(across(1u), n, turn, true) & kEdgeW) != 0));
-                    // ns uses exactly nsew's N and S labels.
+                    // ns uses exactly nsew's N and S labels, ew its E and W.
                     CHECK(t == (((f & kEdgeN) ? 1u : 0u) | ((f & kEdgeS) ? 2u : 0u)));
+                    const std::uint32_t e = matchedTileEW(c, n, turn);
+                    CHECK(e < 4u);
+                    CHECK(e == (((f & kEdgeE) ? 1u : 0u) | ((f & kEdgeW) ? 2u : 0u)));
+                    CHECK((e & 1u) == ((matchedTileEW(across(1u), n, turn) >> 1u) & 1u));
                 }
             }
     }
@@ -86,6 +93,9 @@ void testVariantSelection() {
     const FaceTexture plain{10u, 2u, VariantSet::MatchedNSEW, 16u};
     CHECK(resolvePositional(plain, {7, -3, 15}, PosZ).layer == 10u + matchedTile(glm::ivec3(7, -3, 15), up, 2u, true));
     CHECK(resolvePositional(plain, {7, -3, 15}, PosZ).set == VariantSet::None);
+    const FaceTexture bedded{10u, 1u, VariantSet::MatchedEW, 4u};
+    CHECK(resolvePositional(bedded, {7, -3, 15}, NegY).layer ==
+          10u + matchedTileEW(glm::ivec3(7, -3, 15), glm::ivec3(0, -1, 0), 1u));
     const FaceTexture conn{10u, 0u, VariantSet::Connected, 16u};
     CHECK(resolvePositional(conn, {7, -3, 15}, PosZ).layer == 10u);
 }

@@ -51,7 +51,7 @@ FaceTexel blockFaceTexel(vec3 pos, vec3 normal, ivec3 cell, uint layer, uint tex
     t.uvRaw = turnImageUv(raw, texTurn(texInfo));
     uint l = layer;
     uint kind = texSet(texInfo);
-    if (kind == kSetRandom || kind == kSetMatchedNS || kind == kSetMatchedNSEW)
+    if (variantPositional(kind))
         l += variantTile(kind, texRandomCount(texInfo), cell, n, texTurn(texInfo));
     else if (kind == kSetConnected)
         l += variantImageBits(framed, texTurn(texInfo));

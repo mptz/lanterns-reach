@@ -4,7 +4,7 @@
 // builder and the tests share one definition — like pbr.glsl.
 //
 // Set kinds (blocks.h VariantSet; texture info bits 2–4):
-//   0 none, 1 random, 2 matched ns, 3 matched nsew, 4 connected.
+//   0 none, 1 random, 2 matched ns, 3 matched nsew, 4 connected, 5 matched ew.
 //
 // Face frame: for outward normal n, U ("up" on the face, the image's top) is
 // +z on side faces and +y on top/bottom faces, R = U × n (the image's
@@ -21,6 +21,12 @@ const uint kSetRandom = 1u;
 const uint kSetMatchedNS = 2u;
 const uint kSetMatchedNSEW = 3u;
 const uint kSetConnected = 4u;
+const uint kSetMatchedEW = 5u;
+
+// Whether a set's tile is chosen by position (random or matched).
+bool variantPositional(uint kind) {
+    return kind == kSetRandom || kind == kSetMatchedNS || kind == kSetMatchedNSEW || kind == kSetMatchedEW;
+}
 
 ivec3 variantFaceUp(ivec3 n) { return n.z != 0 ? ivec3(0, 1, 0) : ivec3(0, 0, 1); }
 
@@ -83,7 +89,7 @@ uint imageEdgeLabel(ivec3 cell, ivec3 n, uint turn, uint e) {
 
 // `matched`: the tile index from the labels of the declared edges only —
 // ns: N | S << 1 (4 tiles); nsew: N | E << 1 | S << 2 | W << 3 (16 tiles),
-// edges in the image's frame.
+// edges in the image's frame. ew (matchedTileEW): E | W << 1 (4 tiles).
 uint matchedTile(ivec3 cell, ivec3 n, uint turn, bool nsew) {
     uint north = imageEdgeLabel(cell, n, turn, 0u);
     uint south = imageEdgeLabel(cell, n, turn, 2u);
@@ -91,10 +97,15 @@ uint matchedTile(ivec3 cell, ivec3 n, uint turn, bool nsew) {
     return north | (imageEdgeLabel(cell, n, turn, 1u) << 1u) | (south << 2u) | (imageEdgeLabel(cell, n, turn, 3u) << 3u);
 }
 
+uint matchedTileEW(ivec3 cell, ivec3 n, uint turn) {
+    return imageEdgeLabel(cell, n, turn, 1u) | (imageEdgeLabel(cell, n, turn, 3u) << 1u);
+}
+
 // The tile of a position-selected set (random or matched); 0 otherwise.
 uint variantTile(uint kind, uint randomCount, ivec3 cell, ivec3 n, uint turn) {
     if (kind == kSetRandom) return randomTile(cell, n, randomCount);
     if (kind == kSetMatchedNS) return matchedTile(cell, n, turn, false);
     if (kind == kSetMatchedNSEW) return matchedTile(cell, n, turn, true);
+    if (kind == kSetMatchedEW) return matchedTileEW(cell, n, turn);
     return 0u;
 }

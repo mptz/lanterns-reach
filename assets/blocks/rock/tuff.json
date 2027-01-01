@@ -1,3 +1,3 @@
 { "ulid": "01MB7GDT455XE0WJRS71C5PKHN", "name": "tuff", "symmetry": "column",
   "textures": { "+z": { "random": "tuff_top.png", "tiles": 8 },
-                "-y": { "matched": "tuff_side.png", "edges": "nsew" } } }
+                "-y": { "matched": "tuff_side.png", "edges": "ew" } } }

@@ -116,7 +116,8 @@ std::uint32_t setTileCount(VariantSet set, std::uint32_t randomTiles) {
     switch (set) {
         case VariantSet::None: return 1;
         case VariantSet::Random: return randomTiles;
-        case VariantSet::MatchedNS: return 4;
+        case VariantSet::MatchedNS:
+        case VariantSet::MatchedEW: return 4;
         case VariantSet::MatchedNSEW:
         case VariantSet::Connected: return 16;
     }
@@ -306,10 +307,12 @@ std::optional<ParsedDefinition> parseDefinition(std::string_view text, std::stri
         } else if (value.contains("matched")) {
             const bool ok = value.size() == 2 && value["matched"].is_string() && value.contains("edges") &&
                             value["edges"].is_string() &&
-                            (value["edges"] == "ns" || value["edges"] == "nsew");
-            if (!ok) bad = "{\"matched\": file, \"edges\": \"ns\" | \"nsew\"}";
+                            (value["edges"] == "ns" || value["edges"] == "ew" || value["edges"] == "nsew");
+            if (!ok) bad = "{\"matched\": file, \"edges\": \"ns\" | \"ew\" | \"nsew\"}";
             else {
-                ref.set = value["edges"] == "ns" ? VariantSet::MatchedNS : VariantSet::MatchedNSEW;
+                ref.set = value["edges"] == "ns"   ? VariantSet::MatchedNS
+                          : value["edges"] == "ew" ? VariantSet::MatchedEW
+                                                   : VariantSet::MatchedNSEW;
                 ref.file = value["matched"].get<std::string>();
             }
         } else if (value.contains("connected")) {

@@ -1,3 +1,3 @@
 { "ulid": "01MB7GDT455XE0WJRS71C5PKHW", "name": "red_mudstone", "symmetry": "column",
   "textures": { "+z": { "random": "red_mudstone_top.png", "tiles": 8 },
-                "-y": { "matched": "red_mudstone_side.png", "edges": "nsew" } } }
+                "-y": { "matched": "red_mudstone_side.png", "edges": "ew" } } }

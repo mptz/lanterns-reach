@@ -29,7 +29,7 @@ std::uint32_t packTexInfo(const FaceTexture& tex) {
 }
 
 FaceTexture resolvePositional(FaceTexture tex, const CellPos& cell, orient::Face face) {
-    if (tex.set != VariantSet::Random && tex.set != VariantSet::MatchedNS && tex.set != VariantSet::MatchedNSEW) return tex;
+    if (!shader::variantPositional(static_cast<std::uint32_t>(tex.set))) return tex;
     // Wrapping to 32 bits matches the shader, which hashes the integer cell
     // of a mesh origin plus a small offset.
     const glm::ivec3 c(static_cast<int>(cell.x), static_cast<int>(cell.y), static_cast<int>(cell.z));

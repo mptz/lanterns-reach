@@ -1,3 +1,3 @@
 { "ulid": "01MB7GDT446R01SEWNXGXFNSXS", "name": "limestone", "symmetry": "column",
   "textures": { "+z": { "random": "limestone_top.png", "tiles": 8 },
-                "-y": { "matched": "limestone_side.png", "edges": "nsew" } } }
+                "-y": { "matched": "limestone_side.png", "edges": "ew" } } }

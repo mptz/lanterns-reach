@@ -83,7 +83,7 @@ class Face:
             self.file, self.kind, self.count = spec["random"], "random", spec["tiles"]
         else:
             self.file, self.kind = spec["matched"], spec["edges"]
-            self.count = 4 if self.kind == "ns" else 16
+            self.count = 16 if self.kind == "nsew" else 4
         self.atlas = read_png(os.path.join(directory, self.file))
 
     def texel(self, tile, x, y):
@@ -105,7 +105,8 @@ class Face:
                     # Horizontal edge (bi, bj) is block (bi, bj)'s top; vertical edge (bi, bj) its left.
                     north, south = label(1, bi, bj), label(1, bi, bj + 1)
                     west, east = label(2, bi, bj), label(2, bi + 1, bj)
-                    tile = north | (south << 1) if self.kind == "ns" else north | (east << 1) | (south << 2) | (west << 3)
+                    tile = {"ns": north | (south << 1), "ew": east | (west << 1),
+                            "nsew": north | (east << 1) | (south << 2) | (west << 3)}[self.kind]
                 for y in range(N):
                     for x in range(N):
                         out[bj * N + y][bi * N + x] = self.texel(tile, x, y)

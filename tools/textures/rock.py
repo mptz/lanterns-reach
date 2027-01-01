@@ -29,10 +29,10 @@ superclass beside its members, with their average colours.
 `geology/rock-blocks`) are `column` blocks whose axis is the bedding's or
 foliation's normal: horizontal beds until worldgen has a dip field. Their
 ends (the bedding plane) are a `random` set of 8 tiles; their sides a
-`matched` nsew set of 16 (tile = N | E << 1 | S << 2 | W << 3) in which the
-laminae and bands are functions of the east and west edges' labels at
-those edges, so they continue from block to block along a bed; across the
-north and south edges nothing continues (beds are parallel to them). The
+`matched` ew set of 4 (tile = E | W << 1) in which the laminae and bands
+are functions of the east and west edges' labels at those edges, so they
+continue from block to block along a bed; nothing crosses the north and
+south edges (beds are parallel to them). The
 other rocks are `uniform` with one `random` set of 8 tiles; their features
 either fit inside a tile (pebbles, clasts, spots, veins that fade out
 before the edges) or are a texel or two (speckle wraps within its tile, so
@@ -69,14 +69,14 @@ class Canvas:
 
     def __init__(self, t, labels):
         self.t = t
-        self.labels = labels  # {"n", "e", "s", "w"} -> 0 or 1, or None for a random set
+        self.labels = labels  # {"e", "w"} -> 0 or 1 (an ew set), or None for a random set
         self.c = [[(0.0, 0.0, 0.0)] * N for _ in range(N)]
 
     def put(self, x, y, colour):
         self.c[y % N][x % N] = colour
 
 
-def recipe_set(steps, matched):
+def recipe_set(steps, matched):  # matched: False (random) or True (ew: tile = E | W << 1)
     """make(seed) -> px(tile, x, y) for tile_set: each tile drawn by the steps
     in order, step i keyed by seed + 1009 * (i + 1), so adding a step to the
     end moves nothing before it. A single step may be given bare."""
@@ -88,7 +88,7 @@ def recipe_set(steps, matched):
 
         def px(t, x, y):
             if t not in tiles:
-                labels = {"n": t & 1, "e": (t >> 1) & 1, "s": (t >> 2) & 1, "w": (t >> 3) & 1} if matched else None
+                labels = {"e": t & 1, "w": (t >> 1) & 1} if matched else None
                 cv = Canvas(t, labels)
                 for i, step in enumerate(steps):
                     step(cv, seed + 1009 * (i + 1))
@@ -268,7 +268,7 @@ def glints(colour, share):
     return step
 
 
-# Oriented rocks' sides (matched nsew): what crosses the east and west edges
+# Oriented rocks' sides (matched ew): what crosses the east and west edges
 # is a function of that edge's label alone, at the edge; inside the tile it
 # is blended from west to east, with a bulge of the tile's own that is zero
 # at both edges.
@@ -545,7 +545,7 @@ def definition(kind):
                 '  "textures": { "+z": { "random": "%s.png", "tiles": 8 } } }\n' % (kind.ulid, kind.name, kind.name))
     return ('{ "ulid": "%s", "name": "%s", "symmetry": "column",\n'
             '  "textures": { "+z": { "random": "%s_top.png", "tiles": 8 },\n'
-            '                "-y": { "matched": "%s_side.png", "edges": "nsew" } } }\n'
+            '                "-y": { "matched": "%s_side.png", "edges": "ew" } } }\n'
             % (kind.ulid, kind.name, kind.name, kind.name))
 
 
@@ -555,6 +555,6 @@ TEXTURES = []  # (file name, generator, (width, height), seed)
 for _k in KINDS:
     if _k.side:
         TEXTURES.append(("rock/%s_top" % _k.name, tile_set(recipe_set(_k.top, False), 8), atlas_size(8), _k.seed))
-        TEXTURES.append(("rock/%s_side" % _k.name, tile_set(recipe_set(_k.side, True), 16), atlas_size(16), _k.seed + 1))
+        TEXTURES.append(("rock/%s_side" % _k.name, tile_set(recipe_set(_k.side, True), 4), atlas_size(4), _k.seed + 1))
     else:
         TEXTURES.append(("rock/%s" % _k.name, tile_set(recipe_set(_k.top, False), 8), atlas_size(8), _k.seed))

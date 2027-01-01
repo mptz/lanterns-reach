@@ -1,3 +1,3 @@
 { "ulid": "01MB7GDT446R01SEWNXGXFNSXJ", "name": "phyllite", "symmetry": "column",
   "textures": { "+z": { "random": "phyllite_top.png", "tiles": 8 },
-                "-y": { "matched": "phyllite_side.png", "edges": "nsew" } } }
+                "-y": { "matched": "phyllite_side.png", "edges": "ew" } } }

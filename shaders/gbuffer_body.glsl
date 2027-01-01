@@ -46,7 +46,7 @@ void main() {
     Material m = materials[inMaterial];
     // Variants off (timing A/B): position-selected faces show tile 0.
     uint kind = texSet(inTexInfo);
-    bool positional = kind == kSetRandom || kind == kSetMatchedNS || kind == kSetMatchedNSEW;
+    bool positional = variantPositional(kind);
     uint texInfo = (inCell.w & 2) != 0 && positional ? (inTexInfo & 3u) : inTexInfo;
     Quad q = unpackQuad(inQuad);
     bool slopes = (inCell.w & (1 << 9)) != 0;

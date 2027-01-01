@@ -60,10 +60,12 @@ void testParseDefinition() {
     CHECK(ns && ns->textures[0].set == VariantSet::MatchedNS && ns->textures[0].tiles == 4);
     const auto nsew = parseDefinition(R"({"ulid":"0000000000000000000000TEST","name":"g","symmetry":"uniform","textures":{"+z":{"matched":"g.png","edges":"nsew"}}})", err);
     CHECK(nsew && nsew->textures[0].set == VariantSet::MatchedNSEW && nsew->textures[0].tiles == 16);
+    const auto ew = parseDefinition(R"({"ulid":"0000000000000000000000TEST","name":"r","symmetry":"column","textures":{"+z":"e.png","-y":{"matched":"r.png","edges":"ew"}}})", err);
+    CHECK(ew && ew->textures[1].set == VariantSet::MatchedEW && ew->textures[1].tiles == 4);
     const auto conn = parseDefinition(R"({"ulid":"0000000000000000000000TEST","name":"g","symmetry":"uniform","textures":{"+z":{"connected":"g.png"}}})", err);
     CHECK(conn && conn->textures[0].set == VariantSet::Connected && conn->textures[0].tiles == 16);
     for (const char* bad : {R"({"random":"d.png"})", R"({"random":"d.png","tiles":0})", R"({"random":"d.png","tiles":33})",
-                            R"({"matched":"b.png"})", R"({"matched":"b.png","edges":"ew"})", R"({"wang":"s.png"})",
+                            R"({"matched":"b.png"})", R"({"matched":"b.png","edges":"we"})", R"({"matched":"b.png","edges":"nse"})", R"({"wang":"s.png"})",
                             R"({"connected":"g.png","tiles":4})"}) {
         const std::string text = std::string(R"({"ulid":"0000000000000000000000TEST","name":"x","symmetry":"uniform","textures":{"+z":)") + bad + "}}";
         CHECK(!parseDefinition(text, err));
@@ -116,6 +118,7 @@ void testVariantSets() {
     for (std::uint32_t i = 0; i < 8; ++i) CHECK(pixel(tiles[i], 0, 0) == i && pixel(tiles[i], 1, 0) == 128);
     CHECK(splitSet(atlas, 6).size() == 6);
     CHECK(setTileCount(VariantSet::Random, 5) == 5 && setTileCount(VariantSet::MatchedNS, 0) == 4 &&
+          setTileCount(VariantSet::MatchedEW, 0) == 4 &&
           setTileCount(VariantSet::MatchedNSEW, 0) == 16 && setTileCount(VariantSet::Connected, 0) == 16 &&
           setTileCount(VariantSet::None, 0) == 1);
 }

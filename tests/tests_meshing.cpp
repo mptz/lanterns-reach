@@ -251,7 +251,7 @@ void testMergeRules() {
         if (registry().def(t).translucent()) continue;
         const VariantSet set = registry().def(t).faceSet[orient::PosZ];
         if (set == VariantSet::Random && !random) random = t;
-        if ((set == VariantSet::MatchedNS || set == VariantSet::MatchedNSEW) && !matched) matched = t;
+        if ((set == VariantSet::MatchedNS || set == VariantSet::MatchedNSEW || set == VariantSet::MatchedEW) && !matched) matched = t;
     }
     CHECK(random.has_value() && matched.has_value());
     for (const auto t : {random, matched})

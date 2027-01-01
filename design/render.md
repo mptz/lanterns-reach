@@ -844,7 +844,7 @@ short, for the renderer:
     face by a hash of cell and face; no edge constraints), `matched` (tiles
     indexed by the labels of the matched edges only, each label a hash of the
     shared edge, so both neighbours agree without communicating; with 2
-    labels, N/S-only matching is 4 tiles and all four edges 16; the four-edge
+    labels, N/S-only or E/W-only matching is 4 tiles and all four edges 16; the four-edge
     case is Wang tiling, the hashed labels follow Wei 2004), and
     `connected` (glass frames, below). Examples:
 
@@ -854,6 +854,7 @@ short, for the renderer:
 | stone brick, ashlar | per-block wear and tint; the joint already shows the block | `random` | none |
 | log (sides) | bark grain along the axis | `matched` | end-to-end only (4 tiles) |
 | gravel | pebbles of 3–5 texels crossing edges | `matched` | all four (16 tiles) |
+| bedded and foliated rock (sides) | laminae and bands along the beds | `matched` | east–west only (4 tiles) |
 
   - **The real cost is authoring**, so sets are **generated procedurally**
     from each block's recipe (the scripted texture generator), not drawn.

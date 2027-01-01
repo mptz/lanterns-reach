@@ -83,9 +83,9 @@ inline constexpr std::uint32_t kEdgeN = 1, kEdgeE = 2, kEdgeS = 4, kEdgeW = 8;
 
 // A face texture's selection rule (shaders/variants.glsl uses the same
 // numbering in the texture info, block_mesh.h packTexInfo).
-enum class VariantSet : std::uint8_t { None = 0, Random = 1, MatchedNS = 2, MatchedNSEW = 3, Connected = 4 };
-// Tiles a set holds: `random` its declared count; matched ns 4; matched nsew
-// and connected 16; a single texture 1.
+enum class VariantSet : std::uint8_t { None = 0, Random = 1, MatchedNS = 2, MatchedNSEW = 3, Connected = 4, MatchedEW = 5 };
+// Tiles a set holds: `random` its declared count; matched ns and ew 4;
+// matched nsew and connected 16; a single texture 1.
 std::uint32_t setTileCount(VariantSet set, std::uint32_t randomTiles);
 
 // The full mip chain of a square power-of-two sRGB texture, level 0 first
