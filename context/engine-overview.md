@@ -1258,8 +1258,7 @@ ends with Operations and Cleanup.
   and will be rewritten.
 
 ### Stand-ins still live (with stated expiry)
-Frame-thread application of edits (until v0.2.51); the toy generator (until
-v0.3); the Cartographer's entry guard and sampled regeneration single-threaded
+Frame-thread application of edits (until v0.2.51); the Cartographer's entry guard and sampled regeneration single-threaded
 (v0.2.23); Terra's 3D extent |z| ≤ 2¹⁶; terrain goal actors run inline on the
 frame thread within a frame budget (until the worker, v0.2.23); no Bricks kept and no edits in
 terrain, simulation distance a constant 256 (arc 6); edited chunks held at
@@ -1312,7 +1311,7 @@ in for the body; edit latency of 2–4 frames accepted from v0.2.31.
   `seed_keys.*` (seed, tier keys, `requiredKeys`, octave seeds),
   `key_cache.*`, `grid.h`, `compose.*` (field sampling, coarsest band first),
   `terrain.*` (density, surface range, classification, height field, cube
-  Bricks), `terra.*` (Terra's toy spec: fields, shaping, materials,
+  Bricks), `terra.*` (Terra's generator: fields, shaping, materials,
   water), `worldgen_material.h`, `scratch.h`.
 - **`src/noise/`:** `lattice.*` (one worldwide field per octave: anchors,
   offsets, ownership, splitting), `lattice_kernels.h`, `lattice_simd.inl`

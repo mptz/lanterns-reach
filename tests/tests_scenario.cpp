@@ -104,11 +104,11 @@ void testScenarioParse() {
                          Bad{R"({"terrain": {"erosion": {"fine": {}}}})", "terrain.erosion"},
                          Bad{R"({"terrain": {"erosion": 3}})", "terrain.erosion"}})
         CHECK(!parseScenario(b.text, ".", err) && err.find(b.where) != std::string::npos);
-    // The default start: the toy terrain from a new seed
+    // The default start: Terra's terrain from a new seed
     // each run, no camera (a random start). No default view: a chunk-world
     // file without camera.pos fails to load.
     const auto st = loadScenario(BEACON_SCENARIO_DIR "/start.json", err);
-    CHECK(st && st->generator == "toy" && st->randomSeed && !st->cameraPosSet && !st->look);
+    CHECK(st && st->generator == "terra" && st->randomSeed && !st->cameraPosSet && !st->look);
     CHECK(!def->randomSeed && !def->cameraPosSet && !def->look);
     for (const Bad& b : {Bad{R"({"world": {"randomSeed": 1}})", "world.randomSeed"}, Bad{R"({"camera": {"teleport": true}})", "camera"}})
         CHECK(!parseScenario(b.text, ".", err) && err.find(b.where) != std::string::npos);

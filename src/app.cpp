@@ -442,7 +442,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
         camera.position = sc.camera;
         camera.lookAt(sc.look ? *sc.look : sc.camera + glm::dvec3{100.0, 0.0, 0.0});  // without a look: east, level
 
-        // Terra's toy terrain (world.generator "toy", v0.2.12): marked out
+        // Terra's terrain (world.generator "terra", "toy" before v0.2.44; v0.2.12): marked out
         // around the camera, its 2D built in full before the first frame and
         // its 3D from then on (by free-running workers, or in lockstep within
         // kTerrainBudgetMs a frame); marked out again as the camera moves;
@@ -611,7 +611,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
             }
             return outs;
         };
-        if (sc.generator == "toy") {
+        if (sc.generator == "terra") {
             if (sc.rungRadius) terrainRules.rungRadius = *sc.rungRadius;
             if (sc.handover) terrainRules.handover = *sc.handover;
             if (sc.reach3D) terrainRules.reach3D = *sc.reach3D;
@@ -849,7 +849,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                             const WorldPos& p = camera.position;
                             const WorldPos look = p + camera.forward() * 100.0;
                             if (terrainView)
-                                LOG_INFO(Engine, "here: \"world\": {\"generator\": \"toy\", \"seed\": \"%s\"}, \"camera\": {\"pos\": [%.1f, %.1f, %.1f], \"look\": [%.1f, %.1f, %.1f]}",
+                                LOG_INFO(Engine, "here: \"world\": {\"generator\": \"terra\", \"seed\": \"%s\"}, \"camera\": {\"pos\": [%.1f, %.1f, %.1f], \"look\": [%.1f, %.1f, %.1f]}",
                                          worldSeed.c_str(), p.x, p.y, p.z, look.x, look.y, look.z);
                             else
                                 LOG_INFO(Engine, "here: \"camera\": {\"pos\": [%.4f, %.4f, %.4f], \"look\": [%.4f, %.4f, %.4f]}", p.x, p.y, p.z, look.x, look.y, look.z);

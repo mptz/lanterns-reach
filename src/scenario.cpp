@@ -435,7 +435,7 @@ void parseInto(const json& j, Scenario& s, const std::string& directory, int dep
         onlyFields(j["world"], "world", {"generator", "seed", "randomSeed"});
         if (j["world"].contains("generator")) {
             s.generator = string(j["world"]["generator"], "world.generator");
-            if (s.generator != "empty" && s.generator != "toy") fail("world.generator", "must be \"empty\" or \"toy\"");
+            if (s.generator != "empty" && s.generator != "terra") fail("world.generator", "must be \"empty\" or \"terra\"");
         }
         if (j["world"].contains("seed")) {
             s.seed = string(j["world"]["seed"], "world.seed");

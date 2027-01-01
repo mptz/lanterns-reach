@@ -168,4 +168,4 @@ void diag3D();               // beacon_tests --diag-3d
 void printStandingHeights(const std::string& seed, const std::vector<std::pair<double, double>>& points);  // beacon_tests --standing-height
 void timeCartographer();  // beacon_tests --time-cartographer
 void timeNoise();         // beacon_tests --time-noise
-void printTerrainBins();  // beacon_tests --terrain-bins: the toy generator's octaves
+void printTerrainBins();  // beacon_tests --terrain-bins: Terra's generator's octaves

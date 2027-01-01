@@ -1,4 +1,4 @@
 {
-  "world": {"generator": "toy", "randomSeed": true},
+  "world": {"generator": "terra", "randomSeed": true},
   "window": {"size": [1280, 720]}
 }

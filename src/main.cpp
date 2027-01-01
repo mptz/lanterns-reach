@@ -1,4 +1,4 @@
-// The harness: an editable chunk world behind WorldQuery and, with the toy
+// The harness: an editable chunk world behind WorldQuery and, with Terra's
 // generator, Terra's terrain (render_items.h), rendered with
 // deferred PBR (point lights from emitters), commutative translucency
 // (moment-based OIT) and 16×16 block textures with variant sets; the
@@ -78,7 +78,7 @@
 //   --blocks DIR         block definitions directory (default: assets/blocks)
 //   --check-blocks       load the definitions, report, and exit (no window;
 //                        non-zero if any definition is rejected)
-//   --dump-terrain DIR   write the toy terrain as images to DIR and exit (no
+//   --dump-terrain DIR   write Terra's terrain as images to DIR and exit (no
 //                        window, no GPU; terrain_dump.h), with
 //   --dump-seed TEXT     its seed (ASCII; default "lantern") and
 //   --dump-at X,Y        the viewpoint's column (default 0,0)

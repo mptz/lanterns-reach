@@ -1,5 +1,5 @@
 #pragma once
-// beacon --dump-terrain DIR (versions.md v0.2.11 step f): the toy terrain as
+// beacon --dump-terrain DIR (versions.md v0.2.11 step f): Terra's terrain as
 // images, with no window and no GPU, so its shape can be judged by eye
 // before v0.2.12 draws it. Written to DIR:
 //   octaves.txt            each field's octaves: wavelengths, amplitudes, the

@@ -63,7 +63,7 @@ struct AbsorbanceCase {
 struct Scenario {
     // world
     std::string generator = "empty";  // fills the chunk with air; the scene is applied on top
-    // "toy": Terra's toy terrain around the camera (v0.2.12; 2D everywhere,
+    // "terra": Terra's terrain around the camera (v0.2.12, "toy" before v0.2.44; 2D everywhere,
     // drawn as blocks at each tile's spacing), from this seed (ASCII)
     std::string seed = "lantern";
     // world.randomSeed: a new seed each run, in place of `seed` (a ULID,
@@ -131,7 +131,7 @@ struct Scenario {
     std::vector<SceneOp> scene;
     // camera: no default view. The chunk world needs
     // `camera.pos` (loadScenario fails without it; test-scene.json gives
-    // its overview); on the toy terrain without it the start is
+    // its overview); on Terra's terrain without it the start is
     // random, teleported as ? does (a random x and y within
     // Camera::kTeleportReach, standing on the surface at eye height).
     // Without `look`, it faces east, level.

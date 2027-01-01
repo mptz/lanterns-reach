@@ -152,7 +152,7 @@ structures) are `design/worldgen-features.md`; the seed key hierarchy is
   `landmass` is one series of 17 octaves from 262,144 down to 4, not a
   coarse field apart from `surface`'s detail. `erosion` runs 262,144 down
   to 1,024. The ranges above stay the intent for the full field set; the
-  built ones are tuning of Terra's toy generator (see "As built" under the
+  built ones are tuning of Terra's generator (the toy generator until 2026-12-31) (see "As built" under the
   primary fields).
 
 - **Interpolation rule (preserves `core/worldgen-integer-domain`):** the one hard
@@ -299,7 +299,7 @@ structures) are `design/worldgen-features.md`; the seed key hierarchy is
     be made to work). Height is declared to −8,192 to 8,192 ft and
     clamped. The coast profile, `uplift`'s rarity and trenches, and the
     two kinds of mountain above remain the design intent, to be revisited
-    when the toy generator is replaced.
+    when the toy generator is replaced (since 2026-12-31 it is the real one, grown rather than replaced).
   (Note: the former `openness` field is just the zero-bias case of the unified
   density model (`worldgen/dimension-profiles`), not a separate field.)
 

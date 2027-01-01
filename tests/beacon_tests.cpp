@@ -26,7 +26,7 @@
 //   beacon_tests --assess-on-demand  v0.2.15 step e: samples and triangles of sampling the far surfaces on demand (Release)
 //   beacon_tests --diag-3d     per chunk made: its cell columns open at the bottom, its 3D and 2D tops (Release)
 //   beacon_tests --standing-height SEED X Y [X Y ...]  the standing height (ground or sea) at each point, for scenarios
-//   beacon_tests --terrain-bins  print the toy generator's octaves, the coarsest spacing sampling each, and their tiers
+//   beacon_tests --terrain-bins  print Terra's generator's octaves, the coarsest spacing sampling each, and their tiers
 //
 // BEACON_NOISE_SIMD=sse2|sse41|avx2|avx512 runs the noise at that SIMD level
 // wherever the best is asked for (as the app; v0.2.16 step d's measurement).

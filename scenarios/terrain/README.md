@@ -1,6 +1,6 @@
 # Terrain scenarios
 
-Terra's toy terrain (`world.generator: "toy"`), drawn as the two trees do
+Terra's terrain (`world.generator: "terra"`; "toy" until v0.2.44), drawn as the two trees do
 (`design/world-trees.md`): the quadtree's 2D out to the view radius
 (triangles from the handover), and the octree's 3D, drawn as sub-cubes,
 out to `reach3D`, with the 3D winning where it draws.
