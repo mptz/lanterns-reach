@@ -159,8 +159,10 @@ scores:
   geology doesn't make (limestone against dolostone, sandstone against
   arkose, granite against granodiorite, pink against orange granite),
   shared by every superclass with weights of its own, at a wavelength
-  shorter than the superclass fields' (about 2,000 units against 8,192),
-  so rocks vary within one superclass's area.
+  shorter than the superclass fields' (1,000 units to start, the owner's
+  choice, against 8,192; a rock's patch about half that along the
+  surface, several to a superclass's area, changing every 8 to 16 chunks
+  or so), so rocks vary within one superclass's area.
 
 **Sets, corners and cells:**
 - a chunk's set: at its centre, the top *k* = 2 rocks by preference for

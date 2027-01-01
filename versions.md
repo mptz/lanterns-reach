@@ -667,7 +667,8 @@ mobs; multiple dimensions; multiplayer; height-field ray-marching
     stay per superclass; bedded rocks placed with their axis vertical);
     the candidates per tier and superclass; each rock's preference
     (belt, setting, composition, height above the cover's base, province,
-    metamorphic grade) and one new slow 3D variety field; each chunk's set
+    metamorphic grade) and one new slow 3D variety field (1,000 units to
+    start); each chunk's set
     (top 2 per tier and superclass at its centre; 1× within its 2×
     parent's), the corners' intersections, presence and its penalty, the
     base members' floor; (superclass, rock) decided together per lattice
