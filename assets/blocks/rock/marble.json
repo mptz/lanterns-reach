@@ -1,0 +1,2 @@
+{ "ulid": "01MB7GDT446R01SEWNXGXFNSXP", "name": "marble", "symmetry": "uniform",
+  "textures": { "+z": { "random": "marble.png", "tiles": 8 } } }

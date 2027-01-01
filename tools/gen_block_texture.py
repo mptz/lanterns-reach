@@ -35,7 +35,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # tools/textures (python -I omits the script's dir)
 
-from textures import clay, grass, gravel, sand, soil, stone  # noqa: E402
+from textures import clay, grass, gravel, rock, sand, soil, stone  # noqa: E402
 from textures.common import (N, SET_COLS, N_EDGE, E_EDGE, S_EDGE, W_EDGE, clamp8, h01, smooth, noise,  # noqa: F401
                              column_noise, tile_set, atlas_size, write_png, write_all)
 
@@ -350,7 +350,7 @@ TEXTURES = [  # (file name, generator, (width, height), seed): seeds fixed with 
     ("opaque_water_1", opaque_water(0), SQ, 174218), ("opaque_water_2", opaque_water(1), SQ, 182137), ("opaque_water_3", opaque_water(2), SQ, 190056),
     ("opaque_water_4", opaque_water(3), SQ, 197975), ("opaque_water_5", opaque_water(4), SQ, 205894),
     ("probe", probe, SQ, 213813),
-] + grass.TEXTURES + soil.TEXTURES + stone.TEXTURES + gravel.TEXTURES + sand.TEXTURES + clay.TEXTURES  # the material families' own generators (tools/textures/)
+] + grass.TEXTURES + soil.TEXTURES + stone.TEXTURES + gravel.TEXTURES + sand.TEXTURES + clay.TEXTURES + rock.TEXTURES  # the material families' own generators (tools/textures/)
 
 FIXTURES = {
     "wrong_size": [("big", big, (2 * N, 2 * N), 7919)],
@@ -366,6 +366,6 @@ if __name__ == "__main__":
         out = args[0] if args else os.path.join("assets", "blocks")
         write_all(out, TEXTURES)
         for path, text in (grass.DEFINITIONS + soil.DEFINITIONS + stone.DEFINITIONS + gravel.DEFINITIONS
-                           + sand.DEFINITIONS + clay.DEFINITIONS):  # the families' definitions, beside their textures
+                           + sand.DEFINITIONS + clay.DEFINITIONS + rock.DEFINITIONS):  # the families' definitions, beside their textures
             with open(os.path.join(out, path), "w") as f:
                 f.write(text)

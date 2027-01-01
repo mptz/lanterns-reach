@@ -1,0 +1,2 @@
+{ "ulid": "01MB7GDT455XE0WJRS71C5PKJ4", "name": "serpentinite", "symmetry": "uniform",
+  "textures": { "+z": { "random": "serpentinite.png", "tiles": 8 } } }

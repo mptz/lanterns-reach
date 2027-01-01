@@ -1,0 +1,2 @@
+{ "ulid": "01MB7GDT446R01SEWNXGXFNSXR", "name": "pumice", "symmetry": "uniform",
+  "textures": { "+z": { "random": "pumice.png", "tiles": 8 } } }

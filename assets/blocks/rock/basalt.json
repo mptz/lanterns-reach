@@ -1,0 +1,2 @@
+{ "ulid": "01MB7GDT455XE0WJRS71C5PKJ0", "name": "basalt", "symmetry": "uniform",
+  "textures": { "+z": { "random": "basalt.png", "tiles": 8 } } }

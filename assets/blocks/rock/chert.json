@@ -1,0 +1,2 @@
+{ "ulid": "01MB7GDT455XE0WJRS71C5PKJ3", "name": "chert", "symmetry": "uniform",
+  "textures": { "+z": { "random": "chert.png", "tiles": 8 } } }

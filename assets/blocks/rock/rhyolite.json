@@ -1,0 +1,2 @@
+{ "ulid": "01MB7GDT455XE0WJRS71C5PKHX", "name": "rhyolite", "symmetry": "uniform",
+  "textures": { "+z": { "random": "rhyolite.png", "tiles": 8 } } }

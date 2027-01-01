@@ -1,0 +1,2 @@
+{ "ulid": "01MB7GDT446R01SEWNXGXFNSXN", "name": "chalk", "symmetry": "uniform",
+  "textures": { "+z": { "random": "chalk.png", "tiles": 8 } } }

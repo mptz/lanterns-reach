@@ -1,0 +1,2 @@
+{ "ulid": "01MB7GDT455XE0WJRS71C5PKJ7", "name": "soapstone", "symmetry": "uniform",
+  "textures": { "+z": { "random": "soapstone.png", "tiles": 8 } } }

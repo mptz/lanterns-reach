@@ -1,0 +1,2 @@
+{ "ulid": "01MB7GDT446R01SEWNXGXFNSXQ", "name": "quartzite", "symmetry": "uniform",
+  "textures": { "+z": { "random": "quartzite.png", "tiles": 8 } } }

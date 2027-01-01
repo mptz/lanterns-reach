@@ -1,0 +1,2 @@
+{ "ulid": "01MB7GDT455XE0WJRS71C5PKHR", "name": "arkose", "symmetry": "uniform",
+  "textures": { "+z": { "random": "arkose.png", "tiles": 8 } } }

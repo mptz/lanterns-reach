@@ -1,0 +1,2 @@
+{ "ulid": "01MB7GDT455XE0WJRS71C5PKHP", "name": "carbonatite", "symmetry": "uniform",
+  "textures": { "+z": { "random": "carbonatite.png", "tiles": 8 } } }

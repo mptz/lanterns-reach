@@ -1,0 +1,2 @@
+{ "ulid": "01MB7GDT455XE0WJRS71C5PKJ5", "name": "peridotite", "symmetry": "uniform",
+  "textures": { "+z": { "random": "peridotite.png", "tiles": 8 } } }

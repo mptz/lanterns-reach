@@ -1,0 +1,2 @@
+{ "ulid": "01MB7GDT446R01SEWNXGXFNSXF", "name": "andesite", "symmetry": "uniform",
+  "textures": { "+z": { "random": "andesite.png", "tiles": 8 } } }

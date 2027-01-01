@@ -1,0 +1,2 @@
+{ "ulid": "01MB7GDT446R01SEWNXGXFNSXD", "name": "granodiorite", "symmetry": "uniform",
+  "textures": { "+z": { "random": "granodiorite.png", "tiles": 8 } } }

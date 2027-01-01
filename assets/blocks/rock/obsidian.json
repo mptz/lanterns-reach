@@ -1,0 +1,2 @@
+{ "ulid": "01MB7GDT455XE0WJRS71C5PKJ1", "name": "obsidian", "symmetry": "uniform",
+  "textures": { "+z": { "random": "obsidian.png", "tiles": 8 } } }

@@ -1,0 +1,2 @@
+{ "ulid": "01MB7GDT455XE0WJRS71C5PKHS", "name": "conglomerate", "symmetry": "uniform",
+  "textures": { "+z": { "random": "conglomerate.png", "tiles": 8 } } }

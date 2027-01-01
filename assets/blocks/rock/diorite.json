@@ -1,0 +1,2 @@
+{ "ulid": "01MB7GDT446R01SEWNXGXFNSXE", "name": "diorite", "symmetry": "uniform",
+  "textures": { "+z": { "random": "diorite.png", "tiles": 8 } } }

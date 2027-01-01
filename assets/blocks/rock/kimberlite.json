@@ -1,0 +1,2 @@
+{ "ulid": "01MB7GDT455XE0WJRS71C5PKJ2", "name": "kimberlite", "symmetry": "uniform",
+  "textures": { "+z": { "random": "kimberlite.png", "tiles": 8 } } }

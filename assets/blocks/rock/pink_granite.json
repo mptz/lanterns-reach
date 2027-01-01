@@ -1,0 +1,2 @@
+{ "ulid": "01MB7GDT455XE0WJRS71C5PKJ8", "name": "pink_granite", "symmetry": "uniform",
+  "textures": { "+z": { "random": "pink_granite.png", "tiles": 8 } } }

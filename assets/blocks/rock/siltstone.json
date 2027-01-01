@@ -1,0 +1,3 @@
+{ "ulid": "01MB7GDT455XE0WJRS71C5PKHT", "name": "siltstone", "symmetry": "column",
+  "textures": { "+z": { "random": "siltstone_top.png", "tiles": 8 },
+                "-y": { "matched": "siltstone_side.png", "edges": "nsew" } } }

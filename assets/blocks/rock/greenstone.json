@@ -1,0 +1,2 @@
+{ "ulid": "01MB7GDT455XE0WJRS71C5PKJ6", "name": "greenstone", "symmetry": "uniform",
+  "textures": { "+z": { "random": "greenstone.png", "tiles": 8 } } }
