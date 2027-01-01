@@ -84,6 +84,12 @@ constexpr Band kCoverBase[] = {
 constexpr Band kVolcanic[] = {
     {Tier::Far, 0, 2, 16384.0, 1.0, 0.5f},
 };
+// The specific rocks' variety (v0.2.44 c): 1,024 and 512 (owner: 1,000 to
+// start), so a rock's patch is a few hundred units along the surface.
+constexpr Band kVariety[] = {
+    {Tier::Far, 0, 1, 1024.0, 1.0, 0.5f},
+    {Tier::Near, 1, 1, 512.0, 0.5, 0.5f},
+};
 constexpr Band kCaves[] = {
     {Tier::Near, 0, 8, 512.0, 1.0 / kCavesSum, 0.6f},
 };
@@ -120,6 +126,7 @@ std::span<const Band> bandsOf(const Table& t, Field f) {
         case Field::GeoComposition: return kGeology;
         case Field::CoverBase: return kCoverBase;
         case Field::Volcanic: return kVolcanic;
+        case Field::Variety: return kVariety;
     }
     return {};
 }
@@ -256,6 +263,7 @@ const char* fieldName(Field f) {
         case Field::GeoComposition: return "geoComposition";
         case Field::CoverBase: return "coverBase";
         case Field::Volcanic: return "volcanic";
+        case Field::Variety: return "variety";
     }
     return "?";
 }
@@ -374,6 +382,170 @@ double beltWeight(double trigger) {
 }
 
 double coverBaseAt(double coverNoise, double belt) { return kCoverBaseMean + kCoverBaseAmplitude * coverNoise + kCoverBaseUplift * belt; }
+
+namespace {
+// The specific rocks (v0.2.44 c): each group's members in Member's order,
+// base first, and each member's preference (placeholders). Within a group:
+// the variety field splits the pairs geology doesn't decide; grey's
+// basement runs slate, phyllite, schist, gneiss as the grade rises in the
+// belts, gneiss deep anywhere (old shields), the granitoids elsewhere;
+// amphibolite and peridotite deep, greenstone shallow in the belts; conglomerate near the belts, siltstone toward
+// shale's setting; obsidian where the lava is felsic; syenite where the
+// rose basement is least felsic.
+struct Group {
+    RockTier tier;
+    Rock rock;
+    Member first;
+    int count;
+};
+constexpr Group kGroups[] = {
+    {RockTier::Cover, Rock::Grey, Member::Shale, 1},
+    {RockTier::Cover, Rock::White, Member::Chalk, 1},
+    {RockTier::Cover, Rock::Cream, Member::Limestone, 2},
+    {RockTier::Cover, Rock::Tan, Member::Sandstone, 4},
+    {RockTier::Cover, Rock::Red, Member::RedSandstone, 2},
+    {RockTier::Volcanic, Rock::Grey, Member::Andesite, 1},
+    {RockTier::Volcanic, Rock::White, Member::Pumice, 1},
+    {RockTier::Volcanic, Rock::Cream, Member::Tuff, 1},
+    {RockTier::Volcanic, Rock::Red, Member::Rhyolite, 1},
+    {RockTier::Volcanic, Rock::Charcoal, Member::Basalt, 2},
+    {RockTier::Volcanic, Rock::Rose, Member::Trachyte, 1},
+    {RockTier::Basement, Rock::Grey, Member::Granite, 7},
+    {RockTier::Basement, Rock::White, Member::Marble, 2},
+    {RockTier::Basement, Rock::Charcoal, Member::Gabbro, 2},
+    {RockTier::Basement, Rock::Olive, Member::Serpentinite, 4},
+    {RockTier::Basement, Rock::Rose, Member::PinkGranite, 3},
+};
+struct Preference {
+    double belt, setting, composition, rift, grade, variety, offset;
+};
+constexpr Preference kPreferences[kMemberCount] = {
+    // cover
+    {0, 0, 0, 0, 0, 0, 0},           // shale
+    {0, 0, 0, 0, 0, 0, 0},           // chalk
+    {0, 0, 0, 0, 0, 0.5, 0},         // limestone
+    {0, 0, 0, 0, 0, -0.5, 0},        // dolostone
+    {0, 0, 0, 0, 0, 0, 0},           // sandstone
+    {0, 0, 0, 0, 0, 1.0, -0.3},      // arkose
+    {1.5, 0, 0, 0, 0, 0, -0.6},      // conglomerate
+    {0, 0.8, 0, 0, 0, -0.5, -0.2},   // siltstone
+    {0, 0, 0, 0, 0, 0.5, 0},         // red sandstone
+    {0, 0, 0, 0, 0, -0.5, 0},        // red mudstone
+    // volcanic
+    {0, 0, 0, 0, 0, 0, 0},           // andesite
+    {0, 0, 0, 0, 0, 0, 0},           // pumice
+    {0, 0, 0, 0, 0, 0, 0},           // tuff
+    {0, 0, 0, 0, 0, 0, 0},           // rhyolite
+    {0, 0, 0, 0, 0, 0, 0},           // basalt
+    {0, 0, 1.0, 0, 0, 1.0, -1.1},    // obsidian
+    {0, 0, 0, 0, 0, 0, 0},           // trachyte
+    // basement
+    {0, 0, 0, 0, 0, 1.0, 0},         // granite
+    {0, 0, 0, 0, 0, 0, 0.1},         // granodiorite
+    {0, 0, -1.0, 0, 0, -1.0, -0.2},  // diorite
+    {2.0, 0, 0, 0, -1.5, 0, -0.5},   // slate
+    {2.0, 0, 0, 0, -0.5, 0, -0.6},   // phyllite
+    {1.5, 0, 0, 0, 0.5, 0, -0.5},    // schist
+    {0, 0, 0, 0, 1.5, 0, -0.75},     // gneiss
+    {0, 0, 0, 0, 0, 0, 0},           // marble
+    {0, 0, 0, 0, 0, 1.0, -0.4},      // quartzite
+    {0, 0, 0, 0, 0, 0, 0},           // gabbro
+    {1.5, 0, 0, 0, 1.0, 0, -0.65},   // amphibolite
+    {0, 0, 0, 0, 0, 0, 0},           // serpentinite
+    {0, 0, 0, 0, 1.5, 0, -1.45},     // peridotite
+    {1.0, 0, 0, 0, -1.0, 0.5, -0.3}, // greenstone
+    {0, 0, 0, 0, 0, -0.8, -0.5},     // soapstone
+    {0, 0, 0, 0, 0, 0.5, 0},         // pink granite
+    {0, 0, 0, 0, 0, -0.5, 0},        // orange granite
+    {0, 0.3, -1.0, 0, 0, 0, -0.2},   // syenite
+};
+constexpr const char* kMemberNames[kMemberCount] = {
+    "shale",     "chalk",     "limestone",    "dolostone",      "sandstone", "arkose",  "conglomerate", "siltstone",   "red sandstone",
+    "red mudstone", "andesite", "pumice",     "tuff",           "rhyolite",  "basalt",  "obsidian",     "trachyte",    "granite",
+    "granodiorite", "diorite", "slate",       "phyllite",       "schist",    "gneiss",  "marble",       "quartzite",   "gabbro",
+    "amphibolite", "serpentinite", "peridotite", "greenstone",  "soapstone", "pink granite", "orange granite", "syenite"};
+// The inputs' ranges: the 3D fields' sums within ±1.5 (amplitudes 1 and
+// 0.5), the belt, rift and grade within [0, 1].
+constexpr double kInputLow[] = {0.0, -1.5, -1.5, 0.0, 0.0, -1.5}, kInputHigh[] = {1.0, 1.5, 1.5, 1.0, 1.0, 1.5};
+std::array<double, 6> coefficients(const Preference& p) { return {p.belt, p.setting, p.composition, p.rift, p.grade, p.variety}; }
+// Each member's group and its group's scale (kPreferenceSpread over the
+// widest difference two of its preferences reach, if wider).
+struct MemberTable {
+    std::array<int, kMemberCount> group{};
+    std::array<double, kMemberCount> scale{};
+};
+const MemberTable& memberTable() {
+    static const MemberTable t = [] {
+        MemberTable m;
+        m.group.fill(-1);
+        for (int g = 0; g < static_cast<int>(std::size(kGroups)); ++g) {
+            const Group& G = kGroups[g];
+            double widest = 0.0;
+            for (int a = 0; a < G.count; ++a)
+                for (int b = 0; b < G.count; ++b) {
+                    // max over the inputs' box of pref_a − pref_b: each input at the end its coefficient favours.
+                    const auto ca = coefficients(kPreferences[static_cast<int>(G.first) + a]),
+                               cb = coefficients(kPreferences[static_cast<int>(G.first) + b]);
+                    double d = kPreferences[static_cast<int>(G.first) + a].offset - kPreferences[static_cast<int>(G.first) + b].offset;
+                    for (std::size_t i = 0; i < 6; ++i) {
+                        const double c = ca[i] - cb[i];
+                        d += c > 0.0 ? c * kInputHigh[i] : c * kInputLow[i];
+                    }
+                    widest = std::max(widest, d);
+                }
+            for (int a = 0; a < G.count; ++a) {
+                m.group[static_cast<std::size_t>(static_cast<int>(G.first) + a)] = g;
+                m.scale[static_cast<std::size_t>(static_cast<int>(G.first) + a)] = widest > kPreferenceSpread ? kPreferenceSpread / widest : 1.0;
+            }
+        }
+        for (int k = 0; k < kMemberCount; ++k) FATAL_UNLESS(m.group[static_cast<std::size_t>(k)] >= 0, "a rock in no group");
+        return m;
+    }();
+    return t;
+}
+}  // namespace
+
+const char* memberName(Member m) { return kMemberNames[static_cast<int>(m)]; }
+
+Rock superclassOf(Member m) { return kGroups[static_cast<std::size_t>(memberTable().group[static_cast<std::size_t>(m)])].rock; }
+
+WorldgenMaterial superclassStone(WorldgenMaterial m) {
+    const int k = static_cast<int>(m.value) - static_cast<int>(memberStone(Member::Shale).value);
+    return k >= 0 && k < kMemberCount ? kStones[static_cast<int>(superclassOf(static_cast<Member>(k)))] : m;
+}
+
+std::span<const Member> candidates(RockTier tier, Rock rock) {
+    static const std::array<std::array<std::vector<Member>, kRockCount>, 3> table = [] {
+        std::array<std::array<std::vector<Member>, kRockCount>, 3> t{};
+        for (const Group& g : kGroups)
+            for (int k = 0; k < g.count; ++k)
+                t[static_cast<std::size_t>(g.tier)][static_cast<std::size_t>(g.rock)].push_back(static_cast<Member>(static_cast<int>(g.first) + k));
+        return t;
+    }();
+    return table[static_cast<std::size_t>(tier)][static_cast<std::size_t>(rock)];
+}
+
+double preference(Member m, const MemberInputs& in) {
+    const Preference& p = kPreferences[static_cast<int>(m)];
+    return memberTable().scale[static_cast<std::size_t>(m)] *
+           (p.belt * in.belt + p.setting * in.setting + p.composition * in.composition + p.rift * in.rift + p.grade * in.grade +
+            p.variety * in.variety + p.offset);
+}
+
+MemberSet chunkSet(const MemberInputs& centre, MemberSet within) {
+    MemberSet out = 0;
+    for (const Group& g : kGroups) {
+        std::array<std::pair<double, int>, 8> ranked{};
+        int n = 0;
+        for (int k = 0; k < g.count; ++k) {
+            const Member m = static_cast<Member>(static_cast<int>(g.first) + k);
+            if (within & bit(m)) ranked[static_cast<std::size_t>(n++)] = {-preference(m, centre), static_cast<int>(m)};
+        }
+        std::sort(ranked.begin(), ranked.begin() + n);
+        for (int k = 0; k < std::min(n, kSetSize); ++k) out |= MemberSet{1} << ranked[static_cast<std::size_t>(k)].second;
+    }
+    return out;
+}
 
 VolcanicProvince volcanicAt(double volcanicNoise, double belt) {
     const double rift = smooth01(kRiftFrom, kRiftTo, volcanicNoise);
@@ -773,6 +945,42 @@ const WorldgenPalette& palette() {
         {kGravels[6], "gravel, olive", "01MB1CACBA2MEXBFR8TSHQ4B2D"},
         {kGravels[7], "gravel, rose", "01MB1CCRT50AK8QJCYZ3WFVK67"},
         {kGravelMixed, "gravel, mixed", "01M8F3N34M3986D3R50903C7NP"},
+        // v0.2.44 c: the specific rocks, in Member's order (memberStone).
+        {memberStone(Member::Shale), "shale", "01MB7GDT446R01SEWNXGXFNSXG"},
+        {memberStone(Member::Chalk), "chalk", "01MB7GDT446R01SEWNXGXFNSXN"},
+        {memberStone(Member::Limestone), "limestone", "01MB7GDT446R01SEWNXGXFNSXS"},
+        {memberStone(Member::Dolostone), "dolostone", "01MB7GDT446R01SEWNXGXFNSXT"},
+        {memberStone(Member::Sandstone), "sandstone", "01MB7GDT455XE0WJRS71C5PKHQ"},
+        {memberStone(Member::Arkose), "arkose", "01MB7GDT455XE0WJRS71C5PKHR"},
+        {memberStone(Member::Conglomerate), "conglomerate", "01MB7GDT455XE0WJRS71C5PKHS"},
+        {memberStone(Member::Siltstone), "siltstone", "01MB7GDT455XE0WJRS71C5PKHT"},
+        {memberStone(Member::RedSandstone), "red sandstone", "01MB7GDT455XE0WJRS71C5PKHV"},
+        {memberStone(Member::RedMudstone), "red mudstone", "01MB7GDT455XE0WJRS71C5PKHW"},
+        {memberStone(Member::Andesite), "andesite", "01MB7GDT446R01SEWNXGXFNSXF"},
+        {memberStone(Member::Pumice), "pumice", "01MB7GDT446R01SEWNXGXFNSXR"},
+        {memberStone(Member::Tuff), "tuff", "01MB7GDT455XE0WJRS71C5PKHN"},
+        {memberStone(Member::Rhyolite), "rhyolite", "01MB7GDT455XE0WJRS71C5PKHX"},
+        {memberStone(Member::Basalt), "basalt", "01MB7GDT455XE0WJRS71C5PKJ0"},
+        {memberStone(Member::Obsidian), "obsidian", "01MB7GDT455XE0WJRS71C5PKJ1"},
+        {memberStone(Member::Trachyte), "trachyte", "01MB7GDT455XE0WJRS71C5PKJB"},
+        {memberStone(Member::Granite), "granite", "01MB7GDT446R01SEWNXGXFNSXC"},
+        {memberStone(Member::Granodiorite), "granodiorite", "01MB7GDT446R01SEWNXGXFNSXD"},
+        {memberStone(Member::Diorite), "diorite", "01MB7GDT446R01SEWNXGXFNSXE"},
+        {memberStone(Member::Slate), "slate", "01MB7GDT446R01SEWNXGXFNSXH"},
+        {memberStone(Member::Phyllite), "phyllite", "01MB7GDT446R01SEWNXGXFNSXJ"},
+        {memberStone(Member::Schist), "schist", "01MB7GDT446R01SEWNXGXFNSXK"},
+        {memberStone(Member::Gneiss), "gneiss", "01MB7GDT446R01SEWNXGXFNSXM"},
+        {memberStone(Member::Marble), "marble", "01MB7GDT446R01SEWNXGXFNSXP"},
+        {memberStone(Member::Quartzite), "quartzite", "01MB7GDT446R01SEWNXGXFNSXQ"},
+        {memberStone(Member::Gabbro), "gabbro", "01MB7GDT455XE0WJRS71C5PKHY"},
+        {memberStone(Member::Amphibolite), "amphibolite", "01MB7GDT455XE0WJRS71C5PKHZ"},
+        {memberStone(Member::Serpentinite), "serpentinite", "01MB7GDT455XE0WJRS71C5PKJ4"},
+        {memberStone(Member::Peridotite), "peridotite", "01MB7GDT455XE0WJRS71C5PKJ5"},
+        {memberStone(Member::Greenstone), "greenstone", "01MB7GDT455XE0WJRS71C5PKJ6"},
+        {memberStone(Member::Soapstone), "soapstone", "01MB7GDT455XE0WJRS71C5PKJ7"},
+        {memberStone(Member::PinkGranite), "pink granite", "01MB7GDT455XE0WJRS71C5PKJ8"},
+        {memberStone(Member::OrangeGranite), "orange granite", "01MB7GDT455XE0WJRS71C5PKJ9"},
+        {memberStone(Member::Syenite), "syenite", "01MB7GDT455XE0WJRS71C5PKJA"},
     };
     static constexpr WorldgenPalette kPalette{kEntries};
     return kPalette;

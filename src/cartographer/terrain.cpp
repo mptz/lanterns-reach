@@ -90,74 +90,235 @@ terra::ColumnSoil soilAt(const TerrainInputs& in, int i, int j) {
 // crosses are decided point by point. Corners agree when their tier and
 // rock both do (v0.2.44 a): the tiers are by the signs of two linear
 // inputs, and one colour may come from different tiers' tables.
+//
+// The specific rocks (v0.2.44 c; proposals/chunk-variety.md, "Rocks"): in
+// a cube node of 1- or 2-unit cells (1× and 2×, the node its own chunk),
+// each chunk's set is its groups' top members at its centre (a 1× chunk's
+// within its 2× parent's), a corner of the chunk lists what all 8 chunks
+// around it have, and a member's presence is trilinear from the chunk's
+// corners. Preference and presence are both trilinear within a lattice cell
+// (at 1× the chunk is one; at 2×, eight), so (tier, superclass, member) is
+// decided together, once a cell where the corners agree.
 class Geology {
 public:
     explicit Geology(const TerrainInputs& in)
         : setting_(required(in, terra::fieldId(terra::Field::GeoSetting))),
           composition_(required(in, terra::fieldId(terra::Field::GeoComposition))),
+          variety_(in.field(terra::fieldId(terra::Field::Variety))),
           belt_(required(in, kGeoBelt)),
           base_(required(in, kGeoBase)),
           volcanic_(required(in, kGeoVolcanic)),
           rift_(required(in, kGeoRift)),
           l_(static_cast<double>(setting_.spacing())) {
         const auto& n = setting_.size();
-        FATAL_UNLESS(n[0] >= 2 && n[1] >= 2 && n[2] >= 2 && composition_.size() == n && belt_.size()[0] == n[0] && belt_.size()[1] == n[1] &&
-                         base_.size() == belt_.size() && volcanic_.size() == belt_.size() && rift_.size() == belt_.size(),
+        FATAL_UNLESS(n[0] >= 2 && n[1] >= 2 && n[2] >= 2 && composition_.size() == n && (!variety_ || variety_->size() == n) && belt_.size()[0] == n[0] &&
+                         belt_.size()[1] == n[1] && base_.size() == belt_.size() && volcanic_.size() == belt_.size() && rift_.size() == belt_.size(),
                      "a node's geology lattice malformed");
         FATAL_UNLESS(belt_.origin()[0] == setting_.origin()[0] && belt_.origin()[1] == setting_.origin()[1] && base_.origin() == belt_.origin() &&
                          belt_.spacing() == setting_.spacing() && base_.spacing() == belt_.spacing() && volcanic_.origin() == belt_.origin() &&
                          volcanic_.spacing() == belt_.spacing() && rift_.origin() == belt_.origin() && rift_.spacing() == belt_.spacing() &&
-                         composition_.origin() == setting_.origin() && composition_.spacing() == setting_.spacing(),
+                         composition_.origin() == setting_.origin() && composition_.spacing() == setting_.spacing() &&
+                         (!variety_ || (variety_->origin() == setting_.origin() && variety_->spacing() == setting_.spacing())),
                      "a node's geology grids not on one lattice");
         cells_.assign(static_cast<std::size_t>(n[0] - 1) * static_cast<std::size_t>(n[1] - 1) * static_cast<std::size_t>(n[2] - 1), kUnknown);
+        const Grid* caves = in.field(kCaves);
+        FATAL_UNLESS(!variety_ == !(caves && caves->spacing() <= terra::kMemberSpacing), "the variety field where the rocks aren't chosen, or not where they are");
+        if (variety_) initMembers(in.box);
     }
-    terra::Rock at(double x, double y, double z) { return tiered(x, y, z).rock; }
+    terra::Rock at(double x, double y, double z) { return decide(x, y, z).rock; }
     terra::TieredRock tiered(double x, double y, double z) {
+        const Decision d = decide(x, y, z);
+        return {d.tier, d.rock};
+    }
+    // The member at a point, −1 where the node chooses none (coarser than 2×).
+    int member(double x, double y, double z) { return decide(x, y, z).member; }
+    // A generic stone or gravel's material at a point: the specific rock's
+    // stone at 1× and 2×, the superclass's otherwise; gravel by superclass.
+    WorldgenMaterial withRock(WorldgenMaterial m, double x, double y, double z) {
+        if (m != terra::kStone && m != terra::kGravel) return m;
+        const Decision d = decide(x, y, z);
+        if (m == terra::kStone && d.member >= 0) return terra::memberStone(static_cast<terra::Member>(d.member));
+        return terra::withRock(m, d.rock);
+    }
+    bool members() const { return members_; }
+    terra::MemberSet set() const { return set_; }
+    const std::array<terra::MemberSet, 8>& corners() const { return corner_; }
+
+private:
+    static constexpr std::uint8_t kUnknown = 0xFE, kMixed = 0xFF;
+    static constexpr std::uint8_t kMemberCode = 3 * terra::kRockCount;  // codes from here: a member
+    static constexpr double kGradeDepth = 4000.0;                       // the grade's depth scale below the cover's base
+    struct Decision {
+        terra::RockTier tier;
+        terra::Rock rock;
+        int member;  // −1: none
+    };
+    struct Point {
+        terra::RockInputs rock;
+        terra::MemberInputs member;
+    };
+    // Each member's tier and superclass (its group's).
+    static const std::array<terra::TieredRock, terra::kMemberCount>& groupOf() {
+        static const std::array<terra::TieredRock, terra::kMemberCount> t = [] {
+            std::array<terra::TieredRock, terra::kMemberCount> g{};
+            for (int tier = 0; tier < 3; ++tier)
+                for (int r = 0; r < terra::kRockCount; ++r)
+                    for (const terra::Member m : terra::candidates(static_cast<terra::RockTier>(tier), static_cast<terra::Rock>(r)))
+                        g[static_cast<std::size_t>(m)] = {static_cast<terra::RockTier>(tier), static_cast<terra::Rock>(r)};
+            return g;
+        }();
+        return t;
+    }
+    std::uint8_t code(const Decision& d) const {
+        return d.member >= 0 ? static_cast<std::uint8_t>(kMemberCode + d.member)
+                             : static_cast<std::uint8_t>(static_cast<int>(d.tier) * terra::kRockCount + static_cast<int>(d.rock));
+    }
+    static Decision decode(std::uint8_t c) {
+        if (c >= kMemberCode) {
+            const int m = c - kMemberCode;
+            const terra::TieredRock g = groupOf()[static_cast<std::size_t>(m)];
+            return {g.tier, g.rock, m};
+        }
+        return {static_cast<terra::RockTier>(c / terra::kRockCount), static_cast<terra::Rock>(c % terra::kRockCount), -1};
+    }
+    double gradeAt(int i, int j, int k) const {
+        const double z = static_cast<double>(setting_.position(i, j, k)[2]);
+        return std::clamp((static_cast<double>(base_.at(i, j)) - z) / kGradeDepth, 0.0, 1.0);
+    }
+    // The lattice cell a point is in and its place there.
+    struct Place {
+        int i, j, k;
+        double u, v, w;
+    };
+    Place place(double x, double y, double z) const {
         const auto& n = setting_.size();
         const double fx = (x - static_cast<double>(setting_.origin()[0])) / l_, fy = (y - static_cast<double>(setting_.origin()[1])) / l_,
                      fz = (z - static_cast<double>(setting_.origin()[2])) / l_;
         const int i = std::clamp(static_cast<int>(std::floor(fx)), 0, n[0] - 2), j = std::clamp(static_cast<int>(std::floor(fy)), 0, n[1] - 2),
                   k = std::clamp(static_cast<int>(std::floor(fz)), 0, n[2] - 2);
-        std::uint8_t& cell = cells_[static_cast<std::size_t>(i) + static_cast<std::size_t>(n[0] - 1) *
-                                                                    (static_cast<std::size_t>(j) + static_cast<std::size_t>(n[1] - 1) * static_cast<std::size_t>(k))];
-        if (cell == kUnknown) {
-            const terra::TieredRock first = corner(i, j, k);
-            cell = code(first);
-            for (int c = 1; c < 8 && cell != kMixed; ++c)
-                if (corner(i + (c & 1), j + ((c >> 1) & 1), k + ((c >> 2) & 1)) != first) cell = kMixed;
-        }
-        if (cell != kMixed) return {static_cast<terra::RockTier>(cell / terra::kRockCount), static_cast<terra::Rock>(cell % terra::kRockCount)};
-        const double u = std::clamp(fx - i, 0.0, 1.0), v = std::clamp(fy - j, 0.0, 1.0), w = std::clamp(fz - k, 0.0, 1.0);
-        const double belt = bilinear(belt_, i, j, u, v), base = bilinear(base_, i, j, u, v);
-        return terra::tieredRockOf({belt, trilinear(setting_, i, j, k, u, v, w), trilinear(composition_, i, j, k, u, v, w), z - base,
-                                    z - bilinear(volcanic_, i, j, u, v), bilinear(rift_, i, j, u, v)});
+        return {i, j, k, std::clamp(fx - i, 0.0, 1.0), std::clamp(fy - j, 0.0, 1.0), std::clamp(fz - k, 0.0, 1.0)};
     }
-
-private:
-    static constexpr std::uint8_t kUnknown = 0xFE, kMixed = 0xFF;
-    static std::uint8_t code(terra::TieredRock r) { return static_cast<std::uint8_t>(static_cast<int>(r.tier) * terra::kRockCount + static_cast<int>(r.rock)); }
-    terra::TieredRock corner(int i, int j, int k) const {
+    Point pointAt(double x, double y, double z) const {
+        const Place p = place(x, y, z);
+        const double belt = bilinear(belt_, p), rift = bilinear(rift_, p), setting = trilinear(setting_, p), composition = trilinear(composition_, p);
+        const double grade = std::lerp(std::lerp(std::lerp(gradeAt(p.i, p.j, p.k), gradeAt(p.i + 1, p.j, p.k), p.u),
+                                                 std::lerp(gradeAt(p.i, p.j + 1, p.k), gradeAt(p.i + 1, p.j + 1, p.k), p.u), p.v),
+                                       std::lerp(std::lerp(gradeAt(p.i, p.j, p.k + 1), gradeAt(p.i + 1, p.j, p.k + 1), p.u),
+                                                 std::lerp(gradeAt(p.i, p.j + 1, p.k + 1), gradeAt(p.i + 1, p.j + 1, p.k + 1), p.u), p.v),
+                                       p.w);
+        return {{belt, setting, composition, z - bilinear(base_, p), z - bilinear(volcanic_, p), rift},
+                {belt, setting, composition, rift, grade, variety_ ? trilinear(*variety_, p) : 0.0}};
+    }
+    Point cornerPoint(int i, int j, int k) const {
         const double z = static_cast<double>(setting_.position(i, j, k)[2]);
-        return terra::tieredRockOf({static_cast<double>(belt_.at(i, j)), static_cast<double>(setting_.at(i, j, k)),
-                                    static_cast<double>(composition_.at(i, j, k)), z - static_cast<double>(base_.at(i, j)),
-                                    z - static_cast<double>(volcanic_.at(i, j)), static_cast<double>(rift_.at(i, j))});
+        const double belt = static_cast<double>(belt_.at(i, j)), rift = static_cast<double>(rift_.at(i, j));
+        const double setting = static_cast<double>(setting_.at(i, j, k)), composition = static_cast<double>(composition_.at(i, j, k));
+        return {{belt, setting, composition, z - static_cast<double>(base_.at(i, j)), z - static_cast<double>(volcanic_.at(i, j)), rift},
+                {belt, setting, composition, rift, gradeAt(i, j, k), variety_ ? static_cast<double>(variety_->at(i, j, k)) : 0.0}};
     }
-    static double bilinear(const Grid& g, int i, int j, double u, double v) {
-        const double a = std::lerp(static_cast<double>(g.at(i, j)), static_cast<double>(g.at(i + 1, j)), u);
-        const double b = std::lerp(static_cast<double>(g.at(i, j + 1)), static_cast<double>(g.at(i + 1, j + 1)), u);
-        return std::lerp(a, b, v);
+    Decision choose(const Point& p, double x, double y, double z) const {
+        const terra::TieredRock r = terra::tieredRockOf(p.rock);
+        if (!members_ || terra::candidates(r.tier, r.rock).empty()) return {r.tier, r.rock, -1};
+        const std::array<double, 8> w = chunkWeights(x, y, z);
+        const terra::Member m = terra::memberOf(r.tier, r.rock, p.member, [&](terra::Member c) {
+            double presence = 0.0;
+            for (std::size_t q = 0; q < 8; ++q)
+                if (corner_[q] & terra::bit(c)) presence += w[q];
+            return presence;
+        });
+        return {r.tier, r.rock, static_cast<int>(m)};
     }
-    static double trilinear(const Grid& g, int i, int j, int k, double u, double v, double w) {
-        auto plane = [&](int kk) {
-            const double a = std::lerp(static_cast<double>(g.at(i, j, kk)), static_cast<double>(g.at(i + 1, j, kk)), u);
-            const double b = std::lerp(static_cast<double>(g.at(i, j + 1, kk)), static_cast<double>(g.at(i + 1, j + 1, kk)), u);
-            return std::lerp(a, b, v);
+    // A point's trilinear weights over the chunk's corners (corner q at
+    // the box's min + (q & 1, q >> 1 & 1, q >> 2 & 1) × size), clamped to it.
+    std::array<double, 8> chunkWeights(double x, double y, double z) const {
+        const double a = std::clamp((x - chunkMin_[0]) / chunkSize_, 0.0, 1.0), b = std::clamp((y - chunkMin_[1]) / chunkSize_, 0.0, 1.0),
+                     c = std::clamp((z - chunkMin_[2]) / chunkSize_, 0.0, 1.0);
+        std::array<double, 8> w{};
+        for (std::size_t q = 0; q < 8; ++q)
+            w[q] = ((q & 1) ? a : 1.0 - a) * ((q & 2) ? b : 1.0 - b) * ((q & 4) ? c : 1.0 - c);
+        return w;
+    }
+    Decision decide(double x, double y, double z) {
+        const Place p = place(x, y, z);
+        const auto& n = setting_.size();
+        std::uint8_t& cell = cells_[static_cast<std::size_t>(p.i) + static_cast<std::size_t>(n[0] - 1) *
+                                                                      (static_cast<std::size_t>(p.j) + static_cast<std::size_t>(n[1] - 1) * static_cast<std::size_t>(p.k))];
+        if (cell == kUnknown) {
+            std::uint8_t first = kUnknown;
+            cell = 0;
+            for (int q = 0; q < 8; ++q) {
+                const int ci = p.i + (q & 1), cj = p.j + ((q >> 1) & 1), ck = p.k + ((q >> 2) & 1);
+                const auto pos = setting_.position(ci, cj, ck);
+                const std::uint8_t c = code(choose(cornerPoint(ci, cj, ck), static_cast<double>(pos[0]), static_cast<double>(pos[1]),
+                                                   static_cast<double>(pos[2])));
+                if (q == 0) first = c;
+                else if (c != first) {
+                    first = kMixed;
+                    break;
+                }
+            }
+            cell = first;
+        }
+        if (cell != kMixed) return decode(cell);
+        return choose(pointAt(x, y, z), x, y, z);
+    }
+    // The chunk sets (see the class's comment): the node's box, its 26
+    // neighbours', and for a 1× chunk the 2× parents' they lie within.
+    void initMembers(const NodeBox& box) {
+        members_ = true;
+        const std::int64_t size = std::int64_t{1} << box.log2Size;
+        chunkSize_ = static_cast<double>(size);
+        chunkMin_ = {static_cast<double>(box.min.x), static_cast<double>(box.min.y), static_cast<double>(box.min.z)};
+        const bool fine = box.log2Size == kChunkLog2;
+        auto inputsAt = [&](std::int64_t x, std::int64_t y, std::int64_t z) {
+            return pointAt(static_cast<double>(x), static_cast<double>(y), static_cast<double>(z)).member;
         };
-        return std::lerp(plane(k), plane(k + 1), w);
+        auto floorTo = [](std::int64_t v, std::int64_t m) { return (v >= 0 ? v / m : -((-v + m - 1) / m)) * m; };
+        std::array<terra::MemberSet, 27> sets{};
+        for (int o = 0; o < 27; ++o) {
+            const std::int64_t x = box.min.x + (o % 3 - 1) * size, y = box.min.y + (o / 3 % 3 - 1) * size, z = box.min.z + (o / 9 - 1) * size;
+            terra::MemberSet within = terra::kAllMembers;
+            if (fine) {
+                const std::int64_t p = 2 * size;
+                within = terra::chunkSet(inputsAt(floorTo(x, p) + size, floorTo(y, p) + size, floorTo(z, p) + size));
+            }
+            sets[static_cast<std::size_t>(o)] = terra::chunkSet(inputsAt(x + size / 2, y + size / 2, z + size / 2), within);
+        }
+        set_ = sets[13];
+        for (std::size_t q = 0; q < 8; ++q) {
+            terra::MemberSet m = terra::kAllMembers;
+            // The chunks around corner q: offsets (q's bit − 1 + d) per axis, d 0 or 1.
+            for (int d = 0; d < 8; ++d) {
+                const int ox = static_cast<int>(q & 1) + (d & 1), oy = static_cast<int>((q >> 1) & 1) + ((d >> 1) & 1),
+                          oz = static_cast<int>((q >> 2) & 1) + ((d >> 2) & 1);  // 0 to 2: the offset + 1
+                m &= sets[static_cast<std::size_t>(ox + 3 * oy + 9 * oz)];
+            }
+            corner_[q] = m;
+        }
     }
-    const Grid &setting_, &composition_, &belt_, &base_, &volcanic_, &rift_;
+    static double bilinear(const Grid& g, const Place& p) {
+        const double a = std::lerp(static_cast<double>(g.at(p.i, p.j)), static_cast<double>(g.at(p.i + 1, p.j)), p.u);
+        const double b = std::lerp(static_cast<double>(g.at(p.i, p.j + 1)), static_cast<double>(g.at(p.i + 1, p.j + 1)), p.u);
+        return std::lerp(a, b, p.v);
+    }
+    static double trilinear(const Grid& g, const Place& p) {
+        auto plane = [&](int kk) {
+            const double a = std::lerp(static_cast<double>(g.at(p.i, p.j, kk)), static_cast<double>(g.at(p.i + 1, p.j, kk)), p.u);
+            const double b = std::lerp(static_cast<double>(g.at(p.i, p.j + 1, kk)), static_cast<double>(g.at(p.i + 1, p.j + 1, kk)), p.u);
+            return std::lerp(a, b, p.v);
+        };
+        return std::lerp(plane(p.k), plane(p.k + 1), p.w);
+    }
+    const Grid &setting_, &composition_;
+    const Grid* variety_;  // at 1× and 2× only
+    const Grid &belt_, &base_, &volcanic_, &rift_;
     double l_;
     std::vector<std::uint8_t> cells_;
+    bool members_ = false;
+    double chunkSize_ = 0.0;
+    std::array<double, 3> chunkMin_{};
+    terra::MemberSet set_ = 0;
+    std::array<terra::MemberSet, 8> corner_{};
 };
 
 // Tier 2 (v0.2.42 g2; design/crust.md, worldgen/nearest-surface): for a cell
@@ -502,6 +663,11 @@ private:
 
 terra::Rock rockAt(const TerrainInputs& in, double x, double y, double z) { return Geology(in).at(x, y, z); }
 terra::TieredRock tieredRockAt(const TerrainInputs& in, double x, double y, double z) { return Geology(in).tiered(x, y, z); }
+int memberAt(const TerrainInputs& in, double x, double y, double z) { return Geology(in).member(x, y, z); }
+MemberSets memberSets(const TerrainInputs& in) {
+    const Geology g(in);
+    return {g.members(), g.set(), g.corners()};
+}
 
 double densityAt(const TerrainInputs& in, int i, int j, int k) {
     const Grid& caves = required(in, kCaves);
@@ -581,7 +747,7 @@ ColumnTop columnTop(const TerrainInputs& in) {
             // worldgen/crust-levels-of-detail). Samples no mesher reads take their own column's soil.
             const auto pos = g.position(i, j);
             const double x = static_cast<double>(pos[0]), y = static_cast<double>(pos[1]);
-            auto rocky = [&](WorldgenMaterial m, double z) { return terra::withRock(m, geology.at(x, y, z)); };
+            auto rocky = [&](WorldgenMaterial m, double z) { return geology.withRock(m, x, y, z); };
             if (drawnTop(i, j)) material.push_back(rocky(search.land(i, j, surface - 0.5, true), surface - 0.5));
             else material.push_back(rocky(terra::soilLayer(0.5 * search.soil(i, j).cos, search.soil(i, j), true, kNoFace, s, true), surface - 0.5));
             // Its sides: each cell below the top cell by its top point, in
@@ -747,7 +913,7 @@ void forEachCell(const TerrainInputs& in, F&& f) {
                         const auto level = static_cast<std::int64_t>(std::llround((col.zTop - z) / s));
                         m = level < kLevels ? col.level[static_cast<std::size_t>(level)] : terra::kStone;
                         if (m == terra::kStone || m == terra::kGravel)
-                            m = terra::withRock(m, geology.at(xs[static_cast<std::size_t>(i)], ys[static_cast<std::size_t>(j)], top));
+                            m = geology.withRock(m, xs[static_cast<std::size_t>(i)], ys[static_cast<std::size_t>(j)], top);
                     } else {
                         // Under the sea: gravel by depth (the layers in
                         // cells, design/crust.md, worldgen/crust-levels-of-detail),
@@ -755,7 +921,7 @@ void forEachCell(const TerrainInputs& in, F&& f) {
                         const double dm = std::max(0.0, col.surface - top) * col.soil.cos;
                         m = terra::soilLayer(dm, col.soil, false, std::numeric_limits<double>::infinity(), s, col.surface <= z + s);
                         m = m == terra::kGravel ? terra::kGravelMixed
-                                                : terra::withRock(m, geology.at(xs[static_cast<std::size_t>(i)], ys[static_cast<std::size_t>(j)], top));
+                                                : geology.withRock(m, xs[static_cast<std::size_t>(i)], ys[static_cast<std::size_t>(j)], top);
                     }
                 }
                 if (!f(brickCellIndex(i, j, k), m == terra::kWater ? col.water : m)) return;

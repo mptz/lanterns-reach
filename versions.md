@@ -750,6 +750,34 @@ mobs; multiple dimensions; multiplayer; height-field ray-marching
   moved and repeat (walk `trees 73832304eeb7e83e meshes
   f4cc1eaa86bceecd`, jump `trees b0accc0c68d96941 meshes
   55d8552c00548f52`).
+- **c. Specific rocks (built):** 35 rocks as worldgen materials 27–61
+  (`terra::Member`, in groups by tier and superclass, base first); each
+  rock's preference linear in belt, setting, composition, rift, grade
+  (depth below the cover's base over 4,000, clamped at the lattice's
+  points) and `variety` (a 3D lattice field, 1,024 far and 512 near,
+  sampled for cube nodes at 1× and 2× only), scaled within its group to a
+  spread of 2; each chunk's set (the top 2 of each group at its centre; a
+  1× chunk's within its 2× parent's), the corners' intersections,
+  presence trilinear over the chunk, a penalty of 10 × (1 − presence),
+  the base member's floor 0.25 (penalty × floor above the spread, so a
+  member with no presence never wins and faces agree); (tier, superclass,
+  rock) decided together per lattice cell. 1× and 2×; coarser levels
+  the superclasses (the downsample test compares by superclass). Measured
+  (578 1× chunks, at the surface and 300 below it): faces agree at 5,202
+  points, sets within parents, corners within sets; 1.24 rocks a chunk
+  (449 with one, 120 two, 9 three), 2 fall back, none wider than 8 bits;
+  within superclass (placeholders): grey basement granite 25%,
+  granodiorite 30%, diorite 8%, schist 4%, gneiss 34% (slate and phyllite
+  not sampled: they need the belts' cores); gabbro 62%, amphibolite 38%;
+  serpentinite 38%, peridotite 44%, greenstone 18%; pink, orange granite,
+  syenite 36/38/27%; limestone 66%, dolostone 34%; sandstone 69%, arkose
+  11%, conglomerate 1%, siltstone 19%; red sandstone 53%, red mudstone
+  47%; basalt 92%, obsidian 8%; marble 100% (2 chunks sampled). Cost
+  within noise (underground 8 chunks 402–423 ms). Trees unchanged, meshes
+  moved and repeat (walk `trees 73832304eeb7e83e meshes
+  ef6c56a0ce432319`, jump `trees b0accc0c68d96941 meshes
+  d701cb3d005d9fe3`); captures: near rock in its textures (standing-
+  mountains' foreground arkose and sandstone; underground).
 
 ---
 

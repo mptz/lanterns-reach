@@ -12,6 +12,7 @@
 // s takes the sample at its minimum corner, so cells at every spacing share
 // positions.
 
+#include <array>
 #include <cstdint>
 #include <memory>
 #include <optional>
@@ -49,6 +50,17 @@ struct TieredRock;
 terra::Rock rockAt(const TerrainInputs& in, double x, double y, double z);
 // The same with its tier (v0.2.44 a).
 terra::TieredRock tieredRockAt(const TerrainInputs& in, double x, double y, double z);
+// The specific rock at a point (v0.2.44 c): its terra::Member, −1 in a node
+// that chooses none (coarser than 2×); and the node's chunk set and its
+// corners' lists (corner q at the box's min + (q & 1, q >> 1 & 1, q >> 2 &
+// 1) × its size).
+int memberAt(const TerrainInputs& in, double x, double y, double z);
+struct MemberSets {
+    bool members = false;
+    std::uint64_t set = 0;
+    std::array<std::uint64_t, 8> corners{};
+};
+MemberSets memberSets(const TerrainInputs& in);
 // The surface's range over the node's footprint as sampled (its own cells'
 // columns), exact at spacing 1 (world/octave-pyramid's decision: no bounds
 // from the generator's formulas).

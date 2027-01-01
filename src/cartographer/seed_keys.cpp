@@ -214,6 +214,7 @@ void addKeys(const NodeBox& box, KeySet& set) {
         const bool cell = terra::grid(f) == KeyGrid::Cell;
         const bool lattice = terra::onLattice(f);
         if (cell && !lattice && box.kind != NodeKind::Cube) continue;  // column nodes hold no 3D field but the lattice's
+        if (terra::forMembersOnly(f) && (box.kind != NodeKind::Cube || s > terra::kMemberSpacing)) continue;  // v0.2.44 c
         // A lattice field's points (v0.2.43): the box aligned outward to the
         // lattice and its apron, within three lattice spacings of the box; in
         // a column node every height a surface may have.

@@ -7,6 +7,7 @@
 
 #include <optional>
 #include <algorithm>
+#include <bit>
 #include <chrono>
 #include <cmath>
 #include <cstring>
@@ -868,7 +869,7 @@ void testComposition() {
 
     // The roots: every sample, on a 128² grid at 1,024 (plus the far edge and
     // the apron); one sampled field, the surface fields (v0.2.42 b) and the
-    // stone line's (c), and the geology's (v0.2.43, the volcanic tier's two
+    // stone line's (c), and the geology's (v0.2.43; the volcanic tier's two
     // from v0.2.44 a).
     for (const NodeData* d : {&d0, &dW}) {
         const Grid* g = d->field(kLandmassId);
@@ -1217,7 +1218,8 @@ void testDownsampleMatchesNative(TerrainFixture& f) {
                                     cartographer::surfaceAt(pin, px + cartographer::kApron2D, py + cartographer::kApron2D);
                                 const double zLow = static_cast<double>(box.min.z) + pz * cellSize;
                                 const bool atSurface = surface > zLow && surface <= zLow + cellSize;
-                                const bool differ = ds[brickCellIndex(x, y, z)] != b;
+                                // By superclass (v0.2.44 c): 1× and 2× show specific rocks, coarser levels the superclasses.
+                                const bool differ = terra::superclassStone(ds[brickCellIndex(x, y, z)]) != terra::superclassStone(b);
                                 if (atSurface) ++tops, topMaterialDiffer += differ ? 1 : 0;
                                 else ++floors, floorMaterialDiffer += differ ? 1 : 0;
                             }
@@ -1545,11 +1547,125 @@ void testRock() {
                 128.0 * static_cast<double>(steps) / static_cast<double>(std::max(runs, 1L)), tallContact, tall);
 }
 
+// The specific rocks (v0.2.44 c; proposals/chunk-variety.md, "Rocks"):
+// two chunks sharing a face choose alike on it (1× and 2×); a 1× chunk's
+// set lies within its 2× parent's and each corner's list within the set;
+// the rocks a chunk emits are its set's or a fallback (its group's base
+// member). Reported: each rock's share within its superclass among the
+// points sampled, the rocks per chunk, how often a chunk falls back, and
+// how many chunks' Bricks need more than 8 bits.
+void testMembers() {
+    const EntryScope turn;
+    TerrainFixture f;
+    initFixture(f);
+    namespace terra = cartographer::terra;
+    using cartographer::memberAt;
+    using cartographer::memberSets;
+    auto inputs = [](const cartographer::Result& r) { return cartographer::TerrainInputs{r.nodes()[0].box(), r.nodes()[0].fields()}; };
+    // Faces, within parents, corners.
+    bool faces = true, within = true, corners = true;
+    int facePoints = 0;
+    for (const auto& at : {std::array<std::int64_t, 2>{8192, 4096}, std::array<std::int64_t, 2>{-20480, 61440}, std::array<std::int64_t, 2>{40960, -12288}}) {
+        const auto col = f.get(nodeRequest({NodeKind::Column, {at[0], at[1], 0}, 6}));
+        const double h = cartographer::surfaceAt(inputs(col), cartographer::kApron2D + 32, cartographer::kApron2D + 32);
+        for (const int log2 : {6, 7}) {
+            const std::int64_t size = std::int64_t{1} << log2;
+            const std::int64_t z = static_cast<std::int64_t>(std::floor((h - 300.0) / static_cast<double>(size))) * size;
+            const std::int64_t x = at[0] & ~(size - 1), y = at[1] & ~(size - 1);
+            const auto a = f.get(nodeRequest({NodeKind::Cube, {x, y, z}, log2}));
+            const auto ia = inputs(a);
+            CHECK(memberSets(ia).members);
+            for (int axis = 0; axis < 3; ++axis) {
+                std::array<std::int64_t, 3> bmin{x, y, z};
+                bmin[static_cast<std::size_t>(axis)] += size;
+                const auto b = f.get(nodeRequest({NodeKind::Cube, {bmin[0], bmin[1], bmin[2]}, log2}));
+                const auto ib = inputs(b);
+                for (int u = 0; u <= 16; ++u)
+                    for (int v = 0; v <= 16; ++v) {
+                        std::array<double, 3> p{};
+                        p[static_cast<std::size_t>(axis)] = static_cast<double>(bmin[static_cast<std::size_t>(axis)]);
+                        p[static_cast<std::size_t>((axis + 1) % 3)] =
+                            static_cast<double>(std::array<std::int64_t, 3>{x, y, z}[static_cast<std::size_t>((axis + 1) % 3)]) + u * static_cast<double>(size) / 16.0;
+                        p[static_cast<std::size_t>((axis + 2) % 3)] =
+                            static_cast<double>(std::array<std::int64_t, 3>{x, y, z}[static_cast<std::size_t>((axis + 2) % 3)]) + v * static_cast<double>(size) / 16.0 + 0.25;
+                        faces = faces && memberAt(ia, p[0], p[1], p[2]) == memberAt(ib, p[0], p[1], p[2]);
+                        ++facePoints;
+                    }
+            }
+            const cartographer::MemberSets sa = memberSets(ia);
+            for (const std::uint64_t c : sa.corners) corners = corners && (c & ~sa.set) == 0;
+            if (log2 == 6) {
+                const auto parent = f.get(nodeRequest({NodeKind::Cube, {x & ~127, y & ~127, z & ~std::int64_t{127}}, 7}));
+                within = within && (sa.set & ~memberSets(inputs(parent)).set) == 0;
+            }
+        }
+    }
+    CHECK(faces && within && corners && facePoints > 1000);
+    // Shares, rocks per chunk, fallbacks, wide Bricks: 1× chunks at the
+    // surface and 300 units below it, over ±2^17.
+    std::array<long, terra::kMemberCount> count{};
+    std::array<long, terra::kRockCount> bySuperclass{};
+    long chunks = 0, fallbacks = 0, wide = 0, rocks = 0;
+    std::array<long, 6> perChunk{};  // chunks with 0..4, 5 or more rocks
+    for (std::int64_t gy = -(std::int64_t{1} << 17); gy <= (std::int64_t{1} << 17); gy += std::int64_t{1} << 14)
+        for (std::int64_t gx = -(std::int64_t{1} << 17); gx <= (std::int64_t{1} << 17); gx += std::int64_t{1} << 14) {
+            const auto col = f.get(nodeRequest({NodeKind::Column, {gx, gy, 0}, 6}));
+            const double h = cartographer::surfaceAt(inputs(col), cartographer::kApron2D + 32, cartographer::kApron2D + 32);
+            for (const double depth : {40.0, 300.0}) {
+                const std::int64_t z = static_cast<std::int64_t>(std::floor((h - depth) / 64.0)) * 64;
+                const auto r = f.get(nodeRequest({NodeKind::Cube, {gx, gy, z}, 6}));
+                const auto in = inputs(r);
+                const cartographer::MemberSets sets = memberSets(in);
+                std::uint64_t seen = 0;
+                bool fellBack = false;
+                for (int k = 0; k < 64; k += 4)
+                    for (int j = 0; j < 64; j += 4)
+                        for (int i = 0; i < 64; i += 4) {
+                            const double px = static_cast<double>(gx + i), py = static_cast<double>(gy + j), pz = static_cast<double>(z + k) + 0.5;
+                            const int m = memberAt(in, px, py, pz);
+                            if (m < 0) continue;
+                            ++count[static_cast<std::size_t>(m)];
+                            ++bySuperclass[static_cast<std::size_t>(cartographer::rockAt(in, px, py, pz))];
+                            seen |= std::uint64_t{1} << m;
+                            if ((sets.set & (std::uint64_t{1} << m)) == 0) {
+                                fellBack = true;
+                                const terra::TieredRock t = cartographer::tieredRockAt(in, px, py, pz);
+                                CHECK(terra::candidates(t.tier, t.rock).front() == static_cast<terra::Member>(m));
+                            }
+                        }
+                ++chunks;
+                fallbacks += fellBack;
+                const int n = std::popcount(seen);
+                rocks += n;
+                ++perChunk[static_cast<std::size_t>(std::min(n, 5))];
+                if (r.nodes()[0].brick() && r.nodes()[0].brick()->width() > 8) ++wide;
+            }
+        }
+    std::printf("  rocks: %d face points agree: %s; sets within parents: %s; corners within sets: %s\n", facePoints, faces ? "yes" : "no",
+                within ? "yes" : "no", corners ? "yes" : "no");
+    std::printf("  rocks: %ld chunks, %.2f rocks each on average (", chunks, static_cast<double>(rocks) / static_cast<double>(std::max(chunks, 1L)));
+    for (int n = 0; n < 6; ++n) std::printf("%s%s %ld", n ? ", " : "", n == 5 ? "5+" : std::to_string(n).c_str(), perChunk[static_cast<std::size_t>(n)]);
+    std::printf("); %ld fall back, %ld wider than 8 bits; within superclass:", fallbacks, wide);
+    for (int g = 0; g < 3; ++g)
+        for (int rk = 0; rk < terra::kRockCount; ++rk) {
+            const auto c = terra::candidates(static_cast<terra::RockTier>(g), static_cast<terra::Rock>(rk));
+            if (c.size() < 2) continue;
+            long total = 0;
+            for (const terra::Member m : c) total += count[static_cast<std::size_t>(m)];
+            std::printf(" | (%ld)", total);
+            for (const terra::Member m : c)
+                std::printf(" %s %.0f%%", terra::memberName(m), 100.0 * static_cast<double>(count[static_cast<std::size_t>(m)]) / static_cast<double>(std::max(total, 1L)));
+        }
+    std::printf("\n");
+    (void)bySuperclass;
+}
+
 }  // namespace
 
 void runCartographerCompositionTests() {
     testComposition();
     testRock();
+    testMembers();
     testTerrain();
     testSampledRegeneration();
 }

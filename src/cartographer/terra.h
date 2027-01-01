@@ -49,20 +49,25 @@ enum class Field : std::uint8_t {
     GeoSetting = 10,      // 3D: the setting's own part (with the mountain belts)
     GeoComposition = 11,  // 3D: carbonate against clastic in the cover, felsic against mafic below
     CoverBase = 12,       // 2D: the cover's base, an elevation of its own
-    Volcanic = 13         // 2D (v0.2.44 a): the volcanic provinces (arcs where low, rifts and hotspots where high)
+    Volcanic = 13,        // 2D (v0.2.44 a): the volcanic provinces (arcs where low, rifts and hotspots where high)
+    Variety = 14          // 3D (v0.2.44 c): the specific rocks' choices geology doesn't make, 1,024 and 512
 };
 inline constexpr Field kFields[] = {Field::Landmass,  Field::Trigger,    Field::Erosion,        Field::LandStyle, Field::Terraces,
                                     Field::Caves,     Field::Mountains,  Field::RidgeStyle,     Field::StoneLine, Field::GeoSetting,
-                                    Field::GeoComposition, Field::CoverBase, Field::Volcanic};
-inline constexpr int kFieldIdCount = 14;  // ids are below this
+                                    Field::GeoComposition, Field::CoverBase, Field::Volcanic, Field::Variety};
+inline constexpr int kFieldIdCount = 15;  // ids are below this
 const char* fieldName(Field f);
 constexpr std::uint32_t fieldId(Field f) { return static_cast<std::uint32_t>(f); }
-constexpr bool is3D(Field f) { return f == Field::Caves || f == Field::GeoSetting || f == Field::GeoComposition; }
+constexpr bool is3D(Field f) { return f == Field::Caves || f == Field::GeoSetting || f == Field::GeoComposition || f == Field::Variety; }
 // Fields sampled on a world-aligned lattice of their own spacing
 // (latticeSpacing) and interpolated per cell, not on a node's grid
 // (v0.2.43: the slow 3D geology fields). Column nodes need them too (the
 // rock at their surface points).
-constexpr bool onLattice(Field f) { return f == Field::GeoSetting || f == Field::GeoComposition; }
+constexpr bool onLattice(Field f) { return f == Field::GeoSetting || f == Field::GeoComposition || f == Field::Variety; }
+// The lattice fields only the specific rocks read (v0.2.44 c): sampled for
+// cube nodes of 1- and 2-unit cells alone.
+inline constexpr std::int64_t kMemberSpacing = 2;
+constexpr bool forMembersOnly(Field f) { return f == Field::Variety; }
 // 2D fields the geology also reads at the lattice's columns (the mountain
 // belts' trigger, the cover's base, the volcanic provinces), so their keys
 // reach as far.
@@ -509,7 +514,7 @@ inline constexpr int kRockCount = 8;
 inline constexpr WorldgenMaterial kStones[kRockCount] = {kStone, {12}, {13}, {14}, {15}, {16}, {17}, {18}};
 inline constexpr WorldgenMaterial kGravels[kRockCount] = {kGravel, {19}, {20}, {21}, {22}, {23}, {24}, {25}};
 inline constexpr WorldgenMaterial kGravelMixed{26};  // the sea floor's: transported gravel, a mix of rocks
-constexpr bool isStone(WorldgenMaterial m) { return m == kStone || (m.value >= 12 && m.value <= 18); }
+constexpr bool isStone(WorldgenMaterial m) { return m == kStone || (m.value >= 12 && m.value <= 18) || (m.value >= 27 && m.value < 27 + 35); }  // the specific rocks too (v0.2.44 c)
 constexpr bool isGravel(WorldgenMaterial m) { return m == kGravel || (m.value >= 19 && m.value <= 26); }
 // A generic stone or gravel (kStone, kGravel) as the rock's; others as they are.
 constexpr WorldgenMaterial withRock(WorldgenMaterial m, Rock r) {
@@ -558,6 +563,76 @@ struct VolcanicProvince {
     double base, rift;
 };
 VolcanicProvince volcanicAt(double volcanicNoise, double belt);
+
+// --- specific rocks (v0.2.44 c; proposals/chunk-variety.md, "Rocks") --------
+// The rocks the superclasses resolve into at 1× and 2× (cells of 1 and 2
+// units), grouped by tier and superclass, each group's base member first
+// (the fallback where neighbouring chunks share nothing). Kimberlite,
+// carbonatite and chert are blocks but not placed (features, with the
+// minerals work).
+enum class Member : std::uint8_t {
+    // cover
+    Shale, Chalk, Limestone, Dolostone, Sandstone, Arkose, Conglomerate, Siltstone, RedSandstone, RedMudstone,
+    // volcanic
+    Andesite, Pumice, Tuff, Rhyolite, Basalt, Obsidian, Trachyte,
+    // basement
+    Granite, Granodiorite, Diorite, Slate, Phyllite, Schist, Gneiss, Marble, Quartzite, Gabbro, Amphibolite, Serpentinite, Peridotite,
+    Greenstone, Soapstone, PinkGranite, OrangeGranite, Syenite
+};
+inline constexpr int kMemberCount = 35;
+using MemberSet = std::uint64_t;  // bit m: Member m
+constexpr MemberSet bit(Member m) { return MemberSet{1} << static_cast<int>(m); }
+inline constexpr MemberSet kAllMembers = (MemberSet{1} << kMemberCount) - 1;
+// Each rock's stone (materials 27 to 61, in Member's order).
+constexpr WorldgenMaterial memberStone(Member m) { return {static_cast<std::uint16_t>(27 + static_cast<int>(m))}; }
+const char* memberName(Member m);
+// A tier's and superclass's candidates, base first (empty if the tier
+// never chooses the superclass).
+std::span<const Member> candidates(RockTier tier, Rock rock);
+// A member's superclass, and any stone as its superclass's (a specific
+// rock's as its group's; others as they are).
+Rock superclassOf(Member m);
+WorldgenMaterial superclassStone(WorldgenMaterial m);
+// The inputs a rock's preference reads: the superclasses' (the belt,
+// setting, composition, how much rift), the metamorphic grade (0 to 1: in
+// the basement, depth below the cover's base over 4,000 units, clamped at
+// the lattice's points), and the variety field.
+struct MemberInputs {
+    double belt, setting, composition, rift, grade, variety;
+};
+// A rock's preference: linear in the inputs, scaled within its group so
+// that no two of a group's preferences differ by more than
+// kPreferenceSpread over the inputs' ranges.
+double preference(Member m, const MemberInputs& in);
+inline constexpr double kPreferenceSpread = 2.0;
+// A member's presence p (0 to 1, trilinear from the chunk's corners) lowers
+// its preference by kPresencePenalty × (1 − p); a group's base member has
+// at least kBaseFloor of presence everywhere. kPresencePenalty × kBaseFloor
+// exceeds the spread, so a member with no presence at a point never wins
+// there: on a chunk face, where presence comes from the face's corners
+// alone, both chunks choose alike.
+inline constexpr double kBaseFloor = 0.25, kPresencePenalty = 10.0;
+static_assert(kPresencePenalty * kBaseFloor > kPreferenceSpread);
+// A chunk's set: each group's top kSetSize members by preference at the
+// chunk's centre, among `within` (a 1× chunk's parent's set).
+inline constexpr int kSetSize = 2;
+MemberSet chunkSet(const MemberInputs& centre, MemberSet within = kAllMembers);
+// The member a point takes: its tier's and superclass's candidate with the
+// highest preference less the presence penalty; `presence(m)` its presence
+// there. The base member when the group has no candidate with presence.
+template <class P>
+Member memberOf(RockTier tier, Rock rock, const MemberInputs& in, P&& presence) {
+    const std::span<const Member> c = candidates(tier, rock);
+    Member best = c.front();
+    double top = -1e300;
+    for (std::size_t k = 0; k < c.size(); ++k) {
+        double p = presence(c[k]);
+        if (k == 0) p = kBaseFloor + (1.0 - kBaseFloor) * p;
+        const double v = preference(c[k], in) - kPresencePenalty * (1.0 - p);
+        if (v > top) top = v, best = c[k];
+    }
+    return best;
+}
 
 // A column's soil (v0.2.42 c, g1), from its surface, its slope (∂h/∂x,
 // ∂h/∂y) and the stone line's field there: cos θ (so a depth along the

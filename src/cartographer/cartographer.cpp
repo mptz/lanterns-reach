@@ -264,6 +264,10 @@ std::vector<NodeData> composeNodes(const Request& request, const KeyView& keys) 
                                 ceilTo(static_cast<double>(hi[1])) - floorTo(static_cast<double>(lo[1])), zHi - zLo}};
     const Grid geoSetting = sampleField(terra::Field::GeoSetting, latticeRegion, l, keys);
     const Grid geoComposition = sampleField(terra::Field::GeoComposition, latticeRegion, l, keys);
+    // v0.2.44 c: the specific rocks' field, for cube nodes at 1× and 2× only.
+    const bool members = cubes && s <= terra::kMemberSpacing;
+    std::optional<Grid> geoVariety;
+    if (members) geoVariety = sampleField(terra::Field::Variety, latticeRegion, l, keys);
     // The 2D inputs at the lattice's columns: the belts' weight and the
     // cover's base, from the trigger and the base's noise.
     const Region latticeColumns{latticeRegion.min, {latticeRegion.size[0], latticeRegion.size[1], 0}};
@@ -317,6 +321,7 @@ std::vector<NodeData> composeNodes(const Request& request, const KeyView& keys) 
                                         static_cast<int>((z1 - z0) / l) + 1 + 2 * kApronSamples};
             grids.push_back({terra::fieldId(terra::Field::GeoSetting), geoSetting.block(atL, nL)});
             grids.push_back({terra::fieldId(terra::Field::GeoComposition), geoComposition.block(atL, nL)});
+            if (members) grids.push_back({terra::fieldId(terra::Field::Variety), geoVariety->block(atL, nL)});
             // The 2D grids' own origin (their apron the 2D's, wider): the
             // same columns as the 3D lattice's block.
             const std::array<int, 3> at2L{static_cast<int>((x0 - kApronSamples * l - geoBelt.origin()[0]) / l),
