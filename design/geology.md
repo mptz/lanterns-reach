@@ -604,7 +604,8 @@ re-checked; numbers are approximate and only meant to set relative weights.
   4. **Coal seams:** with the minerals work, as beds in the clastic cover.
   5. **Choosing a member within a superclass:** for example the metamorphic
      grade along the grey series, from the setting and depth; and where
-     the specific rock takes over from the superclass colour.
+     the specific rock takes over from the superclass colour. Bounded per
+     chunk for memory and character: `proposals/chunk-variety.md`.
 - **Colour varieties are separate blocks:** grey, pink and orange granite
   are three rocks with their own blocks. Pink and orange granite share
   rose: the same potassium feldspar colours both, in the same felsic
