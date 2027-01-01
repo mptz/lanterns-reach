@@ -228,12 +228,14 @@ re-checked; numbers are approximate and only meant to set relative weights.
 
   Optional setting signatures: syenite, trachyte, kimberlite, carbonatite,
   amphibolite, granodiorite. Added with the superclass mapping
-  (`geology/rock-superclasses`): red mudstone, and pink and orange granite
-  as colour varieties of granite.
+  (`geology/rock-superclasses`): red mudstone, arkose, greenstone,
+  soapstone, and pink and orange granite as colour varieties of granite.
 - **Which variants each rock gets (draft):**
   - **All four** (sound building stones): granite, diorite, gabbro, basalt,
     andesite, rhyolite, sandstone, limestone, dolostone, slate, gneiss,
-    marble, quartzite, serpentinite, and peridotite as a deep reward.
+    marble, quartzite, serpentinite, arkose, greenstone, soapstone (soft
+    and easily carved, so it cracks little), and peridotite as a deep
+    reward.
   - **Raw and cracked only** (weak or crumbly): shale, siltstone, chalk, tuff,
     pumice, conglomerate, phyllite, schist, red mudstone. Usable, but poor
     building material, so the choice of rock matters.
@@ -576,13 +578,13 @@ re-checked; numbers are approximate and only meant to set relative weights.
 
 | Superclass | Members | Geology |
 |---|---|---|
-| grey | shale, siltstone, slate, phyllite, schist, gneiss; granite, granodiorite, diorite; andesite | the mudrock series by metamorphic grade (shale → slate → phyllite → schist → gneiss); grey granitoids; intermediate lava |
+| grey | shale, slate, phyllite, schist, gneiss; granite, granodiorite, diorite; andesite | the mudrock series by metamorphic grade (shale → slate → phyllite → schist → gneiss); grey granitoids; intermediate lava |
 | white | chalk, marble, quartzite, pumice | pure carbonate and quartz rock; pale froth lava |
 | cream | limestone, dolostone, tuff, carbonatite | carbonate cover; pale ash |
-| tan | sandstone, conglomerate | clastic cover, coarse grains |
+| tan | sandstone, arkose, conglomerate, siltstone | clastic cover: arkose from eroded granite (tan to pinkish), siltstone the greyest, bridging to grey's shale |
 | red | red sandstone, red mudstone (the red beds), red rhyolite | oxidised clastic cover, coarse and fine beds alternating; felsic lava |
 | charcoal | gabbro, amphibolite, basalt, obsidian, kimberlite; chert for now | mafic rock and its metamorphosed form; volcanic glass; pipes |
-| olive | serpentinite, peridotite | ultramafic rock (mantle, ophiolites) |
+| olive | serpentinite, peridotite, greenstone, soapstone | ultramafic rock (mantle, ophiolites); basalt metamorphosed in mountain belts (greenstone); altered serpentinite (soapstone, talc) |
 | rose | pink granite, orange granite, syenite, trachyte | potassium-feldspar-rich felsic and alkaline rock |
 
 - **Rocks listed by colour rather than geology:** chert sits in charcoal by
@@ -591,7 +593,7 @@ re-checked; numbers are approximate and only meant to set relative weights.
   rhyolitic glass, split between charcoal and white by appearance.
 - **Gaps:**
   1. **Shale has no home in the cover.** Grey wins only in the basement
-     today, while shale and siltstone are the commonest sedimentary rocks.
+     today, while shale is the commonest sedimentary rock.
      Grey should also compete in the cover's clastic branch, taking share
      from tan and red; the shares are then re-measured.
   2. **Volcanic surface rocks** (basalt flows, andesite, rhyolite, tuff,
@@ -612,6 +614,11 @@ re-checked; numbers are approximate and only meant to set relative weights.
   variants) and red mudstone (fine and smooth, maroon to red-brown with
   pale green-grey spots; weak, raw and cracked only). They alternate in the
   same cliffs, and differ in play as sandstone and shale do.
-- **Open:** grey's share of members (ten, against two in tan and olive),
+- **Later candidates** (with the ores and valuable minerals): eclogite
+  (green with red garnets, a rare deep rock of collision zones, olive);
+  calcrete (a dry-climate crust, tan, with soils); ironstone (an iron ore).
+  Dunite is too close to peridotite to earn a block; greensand is green but
+  a cover rock, so not olive.
+- **Open:** grey's share of members (nine, against four in tan and olive),
   which member choice divides.
 
