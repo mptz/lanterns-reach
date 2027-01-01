@@ -1480,6 +1480,7 @@ void testRock() {
     std::array<long, terra::kRockCount> surface{}, deep{}, volcanic{};
     std::array<long, 3> tiers{};  // at the surface (land): basement, cover, volcanic
     long runs = 0, steps = 0, tall = 0, tallContact = 0;
+    long highSteps = 0, highTierContacts = 0, highRockContacts = 0;  // along the surface above 1,000 units
     for (std::int64_t y = -(std::int64_t{1} << 17); y <= (std::int64_t{1} << 17); y += std::int64_t{1} << 14)
         for (std::int64_t x = -(std::int64_t{1} << 17); x <= (std::int64_t{1} << 17); x += std::int64_t{1} << 14) {
             const auto r = f.get(nodeRequest({NodeKind::Column, {x, y, 0}, 12}));
@@ -1488,7 +1489,7 @@ void testRock() {
             double lo = 1e300, hi = -1e300;
             std::array<double, 3> low{}, high{};
             for (int j = 0; j < 64; j += 4) {
-                int previous = -1;
+                int previous = -1, previousTier = -1;
                 for (int i = 0; i < 64; i += 2) {
                     const int si = i + cartographer::kApron2D, sj = j + cartographer::kApron2D;
                     const double h = cartographer::surfaceAt(in, si, sj);
@@ -1505,7 +1506,12 @@ void testRock() {
                     ++tiers[static_cast<std::size_t>(tr.tier)];
                     if (tr.tier == terra::RockTier::Volcanic) ++volcanic[static_cast<std::size_t>(rock)];
                     if (previous >= 0) ++steps, runs += rock != previous;
+                    if (previous >= 0 && h > 1000.0) {
+                        ++highSteps;
+                        if (rock != previous) ++(static_cast<int>(tr.tier) != previousTier ? highTierContacts : highRockContacts);
+                    }
                     previous = rock;
+                    previousTier = static_cast<int>(tr.tier);
                     if (h < lo) lo = h, low = {px, py, h - 0.5};
                     if (h > hi) hi = h, high = {px, py, h - 0.5};
                 }
@@ -1532,6 +1538,9 @@ void testRock() {
         if (volcanic[static_cast<std::size_t>(k)] > 0)
             std::printf(" %s %.1f%%", kNames[k], 100.0 * static_cast<double>(volcanic[static_cast<std::size_t>(k)]) / static_cast<double>(std::max(tiers[2], 1L)));
     std::printf(" )");
+    std::printf("; above 1,000 units a run of one rock %.0f units (contacts: %ld between tiers, %ld within one)",
+                128.0 * static_cast<double>(highSteps) / static_cast<double>(std::max(highTierContacts + highRockContacts, 1L)), highTierContacts,
+                highRockContacts);
     std::printf("; a run of one rock along the surface %.0f units on average; %ld of %ld nodes with over 1,000 of relief have a contact\n",
                 128.0 * static_cast<double>(steps) / static_cast<double>(std::max(runs, 1L)), tallContact, tall);
 }

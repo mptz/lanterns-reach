@@ -725,6 +725,22 @@ mobs; multiple dimensions; multiplayer; height-field ray-marching
   meshes 3a41541423851d18`, jump `trees b0accc0c68d96941 meshes
   dd8806c50a75f73c`); captures: standing-ground-3d's cliff grey (tan
   before), small patches in ocean-horizon.
+- **b′. Longer superclass wavelengths (built; owner: mountains read as a
+  patchwork):** measured first: above 1,000 units along the surface, 1,623
+  contacts within a tier against 715 between tiers, so the patchwork was
+  the 3D fields' own variation, not the volcanic tier. The 3D geology
+  fields from 16,384 and 8,192 to 32,768 and 16,384: contacts within a
+  tier 902, a run of one rock above 1,000 units 2,605 → 3,719 (3,811
+  along all of the surface, 2,692 before). Offsets retuned to hold the
+  shares and lift the rarest (owner: too rare): white −0.6 → −0.45, grey
+  in the cover −0.3 → −0.35, olive −1.0 → −0.6, rose −0.25 → −0.1. At the
+  surface grey 23.9%, white 9.8%, cream 16.3%, tan 19.3%, red 12.3%,
+  charcoal 10.7%, olive 3.7%, rose 4.0%; within the volcanic tier tuff
+  1.7% and pumice 0.2% (fewer high-setting patches sampled). The test
+  reports the contacts above 1,000 units by kind. Trees unchanged, meshes
+  moved and repeat (walk `trees 73832304eeb7e83e meshes
+  e3fe7aba8c3ab554`, jump `trees b0accc0c68d96941 meshes
+  5cc114eccd6ba129`).
 
 ---
 

@@ -74,7 +74,7 @@ constexpr Band kStoneLine[] = {
 // the 3D fields 16,384 and 8,192, the cover's base 32,768 and 16,384
 // (amplitude 1: shaped where read). Placeholders.
 constexpr Band kGeology[] = {
-    {Tier::Far, 0, 2, 16384.0, 1.0, 0.5f},
+    {Tier::Far, 0, 2, 32768.0, 1.0, 0.5f},
 };
 constexpr Band kCoverBase[] = {
     {Tier::Far, 0, 2, 32768.0, 1.0, 0.5f},
@@ -316,16 +316,16 @@ struct Score {
 };
 constexpr Score kCoverScores[] = {
     {Rock::Cream, 0.0, 0.0, 1.0, 0.0, 0.0},
-    {Rock::White, 0.0, 0.0, 2.0, 0.0, -0.6},
+    {Rock::White, 0.0, 0.0, 2.0, 0.0, -0.45},
     {Rock::Tan, 0.0, 0.0, -1.0, 0.0, 0.0},
     {Rock::Red, 0.0, -1.0, -1.0, 0.0, -0.3},
-    {Rock::Grey, 0.0, 1.0, -1.0, 0.0, -0.3},  // v0.2.44 b: shale, where the setting field is high
+    {Rock::Grey, 0.0, 1.0, -1.0, 0.0, -0.35},  // v0.2.44 b: shale, where the setting field is high
 };
 constexpr Score kBasementScores[] = {
     {Rock::Grey, 0.0, 0.0, 1.0, 0.0, 0.2},
-    {Rock::Rose, 0.0, 1.0, 1.0, 0.0, -0.25},
+    {Rock::Rose, 0.0, 1.0, 1.0, 0.0, -0.1},
     {Rock::Charcoal, 0.0, 0.0, -1.0, 0.0, -0.2},
-    {Rock::Olive, 2.0, 0.0, -1.0, 0.0, -1.0},
+    {Rock::Olive, 2.0, 0.0, -1.0, 0.0, -0.6},
     {Rock::White, 2.0, 0.0, 1.0, 0.0, -1.5},
 };
 constexpr Score kVolcanicScores[] = {
