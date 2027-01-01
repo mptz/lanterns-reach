@@ -715,6 +715,16 @@ mobs; multiple dimensions; multiplayer; height-field ray-marching
   edde00274d889c60`, jump `trees b0accc0c68d96941 meshes
   426c10e4cc6229ba`); captures: small patches in ocean-horizon and
   standing-mountains only.
+- **b. Shale in the cover (built):** grey competes in the cover's clastic
+  branch where the setting field is high (red where it is low, tan
+  between; offset −0.3). Measured at the surface (land): grey 11.6% →
+  21.0%, tan 22.1% → 13.9%, cream 21.5% → 20.2%, red 14.1% (unchanged:
+  red and grey sit at opposite ends of the setting field), the rest
+  unchanged; in the deep grey 33.9%. Cost unchanged (one more score).
+  Trees unchanged, meshes moved and repeat (walk `trees 73832304eeb7e83e
+  meshes 3a41541423851d18`, jump `trees b0accc0c68d96941 meshes
+  dd8806c50a75f73c`); captures: standing-ground-3d's cliff grey (tan
+  before), small patches in ocean-horizon.
 
 ---
 

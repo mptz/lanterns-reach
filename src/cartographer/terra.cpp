@@ -300,7 +300,8 @@ namespace {
 // The scores (v0.2.43, geology/rock-selection; placeholders to tune by the
 // shares measured): in the cover, cream and white (limestone, chalk) where
 // the composition is carbonate (positive), tan and red (sandstone, red beds)
-// where it is clastic, red where the setting field is low; in the basement,
+// where it is clastic, red where the setting field is low, grey (shale;
+// v0.2.44 b) where it is high; in the basement,
 // grey and rose (granite, gneiss) where felsic (positive), rose where the
 // setting field is high, charcoal and olive (basalt and gabbro;
 // serpentinite, greenstone) where mafic, olive in the belts, and white
@@ -318,6 +319,7 @@ constexpr Score kCoverScores[] = {
     {Rock::White, 0.0, 0.0, 2.0, 0.0, -0.6},
     {Rock::Tan, 0.0, 0.0, -1.0, 0.0, 0.0},
     {Rock::Red, 0.0, -1.0, -1.0, 0.0, -0.3},
+    {Rock::Grey, 0.0, 1.0, -1.0, 0.0, -0.3},  // v0.2.44 b: shale, where the setting field is high
 };
 constexpr Score kBasementScores[] = {
     {Rock::Grey, 0.0, 0.0, 1.0, 0.0, 0.2},
