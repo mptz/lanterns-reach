@@ -1,9 +1,9 @@
 # Chunk variety: a budget of members per chunk, with no cutoffs at chunk faces
 
-Status: **for review** (drafted with the owner during arc 5, after
-v0.2.43, while planning the specific rocks, `geology/rock-superclasses`).
-Not yet placed: rocks first, likely in the release that brings the specific
-rocks' blocks (v0.2.44 or the one after); trees and brush when they come.
+Status: **placed for rocks** (drafted with the owner during arc 5, after
+v0.2.43, while planning the specific rocks, `geology/rock-superclasses`;
+the rocks' plan below agreed with the owner). Rocks in v0.2.44
+(`versions.md`, stage c); trees and brush when they come.
 
 ## Why
 
@@ -119,6 +119,71 @@ is a property of those functions, designed in and measured
 - After worldgen, play and growth (saplings, building, spreading plants)
   can add entries freely; a Brick widens when they do (`world/brick`). The
   budget is a property of generated chunks only.
+
+## Rocks (v0.2.44)
+
+The cell's tier (cover, basement, and from v0.2.44 the volcanic tier on
+top, `geology/rock-selection`) and superclass are chosen as before; the
+sets choose the specific rock within them.
+
+**Candidates per tier and superclass** (geologically right and small;
+`geology/rock-superclasses`):
+
+| Superclass | Cover | Volcanic | Basement |
+|---|---|---|---|
+| grey | shale | andesite | granite, granodiorite, diorite; slate, phyllite, schist, gneiss |
+| white | chalk | pumice | marble, quartzite |
+| cream | limestone, dolostone | tuff | — |
+| tan | sandstone, arkose, conglomerate, siltstone | — | — |
+| red | red sandstone, red mudstone | rhyolite | — |
+| charcoal | — | basalt, obsidian | gabbro, amphibolite |
+| olive | — | — | serpentinite, peridotite, greenstone, soapstone |
+| rose | — | trachyte | pink granite, orange granite, syenite |
+
+Left out for now: kimberlite (narrow pipes), carbonatite (small rift
+intrusions) and chert (an inclusion in limestone and chalk), features
+rather than broad areas of rock, with the minerals work. The **base
+member** of each candidate list is its first (shale, chalk, limestone,
+sandstone, red sandstone; andesite, pumice, tuff, rhyolite, basalt,
+trachyte; granite, marble, gabbro, serpentinite, pink granite).
+
+**Preferences,** one per rock, linear in the inputs like the superclass
+scores:
+- belt, setting, composition, height above the cover's base, and the
+  volcanic province (arc or rift);
+- **metamorphic grade**, rising with the belt and with depth below the
+  cover's base: grey's basement runs slate → phyllite → schist → gneiss
+  as grade rises, the granitoids where it is low; greenstone and
+  amphibolite follow it too;
+- **one new slow 3D variety field** on the lattice, for the choices
+  geology doesn't make (limestone against dolostone, sandstone against
+  arkose, granite against granodiorite, pink against orange granite),
+  shared by every superclass with weights of its own, at a wavelength
+  shorter than the superclass fields' (about 2,000 units against 8,192),
+  so rocks vary within one superclass's area.
+
+**Sets, corners and cells:**
+- a chunk's set: at its centre, the top *k* = 2 rocks by preference for
+  every tier and superclass (about 20 small linear evaluations, whether
+  or not the chunk holds the superclass);
+- a corner lists what all 8 chunks around it have; presence is
+  trilinear from the corners; a cell takes the highest preference less
+  the presence penalty among its superclass's candidates, the base member
+  keeping a small presence floor;
+- 2× chunks pick at their own centres; a 1× chunk picks its top 2 from
+  its parent's set; 4× and coarser keep the superclasses.
+
+**Cost:** preference and presence are both trilinear within a lattice
+cell (at 1× a chunk is one lattice cell; at 2×, eight), so the effective
+scores' differences are too, and the exactness shortcut of
+`geology/rock-selection` still holds: a lattice cell whose corners all
+choose one rock is that rock throughout, decided once, with (superclass,
+rock) decided together so the per-cell work doesn't double. Only cells a
+contact crosses, now also contacts between rocks of one superclass, are
+decided point by point. The new fields are sampled at lattice points (a
+few per chunk), not per cell. v0.2.43's superclasses cost about 10%
+underground (8 chunks 365–383 → 410–417 ms); the budget for member choice
+is a few percent more, measured.
 
 ## What this asks of geology and vegetation
 

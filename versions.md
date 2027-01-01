@@ -637,6 +637,61 @@ mobs; multiple dimensions; multiplayer; height-field ray-marching
 
 ---
 
+## v0.2.44 — Specific rocks
+- Status: **planned** (2026-12-31, with the owner). The superclasses
+  resolve into the specific rocks up close: a volcanic tier, shale in the
+  cover, and each chunk's few rocks chosen with no cutoffs at chunk faces.
+  The rocks' blocks and textures are built (`tools/textures/rock.py`,
+  38 raw rocks; bedded and foliated rocks `column` blocks whose sides match
+  east–west, the `ew` set added for them).
+- **Claim:** a specific rock per cell, chosen within its superclass from
+  each chunk's set, agrees across chunk faces and between 2× and 1×, keeps
+  most chunks to a few rocks and costs little. Falsified by a rock
+  differing across a face at the same place, a 1× chunk showing a rock its
+  2× parent lacks, or the cost underground rising by more than a few
+  percent.
+- **Builds on:** v0.2.43; `geology/rock-selection` (the volcanic tier,
+  realism bounded by cost), `geology/rock-superclasses`,
+  `proposals/chunk-variety.md` ("Rocks"), `worldgen/noise-fields`.
+- **Stages:**
+  - **a. The volcanic tier:** its base, an elevation of its own (far
+    above the terrain outside provinces, below the surface inside them);
+    the provinces: arcs from the belts' weight, rifts and hotspots from a
+    new slow 2D field on the lattice; a third score table (basalt
+    charcoal, andesite grey, rhyolite red, tuff cream, pumice white,
+    trachyte rose). Shares re-measured.
+  - **b. Shale in the cover** (gap 1): grey competes in the cover's
+    clastic branch, from tan and red. Shares re-measured, tuned with the
+    owner as in v0.2.43.
+  - **c. Specific rocks:** the 38 rocks as worldgen materials (gravels
+    stay per superclass; bedded rocks placed with their axis vertical);
+    the candidates per tier and superclass; each rock's preference
+    (belt, setting, composition, height above the cover's base, province,
+    metamorphic grade) and one new slow 3D variety field; each chunk's set
+    (top 2 per tier and superclass at its centre; 1× within its 2×
+    parent's), the corners' intersections, presence and its penalty, the
+    base members' floor; (superclass, rock) decided together per lattice
+    cell. 1× and 2×; 4× and coarser keep the superclasses.
+  - **d. Measure and look:** each rock's share within its superclass;
+    rocks per chunk; how often the fallback is used; chunks over 256
+    entries; the cost per chunk and per column node; the contacts on the
+    GPU with the owner (staircases along the chunk grid).
+- **Stand-ins:** kimberlite, carbonatite and chert not placed (features,
+  with the minerals work); bedded rocks horizontal (no dip field); the
+  preferences' weights, the penalty, *k* and the variety field's
+  wavelength placeholders, set by what is measured.
+- **Out of scope:** trees and brush in chunk sets (the proposal's other
+  half, when vegetation comes); rock-specific landforms (cones, domes,
+  towers); strata, folds, dips, intrusions, veins and ores; soils by parent
+  rock; cracked, polished and brick variants.
+- **Acceptance:** ctest Release and Debug; tests that rock agrees across
+  chunk faces and between levels, that a 1× chunk's rocks are within its
+  parent's set, and that the corners' lists are within every adjacent
+  chunk's set; the terrain baselines' trees unchanged, meshes moved and
+  repeating; the owner's look.
+
+---
+
 ## Roadmap beyond v0.2 (direction, 2026-10-30)
 - **Note (2026-11-10):** the v0.4 and v0.5 bullets predate
   `sim/concurrency-model` (outboxes and reserve-then-commit are superseded by

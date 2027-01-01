@@ -551,6 +551,25 @@ re-checked; numbers are approximate and only meant to set relative weights.
   real rocks; shares harder to tune); cellular (Voronoi) provinces (no
   cellular kernel with corner ownership yet, `worldgen/seed-keys`'s open
   item); geology driving shape directly (above).
+- **A volcanic tier** (planned for v0.2.44; `geology/rock-superclasses`
+  gap 2): lavas and ash lie on what they erupted through, so the volcanic
+  tier sits on top of the cover and the basement, its base an elevation
+  of its own, like the cover's: far above any terrain outside volcanic
+  provinces, so it never shows, and below the surface inside them, so
+  valleys and cliffs cut through lava into the cover or basement beneath.
+  Rock still reads no surface. **Provinces:** arcs along the mountain
+  belts' flanks, from the belts' weight (no new noise); rifts and
+  hotspots (flood basalts, volcanic fields) from one new slow 2D field
+  (owner: acceptable; a noise field saved for stone types). **Scores**
+  within the tier: composition from basalt (charcoal) through andesite
+  (grey) to rhyolite (red), tuff (cream) and pumice (white) as ash and
+  froth, trachyte (rose) in alkaline rifts; arcs lean to andesite and
+  tuff, rifts to basalt.
+- **Realism is bounded by cost** (owner, planning v0.2.44): the geology
+  needs to be plausible and readable, not exhaustive. Prefer terms linear
+  in inputs already on the lattice (free under the exactness shortcut
+  above) to new fields; a new field only where no existing input can
+  stand in for it; anything sampled per cell is a cost to justify.
 - **Open:** the lattice's spacing and the fields' wavelengths; a second
   geology field if the variety reads too predictable; strata within the
   cover (folds, dip), intrusions and veins; soils by parent rock
@@ -595,17 +614,20 @@ re-checked; numbers are approximate and only meant to set relative weights.
   1. **Shale has no home in the cover.** Grey wins only in the basement
      today, while shale is the commonest sedimentary rock.
      Grey should also compete in the cover's clastic branch, taking share
-     from tan and red; the shares are then re-measured.
+     from tan and red; the shares are then re-measured. Decided (owner),
+     planned for v0.2.44.
   2. **Volcanic surface rocks** (basalt flows, andesite, rhyolite, tuff,
      pumice, obsidian) need a volcanic setting to occur where they belong.
-     Later.
+     Decided (owner), planned for v0.2.44: a volcanic tier
+     (`geology/rock-selection`).
   3. **Evaporites** (rock salt, gypsum): with the minerals work
      (`geology/rock-blocks`' open item on bulk-bodied minerals).
   4. **Coal seams:** with the minerals work, as beds in the clastic cover.
   5. **Choosing a member within a superclass:** for example the metamorphic
      grade along the grey series, from the setting and depth; and where
      the specific rock takes over from the superclass colour. Bounded per
-     chunk for memory and character: `proposals/chunk-variety.md`.
+     chunk for memory and character: `proposals/chunk-variety.md`, whose
+     "Rocks" section has the plan (v0.2.44).
 - **Colour varieties are separate blocks:** grey, pink and orange granite
   are three rocks with their own blocks. Pink and orange granite share
   rose: the same potassium feldspar colours both, in the same felsic
