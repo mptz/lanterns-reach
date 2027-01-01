@@ -25,7 +25,7 @@
 #include "worker_marker.h"
 #include "cartographer/compose.h"
 #include "cartographer/terrain.h"
-#include "cartographer/terra_toy.h"
+#include "cartographer/terra.h"
 #include "cartographer/key_cache.h"
 #include "noise/lattice.h"
 #include "telemetry.h"

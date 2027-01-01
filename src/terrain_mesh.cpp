@@ -7,7 +7,7 @@
 #include <cmath>
 #include <map>
 
-#include "cartographer/terra_toy.h"
+#include "cartographer/terra.h"
 #include "fatal.h"
 #include "packed_quad.h"
 #include "slope_normal.h"

@@ -20,7 +20,7 @@
 #include <sstream>
 #include <thread>
 
-#include "cartographer/terra_toy.h"
+#include "cartographer/terra.h"
 #include "chunk_walk.h"
 #include "far_tolerance.h"
 #include "cartographer/terrain.h"

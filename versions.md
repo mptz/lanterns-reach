@@ -212,8 +212,10 @@ display-required) · Measurements.
 ### Stand-ins in v0.2, and when they expire
 - **Frame-thread `apply`** (edits written by the frame thread to the chunk
   holding them): until v0.2.51, when edits go through the Vicinity.
-- **The toy generator** (`terra_toy`, behind the Cartographer API, with
-  stub keys): until v0.3, real worldgen. Since v0.2.16 d it samples one
+- **Terra's generator** (`terra`, `terra_toy` until 2026-12-31, behind the
+  Cartographer API, with stub keys): **no longer a stand-in** (owner,
+  2026-12-31): it is the real generator, evolving, rather than a toy v0.3
+  replaces. Since v0.2.16 d it samples one
   worldwide noise field built from our own kernels (`src/noise`), with
   corner ownership by key region and no blending (`worldgen/seed-keys`).
   Its height comes from the per-octave shaping engine (`landmass`, ridged
@@ -713,7 +715,8 @@ mobs; multiple dimensions; multiplayer; height-field ray-marching
   features (`worldgen/field-driven-features`), soft content gated by noise
   (rare cross-machine flips accepted, mitigated e.g. by per-world SIMD
   pinning), hard content placed in the integer domain
-  (`core/worldgen-integer-domain`); replacing v0.2's toy generator behind the
+  (`core/worldgen-integer-domain`); growing Terra's generator (the toy
+  generator of v0.2, the real one since 2026-12-31) behind the
   Cartographer API, and completing level of detail
   (`world/progressive-lod`'s stage ladder for materials and features) on
   the octree v0.2.11–v0.2.16 established.

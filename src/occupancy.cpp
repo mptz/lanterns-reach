@@ -6,7 +6,7 @@
 #include <cmath>
 #include <vector>
 
-#include "cartographer/terra_toy.h"
+#include "cartographer/terra.h"
 
 namespace occupancy {
 

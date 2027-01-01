@@ -11,7 +11,7 @@
 #include <glm/geometric.hpp>
 #include <glm/vec3.hpp>
 
-#include "cartographer/terra_toy.h"
+#include "cartographer/terra.h"
 #include "digest.h"
 #include "fatal.h"
 #include "hash.h"

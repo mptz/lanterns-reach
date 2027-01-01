@@ -1312,7 +1312,7 @@ in for the body; edit latency of 2–4 frames accepted from v0.2.31.
   `seed_keys.*` (seed, tier keys, `requiredKeys`, octave seeds),
   `key_cache.*`, `grid.h`, `compose.*` (field sampling, coarsest band first),
   `terrain.*` (density, surface range, classification, height field, cube
-  Bricks), `terra_toy.*` (Terra's toy spec: fields, shaping, materials,
+  Bricks), `terra.*` (Terra's toy spec: fields, shaping, materials,
   water), `worldgen_material.h`, `scratch.h`.
 - **`src/noise/`:** `lattice.*` (one worldwide field per octave: anchors,
   offsets, ownership, splitting), `lattice_kernels.h`, `lattice_simd.inl`

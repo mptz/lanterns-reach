@@ -5,7 +5,7 @@
 #include <optional>
 
 #include "bitmask_mesh.h"
-#include "cartographer/terra_toy.h"
+#include "cartographer/terra.h"
 #include "cartographer/terrain.h"
 #include "far_tolerance.h"
 #include "fatal.h"

@@ -281,7 +281,7 @@ add_library(beacon_cartographer STATIC
   src/cartographer/cartographer.cpp
   src/cartographer/seed_keys.cpp
   src/cartographer/key_cache.cpp
-  src/cartographer/terra_toy.cpp
+  src/cartographer/terra.cpp
   src/cartographer/compose.cpp
   src/cartographer/terrain.cpp
   src/worker_marker.cpp)

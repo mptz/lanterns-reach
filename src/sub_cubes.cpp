@@ -6,7 +6,7 @@
 #include <cmath>
 #include <utility>
 
-#include "cartographer/terra_toy.h"
+#include "cartographer/terra.h"
 #include "packed_quad.h"
 
 namespace sub_cubes {

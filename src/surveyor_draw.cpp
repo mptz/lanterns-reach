@@ -19,7 +19,7 @@
 #include "chunk_walk.h"
 #include "fatal.h"
 #include "hash.h"
-#include "cartographer/terra_toy.h"
+#include "cartographer/terra.h"
 #include "log.h"
 #include "occupancy.h"
 #include "profiling.h"

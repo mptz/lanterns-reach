@@ -15,7 +15,7 @@
 
 #include "cartographer/grid.h"
 #include "cartographer/key_cache.h"
-#include "cartographer/terra_toy.h"
+#include "cartographer/terra.h"
 
 namespace cartographer {
 

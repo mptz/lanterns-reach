@@ -15,7 +15,7 @@
 #include <vector>
 
 #include "cartographer/cartographer.h"
-#include "cartographer/terra_toy.h"
+#include "cartographer/terra.h"
 #include "cartographer/terrain.h"
 #include "log.h"
 #include "png_write.h"

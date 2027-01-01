@@ -2,7 +2,7 @@
 
 #include "cartographer/seed_keys.h"
 #include "cartographer/grid.h"
-#include "cartographer/terra_toy.h"
+#include "cartographer/terra.h"
 
 #include <algorithm>
 #include <cmath>

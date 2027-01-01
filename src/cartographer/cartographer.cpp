@@ -4,7 +4,7 @@
 
 #include "cartographer/compose.h"
 #include "cartographer/terrain.h"
-#include "cartographer/terra_toy.h"
+#include "cartographer/terra.h"
 
 #include <algorithm>
 #include <array>

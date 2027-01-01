@@ -56,7 +56,7 @@
 #include <glm/mat4x4.hpp>
 
 #include "blocks.h"
-#include "cartographer/terra_toy.h"
+#include "cartographer/terra.h"
 #include "coords.h"
 #include "seen_samples.h"
 #include "state_table.h"

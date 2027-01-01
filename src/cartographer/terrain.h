@@ -41,7 +41,7 @@ double surfaceAt(const TerrainInputs& in, int i, int j);
 // `surface`, and −crust above it (air; the caves field isn't read there).
 double densityAt(const TerrainInputs& in, int i, int j, int k);
 namespace terra {
-enum class Rock : std::uint8_t;  // terra_toy.h
+enum class Rock : std::uint8_t;  // terra.h
 }
 // The rock at a world point within a node's geology lattice (v0.2.43;
 // design/geology.md, geology/rock-selection), as its cells read it.
@@ -51,7 +51,7 @@ terra::Rock rockAt(const TerrainInputs& in, double x, double y, double z);
 // from the generator's formulas).
 SurfaceBounds surfaceBounds(const TerrainInputs& in);
 // A cube node's materials at its spacing: 64³ cells, each from the sample at
-// its minimum corner, by the topmost-solid rule (terra_toy.h).
+// its minimum corner, by the topmost-solid rule (terra.h).
 std::vector<WorldgenMaterial> cellMaterials(const TerrainInputs& in);
 // The cave walls' normals of a cube node's cells (NodeContent::caveNormals,
 // v0.2.42 e): from its grids and the cells made from them.

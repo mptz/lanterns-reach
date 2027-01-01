@@ -7,7 +7,7 @@
 #include <numbers>
 #include <utility>
 
-#include "cartographer/terra_toy.h"
+#include "cartographer/terra.h"
 #include "cartographer/terrain.h"
 #include "fatal.h"
 #include "profiling.h"

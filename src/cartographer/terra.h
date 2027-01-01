@@ -1,7 +1,8 @@
 #pragma once
-// Terra's toy generator (versions.md v0.2.11 step c; Stand-ins in v0.2: the
-// toy pyramid generator, until v0.3; v0.2.15 step f: noise sampled at the
-// tree's grid points): the generator specification the Cartographer samples.
+// Terra's generator (versions.md v0.2.11 step c, as the toy generator;
+// v0.2.15 step f: noise sampled at the tree's grid points; the real one,
+// evolving, since the owner's call on 2026-12-31, terra_toy before): the
+// generator specification the Cartographer samples.
 // It holds:
 //   - the fields and their octaves (wavelength, amplitude, tier), each tier's
 //     octaves one fractal (FBm) field per key region (worldgen/seed-keys);

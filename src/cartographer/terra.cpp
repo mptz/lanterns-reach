@@ -1,6 +1,6 @@
-// Terra's toy generator (terra_toy.h).
+// Terra's generator (terra.h).
 
-#include "cartographer/terra_toy.h"
+#include "cartographer/terra.h"
 
 #include <algorithm>
 #include <array>
@@ -36,7 +36,7 @@ constexpr Band kLandmass[] = {
 };
 static_assert(9 + 8 == kLandmassOctaves, "erosion's contrast, one a landmass octave");
 // erosion (E): landmass's wavelengths down to 1,024, each octave weighing 1
-// (its sum decays: terra_toy.h). None finer: the finer
+// (its sum decays: terra.h). None finer: the finer
 // landmass octaves read E as it stands at 1,024, so their roughness varies
 // by patches of ground hundreds of feet to miles across, not at their own
 // scale (with E's own octaves there, about 64% of each one's spread was
@@ -54,7 +54,7 @@ constexpr Band kTrigger[] = {
 };
 // terraces (C, the terrace control): as erosion's, each octave weighing 1
 // (its sum decays).
-// landStyle, ridgeStyle: the styles' fields (terra_toy.h), continental.
+// landStyle, ridgeStyle: the styles' fields (terra.h), continental.
 constexpr Band kStyle[] = {
     {Tier::Far, 0, 2, 262144.0, 1.0, 0.5f},
 };
@@ -95,7 +95,7 @@ struct Table {
     ErosionTuning erosionTuning;  // its far, mid and near curve points by wavelength, not tiers
     MountainTuning mountains;
     TerraceTuning terraces;
-    std::vector<Step> schedule;  // the per-octave engine's (terra_toy.h)
+    std::vector<Step> schedule;  // the per-octave engine's (terra.h)
     std::array<std::vector<Octave>, kFieldIdCount> octaves;
     std::array<double, kFieldIdCount> total{};
 };
@@ -375,7 +375,7 @@ double withMountains(double base, double mountain, double trigger, double lifted
     const double dr = m.triggerHeight * ((1.0 - 2.0 * std::abs(trigger)) - m.triggerLevel) + m.continentGain * std::min(lifted, 0.0);
     const double dc = m.continentGain * std::min(lifted - m.continentLevel, 0.0);
     const double p = ranges && continental ? -std::max(dr, dc) : ranges ? -dr : continental ? -dc : 0.0;
-    // The max of the base and M − P, land and sea alike (terra_toy.h).
+    // The max of the base and M − P, land and sea alike (terra.h).
     return base + ramp(mountain - p - base);
 }
 
@@ -413,7 +413,7 @@ inline double smoothClamped(double x) {
     return t * t * (3.0 - 2.0 * t);
 }
 
-// Q (terra_toy.h): z to steps of `step` (its reciprocal given), mixed in by
+// Q (terra.h): z to steps of `step` (its reciprocal given), mixed in by
 // m (m 0: z exactly, z + 0 × y). The tread at its step's foot, so the stair
 // only takes away (the centred stair, an overlay half a
 // step above z past each riser, raised walls along every step contour,

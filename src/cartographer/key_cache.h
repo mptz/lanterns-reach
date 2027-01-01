@@ -22,7 +22,7 @@
 #include <glm/vec3.hpp>
 
 #include "cartographer/seed_keys.h"
-#include "cartographer/terra_toy.h"
+#include "cartographer/terra.h"
 #include "noise/lattice.h"
 
 namespace cartographer {
@@ -107,7 +107,7 @@ public:
     void addBand(const terra::Band& b, int octaves, const std::array<std::vector<double>, 3>& axes, std::span<double> v,
                  std::span<const int> zCount = {}, std::span<const double> factor = {});
     // The band's octave `octave` alone, unweighted: v += noise (the
-    // per-octave engine, terra_toy.h), at a point and over a 2D grid.
+    // per-octave engine, terra.h), at a point and over a 2D grid.
     void addOctave(const terra::Band& b, int octave, const glm::dvec3& p, double& v);
     void addOctave(const terra::Band& b, int octave, const std::array<std::vector<double>, 3>& axes, std::span<double> v);
 

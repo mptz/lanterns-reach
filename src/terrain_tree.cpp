@@ -13,7 +13,7 @@
 #include <limits>
 #include <variant>
 
-#include "cartographer/terra_toy.h"
+#include "cartographer/terra.h"
 #include "fatal.h"
 #include "occupancy.h"
 #include "profiling.h"
