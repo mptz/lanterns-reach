@@ -71,7 +71,7 @@ constexpr Band kStoneLine[] = {
     {Tier::Far, 0, 2, 8192.0, 1.0 / 1.5, 0.5f},
 };
 // Geology (v0.2.43): long wavelengths only, so whole ridges are one rock;
-// the 3D fields 16,384 and 8,192, the cover's base 32,768 and 16,384
+// the 3D fields 32,768 and 16,384 (v0.2.44 b'; 16,384 and 8,192 before), the cover's base 32,768 and 16,384
 // (amplitude 1: shaped where read). Placeholders.
 constexpr Band kGeology[] = {
     {Tier::Far, 0, 2, 32768.0, 1.0, 0.5f},
