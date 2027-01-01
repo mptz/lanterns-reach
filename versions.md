@@ -708,8 +708,8 @@ mobs; multiple dimensions; multiplayer; height-field ray-marching
   colour can come from two tiers). Measured: the land surface basement
   21.0%, cover 66.5%, volcanic 12.5% (within it charcoal 60.6%, grey
   19.4%, cream 6.5%, rose 6.5%, red 5.0%, white 2.0%); superclass shares
-  at the surface grey 10.4%, white 11.9%, cream 20.1%, tan 20.8%, red
-  13.5%, charcoal 17.1% (volcanic basalt), olive 2.7%, rose 3.6%; cost
+  at the surface grey 11.6%, white 12.3%, cream 21.5%, tan 22.1%, red
+  14.1%, charcoal 12.9%, olive 2.6%, rose 3.0%; cost
   within noise (underground 8 chunks 421–423 ms, 417 before). Trees
   unchanged, meshes moved and repeat (walk `trees 73832304eeb7e83e meshes
   edde00274d889c60`, jump `trees b0accc0c68d96941 meshes
