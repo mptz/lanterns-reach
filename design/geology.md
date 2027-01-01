@@ -550,6 +550,59 @@ re-checked; numbers are approximate and only meant to set relative weights.
 - **Open:** the lattice's spacing and the fields' wavelengths; a second
   geology field if the variety reads too predictable; strata within the
   cover (folds, dip), intrusions and veins; soils by parent rock
-  (`geology/soils-and-sediments`); the specific rocks under the
-  superclasses.
+  (`geology/soils-and-sediments`); choosing the specific rock within a
+  superclass (`geology/rock-superclasses`).
+
+## geology/rock-superclasses (draft) — Which specific rocks each superclass resolves into
+
+- Decision: each of the eight superclasses (`geology/rock-selection`)
+  resolves into the specific rocks below (`geology/rock-blocks`' list and
+  its optional rocks), grouped by **geology first, colour second**: a
+  superclass is a family that occurs together, so its members can share its
+  scores, with a member chosen inside it. Slate goes with the mudrock
+  series in grey, not in charcoal: it is dark, but its geology is grey's
+  (shale metamorphosed), while charcoal is mafic rock.
+- **Variation within a superclass is welcome:** members can be lighter or
+  darker than the superclass colour (slate darker than grey, for example).
+  At a great distance they blend into the superclass colour under
+  atmospheric haze; up close they add detail and variety. The superclass
+  colour is the members' blend at a distance, so the transition between
+  levels of detail stays visually continuous (`world/progressive-lod`)
+  without every member matching it.
+- **Raw blocks only in worldgen:** cracked is a mining outcome
+  (`geology/rock-blocks`), never generated; polished and brick are crafted.
+
+| Superclass | Members | Geology |
+|---|---|---|
+| grey | shale, siltstone, slate, phyllite, schist, gneiss; granite, granodiorite, diorite; andesite | the mudrock series by metamorphic grade (shale → slate → phyllite → schist → gneiss); grey granitoids; intermediate lava |
+| white | chalk, marble, quartzite, pumice | pure carbonate and quartz rock; pale froth lava |
+| cream | limestone, dolostone, tuff, carbonatite | carbonate cover; pale ash |
+| tan | sandstone, conglomerate | clastic cover, coarse grains |
+| red | red sandstone and mudstone (red beds), red rhyolite | oxidised clastic cover; felsic lava |
+| charcoal | gabbro, amphibolite, basalt, obsidian, kimberlite; chert for now | mafic rock and its metamorphosed form; volcanic glass; pipes |
+| olive | serpentinite, peridotite | ultramafic rock (mantle, ophiolites) |
+| rose | pink granite, syenite, trachyte | potassium-feldspar-rich felsic and alkaline rock |
+
+- **Rocks listed by colour rather than geology:** chert sits in charcoal by
+  colour only. It is really an inclusion (nodules and beds in limestone and
+  chalk), and moves with the minerals work. Obsidian and pumice are both
+  rhyolitic glass, split between charcoal and white by appearance.
+- **Gaps:**
+  1. **Shale has no home in the cover.** Grey wins only in the basement
+     today, while shale and siltstone are the commonest sedimentary rocks.
+     Grey should also compete in the cover's clastic branch, taking share
+     from tan and red; the shares are then re-measured.
+  2. **Volcanic surface rocks** (basalt flows, andesite, rhyolite, tuff,
+     pumice, obsidian) need a volcanic setting to occur where they belong.
+     Later.
+  3. **Evaporites** (rock salt, gypsum): with the minerals work
+     (`geology/rock-blocks`' open item on bulk-bodied minerals).
+  4. **Coal seams:** with the minerals work, as beds in the clastic cover.
+  5. **Choosing a member within a superclass:** for example the metamorphic
+     grade along the grey series, from the setting and depth; and where
+     the specific rock takes over from the superclass colour.
+- **Open:** whether granite is one rock in two superclasses (grey and pink
+  granite) or two blocks; whether the red beds are one block or two
+  (sandstone and mudstone); grey's share of members (ten, against two in
+  tan and olive), which member choice divides.
 
