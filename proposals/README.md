@@ -30,3 +30,8 @@ Today:
   as we go; seams once nodes keep data) and two runs' trees compared (compatible: the same world
   at different detail; conflicting: equal detail, different data)
   (drafted 2026-12-21; placed as v0.2.23's first step).
+- `chunk-variety.md`: a budget of members per chunk (specific rocks, tree
+  and brush species) so most chunks fit 8-bit palettes, with no cutoffs at
+  faces: each chunk picks its set, lattice corners list what all their
+  chunks agree on, features cross faces only with species every reached
+  chunk has (drafted in arc 5 after v0.2.43; for review, not yet placed).
