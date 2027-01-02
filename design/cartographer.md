@@ -318,5 +318,7 @@ commutative so the untouched world stays order-independent.
   from one function (`worldgen/tree-generation`), so the real tree resolves
   within its placeholder by construction.
 - **Open:** the cache's structure and eviction policy (structure plans and
-  other shared work; bounded by memory), how `requiredKeys` is computed
+  other shared work; bounded by memory; proposed in `proposals/poles.md`:
+  world-aligned tiles kept until the Surveyor's sweep frees those outside
+  the regions it keeps), how `requiredKeys` is computed
   from the generator spec, and how a generator version is named.

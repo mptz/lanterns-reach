@@ -289,6 +289,10 @@ sample grids, and the fields provinces bias.
 
 ## worldgen/poles (draft) — Polar regions around sparse pole sites, an equator where two poles are equidistant, and a compass the server reads
 
+- *Being worked out in `proposals/poles.md` (fixes to φ at the lookup
+  radius and to the triple junctions, a polar key tier, temperature's first
+  uses).*
+
 - **Temperature's extremes are places, not noise.** Pole sites are a
   thinned Poisson point set in each dimension (`worldgen/site-sets`, no
   gap-fillers), keyed like province sites. Where no pole lies within the
