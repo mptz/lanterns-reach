@@ -105,13 +105,15 @@ private:
 // A finished mesh, handed to the frame thread: which render item, its
 // content version (latest wins), its quads in a block chain (the opaque,
 // translucent and cutout arrays one after another), and its origin.
+inline constexpr std::size_t kMeshArrays = 7;  // a mesh's arrays in its range (meshWordOffsets)
 struct MeshDescriptor {
     std::uint32_t item = 0;
     std::uint64_t version = 0;
     std::vector<std::uint32_t> chain;
     // Opaque, translucent and cutout quads; a far surface's appearances,
-    // vertices and indices (surface_mesh.h).
-    std::array<std::uint32_t, 6> counts{};
+    // vertices and indices (surface_mesh.h); voxel AO's masks' words
+    // (render/voxel-ao).
+    std::array<std::uint32_t, kMeshArrays> counts{};
     WorldPos origin;
     int cellLog2 = 0;         // WorldMesh::cellLog2
     MeshBounds bounds;        // meshBounds: its geometry's extent from its origin
@@ -122,10 +124,11 @@ struct MeshDescriptor {
 };
 
 // Where each of a mesh's arrays starts, in 8-byte words from the start of
-// its range, and (at [6]) the words in all: the three quad arrays, then a
-// far surface's appearances (two a word), vertices (one a word) and indices
-// (four a word), each array starting on a word.
-std::array<std::uint64_t, 7> meshWordOffsets(const std::array<std::uint32_t, 6>& counts);
+// its range, and (at [kMeshArrays]) the words in all: the three quad
+// arrays, then a far surface's appearances (two a word), vertices (one a
+// word) and indices (four a word), then voxel AO's masks (one a word), each
+// array starting on a word.
+std::array<std::uint64_t, kMeshArrays + 1> meshWordOffsets(const std::array<std::uint32_t, kMeshArrays>& counts);
 
 // The mutex-guarded descriptor vector: producers push; the frame thread
 // swaps the whole vector out once a frame with try_lock, never waiting.

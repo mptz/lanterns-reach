@@ -13,6 +13,7 @@
 #include "slope_normal.h"
 #include "surface_mesh.h"
 #include "terrain_mesh.h"
+#include "voxel_ao.h"
 
 namespace {
 double msSince(std::chrono::steady_clock::time_point t0) {
@@ -160,6 +161,24 @@ NodeMeshes meshTerrainNode(const cartographer::NodeData& d, bool atRungSize, con
     coarseNormal = [&](glm::ivec3 c) { return static_cast<std::uint32_t>(coarseCodes[brickCellIndex(c.x, c.y, c.z)]); };
     sub_cubes::addFineCaps(m, *brick, coarseCells, appearance, fineNormal);
     out.fine = sub_cubes::splitByOctant(m);
+    // Voxel AO's masks (render/voxel-ao; v0.2.45): at 1× and 2× each fine
+    // sub-cube's, from the node's own cells (its Brick) and those across its
+    // faces from the Cartographer (shellSolidity: the neighbour's own rule,
+    // so borders agree with no neighbour's data).
+    if (m.cellLog2 <= 1) {
+        const std::vector<std::uint8_t> shell = cartographer::shellSolidity({d.box(), d.fields()});
+        auto solid = [&](glm::ivec3 c) {
+            if (c.x >= 0 && c.y >= 0 && c.z >= 0 && c.x < kChunkSize && c.y < kChunkSize && c.z < kChunkSize) {
+                const cartographer::WorldgenMaterial w = brick->at(static_cast<std::uint32_t>(brickCellIndex(c.x, c.y, c.z)));
+                return w != cartographer::kWorldgenAir && !cartographer::terra::isWater(w);
+            }
+            if (c.x < -1 || c.y < -1 || c.z < -1 || c.x > kChunkSize || c.y > kChunkSize || c.z > kChunkSize) return false;
+            constexpr int s = kChunkSize + 2;
+            return shell[static_cast<std::size_t>((c.x + 1) + s * ((c.y + 1) + s * (c.z + 1)))] != 0;
+        };
+        for (WorldMesh& f : out.fine)
+            if (!f.quads.empty()) voxel_ao::setMasks(f, solid);
+    }
     const std::unique_ptr<Brick<cartographer::WorldgenMaterial>> coarseBrick = cartographer::buildBrick(coarseCells, kChunkSize / 2);
     WorldMesh coarseWhole = meshBrick(*coarseBrick, m.cellLog2 + 1, true);
     sub_cubes::addCaps(coarseWhole, *brick, coarseCells, appearance, coarseNormal);

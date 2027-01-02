@@ -338,6 +338,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
     DevViews views{.screens = sc.screens, .features = sc.features};
     views.pendingTab = sc.tabs;
     frameOpts.variants = sc.variants;
+    frameOpts.light.ao = sc.ao && !opt.noAo;
     frameOpts.cull = sc.cull;
     frameOpts.oit.glassFrames = sc.glassFrames;
     frameOpts.oit.momentBias = sc.momentBias;

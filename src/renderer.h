@@ -61,6 +61,12 @@ struct LightingSettings {
     // the slope's at the end (units; placeholders, tuned by eye).
     float slopeStart = 256.0f;
     float slopeEnd = 1024.0f;
+    // Voxel AO (render/voxel-ao; v0.2.45): on or off, and its strength on
+    // direct diffuse light, 0 to 1 (ambient takes it in full; 0.9 while the
+    // lighting is alpha-quality, the owner's choice after a look, 0.5 the
+    // first try; meant to fall toward 0 as sky light and shadows improve).
+    bool ao = true;
+    float aoDirect = 0.9f;
 };
 
 // Moment-based OIT (render/transparency), tunable in the F3 tuning screen's translucency tab.
@@ -124,7 +130,9 @@ struct GpuItem {
     std::int32_t surfaceVertexOffset = 0;   // its vertices in its pool buffer (vertices)
     std::uint32_t buffer = 0;               // its pool buffer
     std::uint32_t flags = 0;                // bit 0 drawable, bit 1 3D terrain, bit 2 2D terrain, bit 3 in the 3D's reach (setTerrainKind)
-    std::uint32_t pad[3] = {0, 0, 0};
+    // Voxel AO's masks (render/voxel-ao; v0.2.45, voxel_ao.h): their
+    // address's low and high words (0: none) and its opaque quads' count.
+    std::uint32_t ao[3] = {0, 0, 0};
     // Its culling box, units from its origin (Renderer::cullBox; v0.2.16
     // c3, c4: the frustum and occlusion tests).
     glm::vec4 boxLo{0.0f}, boxHi{0.0f};
@@ -296,7 +304,7 @@ private:
     // another.
     struct RenderItem {
         PoolRange range;
-        std::array<std::uint32_t, 6> counts{};  // MeshDescriptor::counts
+        std::array<std::uint32_t, kMeshArrays> counts{};  // MeshDescriptor::counts
         WorldPos origin;
         int cellLog2 = 0;               // its cells are 2^cellLog2 units
         MeshBounds bounds;              // its geometry's extent from its origin (meshBounds)
@@ -306,7 +314,7 @@ private:
     // One drawable item this frame: its arrays' device addresses and counts.
     struct DrawRecord {
         std::array<std::uint64_t, 6> address{};  // each array's device address
-        std::array<std::uint32_t, 6> counts{};
+        std::array<std::uint32_t, kMeshArrays> counts{};
         std::uint32_t buffer = 0;      // its pool buffer
         std::uint64_t indexOffset = 0;  // a far surface's indices, bytes into its pool buffer
         WorldPos origin;

@@ -18,11 +18,14 @@
 #include "quad.glsl"
 #include "draw_items.glsl"
 #include "gbuffer_push.glsl"
+#include "voxel_ao.glsl"
+layout(buffer_reference, std430, buffer_reference_align = 4) readonly buffer AoWords { uint words[]; };
 
 layout(location = 8) in ivec4 inItemCell;  // the draw item (per instance: renderer_setup.cpp)
 layout(location = 9) in vec4 inItemFrac;
 layout(location = 12) in uvec2 inItemOpaque;  // its quads' addresses
 layout(location = 13) in uvec2 inItemCutout;
+layout(location = 14) in uvec3 inItemAo;  // voxel AO's masks (render/voxel-ao): GpuItem::ao
 layout(location = 0) out vec3 outNormal;
 layout(location = 1) out vec3 outMeshPos;
 layout(location = 2) flat out uint outLayer;
@@ -32,6 +35,7 @@ layout(location = 5) flat out uvec2 outQuad;
 layout(location = 6) flat out ivec4 outCell;   // the item's cell and flags
 layout(location = 7) flat out vec4 outOrigin;  // xyz: the camera-relative origin; w: the cell size
 layout(location = 8) flat out uint outItem;    // its render item id (GB3's high bits)
+layout(location = 9) flat out uvec3 outAo;  // the masks' address (xy) and the quad's first mask byte's word index × 4 + byte (z; kNoAo: none)
 
 void main() {
     const ivec4 cell = inItemCell;
@@ -50,6 +54,14 @@ void main() {
     outQuad = raw;
     outCell = ivec4(cell.xyz, cell.w | pc.cameraCell.w);
     outItem = uint(gl_InstanceIndex);  // firstInstance names the item (draw_items.glsl)
+    // Voxel AO (render/voxel-ao; voxel_ao.glsl): the quad's masks' place
+    // (opaque quads only), read once a vertex so a fragment loads one word.
+    outAo = uvec3(0u, 0u, kNoAo);
+    if (pc.quadArray == 0u && (inItemAo.x | inItemAo.y) != 0u) {
+        AoWords ao = AoWords(inItemAo.xy);
+        uint first = ao.words[gl_VertexIndex / 4];
+        outAo = uvec3(inItemAo.xy, first == kNoAo ? kNoAo : inItemAo.z * 4u + first);
+    }
     outOrigin = vec4(origin, frac.w);
     // A mesh's cells are 2^cellLog2 units (WorldMesh): scaled after the
     // translation, so texture coordinates (mesh-relative cells) show a

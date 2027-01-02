@@ -324,6 +324,7 @@ add_library(beacon_core STATIC
   src/bitmask_mesh.cpp
   src/chunk_mesh.cpp
   src/chunk_world.cpp
+  src/voxel_ao.cpp
   src/placement.cpp
   src/hands.cpp
   src/intentions.cpp

@@ -175,7 +175,7 @@ constexpr std::uint32_t itemLocations(std::initializer_list<std::uint32_t> locat
 // Each vertex shader's item attributes: the cell and fraction (8, 9), then its
 // quad addresses (gbuffer.vert 12 and 13, translucent.vert 10) or the surface
 // appearances (surface.vert 11).
-constexpr std::uint32_t kGBufferItemLocations = itemLocations({8, 9, 12, 13});
+constexpr std::uint32_t kGBufferItemLocations = itemLocations({8, 9, 12, 13, 14});
 constexpr std::uint32_t kSurfaceItemLocations = itemLocations({8, 9, 11});
 constexpr std::uint32_t kTranslucentItemLocations = itemLocations({8, 9, 10});
 
@@ -219,6 +219,7 @@ vk::raii::Pipeline makePipeline(const vk::raii::Device& device, const PipelineDe
         {.location = 11, .binding = 0, .format = F::eR32G32Uint, .offset = offsetof(GpuItem, address) + 3 * 8},  // surface appearances
         {.location = 12, .binding = 0, .format = F::eR32G32Uint, .offset = offsetof(GpuItem, address) + 0 * 8},  // opaque quads
         {.location = 13, .binding = 0, .format = F::eR32G32Uint, .offset = offsetof(GpuItem, address) + 2 * 8},  // cutout quads
+        {.location = 14, .binding = 0, .format = F::eR32G32B32Uint, .offset = offsetof(GpuItem, ao)},  // voxel AO (render/voxel-ao)
     };
     vk::PipelineVertexInputStateCreateInfo vertexInput{};
     std::vector<vk::VertexInputAttributeDescription> usedItemAttrs;

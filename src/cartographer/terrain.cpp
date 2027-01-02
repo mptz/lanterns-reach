@@ -1002,6 +1002,34 @@ std::vector<NodeContent::CaveNormal> caveNormals(const TerrainInputs& in, const 
     return out;
 }
 
+std::vector<std::uint8_t> shellSolidity(const TerrainInputs& in) {
+    const Grid& caves = required(in, kCaves);
+    const Columns c = columns(in);
+    Crust crust(in);
+    constexpr int side = kChunkSize + 2;
+    std::vector<std::uint8_t> out(static_cast<std::size_t>(side * side * side), 0);
+    std::vector<double> cosines(static_cast<std::size_t>(side * side));
+    for (int j = -1; j <= kChunkSize; ++j)
+        for (int i = -1; i <= kChunkSize; ++i) cosines[static_cast<std::size_t>((i + 1) + side * (j + 1))] = soilAt(in, i + kApron2D, j + kApron2D).cos;
+    for (int k = -1; k <= kChunkSize; ++k) {
+        const double z = static_cast<double>(caves.position(0, 0, k + kApronSamples)[2]);
+        for (int j = -1; j <= kChunkSize; ++j)
+            for (int i = -1; i <= kChunkSize; ++i) {
+                const bool inside = i >= 0 && j >= 0 && k >= 0 && i < kChunkSize && j < kChunkSize && k < kChunkSize;
+                if (inside) continue;
+                const int si = i + kApron2D, sj = j + kApron2D;
+                const double d = c.at(si, sj) - z;
+                if (d <= 0.0) continue;
+                // forEachCell's solidity, at the cell across the node's face.
+                const double dn = d * cosines[static_cast<std::size_t>((i + 1) + side * (j + 1))];
+                const bool solid = dn < crust.band(si, sj) ||
+                                   crust.strength(si, sj, z) + static_cast<double>(caves.at(i + kApronSamples, j + kApronSamples, k + kApronSamples)) > 0.0;
+                out[static_cast<std::size_t>((i + 1) + side * ((j + 1) + side * (k + 1)))] = solid ? 1 : 0;
+            }
+    }
+    return out;
+}
+
 std::vector<WorldgenMaterial> cellMaterials(const TerrainInputs& in) {
     std::vector<WorldgenMaterial> cells(kBrickCells);
     forEachCell(in, [&](std::size_t at, WorldgenMaterial m) {

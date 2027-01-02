@@ -558,6 +558,8 @@ void tuningScreen(DevViews& views, LightingSettings& ls, Sun& sun, double now, s
             ImGui::SliderFloat("exposure (EV)", &ls.exposureEv, -6.0f, 6.0f, "%+.2f");
             ImGui::SliderFloat("sun", &ls.sun, 0.0f, 3.0f, "%.2f");
             ImGui::SliderFloat("ambient", &ls.ambient, 0.0f, 0.5f, "%.3f");
+            ImGui::Checkbox("voxel AO", &ls.ao);
+            ImGui::SliderFloat("AO on direct light", &ls.aoDirect, 0.0f, 1.0f, "%.2f");
             {
                 // The sun (sun.h): fixed, or moving round the sky with world time.
                 SunSettings ss = sun.settings();

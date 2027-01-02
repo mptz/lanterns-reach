@@ -18,6 +18,7 @@ struct RunOptions {
     // request costs a fixed 40 ms of the build's budget, so the terrain a run
     // makes, and its captures, repeat whatever the machine's load.
     bool fixedClock = false;
+    bool noAo = false;  // --no-ao: voxel AO off (render/voxel-ao; the frame-time A/B)
     // --no-mouse: the real mouse ignored (app_input.h App::mouseOff), for runs
     // whose movement is scripted, standing still included.
     bool noMouse = false;

@@ -66,6 +66,10 @@ struct WorldMesh {
     std::vector<std::uint32_t> surfaceAppearances;
     std::vector<std::uint64_t> surfaceVertices;
     std::vector<std::uint16_t> surfaceIndices;
+    // Voxel AO's masks (render/voxel-ao; v0.2.45, voxel_ao.h): per opaque
+    // quad, each of its cells' 8 cells around the one it faces, packed
+    // little-endian into 64-bit words. Empty: no AO on this mesh.
+    std::vector<std::uint64_t> ao;
     bool empty() const {
         return quads.empty() && translucentQuads.empty() && cutoutQuads.empty() && surfaceIndices.empty();
     }

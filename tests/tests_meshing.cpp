@@ -6,6 +6,13 @@
 #include <thread>
 
 #include "test_support.h"
+#include "voxel_ao.h"
+
+namespace aoshader {
+using namespace glm;
+#include "variants.glsl"
+#include "voxel_ao.glsl"
+}  // namespace aoshader
 
 namespace {
 
@@ -428,8 +435,76 @@ void testAppendOnly() {
 
 }  // namespace
 
+// Voxel AO (render/voxel-ao; v0.2.45): over a greedy mesh with steps,
+// pillars, a wall and an overhang (so faces of every direction and merged
+// quads), the fragment's AO as the G-buffer pass computes it from the
+// mesh's masks equals each cell's own corner AO from the world's cells,
+// bilinear over the face, at points across every cell of every quad, near
+// its corners too (what per-vertex baking would give). (Exactly on a cell's
+// edge a fragment may take the next cell's, whose AO there is the same.)
+void testVoxelAo() {
+    using namespace aoshader;
+    ChunkWorld w(registry());
+    EditSet e;
+    const StateId s = solidState();
+    for (int x = 4; x < 40; ++x)
+        for (int y = 4; y < 40; ++y) e.edits.push_back({{x, y, 10}, s});  // a floor
+    for (int z = 11; z < 15; ++z) e.edits.push_back({{20, 20, z}, s});   // a pillar
+    for (int x = 10; x < 18; ++x)
+        for (int z = 11; z < 14; ++z) e.edits.push_back({{x, 30, z}, s});  // a wall
+    for (int x = 24; x < 30; ++x) e.edits.push_back({{x, 12, 13}, s});     // an overhang's roof
+    e.edits.push_back({{24, 12, 11}, s});
+    e.edits.push_back({{24, 12, 12}, s});
+    for (int y = 4; y < 40; ++y) e.edits.push_back({{0, y, 10}, s});  // cells on the chunk's face: a shell of air
+    w.apply(e);
+    const WorldMesh m = w.buildMesh(ChunkWorld::kChunk);
+    CHECK(!m.ao.empty() && !m.quads.empty());
+    auto occludes = [&](glm::ivec3 c) { return registry().states().occludes(w.probe(cellAt(ChunkWorld::kChunk.coord, c))); };
+    int points = 0, mismatches = 0, darkened = 0;
+    for (std::size_t qi = 0; qi < m.quads.size(); ++qi) {
+        const quad::Quad q = quad::unpack(m.quads[qi]);
+        const int f = static_cast<int>(q.face);
+        ivec3 n(0);
+        n[f / 2] = (f & 1) == 0 ? 1 : -1;
+        const ivec3 r = variantFaceRight(n), u = variantFaceUp(n);
+        for (int a = 0; a < q.w; ++a)
+            for (int b = 0; b < q.h; ++b) {
+                glm::ivec3 cell = q.cell;
+                cell[quad::kBitAxis[f]] += a;
+                cell[quad::kRowAxis[f]] += b;
+                const ivec3 front = cell + n;
+                // The reference: the world's cells, corner by corner.
+                auto corner = [&](int sr, int su) {
+                    const bool s1 = occludes(front + sr * r), s2 = occludes(front + su * u), c = occludes(front + sr * r + su * u);
+                    return aoLevel(s1 && s2 ? 3u : static_cast<uint>(s1) + static_cast<uint>(s2) + static_cast<uint>(c));
+                };
+                for (const vec2 t : {vec2(0.001f), vec2(0.999f), vec2(0.001f, 0.999f), vec2(0.999f, 0.001f), vec2(0.3f, 0.7f), vec2(0.5f)}) {
+                    const float want = glm::mix(glm::mix(corner(-1, -1), corner(1, -1), t.x), glm::mix(corner(-1, 1), corner(1, 1), t.x), t.y);
+                    // The fragment's path (gbuffer_body.glsl fragmentAo).
+                    const vec3 meshPos = vec3(cell) + 0.5f + 0.5f * vec3(n) + (t.x - 0.5f) * vec3(r) + (t.y - 0.5f) * vec3(u);
+                    const ivec3 local = ivec3(glm::floor(meshPos - 0.5f * vec3(n)));
+                    const uint around = voxel_ao::mask(m, qi, local[quad::kBitAxis[f]] - q.cell[quad::kBitAxis[f]],
+                                                       local[quad::kRowAxis[f]] - q.cell[quad::kRowAxis[f]]);
+                    const vec3 fr = meshPos - vec3(local);
+                    const vec2 tt = glm::clamp(vec2(glm::dot(fr - 0.5f, vec3(r)), glm::dot(fr - 0.5f, vec3(u))) + 0.5f, 0.0f, 1.0f);
+                    const float got = voxelAo(around, tt);
+                    ++points;
+                    mismatches += local != ivec3(cell) || std::abs(got - want) > 1e-4f;
+                    darkened += got < 0.999f;
+                }
+            }
+    }
+    CHECK(points > 1000 && mismatches == 0 && darkened > 100);
+    // Nothing occludes: full light; both sides: the darkest level at that corner.
+    CHECK(voxelAo(0u, vec2(0.3f, 0.6f)) == 1.0f);
+    const uint sides = 1u << 3u | 1u << 1u;  // −R and −U
+    CHECK(voxelAo(sides, vec2(0.0f)) == aoLevel(3u) && voxelAo(sides, vec2(1.0f)) == 1.0f);
+    std::printf("  voxel AO: %d points on %zu quads agree with each cell's corners (%d darkened)\n", points, m.quads.size(), darkened);
+}
+
 void runMeshingTests() {
     testPackedQuad();
+    testVoxelAo();
     testTranspose();
     testBoundaryFaces();
     testRunsAndRows();

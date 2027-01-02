@@ -590,6 +590,7 @@ void parseInto(const json& j, Scenario& s, const std::string& directory, int dep
         if (r.contains("moveEvery")) s.moveEvery = static_cast<int>(integer(r["moveEvery"], "render.moveEvery", 1, 1000));
         if (r.contains("anisotropy")) s.anisotropy = static_cast<float>(number(r["anisotropy"], "render.anisotropy"));
         if (r.contains("variants")) s.variants = boolean(r["variants"], "render.variants");
+        if (r.contains("ao")) s.ao = boolean(r["ao"], "render.ao");
         if (r.contains("cull")) s.cull = boolean(r["cull"], "render.cull");
         if (r.contains("glassFrames")) s.glassFrames = boolean(r["glassFrames"], "render.glassFrames");
         if (r.contains("momentBias")) s.momentBias = static_cast<float>(number(r["momentBias"], "render.momentBias"));

@@ -156,6 +156,7 @@ struct Scenario {
     // render
     std::optional<float> anisotropy;  // cap on the block sampler's (1 = off)
     bool variants = true;
+    bool ao = true;  // render.ao: voxel AO (render/voxel-ao; v0.2.45)
     bool cull = true;  // render.cull: false turns view-frustum culling off (A/B)
     bool glassFrames = true;
     float momentBias = 5e-4f;  // as OitSettings

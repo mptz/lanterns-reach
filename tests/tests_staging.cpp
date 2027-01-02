@@ -199,8 +199,8 @@ void testStageSurface() {
     std::vector<MeshDescriptor> taken;
     CHECK(q.takeAll(taken) && taken.size() == 1);
     const MeshDescriptor& d = taken[0];
-    const std::array<std::uint64_t, 7> at = meshWordOffsets(d.counts);
-    CHECK(d.counts == (std::array<std::uint32_t, 6>{2, 0, 0, 3, 2, 6})  && d.bounds == meshBounds(m));
+    const std::array<std::uint64_t, kMeshArrays + 1> at = meshWordOffsets(d.counts);
+    CHECK(d.counts == (std::array<std::uint32_t, kMeshArrays>{2, 0, 0, 3, 2, 6, 0})  && d.bounds == meshBounds(m));
     CHECK(at[3] == 2 && at[4] == 4 && at[5] == 6 && at[6] == 8 && d.words() == 8);
     std::uint64_t w[8];
     std::memcpy(w, h.pool.data(d.chain[0]), sizeof w);

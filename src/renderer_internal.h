@@ -58,6 +58,7 @@ struct LightingPush {
     float ambient;
     std::uint32_t lightCount;
     std::uint32_t flags;  // bit 0: the seen-samples view (the seen samples' dots); bit 1: the heatmap
+    float aoDirect;       // voxel AO's strength on direct diffuse light (render/voxel-ao)
 };
 // Every push-constant block fits the guaranteed minimum, 128 bytes (lavapipe
 // allows more, so this is checked here, not left to the driver — REVIEW L1).

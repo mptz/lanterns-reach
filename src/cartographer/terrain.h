@@ -68,6 +68,12 @@ SurfaceBounds surfaceBounds(const TerrainInputs& in);
 // A cube node's materials at its spacing: 64³ cells, each from the sample at
 // its minimum corner, by the topmost-solid rule (terra.h).
 std::vector<WorldgenMaterial> cellMaterials(const TerrainInputs& in);
+// The solidity of the cells in a shell one cell thick around a cube node
+// (render/voxel-ao; v0.2.45): (i, j, k) from −1 to 64 at index (i + 1) + 66
+// ((j + 1) + 66 (k + 1)), 1 where the neighbouring node's own cell is solid
+// (neither air nor water), by the same rule as its cells (so the neighbour's
+// Brick agrees); the node's own cells left 0.
+std::vector<std::uint8_t> shellSolidity(const TerrainInputs& in);
 // The cave walls' normals of a cube node's cells (NodeContent::caveNormals,
 // v0.2.42 e): from its grids and the cells made from them.
 std::vector<NodeContent::CaveNormal> caveNormals(const TerrainInputs& in, const std::vector<WorldgenMaterial>& cells);

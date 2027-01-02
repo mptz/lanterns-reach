@@ -55,3 +55,19 @@ vec3 shadePbr(vec3 n, vec3 v, vec3 l, vec3 albedo, float roughness, float metall
     vec3 diffuse = albedo * ((1.0f - metallic) / kPi);  // Lambert
     return (diffuse + specular) * NoL;
 }
+
+// The same with the diffuse part scaled by `diffuseScale` (voxel AO's share
+// of direct light, render/voxel-ao); specular untouched.
+vec3 shadePbrScaled(vec3 n, vec3 v, vec3 l, vec3 albedo, float roughness, float metallic, float reflectance, float diffuseScale) {
+    vec3 h = normalize(v + l);
+    float NoV = abs(dot(n, v)) + 1e-5f;
+    float NoL = clamp(dot(n, l), 0.0f, 1.0f);
+    float NoH = clamp(dot(n, h), 0.0f, 1.0f);
+    float LoH = clamp(dot(l, h), 0.0f, 1.0f);
+    float r = max(roughness, 0.045f);
+    float a = r * r;
+    vec3 f0 = fresnelF0(albedo, metallic, reflectance);
+    vec3 specular = distributionGgx(NoH, a) * visibilitySmithGgx(NoV, NoL, a) * fresnelSchlick(LoH, f0);
+    vec3 diffuse = albedo * ((1.0f - metallic) / kPi);
+    return (diffuse * diffuseScale + specular) * NoL;
+}

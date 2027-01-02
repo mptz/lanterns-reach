@@ -135,14 +135,14 @@ std::size_t DescriptorQueue::size() const {
     return queued_.size();
 }
 
-std::array<std::uint64_t, 7> meshWordOffsets(const std::array<std::uint32_t, 6>& counts) {
-    std::array<std::uint64_t, 7> at{};
-    const std::uint64_t perWord[6] = {1, 1, 1, 2, 1, 4};  // items an 8-byte word holds, by array
-    for (std::size_t a = 0; a < 6; ++a) at[a + 1] = at[a] + (std::uint64_t{counts[a]} + perWord[a] - 1) / perWord[a];
+std::array<std::uint64_t, kMeshArrays + 1> meshWordOffsets(const std::array<std::uint32_t, kMeshArrays>& counts) {
+    std::array<std::uint64_t, kMeshArrays + 1> at{};
+    const std::uint64_t perWord[kMeshArrays] = {1, 1, 1, 2, 1, 4, 1};  // items an 8-byte word holds, by array
+    for (std::size_t a = 0; a < kMeshArrays; ++a) at[a + 1] = at[a] + (std::uint64_t{counts[a]} + perWord[a] - 1) / perWord[a];
     return at;
 }
 
-std::uint64_t MeshDescriptor::words() const { return meshWordOffsets(counts)[6]; }
+std::uint64_t MeshDescriptor::words() const { return meshWordOffsets(counts)[kMeshArrays]; }
 
 MeshBounds meshBounds(const WorldMesh& mesh) {
     // In the mesh's cells, then scaled: integers and powers of two, exact.
@@ -185,24 +185,26 @@ bool stageMesh(StagingPool& pool, DescriptorQueue& queue, std::uint32_t item, st
                                 static_cast<std::uint32_t>(mesh.cutoutQuads.size()),
                                 static_cast<std::uint32_t>(mesh.surfaceAppearances.size()),
                                 static_cast<std::uint32_t>(mesh.surfaceVertices.size()),
-                                static_cast<std::uint32_t>(mesh.surfaceIndices.size())},
+                                static_cast<std::uint32_t>(mesh.surfaceIndices.size()),
+                                static_cast<std::uint32_t>(mesh.ao.size())},
                      .origin = mesh.origin,
                      .cellLog2 = mesh.cellLog2,
                      .bounds = meshBounds(mesh)};
     d.chain = pool.spareChain();
-    const std::array<std::uint64_t, 7> words = meshWordOffsets(d.counts);
-    const std::size_t blocks = static_cast<std::size_t>((words[6] + StagingPool::kQuadsPerBlock - 1) / StagingPool::kQuadsPerBlock);
+    const std::array<std::uint64_t, kMeshArrays + 1> words = meshWordOffsets(d.counts);
+    const std::size_t blocks = static_cast<std::size_t>((words[kMeshArrays] + StagingPool::kQuadsPerBlock - 1) / StagingPool::kQuadsPerBlock);
     if (!pool.take(blocks, d.chain)) {
         pool.recycleChain(std::move(d.chain));
         return false;
     }
     // The arrays one after another, each from its first word (the gap
     // before it zeroed), written sequentially, block by block.
-    const std::span<const std::byte> arrays[6] = {std::as_bytes(std::span(mesh.quads)), std::as_bytes(std::span(mesh.translucentQuads)),
-                                                  std::as_bytes(std::span(mesh.cutoutQuads)),
-                                                  std::as_bytes(std::span(mesh.surfaceAppearances)),
-                                                  std::as_bytes(std::span(mesh.surfaceVertices)),
-                                                  std::as_bytes(std::span(mesh.surfaceIndices))};
+    const std::span<const std::byte> arrays[kMeshArrays] = {std::as_bytes(std::span(mesh.quads)), std::as_bytes(std::span(mesh.translucentQuads)),
+                                                            std::as_bytes(std::span(mesh.cutoutQuads)),
+                                                            std::as_bytes(std::span(mesh.surfaceAppearances)),
+                                                            std::as_bytes(std::span(mesh.surfaceVertices)),
+                                                            std::as_bytes(std::span(mesh.surfaceIndices)),
+                                                            std::as_bytes(std::span(mesh.ao))};
     std::uint64_t at = 0;  // bytes
     auto write = [&](const std::byte* src, std::size_t bytes) {
         for (std::size_t done = 0; done < bytes;) {
@@ -215,11 +217,11 @@ bool stageMesh(StagingPool& pool, DescriptorQueue& queue, std::uint32_t item, st
             at += n;
         }
     };
-    for (std::size_t a = 0; a < 6; ++a) {
+    for (std::size_t a = 0; a < kMeshArrays; ++a) {
         write(nullptr, static_cast<std::size_t>(words[a] * sizeof(std::uint64_t) - at));
         write(arrays[a].data(), arrays[a].size());
     }
-    write(nullptr, static_cast<std::size_t>(words[6] * sizeof(std::uint64_t) - at));
+    write(nullptr, static_cast<std::size_t>(words[kMeshArrays] * sizeof(std::uint64_t) - at));
     pool.handOff(d.chain);
     queue.push(std::move(d));
     return true;

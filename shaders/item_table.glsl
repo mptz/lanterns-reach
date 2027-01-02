@@ -14,7 +14,7 @@ struct Item {
     int surfaceVertexOffset;   // its vertices in its pool buffer (vertices)
     uint poolBuffer;           // its pool buffer
     uint flags;                // bit 0 drawable, bit 1 3D terrain, bit 2 2D terrain, bit 3 in the 3D's reach
-    uint pad0, pad1, pad2;
+    uint ao0, ao1, ao2;  // voxel AO's masks (render/voxel-ao): GpuItem::ao
     vec4 boxLo, boxHi;         // its culling box, units from its origin (xyz)
 };
 layout(buffer_reference, std430, buffer_reference_align = 16) readonly buffer Items { Item items[]; };

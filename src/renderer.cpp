@@ -262,8 +262,14 @@ GpuItem Renderer::tableEntry(std::uint32_t id) const {
     e.frac = o.frac;
     const RangeInfo& info = pool_->info(it.range);
     const std::uint64_t base = poolBuffers_[info.buffer].address() + info.offset;
-    const std::array<std::uint64_t, 7> words = meshWordOffsets(it.counts);
+    const std::array<std::uint64_t, kMeshArrays + 1> words = meshWordOffsets(it.counts);
     for (std::size_t a = 0; a < 6; ++a) e.address[a] = base + words[a] * 8;
+    if (it.counts[6] > 0) {  // voxel AO's masks (render/voxel-ao)
+        const std::uint64_t at = base + words[6] * 8;
+        e.ao[0] = static_cast<std::uint32_t>(at);
+        e.ao[1] = static_cast<std::uint32_t>(at >> 32);
+        e.ao[2] = it.counts[0];
+    }
     e.counts[0] = it.counts[0];
     e.counts[1] = it.counts[1];
     e.counts[2] = it.counts[2];
@@ -386,7 +392,7 @@ void Renderer::buildRecords(bool spotCheck, const Camera& camera, bool cull, boo
         }
         const RangeInfo& info = pool_->info(it.range);
         const std::uint64_t base = poolBuffers_[info.buffer].address() + info.offset;
-        const std::array<std::uint64_t, 7> words = meshWordOffsets(it.counts);
+        const std::array<std::uint64_t, kMeshArrays + 1> words = meshWordOffsets(it.counts);
         DrawRecord r{.counts = it.counts, .buffer = info.buffer, .indexOffset = info.offset + words[5] * 8,
                      .origin = origin, .cellLog2 = it.cellLog2,
                      .chunkFlag = id < chunkFlag_.size() ? chunkFlag_[id] : std::uint8_t{0}};
@@ -658,7 +664,7 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
     // fragment shader hashes variant cells and edges from it plus the
     // mesh-relative position, with 32-bit wrap, as on the CPU,
     // block_mesh.cpp resolvePositional.)
-    const int viewFlags = (options.view == DebugView::Variant ? 1 : 0) | (options.variants ? 0 : 2);
+    const int viewFlags = (options.view == DebugView::Variant ? 1 : 0) | (options.variants ? 0 : 2) | (options.light.ao ? 0 : 4);
     const std::uint64_t payloadsAddress = payloads_ ? payloads_->address() : 0;
     // A position split into its cell and the offset within it (v0.2.16 c1).
     auto splitCell = [](const WorldPos& p, int w, float fw) { return splitIntoCell(p, w, fw); };
@@ -715,7 +721,8 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
                                  glm::vec4(kBackground, 1.0f),
                                  ls.ambient,
                                  static_cast<std::uint32_t>(gpuLights.size()),
-                                 (options.seenSamples ? 1u : 0u) | (options.heatmap ? 2u : 0u)};
+                                 (options.seenSamples ? 1u : 0u) | (options.heatmap ? 2u : 0u),
+                                 ls.ao ? ls.aoDirect : 0.0f};
     const HazeSettings& haze = options.haze;
     const float tanHalfY = std::tan(0.5f * Camera::kFovY);
     const float aspectRatio = static_cast<float>(extent.width) / static_cast<float>(extent.height);
@@ -952,7 +959,7 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
         const auto stages = vk::ShaderStageFlagBits::eVertex | vk::ShaderStageFlagBits::eFragment;
         // The draw list's arrays (v0.2.16 c2): opaque faces, then cutout
         // faces, alpha-tested (the same items, their other quads).
-        GBufferPush push{viewProj, cam.cell, cam.frac, 0, payloadsAddress, glm::vec2(options.light.slopeStart, options.light.slopeEnd), 0};
+        GBufferPush push{viewProj, cam.cell, cam.frac, itemTable_->address(), payloadsAddress, glm::vec2(options.light.slopeStart, options.light.slopeEnd), 0};
         if (quadIndices_ && (anyOpaque || anyCutout)) {
             // Profiling builds time the pass's two parts apart (Tracy GPU
             // zones: the quads, the far surfaces).

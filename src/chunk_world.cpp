@@ -7,6 +7,7 @@
 #include <glm/vector_relational.hpp>
 
 #include "chunk_mesh.h"
+#include "voxel_ao.h"
 
 ChunkWorld::ChunkWorld(const BlockRegistry& registry) : registry_(registry), chunk_(registry.states(), kChunk) {}
 
@@ -49,6 +50,8 @@ WorldMesh ChunkWorld::buildMesh(const ChunkId& id) {
     }
     meshedGeneration_ = generation_;
     chunk_.meshInto(context, mesher_, mesh);
+    // Voxel AO's masks (render/voxel-ao), by the world (outside the chunk: air).
+    voxel_ao::setMasks(mesh, [&](glm::ivec3 c) { return registry_.states().occludes(probe(cellAt(kChunk.coord, c))); });
     return mesh;
 }
 

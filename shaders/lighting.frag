@@ -126,6 +126,7 @@ layout(push_constant) uniform Push {
     float ambient;
     uint lightCount;
     uint flags;  // bit 0: the seen-samples view (the seen samples' dots); bit 1: the heatmap
+    float aoDirect;  // voxel AO's strength on direct diffuse light (render/voxel-ao)
 } pc;
 
 layout(location = 0) out vec4 outHDR;
@@ -154,7 +155,10 @@ void main() {
         outHDR = vec4(0.0, 0.0, 0.0, 1.0);
         return;
     }
-    vec3 albedo = texelFetch(gb0, px, 0).rgb;
+    vec4 gb0v = texelFetch(gb0, px, 0);
+    vec3 albedo = gb0v.rgb;
+    float ao = gb0v.a;                           // voxel AO (render/voxel-ao): ambient in full,
+    float aoDirect = mix(1.0, ao, pc.aoDirect);  // direct diffuse by its strength
     vec3 n = octDecode(texelFetch(gb1, px, 0).rg);
     vec4 m = texelFetch(gb2, px, 0);  // roughness, metallic, reflectance
     vec4 p = pc.invViewProj * vec4(ndc, d, 1.0);
@@ -164,8 +168,8 @@ void main() {
     // Ambient: a crude stand-in for image-based light (none until IBL) —
     // diffuse color plus F0 as the specular response.
     vec3 color = materials[texelFetch(gb3, px, 0).r & 0x7FFFu].emissive.rgb * albedo;  // the material id (gbuffer.h)
-    color += pc.ambient * (albedo * (1.0 - m.g) + fresnelF0(albedo, m.g, m.b));
-    color += shadePbr(n, v, pc.toLight.xyz, albedo, m.r, m.g, m.b) * pc.sun.rgb;
+    color += pc.ambient * ao * (albedo * (1.0 - m.g) + fresnelF0(albedo, m.g, m.b));
+    color += shadePbrScaled(n, v, pc.toLight.xyz, albedo, m.r, m.g, m.b, aoDirect) * pc.sun.rgb;
 
     float covered = 0.0;
     for (uint i = 0u; i < pc.lightCount; ++i) {
@@ -174,7 +178,7 @@ void main() {
         float r = lights[i].posRadius.w;
         if (dist >= r) continue;
         covered += 1.0;
-        color += shadePbr(n, v, toL / dist, albedo, m.r, m.g, m.b) * lights[i].color.rgb *
+        color += shadePbrScaled(n, v, toL / dist, albedo, m.r, m.g, m.b, aoDirect) * lights[i].color.rgb *
                  lightFalloff(1.0, dist, r);
     }
     if ((pc.flags & 1u) != 0u) {

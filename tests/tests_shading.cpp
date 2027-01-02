@@ -160,7 +160,20 @@ void testShadePbr() {
 
 }  // namespace
 
+// The scaled shading (voxel AO's share of direct light): a scale of 1 is
+// shadePbr itself; 0 leaves the specular alone.
+void testShadePbrScaled() {
+    using namespace shader;
+    const glm::vec3 n(0.0f, 0.0f, 1.0f), v = glm::normalize(glm::vec3(0.2f, 0.1f, 1.0f)), l = glm::normalize(glm::vec3(-0.3f, 0.4f, 1.0f));
+    const glm::vec3 albedo(0.6f, 0.5f, 0.4f);
+    const glm::vec3 full = shadePbr(n, v, l, albedo, 0.5f, 0.0f, 0.5f), same = shadePbrScaled(n, v, l, albedo, 0.5f, 0.0f, 0.5f, 1.0f);
+    CHECK(glm::length(full - same) < 1e-6f);
+    const glm::vec3 none = shadePbrScaled(n, v, l, albedo, 0.5f, 0.0f, 0.5f, 0.0f);
+    CHECK(glm::all(glm::lessThan(none, full)) && glm::all(glm::greaterThan(none, glm::vec3(0.0f))));
+}
+
 void runShadingTests() {
+    testShadePbrScaled();
     testVariantSelection();
     testFalloff();
     testFresnelF0();

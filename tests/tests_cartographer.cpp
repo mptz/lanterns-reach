@@ -1698,9 +1698,59 @@ void testMembers() {
     (void)bySuperclass;
 }
 
+// Voxel AO's shell (render/voxel-ao; v0.2.45): a cube node's shell of
+// cells across its faces, edges and corners (cartographer::shellSolidity)
+// equals the solidity of the neighbours' own cells there, at 1× and 2×, at
+// the surface and underground, so AO agrees across node borders with no
+// neighbour's data.
+void testShell() {
+    const EntryScope turn;
+    TerrainFixture f;
+    initFixture(f);
+    auto inputs = [](const cartographer::Result& r) { return cartographer::TerrainInputs{r.nodes()[0].box(), r.nodes()[0].fields()}; };
+    int compared = 0, differ = 0, solid = 0;
+    for (const auto& at : {std::array<std::int64_t, 2>{8192, 4096}, std::array<std::int64_t, 2>{-20480, 61440}, std::array<std::int64_t, 2>{40960, -12288}})
+        for (const int log2 : {6, 7}) {
+            const auto col = f.get(nodeRequest({NodeKind::Column, {at[0], at[1], 0}, 6}));
+            const double h = cartographer::surfaceAt(inputs(col), cartographer::kApron2D + 32, cartographer::kApron2D + 32);
+            const std::int64_t size = std::int64_t{1} << log2, cell = size / 64;
+            for (const double depth : {10.0, 200.0}) {
+                const std::int64_t x = at[0] & ~(size - 1), y = at[1] & ~(size - 1);
+                const std::int64_t z = static_cast<std::int64_t>(std::floor((h - depth) / static_cast<double>(size))) * size;
+                const auto a = f.get(nodeRequest({NodeKind::Cube, {x, y, z}, log2}));
+                const std::vector<std::uint8_t> shell = cartographer::shellSolidity(inputs(a));
+                for (int o = 0; o < 27; ++o) {
+                    const int dx = o % 3 - 1, dy = o / 3 % 3 - 1, dz = o / 9 - 1;
+                    if (dx == 0 && dy == 0 && dz == 0) continue;
+                    const auto b = f.get(nodeRequest({NodeKind::Cube, {x + dx * size, y + dy * size, z + dz * size}, log2}));
+                    const std::vector<WorldgenMaterial> cells = cartographer::cellMaterials(inputs(b));
+                    for (int k = -1; k <= 64; ++k)
+                        for (int j = -1; j <= 64; ++j)
+                            for (int i = -1; i <= 64; ++i) {
+                                // A's shell cell (i, j, k) inside B?
+                                const int bi = i - 64 * dx, bj = j - 64 * dy, bk = k - 64 * dz;
+                                if (bi < 0 || bj < 0 || bk < 0 || bi >= 64 || bj >= 64 || bk >= 64) continue;
+                                const bool inA = i >= 0 && j >= 0 && k >= 0 && i < 64 && j < 64 && k < 64;
+                                if (inA) continue;
+                                const WorldgenMaterial m = cells[brickCellIndex(bi, bj, bk)];
+                                const bool want = m != cartographer::kWorldgenAir && !terra::isWater(m);
+                                const bool got = shell[static_cast<std::size_t>((i + 1) + 66 * ((j + 1) + 66 * (k + 1)))] != 0;
+                                ++compared;
+                                differ += want != got;
+                                solid += want;
+                            }
+                    (void)cell;
+                }
+            }
+        }
+    CHECK(compared > 100000 && differ == 0 && solid > 1000);
+    std::printf("  voxel AO's shell: %d cells across node faces, edges and corners agree with the neighbours' own (%d solid)\n", compared, solid);
+}
+
 }  // namespace
 
 void runCartographerCompositionTests() {
+    testShell();
     testComposition();
     testRock();
     testMembers();
