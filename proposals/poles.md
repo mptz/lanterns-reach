@@ -1,7 +1,7 @@
 # Poles and temperature, and a cache the Cartographer keeps by place
 
 Status: **for review** (drafted with the owner after v0.2.44, arc 5).
-Proposed for the next point release (v0.2.45, not yet in `versions.md`).
+Proposed for v0.2.46 (after v0.2.45's voxel AO; not yet in `versions.md`).
 It builds `worldgen/poles` and `worldgen/site-sets` (`design/regions.md`)
 and the `temperature` field (`design/worldgen.md`,
 `worldgen/noise-fields`), with the fixes below, and settles the

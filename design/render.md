@@ -724,7 +724,8 @@ short, for the renderer:
      unedited chunks need none.
   4. **Cascades** for near shadows once 1–3 say the sun is reachable.
   - Sky visibility (soft light from the whole dome) is a separate term over
-    the same layers; per-vertex AO from meshing covers it to start. Also
+    the same layers; voxel AO per fragment (`render/voxel-ao`) covers it to
+    start. Also
     useful for "outdoors" ambience and audio (presentation-only).
 - Decision (direction) — **a fixed shadow budget, not
   dirty tracking.** Shadow maps get a finite, fixed amount of GPU work per
@@ -780,6 +781,47 @@ short, for the renderer:
   lights for small emitters, baked light for everything else — and keeps the
   classic flood-filled renderer for low-end devices. Our difference: no
   light value feeds gameplay, so every class is free to vary by platform.
+
+## render/voxel-ao (planned, v0.2.45) — Corner AO per fragment from per-node occupancy bits, not baked, so greedy meshing keeps merging
+
+- Decision: **ambient occlusion is computed in the G-buffer pass, per
+  fragment**, from the world cell and face the fragment already knows:
+  the classic voxel corner AO (for each of the face's four corners, the
+  solid cells among the two sides and the diagonal in the layer in front
+  of it; both sides solid is fully occluded), blended bilinearly across
+  the face by the fragment's place in its cell. It equals per-vertex baked
+  AO on every cell, but a greedy-merged quad of many cells gets each
+  cell's own corners, so the mesher merges by appearance alone, as now
+  (`world/chunk-meshing`; baked AO would split quads wherever it differs).
+  One cell deep: contact shading, not the darkening of a cave mouth.
+- **Occupancy:** one bit per cell for each drawn 3D node at 1× and 2× (32
+  KB for 64³ cells), built when the node is meshed (the mesher has its
+  Brick then), kept and freed with its mesh; the draw item carries its
+  address. Faces on a node's border read the neighbour's bits through a
+  small GPU table keyed by node box; a missing neighbour, or one of
+  another size, counts as empty. Meshes stay independent of their
+  neighbours.
+- **Shading:** the result goes to GB0's alpha (the layout's material AO,
+  `render/gbuffer-layout`). The lighting pass multiplies ambient by it in
+  full and direct diffuse light by a runtime strength (0 to 1; 0.5 to
+  start, while the lighting is alpha-quality, meant to fall toward 0 as sky
+  light and shadows improve: AO on direct light isn't physical, darkening
+  corners the sun reaches and doubling where shadows already fall); never
+  specular. AO fades out with distance before the 4× band, so coarser
+  nodes and the 2D surface meet no step in brightness.
+- **Shared with C++** as `variants.glsl` is, so a test compares the
+  shader's AO with a per-vertex reference on merged quads and across a
+  node border.
+- **Considered:** an occupancy clipmap around the camera (a world-space
+  volume per level, filled from the nodes' bits as they install; no node
+  borders, but about 16 MB of bits a level, toroidal updates, a second
+  copy). Kept as a later option, fed by the same per-node bits, if
+  ray-marched lighting needs dense, border-free access (point-light
+  shadows by ray marching, `render/shadows`' open question; AO reaching
+  more than a cell, sky visibility; volumetric fog). Effects needing more
+  than occupancy (tinted light through glass, a propagated light volume)
+  need volumes of their own anyway. Screen-space AO (`render/deferred-pipeline`)
+  stays a later complement for the larger scale and far terrain.
 
 ## render/block-textures — 12×12 pixel-art faces, sharp sampling, random variants by position (edge matching only where features cross edges), larger patterns by orientation
 
@@ -879,8 +921,8 @@ short, for the renderer:
     compares ids. Anything chosen by world position or neighbours (`random`
     and `matched` tiles, translucent connected frames) is not in the
     payload, which is what makes a per-state id valid. Per-vertex
-    attributes added later (ambient occlusion, baked light) join the
-    payload.
+    attributes added later (baked light) join the payload; ambient
+    occlusion is computed per fragment instead (`render/voxel-ao`).
   - **Lifetime:** derived from definitions and the active resource pack,
     never persisted; a pack reload rebuilds the table, recomputes the state
     table's column and remeshes everything, without changing any state id.

@@ -802,6 +802,45 @@ mobs; multiple dimensions; multiplayer; height-field ray-marching
 
 ---
 
+## v0.2.45 — Voxel ambient occlusion
+- Status: **planned** (2026-12-31, with the owner). Corner AO computed per
+  fragment from per-node occupancy bits (`render/voxel-ao`), so worldgen's
+  shapes read better under alpha-quality lighting without baking AO into
+  meshes. Poles and temperature follow in v0.2.46 (`proposals/poles.md`).
+- **Claim:** per-fragment voxel AO equals per-vertex baked AO on every cell,
+  merged quads included, and is continuous across node borders at 1× and
+  2×, for a small cost. Falsified by a cell whose AO differs from the
+  reference, a seam at a border between nodes of one size, or frame time
+  on the HD 620 rising by more than about a millisecond.
+- **Builds on:** v0.2.44; `render/voxel-ao`, `render/gbuffer-layout`
+  (GB0's material AO), `world/chunk-meshing`, `render/gpu-driven` (draw
+  items).
+- **Scope (build choices):**
+  - occupancy bits per drawn 3D node at 1× and 2× and per chunk-world mesh,
+    built with the mesh, freed with it; their address in the draw item;
+  - a GPU table by node box for neighbours' bits at borders (missing or
+    another size: empty);
+  - the corner AO in the G-buffer pass (shared GLSL and C++), written to
+    GB0's alpha; faded out with distance before the 4× band;
+  - the lighting pass: ambient × AO, direct diffuse × mix(1, AO,
+    strength), the strength a runtime setting (0.5 to start);
+  - an F-key or dev-UI toggle for AO, for comparing by eye.
+- **Stand-ins:** the strength's 0.5 (toward 0 as sky light and shadows
+  improve); the fade distances (placeholders).
+- **Out of scope:** AO beyond one cell, sky visibility and screen-space AO;
+  AO on coarser nodes and the 2D surface; the occupancy clipmap (a later
+  option, `render/voxel-ao`).
+- **Acceptance:** ctest Release and Debug; the AO test against a per-vertex
+  reference (merged quads, node borders); the terrain baselines' trees and
+  meshes unchanged (AO is in shading only), captures moved and repeating;
+  the stored captures moved (the test scene is lit), so a capture run and
+  the owner's review of the images and a new `baseline/captures-N`; the
+  owner's look on the GPU.
+- **Measurements:** frame time on the HD 620 with AO on and off (walk and
+  jump); the occupancy's memory at a typical view.
+
+---
+
 ## Roadmap beyond v0.2 (direction, 2026-10-30)
 - **Note (2026-11-10):** the v0.4 and v0.5 bullets predate
   `sim/concurrency-model` (outboxes and reserve-then-commit are superseded by

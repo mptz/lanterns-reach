@@ -39,4 +39,4 @@ Today:
   cliff at the lookup radius, a polar key tier, temperature for grass, the
   vegetation line and the snow line) and a cache the Cartographer keeps by
   place, swept by the Surveyor with the regions to keep (drafted in arc 5
-  after v0.2.44; for review, proposed for v0.2.45).
+  after v0.2.44; for review, proposed for v0.2.46).
