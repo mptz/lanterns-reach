@@ -839,6 +839,32 @@ mobs; multiple dimensions; multiplayer; height-field ray-marching
 - **Measurements:** frame time on the HD 620 with AO on and off (walk and
   jump); the occupancy's memory at a typical view.
 
+### Built
+- **Voxel AO (built, awaiting the owner's review of the captures):**
+  - **As built, not as planned:** a mask byte per cell of each opaque quad
+    (which of the 8 cells around the one it faces occlude), made with the
+    mesh, in place of per-fragment occupancy bits: the bits, read 3 to 8
+    times a fragment, cost about 2 ms on the HD 620 (the G-buffer pass 4.9
+    → 7.0–8.6 ms at 1280×720); the masks, one load a fragment (none on an
+    unoccluded quad), 0.5–1.1 ms. Cells across a node's faces from the
+    Cartographer (`shellSolidity`, the neighbour's own rule), so no GPU
+    table of neighbours. A bug on the way: the G-buffer pass's push had no
+    item table address (0), which crashed lavapipe in `seen_check`.
+  - **Shading:** GB0's alpha; ambient × AO, direct diffuse × mix(1, AO,
+    0.9) (the owner's after a look: 0.5 was subtle); faded out 320 → 448
+    units; `render.ao`, `--no-ao`, and the tuning screen's checkbox and
+    slider.
+  - **Checked:** ctest 41/41 Release and Debug; the fragment's AO equals
+    each cell's corner AO from the world's cells at 17,904 points on a
+    greedy mesh; the shell agrees with the neighbours' own cells at
+    304,224 cells (faces, edges, corners; 1× and 2×); the terrain
+    baselines' and walk/jump digests unchanged (AO is shading only); the
+    terrain captures moved and repeat; the headless check (Release) passes,
+    and the stored captures moved (all seven), for the owner's review.
+  - **Measured** (`--gpu-report`, HD 620, 1280×720, AO on / off): the
+    G-buffer pass standing-ground-3d 5.4–5.7 / 4.9–5.0 ms, underground
+    8.3 / 7.2, standing-mountains 7.6 / 6.9.
+
 ---
 
 ## Roadmap beyond v0.2 (direction, 2026-10-30)

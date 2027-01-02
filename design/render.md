@@ -782,7 +782,7 @@ short, for the renderer:
   classic flood-filled renderer for low-end devices. Our difference: no
   light value feeds gameplay, so every class is free to vary by platform.
 
-## render/voxel-ao (planned, v0.2.45) — Corner AO per fragment from per-node occupancy bits, not baked, so greedy meshing keeps merging
+## render/voxel-ao (built, v0.2.45) — Corner AO per fragment from a mask byte per quad cell, not baked into vertices, so greedy meshing keeps merging
 
 - Decision: **ambient occlusion is computed in the G-buffer pass, per
   fragment**, from the world cell and face the fragment already knows:
@@ -794,17 +794,27 @@ short, for the renderer:
   cell's own corners, so the mesher merges by appearance alone, as now
   (`world/chunk-meshing`; baked AO would split quads wherever it differs).
   One cell deep: contact shading, not the darkening of a cave mouth.
-- **Occupancy:** one bit per cell for each drawn 3D node at 1× and 2× (32
-  KB for 64³ cells), built when the node is meshed (the mesher has its
-  Brick then), kept and freed with its mesh; the draw item carries its
-  address. Faces on a node's border read the neighbour's bits through a
-  small GPU table keyed by node box; a missing neighbour, or one of
-  another size, counts as empty. Meshes stay independent of their
-  neighbours.
+- **Masks, not occupancy, on the GPU** (as built): for each cell of each
+  opaque quad, one byte, which of the 8 cells around the one its face
+  looks into occlude, made with the mesh; the draw item carries their
+  address, the vertex shader reads its quad's first byte's place (or none:
+  a quad with no occluded cell has no bytes and costs no load), and the
+  fragment reads one word. The quads are untouched, so merging is too.
+  First built as one occupancy bit per cell read per fragment (3 to 8
+  loads): about 2 ms on the HD 620, twice the budget; the masks cost about
+  0.5 to 1 ms.
+- **Cells across a node's faces** come from the Cartographer
+  (`shellSolidity`): the solidity of a shell one cell thick around a cube
+  node, by the same rule as the neighbour's own cells, so AO agrees across
+  node borders with no neighbour's data and no GPU table (the plan's
+  first choice; a test compares the shell with the neighbours' cells).
+  Meshes stay independent of their neighbours. Edited chunks (the
+  Vicinity's, later) will need their neighbours' cells instead. Terrain
+  at 1× and 2× (fine sub-cube meshes); coarse meshes have none.
 - **Shading:** the result goes to GB0's alpha (the layout's material AO,
   `render/gbuffer-layout`). The lighting pass multiplies ambient by it in
-  full and direct diffuse light by a runtime strength (0 to 1; 0.5 to
-  start, while the lighting is alpha-quality, meant to fall toward 0 as sky
+  full and direct diffuse light by a runtime strength (0 to 1; 0.9, the
+  owner's after a look, while the lighting is alpha-quality, meant to fall toward 0 as sky
   light and shadows improve: AO on direct light isn't physical, darkening
   corners the sun reaches and doubling where shadows already fall); never
   specular. AO fades out with distance before the 4× band, so coarser
@@ -812,7 +822,9 @@ short, for the renderer:
 - **Shared with C++** as `variants.glsl` is, so a test compares the
   shader's AO with a per-vertex reference on merged quads and across a
   node border.
-- **Considered:** an occupancy clipmap around the camera (a world-space
+- **Considered:** per-fragment occupancy bits with a GPU table for the
+  neighbours' (the plan; too slow as above, and the table unneeded once the
+  Cartographer gives the shell); an occupancy clipmap around the camera (a world-space
   volume per level, filled from the nodes' bits as they install; no node
   borders, but about 16 MB of bits a level, toroidal updates, a second
   copy). Kept as a later option, fed by the same per-node bits, if
