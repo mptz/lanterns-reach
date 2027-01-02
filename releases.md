@@ -391,3 +391,37 @@ cover. The design is `design/geology.md` (`geology/rock-selection`,
   chunk (450 of 578 one), 2 falling back, none wider than 8 bits; the
   rocks' shares within their superclasses in `versions.md`. Underground 8
   chunks 417 → 402–430 ms, within noise.
+
+## v0.2.45 — Voxel ambient occlusion (closed 2026-12-31)
+Status: closed 2026-12-31, tagged `v0.2.45`. Corner AO computed per
+fragment, so worldgen's shapes read better under alpha-quality lighting,
+with nothing baked into the meshes' vertices. The design is
+`render/voxel-ao`.
+- **Built:**
+  - **Masks:** for each cell of each opaque quad, one byte, which of the 8
+    cells around the one its face looks into occlude, made with the mesh
+    (terrain at 1× and 2×, the chunk world); the quads untouched, so greedy
+    meshing merges as before. The vertex shader reads its quad's masks'
+    place (none for a quad with no occluded cell), the fragment one word.
+  - **Across node borders:** the Cartographer gives each cube node the
+    solidity of a shell one cell thick around it (`shellSolidity`), by the
+    neighbour's own rule, so AO agrees across borders with no neighbour's
+    data.
+  - **Shading:** AO in GB0's alpha; ambient × AO, direct diffuse ×
+    mix(1, AO, 0.9), specular untouched; faded out from 320 to 448 units,
+    before the 4× band; `render.ao`, `--no-ao`, and the tuning screen's
+    checkbox and strength.
+- **Choices:** masks in place of per-fragment occupancy bits (those cost
+  about 2 ms on the HD 620); the Cartographer's shell in place of a GPU
+  table of neighbours; the direct-light strength 0.9 (the owner, after a
+  look; 0.5 first), meant to fall as sky light and shadows improve; an
+  occupancy clipmap kept as a later option.
+- **Checked:** ctest 41/41 Release and Debug; the fragment's AO against
+  each cell's corner AO on a greedy mesh (17,904 points) and the shell
+  against the neighbours' cells (304,224 cells); the terrain baselines'
+  and walk/jump digests unchanged (shading only), their captures moved and
+  repeat; the headless check (Release); the stored captures reviewed by
+  the owner and re-tagged `baseline/captures-4`.
+- **Measured** (`--gpu-report`, the reference laptop's HD 620, 1280×720,
+  AO on / off): the G-buffer pass standing-ground-3d 5.4–5.7 / 4.9–5.0
+  ms, underground 8.3 / 7.2, standing-mountains 7.6 / 6.9.

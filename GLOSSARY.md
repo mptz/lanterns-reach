@@ -463,6 +463,11 @@ through its Surveyor. `engine/world`
 **work item** — One unit of work a pull source hands out, run as one actor's
 turn. `engine/dispenser`
 
+**voxel AO** — Ambient occlusion computed per fragment from which of the
+cells around a face's front cell occlude (a mask byte per quad cell, made
+with the mesh), not baked into vertices, so greedy meshing keeps merging.
+`render/voxel-ao`
+
 **worldgen material** — One of a generator's own small, stable set of
 materials (grass, dirt, stone, water…), which the Cartographer's Bricks
 hold in place of block states. `worldgen/cartographer`

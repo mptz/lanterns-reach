@@ -26,10 +26,14 @@ bandwidth where it buys material richness and image quality.
      once the Hi-Z pyramid has been built from that, the rest that survive
      the occlusion test. *[current: emission is computed in the lighting
      pass from the material id and albedo, not written here
-     (`render/gbuffer-layout`).]*
-  2. *(later)* screen-space passes reading the G-buffer — SSAO, SSR.
+     (`render/gbuffer-layout`).]* It also computes voxel AO per fragment
+     from the quad's AO masks and writes it to GB0's alpha
+     (`render/voxel-ao`; v0.2.45: 0.5 to 1.1 ms of the pass on the HD 620).
+  2. *(later)* screen-space passes reading the G-buffer — SSAO (a
+     complement to voxel AO at the larger scale and on far terrain), SSR.
   3. **Lighting pass** — ambient + directional + many dynamic point lights,
-     accumulated into the HDR target. It also takes the seen samples: a few
+     accumulated into the HDR target; ambient takes GB0's voxel AO in full,
+     direct diffuse light by a runtime strength (`render/voxel-ao`). It also takes the seen samples: a few
      drawn pixels per screen tile, each read from GB3's item id and depth and
      offered by an atomic max to one slot of its tile, which the CPU reads
      back a frame or two later to decide what terrain to make
@@ -425,7 +429,7 @@ short, for the renderer:
   | Target | Format | Contents |
   |---|---|---|
   | Depth | D32S8 (`D32_SFLOAT_S8_UINT`) | depth, reverse-Z with an infinite far plane; world position reconstructed from it (never stored). Stencil bit 0: the 3D drew here (the 2D draws only where it is clear) |
-  | GB0 | RGBA8 sRGB | base color RGB + material AO |
+  | GB0 | RGBA8 sRGB | base color RGB + AO in alpha (linear; the voxel AO of `render/voxel-ao` since v0.2.45, 1 where none: coarse meshes, the 2D, far faces; a material's own AO may later multiply in) |
   | GB1 | RG16 unorm | normal, octahedral-encoded (16 bits/axis keeps normal-map detail) |
   | GB2 | RGBA8 | roughness, metallic, reflectance/specular, shading-model ID bits |
   | GB3 | R32 uint | material ID → material table, low 15 bits; bit 15: a 2D node standing as a probe; item ID + 1 (0 = none), high 16 bits: what the seen samples read |
@@ -811,17 +815,21 @@ short, for the renderer:
   Meshes stay independent of their neighbours. Edited chunks (the
   Vicinity's, later) will need their neighbours' cells instead. Terrain
   at 1× and 2× (fine sub-cube meshes); coarse meshes have none.
-- **Shading:** the result goes to GB0's alpha (the layout's material AO,
-  `render/gbuffer-layout`). The lighting pass multiplies ambient by it in
-  full and direct diffuse light by a runtime strength (0 to 1; 0.9, the
-  owner's after a look, while the lighting is alpha-quality, meant to fall toward 0 as sky
-  light and shadows improve: AO on direct light isn't physical, darkening
-  corners the sun reaches and doubling where shadows already fall); never
-  specular. AO fades out with distance before the 4× band, so coarser
-  nodes and the 2D surface meet no step in brightness.
-- **Shared with C++** as `variants.glsl` is, so a test compares the
-  shader's AO with a per-vertex reference on merged quads and across a
-  node border.
+- **Shading:** the result goes to GB0's alpha (`render/gbuffer-layout`).
+  The lighting pass multiplies ambient by it in full and direct diffuse
+  light (the sun and point lights) by a runtime strength (0 to 1; 0.9,
+  the owner's after a look, while the lighting is alpha-quality; meant to
+  fall toward 0 as sky light and shadows improve: AO on direct light isn't
+  physical, darkening corners the sun reaches and doubling where shadows
+  already fall); never specular (`pbr.glsl` `shadePbrScaled`). AO fades
+  out from 320 to 448 units (placeholders), before the 4× band, so coarser
+  nodes and the 2D surface meet no step in brightness. Runtime:
+  `render.ao` and `--no-ao` (off, for A/B), and the tuning screen's
+  checkbox and strength.
+- **Shared with C++** (`shaders/voxel_ao.glsl`, as `variants.glsl` is), so
+  tests compare the fragment's AO with each cell's corner AO from the
+  world's cells on a greedy mesh, and the Cartographer's shell with the
+  neighbours' own cells.
 - **Considered:** per-fragment occupancy bits with a GPU table for the
   neighbours' (the plan; too slow as above, and the table unneeded once the
   Cartographer gives the shell); an occupancy clipmap around the camera (a world-space

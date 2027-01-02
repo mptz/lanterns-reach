@@ -803,7 +803,7 @@ mobs; multiple dimensions; multiplayer; height-field ray-marching
 ---
 
 ## v0.2.45 — Voxel ambient occlusion
-- Status: **planned** (2026-12-31, with the owner). Corner AO computed per
+- Status: **CLOSED 2026-12-31** (tagged `v0.2.45`; notes in `releases.md`). Corner AO computed per
   fragment from per-node occupancy bits (`render/voxel-ao`), so worldgen's
   shapes read better under alpha-quality lighting without baking AO into
   meshes. Poles and temperature follow in v0.2.46 (`proposals/poles.md`).
@@ -840,7 +840,7 @@ mobs; multiple dimensions; multiplayer; height-field ray-marching
   jump); the occupancy's memory at a typical view.
 
 ### Built
-- **Voxel AO (built, awaiting the owner's review of the captures):**
+- **Voxel AO (built; the owner reviewed the captures: `baseline/captures-4`):**
   - **As built, not as planned:** a mask byte per cell of each opaque quad
     (which of the 8 cells around the one it faces occlude), made with the
     mesh, in place of per-fragment occupancy bits: the bits, read 3 to 8
@@ -860,7 +860,12 @@ mobs; multiple dimensions; multiplayer; height-field ray-marching
     304,224 cells (faces, edges, corners; 1× and 2×); the terrain
     baselines' and walk/jump digests unchanged (AO is shading only); the
     terrain captures moved and repeat; the headless check (Release) passes,
-    and the stored captures moved (all seven), for the owner's review.
+    and the stored captures moved (all seven), reviewed by the owner and
+    re-tagged `baseline/captures-4`.
+- **Closed with a doc pass:** the rendering and lighting docs brought up to
+  date with voxel AO (`render/voxel-ao` as built, the G-buffer layout, the
+  lighting pass, the glossary). There was no lighting proposal to retire:
+  the design went straight into `render/voxel-ao`.
   - **Measured** (`--gpu-report`, HD 620, 1280×720, AO on / off): the
     G-buffer pass standing-ground-3d 5.4–5.7 / 4.9–5.0 ms, underground
     8.3 / 7.2, standing-mountains 7.6 / 6.9.
