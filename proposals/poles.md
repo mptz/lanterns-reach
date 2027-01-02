@@ -55,11 +55,10 @@ Cartographer's cache (`design/cartographer.md`, "Deferred and open").
   nearest pole leaves it. Capping both distances instead,
   φ = min(d₁, R) / (min(d₁, R) + min(d₂, R)), reaches 0.5 smoothly as d₁
   nears R, and a wide gap is tropics with no edge.
-- **Hotter triple junctions need a second input.** Where three pole cells
+- **Triple junctions are not hotter** (owner). Where three pole cells
   meet, d₁ = d₂ = d₃ and φ = 0.5, as anywhere on the equator; the design's
-  "hottest where three pole cells meet" doesn't follow from φ. Either drop
-  the claim, or let the curve read a second input (d₁ itself, or d₃ / d₁)
-  so junctions are warmer. Open for the owner.
+  "hottest where three pole cells meet" didn't follow from φ and is
+  dropped from `worldgen/poles`.
 - **Cost:** scanning buckets is a few dozen hashes per point, too much at
   every 2D sample. φ and the curve are slow, so they are evaluated on a
   coarse world-aligned lattice of columns (as the geology's, 256 units
@@ -74,13 +73,15 @@ Cartographer's cache (`design/cartographer.md`, "Deferred and open").
 
 ### Temperature's uses
 
-- **Grass.** Each kind stands for a range of temperature and moisture.
-  Temperature alone separates tundra (cold), moor and meadow (cool to
-  temperate) and sward and savanna (warm); prairie, steppe and desert need
-  moisture, which no field gives yet. Either add `moisture` now, a slow
-  regional 2D field (it is in `worldgen/noise-fields`' primary set), so all
-  eight kinds can be placed, or place the temperature-only kinds and leave
-  the rest at meadow until it exists. Open for the owner. Either way the
+- **Moisture comes with it** (owner): `moisture`, a slow regional 2D field
+  (in `worldgen/noise-fields`' primary set), on the same coarse lattice as
+  temperature.
+- **Grass.** Each kind stands for a range of temperature and moisture
+  (`tools/textures/grass.py`): tundra cold; moor cool and wet; meadow cool
+  to warm and moist; prairie temperate and seasonally dry; steppe
+  semi-arid; desert warm and arid; savanna warm and seasonally dry; sward
+  warm and humid. All eight are placed, chosen per column as the highest
+  of smooth preferences over the two fields (as rock is). The
   kind is chosen per column from continuous fields, so its contacts don't
   follow chunk faces; the grasses' chunk budget is the chunk-variety
   proposal's vegetation half, later.
@@ -89,13 +90,15 @@ Cartographer's cache (`design/cartographer.md`, "Deferred and open").
   bare stone and scree above, tundra grass in the band just below. The
   layers' thicknesses already come per column (`worldgen/soil-layers`), so
   temperature scales them.
-- **The snow line.** Colder still, a snow cover on the top of the column
-  (on stone, scree or grass), and ice on the sea and on cave water where
-  it is colder than freezing. New blocks: **snow** and **ice** (raw
-  blocks and textures in `tools/textures/`; ice translucent or opaque, to
-  decide with the renderer's translucency, `render/transparency`). Steep
-  faces stay bare (snow doesn't hold on cliffs), by the same slope bands
-  as the soil's.
+- **The snow line.** Colder still, snow on the top of the column (on
+  stone, scree or grass), and ice on the sea and on cave water where it is
+  colder than freezing. Steep faces stay bare (snow doesn't hold on
+  cliffs), by the same slope bands as the soil's. **New blocks** (owner),
+  full blocks, raw, textures in `tools/textures/`:
+  - **snow**, possibly a couple of kinds (fresh, and old or wind-packed);
+  - **ice**: opaque blue ice, and translucent ice with an opaque
+    placeholder for it at a distance (as the coarse water bands stand in
+    for static water, `render/transparency`).
 
 ## A cache the Cartographer keeps by place
 
@@ -189,9 +192,11 @@ or players:** couples the cache to locations directly.
 
 - Spacing, r, the lookup radius and the curve's shape; whether triple
   junctions are hotter (above).
-- Moisture now or later (above), and the grass kinds' bands.
+- The grass kinds' bands over temperature and moisture; moisture's
+  wavelengths.
 - The vegetation and snow lines' thresholds and the lapse rate.
-- Snow as a cover block or a layer on top; ice opaque or translucent.
+- How many snow kinds; where each ice is placed (blue ice on old, deep
+  ice; translucent on fresh water ice).
 - The polar tier's key spacing and release radius (with the compass,
   later).
 - Whether other dimensions have poles (the Aether and Enigma may have

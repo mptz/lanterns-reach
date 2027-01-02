@@ -301,8 +301,9 @@ sample grids, and the fields provinces bias.
   d₁ the distance to the nearest pole and d₂ to the second nearest, the
   **latitude coordinate** φ = d₁ / (d₁ + d₂) runs from 0 at a pole to 0.5 on
   the **equator**, which is the set of points equidistant from two poles: a
-  network of warm belts between polar regions rather than one line, hottest
-  where three pole cells meet. Temperature is a curve over φ (a narrow,
+  network of warm belts between polar regions rather than one line (no
+  hotter where three pole cells meet: φ is 0.5 there as anywhere on the
+  equator; owner, `proposals/poles.md`). Temperature is a curve over φ (a narrow,
   steep cold cap, a broad warm band) plus the regional noise and the
   vertical lapse rate; domain-warped distances and a smooth minimum keep
   caps from reading as circles and the equator from showing Voronoi kinks.
